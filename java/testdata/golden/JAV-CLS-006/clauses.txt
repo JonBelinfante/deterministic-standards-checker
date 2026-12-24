@@ -1,0 +1,24 @@
+1	`equals(Object)` without `@Override` fails, at the name token of the method.	annotated_object_methods	equals_without_override
+2	`hashCode()` without `@Override` fails.	annotated_object_methods	hash_code_without_override
+3	`toString()` without `@Override` fails.	annotated_object_methods	to_string_without_override
+4	A method with the name of one of the three but other parameters is not that method, and needs nothing.	object_method_lookalikes	equals_without_override
+5	Once per fault: each of the three is a finding of its own.	annotated_object_methods	all_three_without_override
+6	A method with the name and parameter types of a method of an interface in the same file that the class implements fails without `@Override`.	interface_overridden	interface_without_override
+7	An interface declared after the class is seen all the same.	interface_overridden	interface_declared_later
+8	A method of a class in the same file that the class extends is judged in the same way.	superclass_overridden	superclass_without_override
+9	A default method of the interface counts as a method of it.	interface_overridden	default_method_without_override
+10	An abstract method of the superclass counts as a method of it.	superclass_overridden	abstract_superclass_method
+11	An interface nested in a class is declared in the same file, and its implementer is judged.	interface_overridden	nested_interface_without_override
+12	A method with the same name but another parameter type is an overload, not an override, and needs nothing.	different_parameter_type	interface_without_override
+13	A method with the same name but another number of parameters needs nothing.	different_parameter_count	interface_without_override
+14	A method with another name needs nothing.	different_name	interface_without_override
+15	The parameter names do not matter: the same name and parameter types with other parameter names still fails.	interface_overridden	different_parameter_name
+16	A class that implements a type declared elsewhere is judged only for the first part: `run()` needs nothing, and `toString()` still fails.	external_supertype	external_supertype_to_string
+17	A class that does not extend or implement the type in the file is not judged by that type's methods.	unrelated_type	interface_without_override
+18	A method that matches two interfaces of the class is one finding, not two.	interface_overridden	two_interfaces
+19	An annotation other than `@Override` does not satisfy the rule.	override_with_other_annotation	other_annotation
+20	Once per fault: each method without `@Override` is a finding.	interface_overridden	two_missing
+21	A file of kind application is judged.	annotated_object_methods	application_kind
+22	A file of kind test is judged.	annotated_object_methods	test_kind
+23	A file with no valid kind line is judged too.	annotated_object_methods	no_kind_line
+24	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	to_string_without_override

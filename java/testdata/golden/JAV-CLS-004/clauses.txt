@@ -1,0 +1,24 @@
+1	A class named for its job passes; one with the last word `Helper` fails, at the name token of the class.	job_named	helper_class
+2	The last word `Util` fails.	job_named	util_class
+3	The last word `Utils` fails.	job_named	utils_class
+4	The last word `Helpers` fails.	job_named	helpers_class
+5	The last word `Misc` fails.	job_named	misc_class
+6	A name that is only the word `Helper` has it as its last word.	job_named	bare_helper
+7	An acronym before the word does not hide it: the last word of `IOUtils` is `Utils`.	job_named	acronym_prefix
+8	A listed word that is not the last word is not judged.	helper_not_last	helper_class
+9	A word that is close to a listed word, `Utility`, is not judged.	utility_not_listed	helper_class
+10	A listed word that starts with a lower-case letter is not a word of its own: `Orderhelper` is one word.	lower_case_helper	helper_class
+11	Only the name of a type is judged: a field, a method and a local variable with such a name are not.	names_not_types	helper_class
+12	The use of a type with such a name that is declared elsewhere is not a declaration, and gives no finding.	used_type_not_declared	helper_class
+13	The constructor of a badly named class adds no finding of its own.	job_named	constructor_not_counted
+14	An interface is judged, at its name token.	kinds_job_named	interface_helper
+15	An enum is judged, at its name token.	kinds_job_named	enum_helper
+16	A record is judged, at its name token.	kinds_job_named	record_helper
+17	An annotation type is judged, at its name token.	kinds_job_named	annotation_helper
+18	A nested type is judged, at its own name token.	kinds_job_named	nested_helper
+19	A local class is judged, at its own name token.	kinds_job_named	local_helper
+20	Once per fault: each badly named type is a finding.	job_named	two_bad_types
+21	A file of kind application is judged.	job_named	application_kind
+22	A test is not judged.	test_kind_not_judged	helper_class
+23	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	helper_class
+24	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	helper_class

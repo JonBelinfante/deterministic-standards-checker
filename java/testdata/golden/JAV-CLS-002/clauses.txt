@@ -1,0 +1,18 @@
+1	A class with 10 instance fields passes; one with 11 fails, at the name token of the class.	ten_fields	eleven_fields
+2	Once per class: a class with 15 fields is one finding, not one for each field over the limit.	ten_fields	fifteen_fields
+3	Each variable of a declaration is a field: 10 variables in 4 declarations pass, and 11 variables in 10 declarations fail.	declarators_ten	declarators_eleven
+4	A static field is not an instance field and is not counted.	static_not_counted	eleven_fields
+5	A `final` field and a field of any visibility is an instance field and is counted.	ten_fields	final_fields_counted
+6	A local variable and a parameter are not fields and are not counted.	locals_not_fields	eleven_fields
+7	An enum is not judged, whatever its fields.	enum_eleven_fields	eleven_fields
+8	A record is not judged, whatever its components.	record_eleven_components	eleven_fields
+9	An interface is not judged, whatever its constants.	interface_eleven_constants	eleven_fields
+10	An annotation type is not judged, whatever its constants.	annotation_eleven_constants	eleven_fields
+11	The fields of a nested class are not added to those of the class that holds it.	nested_separate	eleven_fields
+12	A nested class is judged on its own fields, and the finding is at its own name token.	ten_fields	nested_class_over
+13	Once per fault: each class over the limit is a finding.	ten_fields	two_classes
+14	An annotation or a modifier before the class does not move the finding from the name token.	ten_fields	annotated_class
+15	A file of kind application is judged.	ten_fields	application_kind
+16	A test is not judged.	test_kind_not_judged	eleven_fields
+17	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	eleven_fields
+18	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	eleven_fields
