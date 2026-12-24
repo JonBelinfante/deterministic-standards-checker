@@ -259,3 +259,7 @@ None yet.
 ## Q150 (Jon, 24 Dec: "agree to recommendation")
 
 - FLOW-A gets samples for the verifier's gaps (bracketed first operands, colon-form switch case, bodiless methods, FLOW-007 non-matching branch shapes) and is re-frozen (approved). FLOW-A freeze 491cd344... is superseded once the new one is recorded.
+
+## Q151 (Jon, 24 Dec: "agree to recommendation")
+
+- FLOW-007 counts a unary minus directly before an integer literal as an integer literal (`code == -1`). Samples added; the implementer follows.
