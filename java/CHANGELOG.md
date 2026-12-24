@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-IMM-001 to 006: a private field that is set in a constructor or initialiser and not changed elsewhere is `final`, no non-final `public` field, no non-final `static` field, no `static final` field initialised with `new` of a JDK collection, a non-private method does not return a collection field directly, and no `Optional` as a field, record component or parameter. IMM-005 also exempts `Map.ofEntries` (amendment agreed in Q178, approved text still to amend).
+
 - JAV-API-001 to 006: no `Vector`, `Hashtable`, `Stack`, `Dictionary` or `StringBuffer`, no `java.util.Date`, `Calendar` or `GregorianCalendar`, no method `finalize` declared or called, `System.exit` and `Runtime.getRuntime().exit` and `.halt` only in the `main` method of an application, no `exec` on a `Runtime`, and no call of `setAccessible` or `trySetAccessible`.
 
 - JAV-ERR-001 to 007: no empty `catch`, no `catch` of `Throwable` or `Exception` that neither rethrows nor passes the exception on, no `printStackTrace()`, no `throws Exception` or `throws Throwable`, a `throw new RuntimeException` in a `catch` passes the cause, a closeable `java.io` or `java.util.Scanner` or `java.net` socket local is not closed by hand in a `finally` (use try-with-resources), and no `return`, `break`, `continue` or `throw` that leaves a `finally`.

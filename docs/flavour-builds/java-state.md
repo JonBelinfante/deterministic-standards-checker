@@ -409,3 +409,4 @@ None yet.
 
 - OPT-A re-frozen after Q183 and the verifier's survivors: d69d1db9fa2aa1d52ea52f9b3b151d0ce1ef84cdeed28574c33a25c18040e607
 - IMM-A re-frozen after the verifier's survivors: e5e0a5851b90a32307785a25f45d186f35aaadebfc04f88e0199c3d106733d1f
+- R-18 IMM-001 to 006 merged 24 Dec; gate green. Verifier round 1 passed; survivors sampled (Q184), no second round. New shared helper javacheck/jdktypes.py; two modules immutability.py and immutability_types.py.

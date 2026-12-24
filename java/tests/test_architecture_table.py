@@ -10,7 +10,7 @@ its row to both tables.
 PACKAGE = "javacheck"
 
 SYNTAX = ("syntax",)
-FACTS = ("nodes", "names", "jdk", "publicity", "members", "complexity",
+FACTS = ("nodes", "names", "jdk", "jdktypes", "publicity", "members", "complexity",
          "literals", "imports", "javadoc", "shapes")
 FOUNDATION = ("syntax", "standard", "exits", "version")
 INPUT = ("sources", "catalogue", "deadline", "config")
@@ -36,6 +36,7 @@ STDLIB = {
     "imports.py": ("collections.abc", "dataclasses"),
     "javadoc.py": ("collections.abc", "dataclasses"),
     "jdk.py": ("collections.abc",),
+    "jdktypes.py": (),
     "literals.py": (),
     "members.py": ("collections.abc",),
     "names.py": (),
