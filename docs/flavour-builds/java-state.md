@@ -318,3 +318,7 @@ None yet.
 ## Q166 (Jon, 24 Dec: "agree to recommendation")
 
 - CLS-006: a private or static method is exempt from `@Override`; a class with one same-file supertype and one declared elsewhere is judged against the same-file one only; indirect same-file supertypes count; parameter types are compared as written, by simple name.
+
+## Q167 (Jon, 24 Dec: "agree to recommendation")
+
+- CLS-005: every body that can declare both methods is judged (class, enum, record, local, anonymous; not interface); `equals(java.lang.Object)` counts. CLS-001: `X` in `getX`/`isX`/`setX` is upper-case-led; anonymous class not judged; a record counts declared methods only.
