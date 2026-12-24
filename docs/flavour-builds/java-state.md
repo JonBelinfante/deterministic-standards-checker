@@ -294,3 +294,7 @@ None yet.
 ## Q160 (Jon, 24 Dec: "agree to recommendation")
 
 - IDIOM-B gets samples for the verifier's gaps (about 60 survivors) and is re-frozen (approved). IDIOM-A verifier passed with 15 missing-sample survivors, asked as Q161. FUNC-B merged (a9ae6a7e).
+
+## Q161 (Jon, 24 Dec: "agree to recommendation")
+
+- IDIOM-A gets samples for the verifier's 15 survivors and is re-frozen (approved). LAMBDA-A clause files are written (readings to follow as Q162).
