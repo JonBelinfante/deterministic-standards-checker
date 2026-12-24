@@ -237,3 +237,5 @@ None yet.
 ## Q144 (Jon, 24 Dec: "yes to Q144")
 
 - TYPE-002 text says it also judges a raw type in a throws clause, a catch parameter and an explicit generic-method type argument; samples added; TYPE-A re-frozen again (approved). The code already does this.
+- NAME-B re-frozen 24 Dec after Q143 (approved): 44b5fe6b01952ecde5535e6272ca33fdaf0cf2f97a47325a2f3ccfac192ef0ab
+- TYPE-A re-frozen 24 Dec after Q144 (approved): e279620263c1ae49958649914f837c52257daa213c345fafa1038468252b88ca
