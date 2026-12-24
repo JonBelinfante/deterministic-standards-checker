@@ -264,3 +264,8 @@ None yet.
 
 - FLOW-007 counts a unary minus directly before an integer literal as an integer literal (`code == -1`). Samples added; the implementer follows.
 - FLOW-A re-frozen 24 Dec after Q150 and Q151 (approved): 393f2b61d71e3412083edb247b107558b437ecd6b88ec33c09737761f6f12cd0
+
+## Q152 and Q153 (Jon, 24 Dec)
+
+- **Q152:** IDIOM-002, 003, 006 report at the `switch` keyword once per switch; IDIOM-004 at the first token of the `x instanceof T` test once per test; IDIOM-005 at the first string literal of the concatenation once per concatenation; IDIOM-010 at the `for` keyword once per loop. Six rows to be added to the position table by the standard-drafter, batched with the other IDIOM readings.
+- **Q153:** FLOW-003 colon_case and arrow_case_block expected files corrected from 9:13 to 9:17 and FLOW-A re-frozen (approved).
