@@ -379,3 +379,4 @@ None yet.
 ## Q180 (Jon, 24 Dec: "Yes to 180")
 
 - IMM-006: `Optional<String> a, b;` is one finding per declaration, at the type token (the standard's row is unchanged). Replaces the per-declarator part of Q178 item 9.
+- IMM-A (IMM-001 to 006) frozen 24 Dec after Q178, Q180: 7d6cf749deaf1132cbf17f513e69222cb65389602ddd112ee19254fc64672df0. IMM-005 pass samples for Map.ofEntries contradict the approved text until the amendment batch is applied.
