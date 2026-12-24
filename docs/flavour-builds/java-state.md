@@ -290,3 +290,7 @@ None yet.
 - IDIOM-006 judges a colon-form switch naming every constant; IDIOM-007 counts a binding variable as a test and does not treat `else { if }` as an `else if`; IDIOM-002 counts stacked colon labels as one arm. IDIOM-A samples then frozen.
 - R-12 FLOW merged 24 Dec (6378cadb). Accepted survivor: FLOW-007 has no sample for a non-literal prefix operand (`n == -m`). Parser defect (StatementGrammar._parenthesised shadows PrimaryGrammar._parenthesised) left for the hardener at A-5; flow.py works round it.
 - IDIOM-A (IDIOM-001, 002, 003, 006, 007) frozen 24 Dec after Q152, Q155, Q156, Q159: 40e865d8ace3edff64ccee0baa981b2c3c5a2819b0f76162d5604ed56fb1cbd5
+
+## Q160 (Jon, 24 Dec: "agree to recommendation")
+
+- IDIOM-B gets samples for the verifier's gaps (about 60 survivors) and is re-frozen (approved). IDIOM-A verifier passed with 15 missing-sample survivors, asked as Q161. FUNC-B merged (a9ae6a7e).
