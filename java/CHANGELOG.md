@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Standard text amended (23 and 24 December 2026, Q143 and Q144), before any release: NAME-011 also exempts `equals(java.lang.Object)` and `@java.lang.Override`; TYPE-002 also judges a raw type in a `throws` clause, a `catch` parameter and an explicit generic-method type argument.
+
 - Added TYPE-001 to TYPE-004 (no concrete JDK collection in a signature, no raw generic type, a diamond instead of repeated type arguments, array brackets on the type), in `rules/typeuse.py`. The parser now accepts brackets after a for-each variable name (Q138).
 
 - Added IMP-001 to IMP-005 (no wildcard imports, no unused imports, no redundant or repeated imports, other imports first then static imports each sorted, no `sun`, `com.sun` or `jdk.internal` imports), in `rules/imports.py`.
