@@ -269,3 +269,4 @@ None yet.
 
 - **Q152:** IDIOM-002, 003, 006 report at the `switch` keyword once per switch; IDIOM-004 at the first token of the `x instanceof T` test once per test; IDIOM-005 at the first string literal of the concatenation once per concatenation; IDIOM-010 at the `for` keyword once per loop. Six rows to be added to the position table by the standard-drafter, batched with the other IDIOM readings.
 - **Q153:** FLOW-003 colon_case and arrow_case_block expected files corrected from 9:13 to 9:17 and FLOW-A re-frozen (approved).
+- FLOW-A re-frozen 24 Dec after Q153 (approved): fbb5f83178bb607dd12ccf21ca98776eaaf7c980ae142054887b7dc665c8e7c8
