@@ -12,17 +12,18 @@
 12	A `/* ... */` comment, a `//` comment and a `///` comment are not Javadoc comments, wherever they are.	ordinary_comments	before_statement
 13	The text `/** ... */` inside a string literal, a text block, a `//` comment or a `/* ... */` comment is not a Javadoc comment.	javadoc_text_in_literals	before_statement
 14	A blank line, a `//` comment, a `/* */` comment and an annotation between a Javadoc comment and the modifiers do not break its attachment.	separated_javadoc	before_statement
-15	Of two Javadoc comments in a row, the first dangles, at its own `/**`.	attached_forms	two_javadocs_in_a_row
-16	`/**/` is an empty ordinary comment, not Javadoc: not a finding.	empty_ordinary_comment	before_statement
-17	A `/*** ... */` comment is a Javadoc comment: before a statement it dangles.	attached_forms	banner_before_statement
-18	An empty dangling comment is a finding here, as well as of DOC-002.	attached_forms	dangling_empty_comment
-19	A Javadoc comment before an `import` dangles: an import is not a declaration here.	attached_forms	before_import
-20	A Javadoc comment before a local variable dangles.	attached_forms	before_local_variable
-21	A Javadoc comment before a local class dangles.	attached_forms	before_local_class
-22	A Javadoc comment before a parameter dangles.	attached_forms	before_parameter
-23	A Javadoc comment before a record component dangles.	attached_forms	before_record_component
-24	A Javadoc comment before an initialiser block dangles.	attached_forms	before_initialiser
-25	A file of kind application is judged.	attached_forms	application_kind
-26	A file of kind test is judged.	attached_forms	test_kind
-27	A file with no valid kind line is judged too.	attached_forms	no_kind_line
-28	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	before_statement
+15	A Javadoc comment between an annotation and the modifiers is attached, not dangling.	javadoc_after_annotation	before_statement
+16	Of two Javadoc comments in a row, the first dangles, at its own `/**`.	attached_forms	two_javadocs_in_a_row
+17	`/**/` is an empty ordinary comment, not Javadoc: not a finding.	empty_ordinary_comment	before_statement
+18	A `/*** ... */` comment is a Javadoc comment: before a statement it dangles.	attached_forms	banner_before_statement
+19	An empty dangling comment is a finding here, as well as of DOC-002.	attached_forms	dangling_empty_comment
+20	A Javadoc comment before an `import` dangles: an import is not a declaration here.	attached_forms	before_import
+21	A Javadoc comment before a local variable dangles.	attached_forms	before_local_variable
+22	A Javadoc comment before a local class dangles.	attached_forms	before_local_class
+23	A Javadoc comment before a parameter dangles.	attached_forms	before_parameter
+24	A Javadoc comment before a record component dangles.	attached_forms	before_record_component
+25	A Javadoc comment before an initialiser block dangles.	attached_forms	before_initialiser
+26	A file of kind application is judged.	attached_forms	application_kind
+27	A file of kind test is judged.	attached_forms	test_kind
+28	A file with no valid kind line is judged too.	attached_forms	no_kind_line
+29	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	before_statement

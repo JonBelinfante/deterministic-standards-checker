@@ -35,8 +35,9 @@
 35	`/**/` is an empty ordinary comment, not Javadoc: the method fails.	documented_api	empty_ordinary_comment
 36	`/*** ... */` is a Javadoc comment: the method passes.	banner_javadoc	empty_ordinary_comment
 37	A blank line, a `//` comment, a `/* */` comment and an annotation between the Javadoc comment and the modifiers do not break it.	separated_javadoc	public_method
-38	Of two Javadoc comments in a row, the one nearer the declaration documents it.	two_javadocs_in_a_row	public_method
-39	A file of kind application is judged.	documented_api	application_kind
-40	A file of kind test is not judged.	test_kind_not_judged	public_method
-41	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	public_method
-42	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	public_method
+38	A Javadoc comment between an annotation and the modifiers documents the declaration.	javadoc_after_annotation	public_method
+39	Of two Javadoc comments in a row, the one nearer the declaration documents it.	two_javadocs_in_a_row	public_method
+40	A file of kind application is judged.	documented_api	application_kind
+41	A file of kind test is not judged.	test_kind_not_judged	public_method
+42	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	public_method
+43	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	public_method

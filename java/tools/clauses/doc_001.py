@@ -24,10 +24,11 @@ when no other token lies between them, so a blank line, a `//` comment, a
 of two Javadoc comments in a row the nearer one is the declaration's;
 `public int a, b;` is one finding for each declared name, each at its own
 name token; `@java.lang.Override` is `@Override`; `/**/` is an empty
-ordinary comment and `/*** x */` is a Javadoc comment.
+ordinary comment and `/*** x */` is a Javadoc comment. A Javadoc comment
+between an annotation and the modifiers still attaches to the declaration
+(Jon's reading Q187).
 
-Open points, not sampled: a Javadoc comment between an annotation and the
-modifiers; a compact constructor of a record.
+Open points, not sampled: a compact constructor of a record.
 """
 
 __all__ = ["CLAUSES"]
@@ -374,6 +375,16 @@ CLAUSES = [
             "do not break it."
         ),
         "separated_javadoc",
+        PUBLIC_METHOD,
+    ),
+    (
+        DOC_001,
+        0,
+        (
+            "A Javadoc comment between an annotation and the modifiers "
+            "documents the declaration."
+        ),
+        "javadoc_after_annotation",
         PUBLIC_METHOD,
     ),
     (

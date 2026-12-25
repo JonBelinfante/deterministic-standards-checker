@@ -26,10 +26,10 @@ dangling comment is a finding here and of DOC-002; only a package, a type,
 a field, a constructor, a method, an enum constant and an annotation
 element may be preceded by a Javadoc comment: before an import, a local
 variable, a local class, a parameter, a record component or an initialiser
-block it dangles.
+block it dangles; a Javadoc comment between an annotation and the
+modifiers still attaches to the declaration (Q187).
 
-Open points, not sampled: a Javadoc comment between an annotation and the
-modifiers.
+Open points, not sampled: none.
 """
 
 __all__ = ["CLAUSES"]
@@ -166,6 +166,16 @@ CLAUSES = [
             "not break its attachment."
         ),
         "separated_javadoc",
+        BEFORE_STATEMENT,
+    ),
+    (
+        DOC_005,
+        0,
+        (
+            "A Javadoc comment between an annotation and the modifiers "
+            "is attached, not dangling."
+        ),
+        "javadoc_after_annotation",
         BEFORE_STATEMENT,
     ),
     (
