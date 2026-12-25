@@ -1,0 +1,42 @@
+1	A public top-level class with no Javadoc fails, at the name token of the class.	documented_api	public_class
+2	A public interface, enum, record or annotation type with no Javadoc fails, each at its own name token.	documented_api	public_type_kinds
+3	A public method with no Javadoc fails, at its name token.	documented_api	public_method
+4	A protected method with no Javadoc fails.	documented_api	protected_method
+5	A public constructor with no Javadoc fails, at its name token.	documented_api	public_constructor
+6	A public field with no Javadoc fails, at its name token.	documented_api	public_field
+7	A protected field with no Javadoc fails.	documented_api	protected_field
+8	A protected constructor with no Javadoc fails, at its name token.	documented_api	protected_constructor
+9	A protected nested type with no Javadoc fails, at its name token.	documented_api	protected_type
+10	A public member of a public nested type with no Javadoc fails.	documented_api	nested_public_type
+11	A public member of a protected nested type with no Javadoc fails.	documented_api	protected_nested_type
+12	A method of a public interface with no modifier is public and fails with no Javadoc.	documented_interface	interface_method
+13	A default method of a public interface with no Javadoc fails.	documented_interface	interface_default_method
+14	A constant of a public interface, declared with no modifier and no Javadoc, fails.	documented_interface	interface_constant
+15	A type nested in a public interface with no modifier and no Javadoc fails.	documented_interface	interface_nested_type
+16	An element of a public annotation type, declared with no modifier and no Javadoc, fails.	documented_api	annotation_element
+17	An enum constant is exempt; a public method of the enum with no Javadoc fails.	enum_constant	enum_member
+18	A method annotated `@Override` is exempt; another public method of the class with no Javadoc fails.	override_method	override_other_method
+19	A `///` comment does not count as Javadoc: the method fails.	documented_api	triple_slash_comment
+20	A `/* ... */` comment and a `//` comment do not count as Javadoc: each method fails.	documented_api	ordinary_comments
+21	The Javadoc comment above the annotations counts, and a finding is at the name token, not at an annotation or a modifier.	javadoc_before_annotation	annotated_declaration
+22	An empty `/** */` comment is a Javadoc comment: not a finding.	empty_javadoc	public_method
+23	Once for each fault: two undocumented declarations are two findings.	documented_api	two_findings
+24	A public member of a package-private top-level type is not public API: not judged.	package_private_type	public_method
+25	A public member of a private nested type is not judged.	private_nested_type	nested_public_type
+26	A public member of a package-private nested type is not judged.	package_private_nested_type	nested_public_type
+27	A private or package-private field, constructor or method of a public type is not judged.	non_public_members	public_method
+28	A private method of an interface is not public: not judged.	interface_private_method	interface_method
+29	The members of a package-private interface are not public API: not judged.	package_private_interface	interface_method
+30	A public type nested in a package-private type is not public API, nor are its members: not judged.	public_nested_in_package_private	nested_public_type
+31	A public method of a local class or of an anonymous class is not a member of a public type: not judged.	local_class_member	public_method
+32	A field declaration of several names with no Javadoc is a finding for each name, each at its own name token.	documented_api	multiple_names
+33	One Javadoc comment documents every name of a field declaration.	multiple_names_documented	multiple_names
+34	`@java.lang.Override` exempts a method like `@Override`.	qualified_override	override_other_method
+35	`/**/` is an empty ordinary comment, not Javadoc: the method fails.	documented_api	empty_ordinary_comment
+36	`/*** ... */` is a Javadoc comment: the method passes.	banner_javadoc	empty_ordinary_comment
+37	A blank line, a `//` comment, a `/* */` comment and an annotation between the Javadoc comment and the modifiers do not break it.	separated_javadoc	public_method
+38	Of two Javadoc comments in a row, the one nearer the declaration documents it.	two_javadocs_in_a_row	public_method
+39	A file of kind application is judged.	documented_api	application_kind
+40	A file of kind test is not judged.	test_kind_not_judged	public_method
+41	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	public_method
+42	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	public_method

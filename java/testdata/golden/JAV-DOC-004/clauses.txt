@@ -1,0 +1,24 @@
+1	A method that returns a primitive and has no `@return` tag fails, at the `/**`.	return_documented	missing_primitive
+2	A method that returns an object and has no `@return` fails.	return_documented	missing_object
+3	A method that returns a generic type and has no `@return` fails.	return_documented	missing_generic
+4	A method that returns an array and has no `@return` fails.	return_documented	missing_array
+5	An interface method with no modifier that returns a value and has no `@return` fails.	return_documented	interface_method
+6	A protected method that returns a value is judged.	return_documented	protected_method
+7	Other tags do not stand in for `@return`: a comment with `@param` and `@throws` and no `@return` fails.	return_documented	tags_but_no_return
+8	Two comments with no `@return` are two findings.	return_documented	two_comments
+9	A `void` method needs no `@return`.	void_method	missing_primitive
+10	A `@return` on a `void` method is not a finding: the text does not ban it.	void_with_return_tag	missing_primitive
+11	A constructor returns no value and needs no `@return`.	constructor	missing_primitive
+12	A method annotated `@Override` is exempt.	override_exempt	missing_primitive
+13	A comment that contains `{@inheritDoc}`, alone or inside a longer comment, is exempt.	inherit_doc_exempt	missing_primitive
+14	A private method, a package-private method and a public method of a private nested type are not covered by DOC-001, so not judged.	not_covered_member	missing_primitive
+15	A method that returns a value and has no Javadoc is not judged here: DOC-001 reports it.	no_javadoc	missing_primitive
+16	A `@return` tag with no description is still the tag: not a finding here (DOC-002 judges the description).	empty_return_description	missing_primitive
+17	A method that returns `Void` is a method that returns a value.	return_documented	void_object
+18	An element of an annotation type returns a value and needs a `@return`.	return_documented	annotation_element
+19	The inline `{@return ...}` counts as the `@return` tag.	inline_return	missing_primitive
+20	`@java.lang.Override` exempts a method like `@Override`.	qualified_override	missing_primitive
+21	A file of kind application is judged.	return_documented	application_kind
+22	A file of kind test is not judged.	test_kind_not_judged	missing_primitive
+23	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	missing_primitive
+24	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	missing_primitive

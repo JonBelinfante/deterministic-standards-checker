@@ -1,0 +1,25 @@
+1	A comment with no first sentence, `/** */`, fails, at the `/**`.	well_formed	empty_comment
+2	A comment of only blank comment lines has an empty first sentence and fails.	well_formed	blank_lines_comment
+3	A comment that begins with a block tag has an empty first sentence and fails.	well_formed	only_tags
+4	A `@param` tag with no description fails.	well_formed	empty_param
+5	A `@param <T>` tag with no description fails.	well_formed	empty_type_parameter
+6	A `@return` tag with no description fails.	well_formed	empty_return
+7	A `@throws` tag that names an exception and has no description fails.	well_formed	empty_throws
+8	Once for each Javadoc comment: an empty summary and three empty tags in one comment are one finding.	well_formed	several_faults
+9	Two faulty comments are two findings, each at its own `/**`.	well_formed	two_comments
+10	The comment of a private member is judged: the rule has no exemption for it.	well_formed	private_member
+11	The comment of a method annotated `@Override` is judged: the rule has no exemption for it.	well_formed	override_method
+12	A first sentence that is only `{@inheritDoc}` is not empty.	inherit_doc_only	only_tags
+13	A description that is on the line after its tag is a description.	continuation_line	empty_param
+14	A block tag other than `@param`, `@return` and `@throws` with no description, `@deprecated`, is not judged.	other_tags_empty	empty_return
+15	Tag names written inside a sentence, `{@code @param}`, are not tags.	tag_text_in_sentence	empty_param
+16	An empty `/* */` comment, a `//` comment with a tag name and `/** */` inside a string literal are not Javadoc comments: not judged.	not_javadoc_comments	empty_comment
+17	A `/*** ... */` comment is a Javadoc comment and is judged: its empty `@return` fails.	well_formed	banner_comment
+18	`/**/` is an empty ordinary comment, not Javadoc: not judged.	empty_ordinary_comment	empty_comment
+19	A first sentence of only HTML, `<p>`, is not empty.	html_summary	empty_comment
+20	A `@exception` tag with no description is not judged.	exception_tag_empty	empty_param
+21	An empty dangling comment is judged here too, as well as by DOC-005.	well_formed	dangling_empty
+22	A file of kind application is judged.	well_formed	application_kind
+23	A file of kind test is judged.	well_formed	test_kind
+24	A file with no valid kind line is judged too.	well_formed	no_kind_line
+25	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	empty_comment
