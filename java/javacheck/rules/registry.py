@@ -15,6 +15,7 @@ from javacheck.rules import (
     api,
     base,
     classes,
+    documentation,
     errors,
     errors_flow,
     errors_resources,
@@ -44,6 +45,7 @@ from javacheck.rules import (
 FAMILIES: tuple[object, ...] = (
     api,
     classes,
+    documentation,
     errors,
     errors_flow,
     errors_resources,

@@ -1,0 +1,290 @@
+# python-kind: library
+"""The rules of Javadoc: required, well formed, and attached.
+
+DOC-001 wants a Javadoc comment on each public API declaration (what
+is public API is decided by `javacheck.publicity`, and which comment
+belongs to which declaration by `javacheck.javadoc`). DOC-002 judges
+every Javadoc comment for an empty summary or an empty tag. DOC-003
+and DOC-004 judge the `@param` and `@return` tags of the comment of a
+method that DOC-001 covers. DOC-005 finds the Javadoc comments that
+belong to no declaration. A finding of DOC-001 is at the name token of
+the declaration; the others are at the `/**` of the comment. The
+details name things and quote no value.
+"""
+
+__all__ = [
+    "Doc001",
+    "Doc002",
+    "Doc003",
+    "Doc004",
+    "Doc005",
+    "RULES",
+]
+
+from collections.abc import Iterator
+from typing import override
+
+from javacheck import javadoc, nodes, publicity
+from javacheck.rules import base
+from javacheck.sources import Source
+from javacheck.syntax import tree
+from javacheck.syntax.tokens import Comment
+
+_OVERRIDE = ("Override", "java.lang.Override")
+_TAGS_WITH_WORDS = frozenset(("param", "return", "throws"))
+_METHODS = (
+    tree.MethodDecl,
+    tree.ConstructorDecl,
+    tree.CompactConstructorDecl,
+)
+type _Found = tuple[tree.Node, tuple[tree.Node, ...]]
+_NO_COMMENT = "A public or protected {} has no Javadoc comment."
+
+
+def _is_override(node: tree.Node, source: Source) -> bool:
+    modifiers = getattr(node, "modifiers", None)
+    tokens = source.parsed.tokens
+    return any(
+        publicity.has_annotation(modifiers, tokens, name)
+        for name in _OVERRIDE
+    )
+
+
+def _public(
+    unit: tree.CompilationUnit, source: Source,
+) -> Iterator[_Found]:
+    tokens = source.parsed.tokens
+    for found, parents in nodes.walk(unit):
+        if publicity.is_public_api(found, parents, tokens):
+            yield found, parents
+
+
+def _at_comment(
+    source: Source, comment: Comment, detail: str,
+) -> base.Finding:
+    line, column = source.parsed.decoded.lines.position(comment.start)
+    return base.Finding(line, column, detail)
+
+
+def _name_tokens(node: tree.Node) -> tuple[int, ...]:
+    if isinstance(node, tree.FieldDecl):
+        return tuple(item.name for item in node.declarators)
+    return (getattr(node, "name"),)
+
+
+def _kind_of(node: tree.Node) -> str:
+    if isinstance(node, tree.FieldDecl):
+        return "field"
+    if isinstance(node, tree.TypeDecl):
+        return "type"
+    return "method or constructor"
+
+
+def _name_findings(
+    node: tree.Node, source: Source,
+) -> list[base.Finding]:
+    tokens = source.parsed.tokens
+    detail = _NO_COMMENT.format(_kind_of(node))
+    return [
+        base.at_token(source, tokens[index], detail)
+        for index in _name_tokens(node)
+    ]
+
+
+def _documented_methods(
+    unit: tree.CompilationUnit, source: Source,
+) -> Iterator[tuple[tree.Node, tuple[tree.Node, ...], Comment]]:
+    # The covered methods and constructors that have a comment and are
+    # not exempt: not `@Override`, and no `{@inheritDoc}` in it.
+    attached = javadoc.attach(unit, source.parsed.comments)
+    for found, parents in _public(unit, source):
+        comment = attached.comment_of(found)
+        if comment is None or not isinstance(found, _METHODS):
+            continue
+        if _is_override(found, source):
+            continue
+        if not javadoc.read(comment).inherits:
+            yield found, parents, comment
+
+
+class Doc001(base.TreeRule):
+    """JAV-DOC-001: public API has a Javadoc comment."""
+
+    rule_id = "JAV-DOC-001"
+    profiles = (base.APPLICATION, base.LIBRARY)
+
+    @override
+    def check_tree(
+        self, unit: tree.CompilationUnit, source: Source,
+    ) -> base.Outcome:
+        attached = javadoc.attach(unit, source.parsed.comments)
+        found: list[base.Finding] = []
+        judged = False
+        for node, _ in _public(unit, source):
+            if _is_override(node, source):
+                continue
+            judged = True
+            if attached.comment_of(node) is None:
+                found.extend(_name_findings(node, source))
+        return base.report(found) if judged else base.Outcome()
+
+
+def _empty_tag(doc: javadoc.Javadoc) -> bool:
+    return any(
+        tag.name in _TAGS_WITH_WORDS and not tag.description
+        for tag in doc.tags
+    )
+
+
+def _fault_of(doc: javadoc.Javadoc) -> str:
+    if not doc.first_sentence:
+        return "A Javadoc comment has no summary."
+    if _empty_tag(doc):
+        return "A Javadoc tag has no description."
+    return ""
+
+
+class Doc002(base.TreeRule):
+    """JAV-DOC-002: a comment has a summary and no empty tag."""
+
+    rule_id = "JAV-DOC-002"
+
+    @override
+    def check_tree(
+        self, unit: tree.CompilationUnit, source: Source,
+    ) -> base.Outcome:
+        comments = [
+            item for item in source.parsed.comments
+            if item.kind == "javadoc"
+        ]
+        faults = [
+            (item, _fault_of(javadoc.read(item))) for item in comments
+        ]
+        return base.report(
+            _at_comment(source, item, fault)
+            for item, fault in faults if fault
+        ) if comments else base.Outcome()
+
+
+def _value_parameters(
+    node: tree.Node, parents: tuple[tree.Node, ...], source: Source,
+) -> list[str]:
+    tokens = source.parsed.tokens
+    if isinstance(node, tree.CompactConstructorDecl):
+        owner = parents[-1]
+        items = owner.components if isinstance(owner, tree.RecordDecl) else ()
+    else:
+        items = getattr(node, "parameters")
+    names = [tokens[item.name].text for item in items]
+    return [name for name in names if name != "this"]
+
+
+def _param_names(doc: javadoc.Javadoc) -> list[str]:
+    return [
+        tag.argument for tag in doc.tags
+        if tag.name == "param" and not tag.is_type_parameter
+    ]
+
+
+class Doc003(base.TreeRule):
+    """JAV-DOC-003: the `@param` tags match the parameters in order."""
+
+    rule_id = "JAV-DOC-003"
+    profiles = (base.APPLICATION, base.LIBRARY)
+
+    @override
+    def check_tree(
+        self, unit: tree.CompilationUnit, source: Source,
+    ) -> base.Outcome:
+        found = []
+        judged = False
+        for node, parents, comment in _documented_methods(unit, source):
+            judged = True
+            wanted = _value_parameters(node, parents, source)
+            if _param_names(javadoc.read(comment)) != wanted:
+                found.append(_at_comment(
+                    source,
+                    comment,
+                    "The @param tags do not match the parameters.",
+                ))
+        return base.report(found) if judged else base.Outcome()
+
+
+def _returns_value(node: tree.Node, source: Source) -> bool:
+    if not isinstance(node, tree.MethodDecl):
+        return False
+    first = source.parsed.tokens[node.return_type.first].text
+    return first != "void" or node.dimensions > 0
+
+
+def _has_return(doc: javadoc.Javadoc) -> bool:
+    return any(
+        tag.name == "return" for tag in (*doc.tags, *doc.inline_tags)
+    )
+
+
+class Doc004(base.TreeRule):
+    """JAV-DOC-004: a method that returns a value has `@return`."""
+
+    rule_id = "JAV-DOC-004"
+    profiles = (base.APPLICATION, base.LIBRARY)
+
+    @override
+    def check_tree(
+        self, unit: tree.CompilationUnit, source: Source,
+    ) -> base.Outcome:
+        found = []
+        judged = False
+        for node, _, comment in _documented_methods(unit, source):
+            if not _returns_value(node, source):
+                continue
+            judged = True
+            if not _has_return(javadoc.read(comment)):
+                found.append(_at_comment(
+                    source, comment, "The Javadoc has no @return tag.",
+                ))
+        return base.report(found) if judged else base.Outcome()
+
+
+def _before_local_class(
+    unit: tree.CompilationUnit, attached: javadoc.Attachment,
+) -> list[Comment]:
+    # A local class is not a declaration here: its comment dangles.
+    return [
+        comment
+        for found, parents in nodes.walk(unit)
+        if isinstance(found, tree.TypeDecl)
+        and isinstance(parents[-1], tree.LocalClassStatement)
+        and (comment := attached.comment_of(found)) is not None
+    ]
+
+
+class Doc005(base.TreeRule):
+    """JAV-DOC-005: a Javadoc comment is before a declaration."""
+
+    rule_id = "JAV-DOC-005"
+
+    @override
+    def check_tree(
+        self, unit: tree.CompilationUnit, source: Source,
+    ) -> base.Outcome:
+        attached = javadoc.attach(unit, source.parsed.comments)
+        loose = sorted(
+            (*attached.dangling, *_before_local_class(unit, attached)),
+            key=lambda item: item.start,
+        )
+        return base.report(
+            _at_comment(
+                source, item, "A Javadoc comment is not before a declaration.",
+            )
+            for item in loose
+        )
+
+
+RULES: tuple[type[base.Rule], ...] = (
+    Doc001,
+    Doc002,
+    Doc003,
+    Doc004,
+    Doc005,
+)

@@ -238,11 +238,19 @@ class Attaching(unittest.TestCase):
         self.assertEqual(found.comment_of(method).text, "/** M. */")
         self.assertEqual(found.dangling, ())
 
-    def test_a_comment_between_the_annotation_and_the_declaration_is_dangling(self):
+    def test_a_comment_between_the_annotation_and_the_modifiers_belongs_to_the_declaration(self):
         unit, lexed, found = attach("class A {\n  @Deprecated /** M. */ public void m() {}\n}")
         (method,) = declared(unit, MethodDecl)
-        self.assertIsNone(found.comment_of(method))
-        self.assertEqual([c.text for c in found.dangling], ["/** M. */"])
+        self.assertEqual(found.comment_of(method).text, "/** M. */")
+        self.assertEqual(found.dangling, ())
+
+    def test_of_two_comments_around_an_annotation_the_nearer_belongs_and_the_other_dangles(self):
+        unit, lexed, found = attach(
+            "class A {\n  /** A. */ @Deprecated /** B. */ public void m() {}\n}",
+        )
+        (method,) = declared(unit, MethodDecl)
+        self.assertEqual(found.comment_of(method).text, "/** B. */")
+        self.assertEqual([c.text for c in found.dangling], ["/** A. */"])
 
     def test_a_comment_before_nothing_is_dangling(self):
         for text in (

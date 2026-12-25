@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-DOC-001 to 005: a `public` or `protected` type, method, constructor or field of a public or protected type has a Javadoc comment (a method annotated `@Override` and an enum constant are exempt, and a `///` comment does not count), the first sentence of a Javadoc comment is not empty and every `@param`, `@return` and `@throws` tag has a description, the Javadoc of a covered method or constructor has one `@param` for each parameter in order, the Javadoc of a covered method that returns a value has a `@return` tag, and a `/** ... */` comment appears only directly before a declaration. A comment between an annotation and the modifiers still belongs to the declaration, and `javadoc.attach` now says so.
+
 - JAV-OPT-001 to 005: no `return null;` from a method that returns a JDK collection or `Optional`, no `return null;` from a method that returns another reference type, `x != null ? x : d` is `Objects.requireNonNullElse(x, d)`, a `&&` chain of `!= null` tests that each build on the one before is an `Optional` chain, and a `get` on a `Map` is not compared with `null` in the same expression.
 
 - JAV-IMM-001 to 006: a private field that is set in a constructor or initialiser and not changed elsewhere is `final`, no non-final `public` field, no non-final `static` field, no `static final` field initialised with `new` of a JDK collection, a non-private method does not return a collection field directly, and no `Optional` as a field, record component or parameter. IMM-005 also exempts `Map.ofEntries` (amendment agreed in Q178, approved text still to amend).

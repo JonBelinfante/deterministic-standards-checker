@@ -19,7 +19,7 @@ __all__ = [
     "read",
 ]
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
 from javacheck.nodes import below
@@ -358,6 +358,21 @@ def read(comment: Comment) -> Javadoc:
     )
 
 
+def _anchors(declaration: Node) -> set[int]:
+    # The tokens a comment may stand before to document a declaration.
+    modifiers = getattr(declaration, "modifiers", None)
+    return {declaration.first, *(modifiers.order if modifiers is not None else ())}
+
+
+def _anchored(
+    unit: CompilationUnit, last: dict[int, Comment],
+) -> Iterator[tuple[Node, list[int]]]:
+    # Each declaration, with the tokens of it that a comment stands before.
+    for found in below(unit):
+        if isinstance(found, _DECLARATIONS):
+            yield found, sorted(index for index in _anchors(found) if index in last)
+
+
 def _last_before_each_token(
     refs: Sequence[CommentRef], comments: Sequence[Comment],
 ) -> tuple[dict[int, Comment], list[Comment]]:
@@ -377,10 +392,11 @@ def attach(unit: CompilationUnit, comments: Sequence[Comment]) -> Attachment:
     """Say which declaration each Javadoc comment belongs to.
 
     A Javadoc comment belongs to the declaration whose first token (an
-    annotation or modifier included) is the token that follows the
-    comment. Ordinary comments between the two do not matter. Of
-    several Javadoc comments before one token the last belongs to it
-    and the others are dangling. A declaration is a package, a type
+    annotation or modifier included), or one of whose annotations or
+    modifier words, is the token that follows the comment. Ordinary
+    comments between the two do not matter. Of several Javadoc comments
+    before one token, or before the tokens of one declaration, the last
+    belongs to it and the others are dangling. A declaration is a package, a type
     (also a local one), a method, a constructor, a field or an enum
     constant.
 
@@ -394,9 +410,10 @@ def attach(unit: CompilationUnit, comments: Sequence[Comment]) -> Attachment:
     last, dangling = _last_before_each_token(unit.comments, comments)
     attached: dict[Node, Comment] = {}
     used: set[int] = set()
-    for found in below(unit):
-        if isinstance(found, _DECLARATIONS) and found.first in last:
-            attached[found] = last[found.first]
-            used.add(found.first)
+    for found, anchors in _anchored(unit, last):
+        if anchors:
+            attached[found] = last[anchors[-1]]
+            used.update(anchors)
+            dangling += [last[index] for index in anchors[:-1]]
     dangling += [item for index, item in last.items() if index not in used]
     return Attachment(attached, tuple(sorted(dangling, key=lambda item: item.start)))
