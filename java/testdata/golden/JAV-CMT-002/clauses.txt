@@ -1,0 +1,18 @@
+1	A `TODO` with no ticket fails, at the word `TODO`.	ticketed_todos	todo_without_ticket
+2	A `FIXME` with no ticket fails, at the word `FIXME`.	ticketed_todos	fixme_without_ticket
+3	An `XXX` with no ticket fails, at the word `XXX`.	ticketed_todos	xxx_without_ticket
+4	A `TODO` with a ticket and no colon fails.	ticketed_todos	todo_without_colon
+5	A `TODO` with empty parentheses names no ticket and fails.	ticketed_todos	todo_empty_parentheses
+6	A `TODO`, `FIXME` or `XXX` that names a person and not a ticket fails, each at its own word.	ticketed_todos	person_named
+7	The word is found in the middle of a comment, and the finding is at the word.	ticketed_todos	mid_comment
+8	A word in a `/* ... */` comment is judged, at the word.	ticketed_todos	block_comment
+9	A word on a later line of a block comment is reported on its own line and column.	ticketed_todos	block_comment_second_line
+10	A word in a Javadoc comment is judged, at the word.	ticketed_todos	javadoc_comment
+11	A word in a comment after code on the same line is judged.	ticketed_todos	trailing_comment
+12	Once for each fault: two words in one comment are two findings, each at its own word.	ticketed_todos	two_words
+13	`// TODO(ABC-123): text` conforms: it names a ticket.	ticketed_todos	todo_without_ticket
+14	The word in a string literal, or in an identifier, is not in a comment: not judged.	not_in_a_comment	todo_without_ticket
+15	A file of kind application is judged.	ticketed_todos	application_kind
+16	A file of kind test is judged.	ticketed_todos	test_kind_judged
+17	A file with no valid kind line is judged: the rule is for all kinds.	ticketed_todos	no_kind_line
+18	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	todo_without_ticket

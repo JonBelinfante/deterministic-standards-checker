@@ -1,0 +1,21 @@
+1	A comment with `NOPMD` fails, at the first character of the comment.	tool_names_in_prose	nopmd
+2	A comment with `NOSONAR` fails.	tool_names_in_prose	nosonar
+3	A comment with `CHECKSTYLE:OFF` fails.	tool_names_in_prose	checkstyle_off
+4	A comment with `CHECKSTYLE:ON` fails.	tool_names_in_prose	checkstyle_on
+5	A comment with `noinspection` fails.	tool_names_in_prose	noinspection
+6	A comment with `@formatter:off` fails.	tool_names_in_prose	formatter_off
+7	A comment with `@formatter:on` fails.	tool_names_in_prose	formatter_on
+8	A comment with `fmt:off` fails.	tool_names_in_prose	fmt_off
+9	A comment with `fmt:on` fails.	tool_names_in_prose	fmt_on
+10	The marker is found in any letter case: `nosonar`, `NoPmd`, `Checkstyle:Off` and `FMT:OFF` each fail.	tool_names_in_prose	letter_case
+11	A marker in a `/* ... */` comment fails, at the `/*`.	tool_names_in_prose	block_comment
+12	A marker on a later line of a block comment is reported at the `/*`, not at the marker.	tool_names_in_prose	block_comment_second_line
+13	A marker in a Javadoc comment fails, at the `/**`.	tool_names_in_prose	javadoc_comment
+14	A marker in a comment after code on the same line fails, at the `//`.	tool_names_in_prose	trailing_comment
+15	Once for each fault: two comments with a marker are two findings.	tool_names_in_prose	two_comments
+16	A comment that names a tool, with none of the nine markers, is not judged.	tool_names_in_prose	nosonar
+17	A marker in a string literal is not in a comment: not judged.	marker_in_string	nosonar
+18	A file of kind application is judged.	tool_names_in_prose	application_kind
+19	A file of kind test is judged.	tool_names_in_prose	test_kind_judged
+20	A file with no valid kind line is judged: the rule is for all kinds.	tool_names_in_prose	no_kind_line
+21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	nosonar

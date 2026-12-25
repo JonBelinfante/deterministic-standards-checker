@@ -1,0 +1,22 @@
+1	A `//` comment that is an assignment statement fails, at the `//`.	prose_comments	statement_comment
+2	A `//` comment that is a method call statement fails.	prose_comments	call_comment
+3	A `//` comment that is a local variable declaration fails.	prose_comments	local_declaration_comment
+4	A `//` comment that is a field declaration fails.	prose_comments	field_declaration_comment
+5	A `//` comment that is a method declaration, ending in `}`, fails.	prose_comments	method_declaration_comment
+6	A comment of several statements on one line is one finding.	prose_comments	several_statements
+7	Once per run: adjacent comment lines of code give one finding, at the first line.	prose_comments	run_of_lines
+8	An `if` block commented out over several lines is one finding, at the first line.	prose_comments	run_of_block
+9	A line of code between two comments ends a run: each run is a finding.	prose_comments	separate_runs
+10	A blank line between two comments ends a run: each run is a finding.	prose_comments	blank_line_ends_run
+11	A `/* ... */` comment on one line that is code fails, at the `/*`.	prose_comments	block_comment_statement
+12	A `/* ... */` comment of several lines that is code is one finding, at the `/*`.	prose_comments	block_comment_lines
+13	A comment with no space after the marker is judged like any other.	prose_comments	no_space_after_marker
+14	A comment of prose is not code, nor is a banner or an empty `//`.	prose_comments	statement_comment
+15	A comment of prose that ends in `;` but does not parse is not code.	prose_with_semicolon	statement_comment
+16	A Javadoc comment that has code inside its prose is not commented-out code.	javadoc_with_code_text	statement_comment
+17	Code that does not end in `;`, `{` or `}` is not commented-out code.	unfinished_code	statement_comment
+18	A comment marker and code inside a string literal are not a comment.	string_with_comment_marker	statement_comment
+19	A file of kind application is judged.	prose_comments	application_kind
+20	A file of kind test is judged.	prose_comments	test_kind_judged
+21	A file with no valid kind line is judged: the rule is for all kinds.	prose_comments	no_kind_line
+22	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	statement_comment

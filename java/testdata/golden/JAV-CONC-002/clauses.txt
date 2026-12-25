@@ -1,0 +1,23 @@
+1	A method declared `public synchronized` fails, at the name token of the method.	plain_public	public_synchronized
+2	`synchronized public`, in the other order, fails.	plain_public	synchronized_first
+3	A `public static synchronized` method fails: the text has no exemption for `static`.	plain_public	static_synchronized
+4	A `public final synchronized` method fails.	plain_public	final_synchronized
+5	A `public synchronized` method annotated `@Override` fails, at its name token, not at the annotation.	plain_public	override_synchronized
+6	A generic `public synchronized <T> T first(...)` fails, at the name token, not at the type parameter list.	plain_public	generic_method
+7	Modifiers on lines of their own: the finding is at the name token, on the line of the name.	plain_public	modifiers_on_own_lines
+8	A `public synchronized` method of a public nested class fails.	plain_public	nested_class
+9	A `public synchronized` method of a public enum fails.	plain_public	enum_method
+10	A `public synchronized` method of a public record fails.	plain_public	record_method
+11	Once for each fault: two `public synchronized` methods are two findings.	plain_public	two_findings
+12	Only the public method is a finding: a `private`, a `protected` and a package-private `synchronized` method beside it are not.	non_public_synchronized	public_among_others
+13	A `private synchronized` method is not judged.	non_public_synchronized	public_synchronized
+14	A `protected synchronized` method is not judged.	non_public_synchronized	public_synchronized
+15	A package-private `synchronized` method is not judged.	non_public_synchronized	public_synchronized
+16	A `public` method with a `synchronized (lock)` block in its body is not judged.	lock_block	public_synchronized
+17	A `public` method with a `synchronized (this)` block in its body is not judged.	this_block	public_synchronized
+18	`Collections.synchronizedList` and a public method named `synchronizedCopy` are not a `synchronized` modifier: not judged.	look_alikes	public_synchronized
+19	The text of a `public synchronized` method in a comment or in a string literal is not a declaration.	comment_and_string	public_synchronized
+20	A file of kind application is judged.	plain_public	application_kind
+21	A file of kind test is not judged.	test_kind_not_judged	public_synchronized
+22	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	public_synchronized
+23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	public_synchronized
