@@ -14,12 +14,14 @@ is for every kind: a file of kind application, library or test is judged,
 and so is a file with no valid kind line. A file that does not parse is
 judged by STRUCT-001 only.
 
-Open points, not sampled: `FIXME` and `XXX` with a ticket (may each keep its
-own name, or must the word be `TODO`); the exact shape of a ticket (lower
-case letters, digits in the key, `#123`); the words in lower or mixed case
-(`todo`); the words inside a longer word (`TODOS`); a well-formed to-do
-inside `/* */`, in Javadoc or in the middle of a comment; empty text after
-the colon, or no space after it.
+Jon's readings (Q191): (1) `TODO`, `FIXME` and `XXX` each keep their own
+name with a ticket, so `FIXME(ABC-123): text` and `XXX(ABC-123): text`
+conform; (2) a ticket matches `[A-Z][A-Z0-9]*-[0-9]+`, so `abc-123`,
+`ABC123` and `#123` are findings; (3) only whole upper-case words are
+judged, so `todo`, `Todo`, `TODOS` and `XXXL` are not; (4) the form is the
+word, a ticket and a colon, wherever the word stands in any kind of comment
+(`//`, block or Javadoc, at the start or in the middle); the text after the
+colon may be empty, and no space after the colon is not a finding.
 """
 
 __all__ = ["CLAUSES"]
@@ -140,6 +142,78 @@ CLAUSES = [
             "in a comment: not judged."
         ),
         "not_in_a_comment",
+        TODO_WITHOUT_TICKET,
+    ),
+    (
+        CMT_002,
+        0,
+        "`FIXME(ABC-123): text` and `XXX(ABC-123): text` conform.",
+        "ticketed_fixme_and_xxx",
+        "fixme_without_ticket",
+    ),
+    (
+        CMT_002,
+        0,
+        "A ticket in lower case (`abc-123`) is not a ticket and fails.",
+        "ticket_shapes",
+        "ticket_lower_case",
+    ),
+    (
+        CMT_002,
+        0,
+        "A ticket with no hyphen (`ABC123`) is not a ticket and fails.",
+        "ticket_shapes",
+        "ticket_without_hyphen",
+    ),
+    (
+        CMT_002,
+        0,
+        "A ticket written `#123` is not a ticket and fails.",
+        "ticket_shapes",
+        "ticket_hash",
+    ),
+    (
+        CMT_002,
+        0,
+        (
+            "A ticket is upper-case letters or digits starting with a "
+            "letter, a hyphen and digits: `A-1`, `AB2C-45` conform."
+        ),
+        "ticket_shapes",
+        "ticket_lower_case",
+    ),
+    (
+        CMT_002,
+        0,
+        (
+            "Only whole upper-case words are judged: `todo`, `Todo`, "
+            "`fixme`, `TODOS` and `XXXL` are not."
+        ),
+        "other_case_and_longer_words",
+        TODO_WITHOUT_TICKET,
+    ),
+    (
+        CMT_002,
+        0,
+        (
+            "The form is accepted in a `/* ... */` comment, in a "
+            "Javadoc comment, in the middle of a comment and after code."
+        ),
+        "ticketed_in_any_comment",
+        "block_comment",
+    ),
+    (
+        CMT_002,
+        0,
+        "The text after the colon may be empty.",
+        "empty_text_after_colon",
+        TODO_WITHOUT_TICKET,
+    ),
+    (
+        CMT_002,
+        0,
+        "No space after the colon is not a finding.",
+        "no_space_after_colon",
         TODO_WITHOUT_TICKET,
     ),
     (

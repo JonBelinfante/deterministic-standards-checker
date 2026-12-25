@@ -14,8 +14,10 @@ begins with the same letters, is not judged. The rule is for every kind: a
 file of kind application, library or test is judged, and so is a file with
 no valid kind line. A file that does not parse is judged by STRUCT-001 only.
 
-Open point, not sampled: an annotation written with its package
-(`@java.lang.SuppressWarnings`).
+Jon's readings (Q192): (4) an annotation written with its package counts by
+its last part, so `@java.lang.SuppressWarnings` and
+`@edu.umd.cs.findbugs.annotations.SuppressFBWarnings` are findings; (5) one
+finding for each annotation, at its `@`.
 """
 
 __all__ = ["CLAUSES"]
@@ -164,6 +166,26 @@ CLAUSES = [
         "An import of the annotation is not the annotation: not judged.",
         "import_only",
         METHOD,
+    ),
+    (
+        CMT_004,
+        0,
+        (
+            "An annotation written with its package counts by its last "
+            "part: `@java.lang.SuppressWarnings` fails, at its `@`."
+        ),
+        OTHER,
+        "qualified_suppress_warnings",
+    ),
+    (
+        CMT_004,
+        0,
+        (
+            "`@edu.umd.cs.findbugs.annotations.SuppressFBWarnings` "
+            "counts by its last part and fails, at its `@`."
+        ),
+        OTHER,
+        "qualified_suppress_fb_warnings",
     ),
     (
         CMT_004,

@@ -5,25 +5,25 @@ A comment is commented-out code when its text, after the comment marker,
 parses as one or more Java statements or declarations and ends in `;`, `{`
 or `}`. A run of adjacent comment lines gives one finding, at the `//` or
 `/*` that starts the first line of the run (the standard's position row and
-its count table for CMT-001). A blank line, or a
-line of code, ends a run. A comment of any marker (`//`, `//` with no space,
-`/* ... */` on one line or on several) is judged. The rule is for every kind:
-a file of kind application, library or test is judged, and so is a file with
-no valid kind line. A file that does not parse is judged by STRUCT-001 only.
-Every sample keeps a blank line after the kind line, so that no run starts
-there.
+its count table for CMT-001). A blank line, or a line of code, ends a run. A
+comment of any marker (`//`, `//` with no space, `/* ... */` on one line or
+on several) is judged. The rule is for every kind: a file of kind
+application, library or test is judged, and so is a file with no valid kind
+line. A file that does not parse is judged by STRUCT-001 only. Every sample
+keeps a blank line after the kind line, so that no run starts there.
 
 The pass samples avoid prose that parses as Java: a comment such as
 `// count items;` is a declaration, and `// note: run();` is a labelled
 statement, so each is a finding by the text.
 
-Open points, not sampled: whether a run is judged as one joined text or each
-comment on its own (`run_of_block` gives one finding at its first line
-either way); a fragment that ends in `{` or `}` and does not
-parse alone (`// if (x) {`, `// }`); a run of prose and code together; a
-comment after code on the same line; a Javadoc comment, a `///` comment and
-the leading `*` of the lines of a block comment; an `import` or `package`
-line.
+Jon's readings (Q190): (1) the lines of a run are joined and parsed as one
+text; (2) only a complete parse counts as code, so a fragment such as
+`// if (x) {`, `// } else {` or a lone `// }` is not judged; (3) a run of
+prose lines and code lines is judged as one text, and passes; (4) a comment
+after code on the same line is not judged; (5) a Javadoc comment and a `///`
+comment are not judged, and a leading `*` with its white space on each line
+of a block comment is stripped, so a block of code in the star layout is a
+finding; (6) an `import` or `package` line counts as a declaration.
 """
 
 __all__ = ["CLAUSES"]
@@ -98,8 +98,9 @@ CLAUSES = [
         CMT_001,
         0,
         (
-            "An `if` block commented out over several lines is one "
-            "finding, at the first line."
+            "The lines of a run are joined and parsed as one text: an "
+            "`if` block commented out over several lines is one finding, "
+            "at the first line."
         ),
         PROSE,
         "run_of_block",
@@ -188,6 +189,92 @@ CLAUSES = [
         "A comment marker and code inside a string literal are not a comment.",
         "string_with_comment_marker",
         STATEMENT,
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "A statement written over two comment lines, each of which "
+            "does not parse alone, is one finding, at the first line."
+        ),
+        PROSE,
+        "statement_over_two_lines",
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "A fragment that opens or closes a block (`// if (x) {`, "
+            "`// } else {`, `// }`) does not parse alone and is not "
+            "judged."
+        ),
+        "fragments_not_judged",
+        "run_of_block",
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "A run of prose lines and code lines is judged as one text, "
+            "which does not parse: not judged."
+        ),
+        "mixed_prose_and_code",
+        "run_of_lines",
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "A comment after code on the same line is not judged, "
+            "whatever it holds."
+        ),
+        "trailing_comment_not_judged",
+        STATEMENT,
+    ),
+    (
+        CMT_001,
+        0,
+        "A Javadoc comment is not judged, whatever it holds.",
+        "javadoc_not_judged",
+        STATEMENT,
+    ),
+    (
+        CMT_001,
+        0,
+        "A `///` comment is not judged, whatever it holds.",
+        "triple_slash_not_judged",
+        STATEMENT,
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "A leading `*` and white space on each line of a block "
+            "comment are stripped: a block of code in the star layout "
+            "fails, at the `/*`."
+        ),
+        PROSE,
+        "star_layout_block",
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "A commented-out `import` line is a declaration and fails, "
+            "at the `//`."
+        ),
+        PROSE,
+        "import_comment",
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "A commented-out `package` line is a declaration and fails, "
+            "at the `//`."
+        ),
+        PROSE,
+        "package_comment",
     ),
     (
         CMT_001,

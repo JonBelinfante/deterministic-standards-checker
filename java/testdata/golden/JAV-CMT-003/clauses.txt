@@ -15,7 +15,11 @@
 15	Once for each fault: two comments with a marker are two findings.	tool_names_in_prose	two_comments
 16	A comment that names a tool, with none of the nine markers, is not judged.	tool_names_in_prose	nosonar
 17	A marker in a string literal is not in a comment: not judged.	marker_in_string	nosonar
-18	A file of kind application is judged.	tool_names_in_prose	application_kind
-19	A file of kind test is judged.	tool_names_in_prose	test_kind_judged
-20	A file with no valid kind line is judged: the rule is for all kinds.	tool_names_in_prose	no_kind_line
-21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	nosonar
+18	A comment with several markers is one finding, at the first character of the comment.	tool_names_in_prose	two_markers_one_comment
+19	A marker in the middle of the prose of a comment fails.	tool_names_in_prose	marker_mid_prose
+20	A marker is found as a substring: `NOSONARQUBE` and `fmt:offset` fail.	tool_names_in_prose	marker_in_longer_word
+21	A marker with a space inside it (`CHECKSTYLE: OFF`) is not judged.	marker_with_space	nosonar
+22	A file of kind application is judged.	tool_names_in_prose	application_kind
+23	A file of kind test is judged.	tool_names_in_prose	test_kind_judged
+24	A file with no valid kind line is judged: the rule is for all kinds.	tool_names_in_prose	no_kind_line
+25	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	nosonar

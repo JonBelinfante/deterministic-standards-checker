@@ -12,7 +12,16 @@
 12	Once for each fault: two words in one comment are two findings, each at its own word.	ticketed_todos	two_words
 13	`// TODO(ABC-123): text` conforms: it names a ticket.	ticketed_todos	todo_without_ticket
 14	The word in a string literal, or in an identifier, is not in a comment: not judged.	not_in_a_comment	todo_without_ticket
-15	A file of kind application is judged.	ticketed_todos	application_kind
-16	A file of kind test is judged.	ticketed_todos	test_kind_judged
-17	A file with no valid kind line is judged: the rule is for all kinds.	ticketed_todos	no_kind_line
-18	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	todo_without_ticket
+15	`FIXME(ABC-123): text` and `XXX(ABC-123): text` conform.	ticketed_fixme_and_xxx	fixme_without_ticket
+16	A ticket in lower case (`abc-123`) is not a ticket and fails.	ticket_shapes	ticket_lower_case
+17	A ticket with no hyphen (`ABC123`) is not a ticket and fails.	ticket_shapes	ticket_without_hyphen
+18	A ticket written `#123` is not a ticket and fails.	ticket_shapes	ticket_hash
+19	A ticket is upper-case letters or digits starting with a letter, a hyphen and digits: `A-1`, `AB2C-45` conform.	ticket_shapes	ticket_lower_case
+20	Only whole upper-case words are judged: `todo`, `Todo`, `fixme`, `TODOS` and `XXXL` are not.	other_case_and_longer_words	todo_without_ticket
+21	The form is accepted in a `/* ... */` comment, in a Javadoc comment, in the middle of a comment and after code.	ticketed_in_any_comment	block_comment
+22	The text after the colon may be empty.	empty_text_after_colon	todo_without_ticket
+23	No space after the colon is not a finding.	no_space_after_colon	todo_without_ticket
+24	A file of kind application is judged.	ticketed_todos	application_kind
+25	A file of kind test is judged.	ticketed_todos	test_kind_judged
+26	A file with no valid kind line is judged: the rule is for all kinds.	ticketed_todos	no_kind_line
+27	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	todo_without_ticket

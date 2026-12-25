@@ -6,18 +6,17 @@ A comment that holds one of the nine markers `NOPMD`, `NOSONAR`,
 `@formatter:on`, `fmt:off` and `fmt:on`, in any letter case, is a finding.
 The finding is at the first character of the comment (the `//` or the `/*`),
 not at the marker (the standard's default position for a comment), once for
-each fault. Each sample puts one marker in one comment, so that the count
-does not depend on how a comment of two markers is counted. The rule looks
-at every kind of comment: `//`, `/* ... */` and Javadoc, and at a comment
-after code on the same line. A marker in a string literal is not in a
-comment. The rule is for every kind: a file of kind application, library or
-test is judged, and so is a file with no valid kind line. A file that does
-not parse is judged by STRUCT-001 only.
+each fault. The rule looks at every kind of comment: `//`, `/* ... */` and
+Javadoc, and at a comment after code on the same line. A marker in a string
+literal is not in a comment. The rule is for every kind: a file of kind
+application, library or test is judged, and so is a file with no valid kind
+line. A file that does not parse is judged by STRUCT-001 only.
 
-Open points, not sampled: a comment with two markers (one finding, or two at
-the same position); a marker in the middle of prose (`// ignore, NOSONAR`);
-a marker inside a longer word (`fmt:offset`) or split by a space
-(`CHECKSTYLE: OFF`).
+Jon's readings (Q192): (1) several markers in one comment are one finding
+for the comment, at its first character; (2) the marker counts anywhere in
+the comment, not only at its start; (3) a marker is found as a substring, in
+any letter case, with no space allowed inside it, so `NOSONARQUBE` and
+`fmt:offset` are findings and `CHECKSTYLE: OFF` (with a space) is not.
 """
 
 __all__ = ["CLAUSES"]
@@ -162,6 +161,40 @@ CLAUSES = [
             "judged."
         ),
         "marker_in_string",
+        NOSONAR,
+    ),
+    (
+        CMT_003,
+        0,
+        (
+            "A comment with several markers is one finding, at the "
+            "first character of the comment."
+        ),
+        PROSE,
+        "two_markers_one_comment",
+    ),
+    (
+        CMT_003,
+        0,
+        "A marker in the middle of the prose of a comment fails.",
+        PROSE,
+        "marker_mid_prose",
+    ),
+    (
+        CMT_003,
+        0,
+        (
+            "A marker is found as a substring: `NOSONARQUBE` and "
+            "`fmt:offset` fail."
+        ),
+        PROSE,
+        "marker_in_longer_word",
+    ),
+    (
+        CMT_003,
+        0,
+        "A marker with a space inside it (`CHECKSTYLE: OFF`) is not judged.",
+        "marker_with_space",
         NOSONAR,
     ),
     (

@@ -5,7 +5,7 @@
 5	A `//` comment that is a method declaration, ending in `}`, fails.	prose_comments	method_declaration_comment
 6	A comment of several statements on one line is one finding.	prose_comments	several_statements
 7	Once per run: adjacent comment lines of code give one finding, at the first line.	prose_comments	run_of_lines
-8	An `if` block commented out over several lines is one finding, at the first line.	prose_comments	run_of_block
+8	The lines of a run are joined and parsed as one text: an `if` block commented out over several lines is one finding, at the first line.	prose_comments	run_of_block
 9	A line of code between two comments ends a run: each run is a finding.	prose_comments	separate_runs
 10	A blank line between two comments ends a run: each run is a finding.	prose_comments	blank_line_ends_run
 11	A `/* ... */` comment on one line that is code fails, at the `/*`.	prose_comments	block_comment_statement
@@ -16,7 +16,16 @@
 16	A Javadoc comment that has code inside its prose is not commented-out code.	javadoc_with_code_text	statement_comment
 17	Code that does not end in `;`, `{` or `}` is not commented-out code.	unfinished_code	statement_comment
 18	A comment marker and code inside a string literal are not a comment.	string_with_comment_marker	statement_comment
-19	A file of kind application is judged.	prose_comments	application_kind
-20	A file of kind test is judged.	prose_comments	test_kind_judged
-21	A file with no valid kind line is judged: the rule is for all kinds.	prose_comments	no_kind_line
-22	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	statement_comment
+19	A statement written over two comment lines, each of which does not parse alone, is one finding, at the first line.	prose_comments	statement_over_two_lines
+20	A fragment that opens or closes a block (`// if (x) {`, `// } else {`, `// }`) does not parse alone and is not judged.	fragments_not_judged	run_of_block
+21	A run of prose lines and code lines is judged as one text, which does not parse: not judged.	mixed_prose_and_code	run_of_lines
+22	A comment after code on the same line is not judged, whatever it holds.	trailing_comment_not_judged	statement_comment
+23	A Javadoc comment is not judged, whatever it holds.	javadoc_not_judged	statement_comment
+24	A `///` comment is not judged, whatever it holds.	triple_slash_not_judged	statement_comment
+25	A leading `*` and white space on each line of a block comment are stripped: a block of code in the star layout fails, at the `/*`.	prose_comments	star_layout_block
+26	A commented-out `import` line is a declaration and fails, at the `//`.	prose_comments	import_comment
+27	A commented-out `package` line is a declaration and fails, at the `//`.	prose_comments	package_comment
+28	A file of kind application is judged.	prose_comments	application_kind
+29	A file of kind test is judged.	prose_comments	test_kind_judged
+30	A file with no valid kind line is judged: the rule is for all kinds.	prose_comments	no_kind_line
+31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	statement_comment

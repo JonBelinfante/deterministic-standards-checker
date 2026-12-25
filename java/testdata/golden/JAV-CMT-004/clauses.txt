@@ -15,7 +15,9 @@
 15	An annotation whose name only begins with `SuppressWarnings` is another annotation: not judged.	longer_annotation_name	suppress_warnings_method
 16	The name in a comment, in a Javadoc comment and in a string literal is not an annotation: not judged.	text_not_annotation	suppress_warnings_method
 17	An import of the annotation is not the annotation: not judged.	import_only	suppress_warnings_method
-18	A file of kind application is judged.	other_annotations	application_kind
-19	A file of kind test is judged.	other_annotations	test_kind_judged
-20	A file with no valid kind line is judged: the rule is for all kinds.	other_annotations	no_kind_line
-21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	suppress_warnings_method
+18	An annotation written with its package counts by its last part: `@java.lang.SuppressWarnings` fails, at its `@`.	other_annotations	qualified_suppress_warnings
+19	`@edu.umd.cs.findbugs.annotations.SuppressFBWarnings` counts by its last part and fails, at its `@`.	other_annotations	qualified_suppress_fb_warnings
+20	A file of kind application is judged.	other_annotations	application_kind
+21	A file of kind test is judged.	other_annotations	test_kind_judged
+22	A file with no valid kind line is judged: the rule is for all kinds.	other_annotations	no_kind_line
+23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	suppress_warnings_method
