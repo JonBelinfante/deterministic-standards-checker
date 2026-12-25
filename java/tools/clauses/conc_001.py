@@ -28,11 +28,24 @@ that is not in a method named `newThread`. The rule applies to the kinds
 application and library: a file of kind test, and a file with no valid
 kind line, are not judged.
 
-Open points, not sampled: a thread held in a variable and passed to
-`addShutdownHook` later; a receiver of `addShutdownHook` other than
-`Runtime.getRuntime()`; a hook class that the file also instantiates
-somewhere else; a `new Thread(...)` in a lambda or in a method of a local
-or an anonymous class inside `newThread`; `Thread::new`.
+Jon's readings (Q188, Q189): only the written hook forms are exempt,
+`addShutdownHook(new Thread(...))` and `addShutdownHook(new C())` with `C`
+declared in the file and extending `Thread`; a thread or a hook class held
+in a variable and passed later is not exempt. The call is judged by the
+method name `addShutdownHook` on the receiver `Runtime.getRuntime()`: a
+receiver that is a variable, and another method name such as
+`removeShutdownHook`, are not it; `Runtime` follows the JDK-name definition
+(a `Runtime` that the file declares or imports from another package is not
+the JDK type) and `java.lang.Runtime` is accepted. A class that extends
+`Thread` is exempt when the file passes `new C()` to `addShutdownHook`,
+even if the file also creates `C` elsewhere (per class). In `newThread`
+the innermost method decides: a lambda inside `newThread` is in
+`newThread` (exempt), a method of a local or an anonymous class inside it
+is its own method (a `new Thread(...)` there fails unless that method is
+named `newThread`). `Thread::new` is not a `new Thread(...)` expression:
+not judged.
+
+Open points, not sampled: none.
 """
 
 __all__ = ["CLAUSES"]
@@ -394,6 +407,132 @@ CLAUSES = [
             "comment or in a string literal is not a use."
         ),
         "comment_and_string",
+        NEW_START,
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "A thread held in a variable and passed to `addShutdownHook` "
+            "later is not exempt: the `new Thread(...)` fails."
+        ),
+        "hook_new_thread",
+        "hook_variable",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "A hook class held in a variable and passed later is not "
+            "exempt: its `extends Thread` fails."
+        ),
+        "hook_class",
+        "hook_class_variable",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`addShutdownHook` on a receiver that is a variable, "
+            "`rt.addShutdownHook(...)`, is not the exempt call: the "
+            "`new Thread(...)` fails."
+        ),
+        "hook_new_thread",
+        "hook_runtime_variable",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "Another method of `Runtime.getRuntime()`, such as "
+            "`removeShutdownHook`, is not the exempt call: the "
+            "`new Thread(...)` fails."
+        ),
+        "hook_new_thread",
+        "other_hook_method",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "A `Runtime` that the file declares is not a JDK name: the "
+            "`new Thread(...)` in its `addShutdownHook` call fails."
+        ),
+        "hook_new_thread",
+        "declared_runtime",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "A `Runtime` imported by name from another package is not a "
+            "JDK name: the `new Thread(...)` in its `addShutdownHook` "
+            "call fails."
+        ),
+        "hook_new_thread",
+        "other_package_runtime",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`java.lang.Runtime.getRuntime().addShutdownHook(new "
+            "Thread(...))` is the exempt call: not judged."
+        ),
+        "hook_qualified_runtime",
+        NEW_START,
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "A hook class that the file also creates elsewhere, "
+            "`new CleanupHook().start()`, is still exempt, and the "
+            "creation is no `new Thread(...)`."
+        ),
+        "hook_class_also_created",
+        "hook_and_other_class",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "A `new Thread(...)` in a lambda inside `newThread` is in "
+            "`newThread`: not judged."
+        ),
+        "lambda_in_new_thread",
+        "factory_lambda",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "A `new Thread(...)` in a method of a local class inside "
+            "`newThread` is in that method, not in `newThread`: it "
+            "fails."
+        ),
+        NO_MANUAL,
+        "local_class_in_new_thread",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "A `new Thread(...)` in a method of an anonymous class "
+            "inside `newThread`, with the method named `get`, is in "
+            "that method, not in `newThread`: it fails."
+        ),
+        NO_MANUAL,
+        "anonymous_class_in_new_thread",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`Thread::new`, a constructor reference, is not a "
+            "`new Thread(...)` expression: not judged."
+        ),
+        "thread_constructor_reference",
         NEW_START,
     ),
     (

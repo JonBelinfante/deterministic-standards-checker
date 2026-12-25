@@ -14,9 +14,12 @@ a public enum and of a public record is judged. The rule applies to the
 kinds application and library: a file of kind test, and a file with no
 valid kind line, are not judged.
 
-Open points, not sampled: a `public synchronized` method of a package-private
-or private type, of a local class or of an anonymous class (the text says a
-`public` method and not public API, as DOC-001 does).
+Jon's readings (Q188, Q189): the modifier decides. Any method written
+`public synchronized` is a finding, whatever the accessibility of its
+enclosing types, and in a local class and in an anonymous class too (the
+text says a `public` method and not public API, as DOC-001 does).
+
+Open points, not sampled: none.
 """
 
 __all__ = ["CLAUSES"]
@@ -112,6 +115,46 @@ CLAUSES = [
         "A `public synchronized` method of a public record fails.",
         PLAIN,
         "record_method",
+    ),
+    (
+        CONC_002,
+        0,
+        (
+            "The modifier decides: a `public synchronized` method of a "
+            "package-private class fails."
+        ),
+        PLAIN,
+        "package_private_class",
+    ),
+    (
+        CONC_002,
+        0,
+        (
+            "A `public synchronized` method of a private nested class "
+            "fails."
+        ),
+        PLAIN,
+        "private_nested_class",
+    ),
+    (
+        CONC_002,
+        0,
+        (
+            "A `public synchronized` method of a local class fails, at "
+            "its name token."
+        ),
+        PLAIN,
+        "local_class",
+    ),
+    (
+        CONC_002,
+        0,
+        (
+            "A `public synchronized` method of an anonymous class fails, "
+            "at its name token."
+        ),
+        PLAIN,
+        "anonymous_class",
     ),
     (
         CONC_002,

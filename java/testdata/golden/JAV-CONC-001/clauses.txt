@@ -35,7 +35,19 @@
 35	`new com.example.concurrent.Thread()`, a qualified name of another package, is not judged.	qualified_other_package	qualified_new
 36	`extends com.example.concurrent.Thread`, a qualified name of another package, is not judged.	qualified_other_package	qualified_extends
 37	The text of `new Thread(...)` or `extends Thread` in a comment or in a string literal is not a use.	comment_and_string	new_thread_start
-38	A file of kind application is judged.	no_manual_threads	application_kind
-39	A file of kind test is not judged.	test_kind_not_judged	new_thread_start
-40	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	new_thread_start
-41	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	new_thread_start
+38	A thread held in a variable and passed to `addShutdownHook` later is not exempt: the `new Thread(...)` fails.	hook_new_thread	hook_variable
+39	A hook class held in a variable and passed later is not exempt: its `extends Thread` fails.	hook_class	hook_class_variable
+40	`addShutdownHook` on a receiver that is a variable, `rt.addShutdownHook(...)`, is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	hook_runtime_variable
+41	Another method of `Runtime.getRuntime()`, such as `removeShutdownHook`, is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	other_hook_method
+42	A `Runtime` that the file declares is not a JDK name: the `new Thread(...)` in its `addShutdownHook` call fails.	hook_new_thread	declared_runtime
+43	A `Runtime` imported by name from another package is not a JDK name: the `new Thread(...)` in its `addShutdownHook` call fails.	hook_new_thread	other_package_runtime
+44	`java.lang.Runtime.getRuntime().addShutdownHook(new Thread(...))` is the exempt call: not judged.	hook_qualified_runtime	new_thread_start
+45	A hook class that the file also creates elsewhere, `new CleanupHook().start()`, is still exempt, and the creation is no `new Thread(...)`.	hook_class_also_created	hook_and_other_class
+46	A `new Thread(...)` in a lambda inside `newThread` is in `newThread`: not judged.	lambda_in_new_thread	factory_lambda
+47	A `new Thread(...)` in a method of a local class inside `newThread` is in that method, not in `newThread`: it fails.	no_manual_threads	local_class_in_new_thread
+48	A `new Thread(...)` in a method of an anonymous class inside `newThread`, with the method named `get`, is in that method, not in `newThread`: it fails.	no_manual_threads	anonymous_class_in_new_thread
+49	`Thread::new`, a constructor reference, is not a `new Thread(...)` expression: not judged.	thread_constructor_reference	new_thread_start
+50	A file of kind application is judged.	no_manual_threads	application_kind
+51	A file of kind test is not judged.	test_kind_not_judged	new_thread_start
+52	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	new_thread_start
+53	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	new_thread_start

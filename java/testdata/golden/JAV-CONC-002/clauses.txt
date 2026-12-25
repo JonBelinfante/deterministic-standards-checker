@@ -8,16 +8,20 @@
 8	A `public synchronized` method of a public nested class fails.	plain_public	nested_class
 9	A `public synchronized` method of a public enum fails.	plain_public	enum_method
 10	A `public synchronized` method of a public record fails.	plain_public	record_method
-11	Once for each fault: two `public synchronized` methods are two findings.	plain_public	two_findings
-12	Only the public method is a finding: a `private`, a `protected` and a package-private `synchronized` method beside it are not.	non_public_synchronized	public_among_others
-13	A `private synchronized` method is not judged.	non_public_synchronized	public_synchronized
-14	A `protected synchronized` method is not judged.	non_public_synchronized	public_synchronized
-15	A package-private `synchronized` method is not judged.	non_public_synchronized	public_synchronized
-16	A `public` method with a `synchronized (lock)` block in its body is not judged.	lock_block	public_synchronized
-17	A `public` method with a `synchronized (this)` block in its body is not judged.	this_block	public_synchronized
-18	`Collections.synchronizedList` and a public method named `synchronizedCopy` are not a `synchronized` modifier: not judged.	look_alikes	public_synchronized
-19	The text of a `public synchronized` method in a comment or in a string literal is not a declaration.	comment_and_string	public_synchronized
-20	A file of kind application is judged.	plain_public	application_kind
-21	A file of kind test is not judged.	test_kind_not_judged	public_synchronized
-22	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	public_synchronized
-23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	public_synchronized
+11	The modifier decides: a `public synchronized` method of a package-private class fails.	plain_public	package_private_class
+12	A `public synchronized` method of a private nested class fails.	plain_public	private_nested_class
+13	A `public synchronized` method of a local class fails, at its name token.	plain_public	local_class
+14	A `public synchronized` method of an anonymous class fails, at its name token.	plain_public	anonymous_class
+15	Once for each fault: two `public synchronized` methods are two findings.	plain_public	two_findings
+16	Only the public method is a finding: a `private`, a `protected` and a package-private `synchronized` method beside it are not.	non_public_synchronized	public_among_others
+17	A `private synchronized` method is not judged.	non_public_synchronized	public_synchronized
+18	A `protected synchronized` method is not judged.	non_public_synchronized	public_synchronized
+19	A package-private `synchronized` method is not judged.	non_public_synchronized	public_synchronized
+20	A `public` method with a `synchronized (lock)` block in its body is not judged.	lock_block	public_synchronized
+21	A `public` method with a `synchronized (this)` block in its body is not judged.	this_block	public_synchronized
+22	`Collections.synchronizedList` and a public method named `synchronizedCopy` are not a `synchronized` modifier: not judged.	look_alikes	public_synchronized
+23	The text of a `public synchronized` method in a comment or in a string literal is not a declaration.	comment_and_string	public_synchronized
+24	A file of kind application is judged.	plain_public	application_kind
+25	A file of kind test is not judged.	test_kind_not_judged	public_synchronized
+26	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	public_synchronized
+27	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	public_synchronized
