@@ -417,3 +417,4 @@ None yet.
 - DOC-A frozen 25 Dec after Q187 (Javadoc between annotation and modifiers still attaches): 82ab97cf095a2073643a499834dcd81a0528b2a538e0635e6aea60c6900744ba (565 files)
 - 25 Dec: CMT-001 to 004 and CONC-001 to 002 clause authors finished, all four checks passed, samples committed unfrozen. Readings to put to Jon: CONC (6, first is Q188), CMT (15). R-21 DOC implemented, verifier running.
 - R-21 DOC-001 to 005 merged 25 Dec; gate green. Verifier round 1 passed; survivors were only the detail word in DOC-001 (unit-test territory) and an unreachable DOC-004 case, accepted. Shared fact javadoc.attach changed: a comment between an annotation and the modifiers attaches (Q187); only documentation.py uses it.
+- Q188 agreed 25 Dec: CONC-001 exempts only the written hook forms (addShutdownHook(new Thread(...)) and addShutdownHook(new C()) where the file declares C extends Thread); a thread held in a variable is not followed.
