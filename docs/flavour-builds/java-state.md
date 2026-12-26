@@ -426,3 +426,4 @@ None yet.
 - Q193 agreed 26 Dec: CONC-001 fail/hook_variable.expected corrected 7:29 to 7:27 (author's column slip). CONC-A re-frozen: e60228ed0b674da4f8c63c953996303dca0750cb71554e53475902c231ec1e11. CMT implementer done (gates green), CMT verifier running.
 - Q194 agreed 26 Dec: CMT verifier round 1 passed; 12 missing-sample survivors (CMT-001 five, CMT-002 seven) to be sampled, then CMT-A re-frozen. CONC verifier round 1 passed with 14 missing-sample survivors; to be put as Q195.
 - CMT-A re-frozen 26 Dec after Q194 survivor samples: bde022b5a98fb1168f4526895ed68540cdcfac0e3c69c82a40fea44f167b96df (498 files).
+- R-22 CMT-001 to 004 merged 26 Dec; gate green. Verifier round 1 passed; 12 survivors sampled (Q194), no second round. New shared helper syntax/snippet.py (reads_as_code). The plan's R-22 row covers CMT and CONC: CONC is NOT merged yet (verifier passed, 14 survivors waiting on Q195).

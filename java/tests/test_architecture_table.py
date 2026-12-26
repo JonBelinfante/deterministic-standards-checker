@@ -70,6 +70,7 @@ STDLIB = {
     "syntax/lexer.py": ("re",),
     "syntax/newer.py": (),
     "syntax/parse.py": ("collections.abc", "dataclasses"),
+    "syntax/snippet.py": ("collections.abc",),
     "syntax/tokens.py": ("dataclasses",),
     "syntax/tree.py": (),
     "syntax/tree_base.py": ("dataclasses",),
