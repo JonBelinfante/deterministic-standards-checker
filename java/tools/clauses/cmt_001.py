@@ -24,6 +24,13 @@ after code on the same line is not judged; (5) a Javadoc comment and a `///`
 comment are not judged, and a leading `*` with its white space on each line
 of a block comment is stripped, so a block of code in the star layout is a
 finding; (6) an `import` or `package` line counts as a declaration.
+
+Jon's decision (Q194), no reading changes: samples that pin the edges of
+Q190: a block comment with code on its last line before the `*/`, code right
+after the `/*`, code with the `;` right before the `*/`; a line-comment run
+that is followed by a `/* ... */`, a `/** ... */` or a `///` comment, which
+is not pulled into the run; and a `//` comment whose first character is part
+of the code, so that code stays code only if that character is kept.
 """
 
 __all__ = ["CLAUSES"]
@@ -275,6 +282,70 @@ CLAUSES = [
         ),
         PROSE,
         "package_comment",
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "A block comment that starts alone on its line and has code "
+            "on its last line, before the `*/`, fails, at the `/*`."
+        ),
+        PROSE,
+        "block_code_on_last_line",
+    ),
+    (
+        CMT_001,
+        0,
+        "A block comment with code right after the `/*` fails.",
+        PROSE,
+        "block_code_right_after_marker",
+    ),
+    (
+        CMT_001,
+        0,
+        "A block comment with the `;` right before the `*/` fails.",
+        PROSE,
+        "block_code_right_before_end",
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "A `/* ... */` comment on the line after a `//` comment of "
+            "code is not part of the run: the run alone is a finding."
+        ),
+        PROSE,
+        "line_then_block_comment",
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "A Javadoc comment on the line after a `//` comment of code "
+            "is not part of the run: the run alone is a finding."
+        ),
+        PROSE,
+        "line_then_javadoc",
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "A `///` comment on the line after a `//` comment of code "
+            "is not part of the run: the run alone is a finding."
+        ),
+        PROSE,
+        "line_then_triple_slash",
+    ),
+    (
+        CMT_001,
+        0,
+        (
+            "The first character after `//` is part of the text: "
+            "`//x = 1;` is code, though `= 1;` is not."
+        ),
+        PROSE,
+        "marker_first_character_is_code",
     ),
     (
         CMT_001,

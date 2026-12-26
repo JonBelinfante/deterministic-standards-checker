@@ -25,7 +25,14 @@
 25	A leading `*` and white space on each line of a block comment are stripped: a block of code in the star layout fails, at the `/*`.	prose_comments	star_layout_block
 26	A commented-out `import` line is a declaration and fails, at the `//`.	prose_comments	import_comment
 27	A commented-out `package` line is a declaration and fails, at the `//`.	prose_comments	package_comment
-28	A file of kind application is judged.	prose_comments	application_kind
-29	A file of kind test is judged.	prose_comments	test_kind_judged
-30	A file with no valid kind line is judged: the rule is for all kinds.	prose_comments	no_kind_line
-31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	statement_comment
+28	A block comment that starts alone on its line and has code on its last line, before the `*/`, fails, at the `/*`.	prose_comments	block_code_on_last_line
+29	A block comment with code right after the `/*` fails.	prose_comments	block_code_right_after_marker
+30	A block comment with the `;` right before the `*/` fails.	prose_comments	block_code_right_before_end
+31	A `/* ... */` comment on the line after a `//` comment of code is not part of the run: the run alone is a finding.	prose_comments	line_then_block_comment
+32	A Javadoc comment on the line after a `//` comment of code is not part of the run: the run alone is a finding.	prose_comments	line_then_javadoc
+33	A `///` comment on the line after a `//` comment of code is not part of the run: the run alone is a finding.	prose_comments	line_then_triple_slash
+34	The first character after `//` is part of the text: `//x = 1;` is code, though `= 1;` is not.	prose_comments	marker_first_character_is_code
+35	A file of kind application is judged.	prose_comments	application_kind
+36	A file of kind test is judged.	prose_comments	test_kind_judged
+37	A file with no valid kind line is judged: the rule is for all kinds.	prose_comments	no_kind_line
+38	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	statement_comment

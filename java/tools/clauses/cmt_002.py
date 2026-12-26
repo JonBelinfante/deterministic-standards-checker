@@ -22,6 +22,12 @@ judged, so `todo`, `Todo`, `TODOS` and `XXXL` are not; (4) the form is the
 word, a ticket and a colon, wherever the word stands in any kind of comment
 (`//`, block or Javadoc, at the start or in the middle); the text after the
 colon may be empty, and no space after the colon is not a finding.
+
+Jon's decision (Q194), no reading changes: samples that pin the edges of
+Q191: a `// TODO` comment at the end of a file with no final newline, and a
+ticket cut short there; no opening parenthesis; a ticket that starts with a
+digit or a hyphen, has an underscore or a space in place of the hyphen, or
+has a letter after the hyphen.
 """
 
 __all__ = ["CLAUSES"]
@@ -215,6 +221,93 @@ CLAUSES = [
         "No space after the colon is not a finding.",
         "no_space_after_colon",
         TODO_WITHOUT_TICKET,
+    ),
+    (
+        CMT_002,
+        0,
+        (
+            "A file that ends in a `// TODO` comment with no final "
+            "newline gives a finding, at the word."
+        ),
+        TICKETED,
+        "todo_at_end_of_file",
+    ),
+    (
+        CMT_002,
+        0,
+        (
+            "A file that ends in `// TODO(ABC`, with no closing "
+            "parenthesis and no final newline, gives a finding."
+        ),
+        TICKETED,
+        "unclosed_parenthesis_at_end_of_file",
+    ),
+    (
+        CMT_002,
+        0,
+        (
+            "A file that ends in `// TODO(ABC-123`, with no closing "
+            "parenthesis and no final newline, gives a finding."
+        ),
+        TICKETED,
+        "unclosed_ticket_at_end_of_file",
+    ),
+    (
+        CMT_002,
+        0,
+        "A ticket with no opening parenthesis (`TODO ABC-123): text`) fails.",
+        TICKETED,
+        "no_opening_parenthesis",
+    ),
+    (
+        CMT_002,
+        0,
+        (
+            "A ticket whose first character is a digit (`1-23`) is not "
+            "a ticket and fails."
+        ),
+        "ticket_shapes",
+        "ticket_starts_with_digit",
+    ),
+    (
+        CMT_002,
+        0,
+        (
+            "A ticket whose first character is a hyphen (`-1`) is not a "
+            "ticket and fails."
+        ),
+        "ticket_shapes",
+        "ticket_starts_with_hyphen",
+    ),
+    (
+        CMT_002,
+        0,
+        (
+            "A ticket with an underscore in place of the hyphen "
+            "(`ABC_123`) fails."
+        ),
+        "ticket_shapes",
+        "ticket_with_underscore",
+    ),
+    (
+        CMT_002,
+        0,
+        (
+            "A ticket with a space in place of the hyphen (`ABC 123`) "
+            "fails."
+        ),
+        "ticket_shapes",
+        "ticket_with_space",
+    ),
+    (
+        CMT_002,
+        0,
+        (
+            "A ticket with a letter after the hyphen (`ABC-x1`) is not "
+            "a ticket and fails."
+        ),
+        "ticket_shapes",
+        "ticket_with_letter_after_hyphen",
     ),
     (
         CMT_002,
