@@ -428,3 +428,4 @@ None yet.
 - CMT-A re-frozen 26 Dec after Q194 survivor samples: bde022b5a98fb1168f4526895ed68540cdcfac0e3c69c82a40fea44f167b96df (498 files).
 - R-22 CMT-001 to 004 merged 26 Dec; gate green. Verifier round 1 passed; 12 survivors sampled (Q194), no second round. New shared helper syntax/snippet.py (reads_as_code). The plan's R-22 row covers CMT and CONC: CONC is NOT merged yet (verifier passed, 14 survivors waiting on Q195).
 - Q195 agreed 26 Dec: CONC survivor samples (14) to be added, then CONC-A re-frozen. Remaining after that: CONC implementer sync, merge CONC, full branch gate, then hardener A-1 to A-6, release prep B, validation V-1 V-2, sign-off.
+- CONC-A re-frozen 26 Dec after Q195 survivor samples: 7d3bd92eba48c4bd96d2af26a1bc7e1dc6feb5679cc9ef7217f4a8f34c24877f (436 files). Jon said 26 Dec: do Part 1 and Part 2 (the approved additions), but first plan what he must approve so it can be done in one batch.
