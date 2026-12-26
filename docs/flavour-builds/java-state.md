@@ -425,3 +425,4 @@ None yet.
 - CMT-A frozen 26 Dec: bc39562c2ac953467cdd0e1d75212f3dc367419f6b2d85b5e662f9668567025b (466 files). CONC-A frozen 26 Dec: 07fd1a645f99c1eb5c7ddf353450ecb5559722e95211629137d0475d5e6d2c10 (406 files).
 - Q193 agreed 26 Dec: CONC-001 fail/hook_variable.expected corrected 7:29 to 7:27 (author's column slip). CONC-A re-frozen: e60228ed0b674da4f8c63c953996303dca0750cb71554e53475902c231ec1e11. CMT implementer done (gates green), CMT verifier running.
 - Q194 agreed 26 Dec: CMT verifier round 1 passed; 12 missing-sample survivors (CMT-001 five, CMT-002 seven) to be sampled, then CMT-A re-frozen. CONC verifier round 1 passed with 14 missing-sample survivors; to be put as Q195.
+- CMT-A re-frozen 26 Dec after Q194 survivor samples: bde022b5a98fb1168f4526895ed68540cdcfac0e3c69c82a40fea44f167b96df (498 files).
