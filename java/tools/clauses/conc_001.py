@@ -45,6 +45,20 @@ is its own method (a `new Thread(...)` there fails unless that method is
 named `newThread`). `Thread::new` is not a `new Thread(...)` expression:
 not judged.
 
+Edges of those readings (Q195): the receiver must be exactly
+`Runtime.getRuntime()` or `java.lang.Runtime.getRuntime()`, with no
+argument to `getRuntime` and no other first part or call before it, so
+`Runtime.other()`, `Runtime.getRuntime(1)`, `this.getRuntime()`,
+`Runtime.make().getRuntime()`, `Other.getRuntime()` and
+`foo.Runtime.getRuntime()` are not it. `java.lang.Runtime` is the JDK type
+even when the file declares or imports another `Runtime`. A two-part name
+`Other.Thread` is not the JDK `Thread`, and neither is `outer.new
+Thread(task)`. A field initialiser of an anonymous class is in no method,
+so it is not in `newThread`; the argument of `new Wrapper(...) { }` is
+written in the enclosing method, so it is. A hook class is exempt only for
+the exact written form `new C()`: an anonymous subclass `new C() { }` and a
+qualified `new pkg.C()` do not exempt it.
+
 Open points, not sampled: none.
 """
 
@@ -534,6 +548,164 @@ CLAUSES = [
         ),
         "thread_constructor_reference",
         NEW_START,
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`new Other.Thread(task)`, a two-part qualified name, is not "
+            "the JDK `Thread`: not judged."
+        ),
+        "two_part_qualified",
+        "qualified_new",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`extends Other.Thread`, a two-part qualified name, is not "
+            "the JDK `Thread`: not judged."
+        ),
+        "two_part_qualified",
+        "qualified_extends",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`outer.new Thread(task)`, an inner class creation, is not "
+            "judged."
+        ),
+        "qualified_inner_creation",
+        NEW_START,
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`Runtime.other().addShutdownHook(...)` is not the exempt "
+            "call: the `new Thread(...)` fails."
+        ),
+        "hook_new_thread",
+        "other_runtime_method",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`Runtime.getRuntime(1).addShutdownHook(...)`, with an "
+            "argument, is not the exempt call: the `new Thread(...)` "
+            "fails."
+        ),
+        "hook_new_thread",
+        "get_runtime_argument",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`this.getRuntime().addShutdownHook(...)` is not the exempt "
+            "call: the `new Thread(...)` fails."
+        ),
+        "hook_new_thread",
+        "this_get_runtime",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`Runtime.make().getRuntime().addShutdownHook(...)` is not "
+            "the exempt call: the `new Thread(...)` fails."
+        ),
+        "hook_new_thread",
+        "chained_get_runtime",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`Other.getRuntime().addShutdownHook(...)` is not the "
+            "exempt call: the `new Thread(...)` fails."
+        ),
+        "hook_new_thread",
+        "other_get_runtime",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`foo.Runtime.getRuntime().addShutdownHook(...)`, a "
+            "two-part name, is not the exempt call: the "
+            "`new Thread(...)` fails."
+        ),
+        "hook_new_thread",
+        "foo_runtime",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`java.lang.Runtime.getRuntime().addShutdownHook(...)` is "
+            "the exempt call even when the file imports another "
+            "`Runtime` by name."
+        ),
+        "qualified_runtime_other_import",
+        "other_package_runtime",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`java.lang.Runtime.getRuntime().addShutdownHook(...)` is "
+            "the exempt call even when the file declares its own "
+            "`Runtime`."
+        ),
+        "qualified_runtime_declared",
+        "declared_runtime",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "A field of an anonymous class inside `newThread`, "
+            "initialised with `new Thread(task)`, is in no method: it "
+            "fails."
+        ),
+        NO_MANUAL,
+        "field_in_anonymous_class",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "In `newThread`, `new Wrapper(new Thread(task)) { }` has "
+            "the creation in the argument, written in `newThread`: not "
+            "judged."
+        ),
+        "wrapper_argument",
+        "field_in_anonymous_class",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`addShutdownHook(new Runner() { })` is not the written "
+            "form `new Runner()`: the class `Runner` that extends "
+            "`Thread` fails."
+        ),
+        "hook_class",
+        "anonymous_hook_subclass",
+    ),
+    (
+        CONC_001,
+        0,
+        (
+            "`addShutdownHook(new pkg.Hook())` is not the written form "
+            "`new Hook()`: the class `Hook` that extends `Thread` "
+            "fails."
+        ),
+        "hook_class",
+        "qualified_hook_class",
     ),
     (
         CONC_001,

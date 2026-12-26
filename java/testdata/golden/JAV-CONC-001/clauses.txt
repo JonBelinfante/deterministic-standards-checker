@@ -47,7 +47,22 @@
 47	A `new Thread(...)` in a method of a local class inside `newThread` is in that method, not in `newThread`: it fails.	no_manual_threads	local_class_in_new_thread
 48	A `new Thread(...)` in a method of an anonymous class inside `newThread`, with the method named `get`, is in that method, not in `newThread`: it fails.	no_manual_threads	anonymous_class_in_new_thread
 49	`Thread::new`, a constructor reference, is not a `new Thread(...)` expression: not judged.	thread_constructor_reference	new_thread_start
-50	A file of kind application is judged.	no_manual_threads	application_kind
-51	A file of kind test is not judged.	test_kind_not_judged	new_thread_start
-52	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	new_thread_start
-53	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	new_thread_start
+50	`new Other.Thread(task)`, a two-part qualified name, is not the JDK `Thread`: not judged.	two_part_qualified	qualified_new
+51	`extends Other.Thread`, a two-part qualified name, is not the JDK `Thread`: not judged.	two_part_qualified	qualified_extends
+52	`outer.new Thread(task)`, an inner class creation, is not judged.	qualified_inner_creation	new_thread_start
+53	`Runtime.other().addShutdownHook(...)` is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	other_runtime_method
+54	`Runtime.getRuntime(1).addShutdownHook(...)`, with an argument, is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	get_runtime_argument
+55	`this.getRuntime().addShutdownHook(...)` is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	this_get_runtime
+56	`Runtime.make().getRuntime().addShutdownHook(...)` is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	chained_get_runtime
+57	`Other.getRuntime().addShutdownHook(...)` is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	other_get_runtime
+58	`foo.Runtime.getRuntime().addShutdownHook(...)`, a two-part name, is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	foo_runtime
+59	`java.lang.Runtime.getRuntime().addShutdownHook(...)` is the exempt call even when the file imports another `Runtime` by name.	qualified_runtime_other_import	other_package_runtime
+60	`java.lang.Runtime.getRuntime().addShutdownHook(...)` is the exempt call even when the file declares its own `Runtime`.	qualified_runtime_declared	declared_runtime
+61	A field of an anonymous class inside `newThread`, initialised with `new Thread(task)`, is in no method: it fails.	no_manual_threads	field_in_anonymous_class
+62	In `newThread`, `new Wrapper(new Thread(task)) { }` has the creation in the argument, written in `newThread`: not judged.	wrapper_argument	field_in_anonymous_class
+63	`addShutdownHook(new Runner() { })` is not the written form `new Runner()`: the class `Runner` that extends `Thread` fails.	hook_class	anonymous_hook_subclass
+64	`addShutdownHook(new pkg.Hook())` is not the written form `new Hook()`: the class `Hook` that extends `Thread` fails.	hook_class	qualified_hook_class
+65	A file of kind application is judged.	no_manual_threads	application_kind
+66	A file of kind test is not judged.	test_kind_not_judged	new_thread_start
+67	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	new_thread_start
+68	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	new_thread_start

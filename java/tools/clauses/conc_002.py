@@ -160,6 +160,16 @@ CLAUSES = [
         CONC_002,
         0,
         (
+            "A package-private method with no modifier at all, "
+            "`void run() { }`, is not judged."
+        ),
+        "package_private_method",
+        PUBLIC_SYNC,
+    ),
+    (
+        CONC_002,
+        0,
+        (
             "Once for each fault: two `public synchronized` methods are "
             "two findings."
         ),
