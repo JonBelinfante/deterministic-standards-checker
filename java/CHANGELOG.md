@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-CONC-001 and 002: no `new Thread(...)` and no class that `extends Thread` (`Thread.ofVirtual()`, `Thread.ofPlatform()`, `Thread.startVirtualThread`, a `new Thread(...)` in a method named `newThread` and a thread passed to `Runtime.addShutdownHook` are not judged), and no `public` method declared `synchronized`.
+
 - JAV-CMT-001 to 004: no commented-out code (a run of adjacent comment lines whose text parses as Java statements or declarations; Javadoc and `///` comments and comments after code are not judged), `TODO`, `FIXME` and `XXX` in a comment take the form `// TODO(ABC-123): text` naming a ticket, no comment that silences a tool (`NOPMD`, `NOSONAR`, `CHECKSTYLE:OFF`, `CHECKSTYLE:ON`, `noinspection`, `@formatter:off`, `@formatter:on`, `fmt:off`, `fmt:on`, in any letter case), and no `@SuppressWarnings` or `@SuppressFBWarnings` annotation, with any value.
 
 - JAV-DOC-001 to 005: a `public` or `protected` type, method, constructor or field of a public or protected type has a Javadoc comment (a method annotated `@Override` and an enum constant are exempt, and a `///` comment does not count), the first sentence of a Javadoc comment is not empty and every `@param`, `@return` and `@throws` tag has a description, the Javadoc of a covered method or constructor has one `@param` for each parameter in order, the Javadoc of a covered method that returns a value has a `@return` tag, and a `/** ... */` comment appears only directly before a declaration. A comment between an annotation and the modifiers still belongs to the declaration, and `javadoc.attach` now says so.
