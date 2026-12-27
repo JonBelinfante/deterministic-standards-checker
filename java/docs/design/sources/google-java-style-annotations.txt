@@ -1,0 +1,10 @@
+Kind: summary in the researcher's words of section 4.8.5 (Annotations) of the Google Java Style Guide; nothing is quoted. The guide is licensed as recorded under the id google-styleguide-licence.
+Source: https://google.github.io/styleguide/javaguide.html#s4.8.5-annotations. Retrieved 2026-12-27.
+
+- 4.8.5.1 Type-use annotations: they stand directly before the type they apply to. An annotation counts as type-use when it carries the TYPE_USE target.
+- 4.8.5.2 Class, package and module annotations: they come after the documentation block, each on its own line. These line breaks are not line-wrapping, so they add no indentation.
+- 4.8.5.3 Method and constructor annotations: the same as for classes, with one exception: a method or constructor that has a single annotation without parameters may keep it on the same line as the start of the signature.
+- 4.8.5.4 Field annotations: they come after the documentation block too, but several annotations, parameterised ones included, may share one line.
+- 4.8.5.5 Parameter and local variable annotations: no particular placement rule, apart from the type-use annotations of 4.8.5.1.
+- The section says nothing about writing a marker annotation with empty parentheses, and nothing about braces round a one-element array.
+- Consequence for a rule that wants every annotation of a method on its own line: the guide allows one parameterless annotation on the signature line, so such a rule is stricter than the guide (not wrong, but a house tightening).

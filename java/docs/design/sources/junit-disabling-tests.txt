@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of the "Disabling Tests" page of the JUnit user guide; nothing is quoted. The page shown is for JUnit 6.1.3 (its version list also names 5.14.5), not for JUnit 5 specifically. The licence of the documentation was not checked: link and summarise only.
+Source: https://docs.junit.org/current/writing-tests/disabling-tests.html. Retrieved 2026-12-27.
+
+- @Disabled can be put on a test class or on a test method. On a class, every test method in it is disabled. On a method, the test and its method-level callbacks (BeforeEach and AfterEach) are skipped; the class is still instantiated and the class-level callbacks still run.
+- The reason string is optional. The page recommends giving a short explanation and says some teams require an issue-tracker number in it. It does not say whether the reason shows in reports.
+- The annotation is not inherited: a subclass of a disabled class must declare it itself.
+- The page does not mention @Ignore (the JUnit 4 annotation).
+- The page says nothing about Thread.sleep or about waiting in tests.

@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of the JDK 21 API page of java.io.Serializable; nothing is quoted. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Serializable.html. Retrieved 2026-12-27.
+
+- serialVersionUID is a version number the serialisation runtime attaches to each serialisable class. At deserialisation it checks that the sender's and the receiver's classes are compatible; if the numbers differ, InvalidClassException is thrown.
+- A class sets it by declaring a field that is static, final and of type long. If it does not, the serialisation runtime (not the compiler) computes a default from aspects of the class, as the Java Object Serialization Specification describes.
+- The default computation is highly sensitive to class details that can vary between compiler implementations, so unexpected InvalidClassException can follow. The page therefore strongly recommends that every serialisable class other than an enum declare the value explicitly.
+- The page advises private for the declaration where possible, since it applies only to the declaring class and is not useful as an inherited member.
+- Array classes cannot declare it and always get the computed value; the matching requirement is waived for them. Enum types have a value of 0L fixed by the specification, and special-handling methods declared in enums or records are ignored. The page does not say a record is exempt from declaring a value.

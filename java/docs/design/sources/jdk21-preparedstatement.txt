@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of the JDK 21 API page of java.sql.PreparedStatement; nothing is quoted. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html. Retrieved 2026-12-27.
+
+- A PreparedStatement holds a precompiled SQL statement, so it can be executed many times efficiently. It is a subinterface of Statement, made by Connection.prepareStatement.
+- Parameters are placeholders in the SQL text, filled in by position starting at 1 with typed setters (setInt, setString, setBigDecimal and so on); setObject covers arbitrary conversions and setNull needs a SQL type. Values stay set across executions until replaced or cleared.
+- It is run with executeQuery, executeUpdate or execute.
+- The page does not mention SQL injection at all. The injection claim needs another source (see owasp-sql-injection-cheatsheet).

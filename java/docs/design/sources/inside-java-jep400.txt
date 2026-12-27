@@ -1,0 +1,9 @@
+Kind: summary in the researcher's words of an Oracle engineer's article on JEP 400 (UTF-8 by Default); nothing is quoted. This stands in for the JEP page itself, https://openjdk.org/jeps/400, which could not be fetched (HTTP 403 on 2026-12-27), so the JEP text was not read. Reuse terms of inside.java were not checked: link and summarise only.
+Source: https://inside.java/2021/10/04/the-default-charset-jep400/ (by Naoto Sato, 4 October 2021). Retrieved 2026-12-27.
+
+- From JDK 18 the default charset is UTF-8 on every platform. Before that it depended on the operating system and the user's locale, which led to garbled text, especially on Windows.
+- APIs that use the default charset implicitly, such as FileReader, now follow it. Files.newBufferedReader and Files.newBufferedWriter already defaulted to UTF-8 in JDK 17.
+- Still platform-dependent: System.out and System.err keep the host's encoding (as java.io.Console.charset() does since JDK 17). The property native.encoding (new in JDK 17) reports the operating system's encoding.
+- In JDK 18 the property file.encoding is a supported setting with the values UTF-8 or COMPAT; COMPAT brings back the earlier platform-dependent behaviour.
+- Advice on the page: name the charset in code, for example when constructing a FileReader with a StandardCharsets constant; use native.encoding if the old behaviour is needed; set javac -encoding to match the sources; test applications with file.encoding set to UTF-8 on older JDKs.
+- Consequence: the page bears out "the default is UTF-8 from Java 18 unless a launch option changes it" and "naming the charset in code is the advice".

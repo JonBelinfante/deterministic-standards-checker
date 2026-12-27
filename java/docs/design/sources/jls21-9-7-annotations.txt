@@ -1,0 +1,9 @@
+Kind: summary in the researcher's words of section 9.7 of the Java Language Specification, Java SE 21 (read from the part of chapter 9 that follows character 100000 of the page); nothing is quoted. Licence: see jls21-licence.
+Source: https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.7. Retrieved 2026-12-27.
+
+- 9.7: an annotation attaches information to a program element and has no run-time effect of its own. There are three forms: normal (9.7.1), marker (9.7.2) and single-element (9.7.3); the last two are shorthands for the first.
+- 9.7.1 normal annotation: an at sign, a type name, and an optional comma-separated list of element-value pairs in parentheses. Every element without a default must be given a value. Listing the pairs in declaration order is customary and not required.
+- 9.7.1, array-typed elements: when the element has an array type, braces are not required. A value that is not an array initialiser gives an array of one element, and an array initialiser gives the array it denotes.
+- 9.7.2 marker annotation: an at sign and a type name with no parentheses; shorthand for a normal annotation with an empty list of pairs. It may also be used on an annotation interface that has elements, if all of them have defaults.
+- 9.7.3 single-element annotation: an at sign, a type name and one element value in parentheses; shorthand for a normal annotation whose only pair is named value. It may be used on an interface with several elements when one is named value and the rest have defaults.
+- Consequence: the language defines the short forms, so a rule asking for them asks for the shorter of two equivalent forms. The page says only that order of pairs is customary, so a rule on order has no normative basis in the JLS.

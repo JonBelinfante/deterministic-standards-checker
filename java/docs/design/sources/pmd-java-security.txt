@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of PMD's Java "Security" rule page; no rule text is quoted. Licence of PMD: see pmd-licence-file.
+Source: https://docs.pmd-code.org/latest/pmd_rules_java_security.html (PMD 7.30.0). Retrieved 2026-12-27.
+
+- The Java Security category on this page holds two rules, HardCodedCryptoKey and InsecureCryptoIv.
+- HardCodedCryptoKey (since PMD 6.4.0, priority medium): reports a cryptographic key set to a fixed value in source. The guidance is to keep keys outside the code or generate them randomly. Its examples that pass load a key or password from external properties, generate a fresh AES key, or derive one from an externally supplied password; its examples that fail build keys from a literal string or from fixed byte arrays.
+- InsecureCryptoIv (since PMD 6.3.0, priority medium): reports a hard-coded initialisation vector. The guidance is a randomly generated IV. Its passing example uses a strong random source sized to the cipher's block size; its failing examples use a fixed byte array, a zero-filled array, or bytes from a literal string.
+- The page does not name which constructors or classes the rules look at; it describes the checks by their effect.

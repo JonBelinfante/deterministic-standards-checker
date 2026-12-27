@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of Oracle's "Java Core Libraries" overview page on serialization filtering for JDK 21; it is an overview only; nothing is quoted. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/core/serialization-filtering1.html. Retrieved 2026-12-27.
+
+- An application that accepts untrusted data and deserialises it is open to attack; the mitigation the page describes is a filter that screens the serialised stream before deserialisation.
+- It covers pattern-based filters (set in properties files or on the command line without changing code), custom filters in code (a pattern, a method, a lambda or a class), filter factories (a function of two operands that picks the filter for a stream), and allow-lists and reject-lists.
+- A filter factory is set with ObjectInputFilter.Config.setSerialFilterFactory or by a system or security property.
+- Recommendations on the page: screen input from untrusted sources before deserialisation; give the RMI Registry and the RMI Distributed Garbage Collector filters of your own; turn on logging of filter initialisation, rejections and acceptances.
+- The page does not explain the mechanics of the vulnerability and does not name JEP 290.

@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of the JDK 21 Documentation Comment Specification for the Standard Doclet (the page's copyright is dated 1993 to 2025); nothing is quoted. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/docs/specs/javadoc/doc-comment-spec.html. Retrieved 2026-12-27.
+
+- @author adds an "Author" entry with the given text, but only when the -author option is used; the standard doclet does not output it by default. A comment may hold several @author tags; one name per tag are joined by a comma and a space, and several names in one tag are copied unchanged.
+- @throws and @exception are equivalent, and the page recommends @throws. Each names an exception and says when it is thrown; they appear in a "Throws" section, are valid only in method and constructor comments, and should name an exception the method might throw. A comment may hold several.
+- For a checked exception that a method's throws clause lists but the comment has no tag for, the standard doclet still adds it to the output, with no description. The page does not say how this applies to unchecked exceptions that are not in the throws clause.
+- Documentation is copied from an overridden method only when the exception is explicitly declared there; the inline inheritance tag can force copying.
+- The page does not require a @throws tag for each exception in a throws clause, and does not discuss whether @author is good practice.

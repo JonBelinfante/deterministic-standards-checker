@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of the JDK 21 API "Deprecated API" index page (the first 100,000 characters of the page were read; the rest was not); nothing is quoted. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/deprecated-list.html. Retrieved 2026-12-27.
+
+- The table "Terminally Deprecated Elements" (anchor for-removal) lists constructors of all eight wrapper classes, each with deprecation version 9: Boolean(boolean) and Boolean(String); Byte(byte) and Byte(String); Character(char); Double(double) and Double(String); Float(double), Float(float) and Float(String); Integer(int) and Integer(String); Long(long) and Long(String); Short(short) and Short(String).
+- The rows do not carry the words "for removal"; the classification comes from the table they are in, which is the one for terminally deprecated elements.
+- The ordinary "Deprecated Constructors" table was not visible in the part read, so whether further constructors of these classes appear there is not known.
+- Consequence: one page bears out that the boxing constructors of every wrapper class are deprecated since Java 9 and flagged for removal. The advice to use valueOf is on the class pages (see jdk21-integer for Integer); the class pages of the other seven were not read.

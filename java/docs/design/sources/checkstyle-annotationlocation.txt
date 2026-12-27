@@ -1,0 +1,9 @@
+Kind: summary in the researcher's words of Checkstyle's AnnotationLocation page; nothing is quoted. Licence of Checkstyle: see checkstyle-licence.
+Source: https://checkstyle.org/checks/annotation/annotationlocation.html (Checkstyle 14.5.0, last published 2026-11-06). Retrieved 2026-12-27.
+
+- The check looks at where annotations stand relative to the element they annotate. By default they go on their own line above the element, and when they are not on the same line they must match the element's indentation.
+- It skips local variables, and it skips annotations that stand among the modifiers (the page's example is an annotation after public, in front of the return type).
+- Properties: allowSamelineMultipleAnnotations (default false; when true it overrides the other two same-line properties), allowSamelineParameterizedAnnotation (default false), allowSamelineSingleParameterlessAnnotation (default true), and tokens.
+- The default tokens cover classes, interfaces, packages, enum constants, enums, methods, constructors, variables, records, compact constructors and modules. Annotation types and annotation fields can be added but are not in the default set.
+- With default settings one annotation without parameters may share the line with its element; two or more annotations on that line, or any annotation with parameters, are reported.
+- Consequence: Checkstyle's default allows what a stricter "always on its own line" rule would report; the "annotation among the modifiers is skipped" behaviour is the same narrowing as a rule that does not judge an annotation after a modifier.

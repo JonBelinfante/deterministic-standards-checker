@@ -1,0 +1,9 @@
+Kind: summary in the researcher's words of Checkstyle's InnerAssignment page; nothing is quoted. Licence of Checkstyle: see checkstyle-licence.
+Source: https://checkstyle.org/checks/coding/innerassignment.html (Checkstyle 14.5.0, last published 2026-11-06). Retrieved 2026-12-27.
+
+- The check reports an assignment that is nested inside a larger expression: an argument of a call, an element of an array initialiser, part of an if or while condition, a returned value, or a chain such as a = b = 5. The stated reason is that each assignment should be a statement of its own so that a reader can see where a variable gets its value.
+- One main exception: the loop idiom that assigns and tests in the same condition while reading until the end of a stream or file (the page's example reads a line and compares it with null). The assignment must be wrapped in its own extra parentheses and compared with a value such as null or -1.
+- The exception is stated for while loops, and the page says the same holds for for loops and do-while loops.
+- The page's examples also show that assignments inside switch-expression arms, and inside blocks within case labels, are reported.
+- The page lists no properties and no tokens; its example configuration has no settings.
+- Consequence: the exemption is wider than the while loop alone: it covers for and do-while conditions too.

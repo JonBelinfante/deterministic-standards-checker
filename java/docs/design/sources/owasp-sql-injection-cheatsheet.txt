@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of the OWASP SQL Injection Prevention Cheat Sheet; nothing is quoted. The page states it is under Creative Commons Attribution-ShareAlike 4.0 (copyright the Cheat Sheets Series Team); a summary with a link and credit is within it.
+Source: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html. Retrieved 2026-12-27.
+
+- SQL injection happens when untrusted input is merged into the text of a query and so changes what the query does. Depending on the database and its permissions an attacker may read or change data, run administrative commands, or in some cases run operating-system commands.
+- The first primary defence is the parameterised query (prepared statement): the query is written with placeholders for the data values and the values are passed separately through the database API, so the driver treats them as data and not as SQL.
+- Concatenating input into the query is unsafe because the database receives one string and cannot tell the intended SQL from the attacker's. Escaping by hand is discouraged as error-prone and dependent on the database and its configuration.
