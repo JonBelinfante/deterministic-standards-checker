@@ -464,3 +464,4 @@ None yet.
 - 28 Dec: R-34 (SEC-001 to 004, security.py) merged after SEC-A re-freeze ed14f259..., verifier survivors covered by samples and unit tests; gates green (test 3394). All 135 rules implemented. Next: K-10 (run checker over corpus and comfort files), then acceptance A-1 to A-6.
 - 28 Dec: K-9, K-10 and R-36 done: all 215 corpus files and 6 comfort files match the 135-rule checker. Next: acceptance A-1 to A-6 (hardener).
 - 28 Dec: R-23 to R-25 marked done: their samples were committed (5dedcab9), pass on the merged code (golden_one passes for TYPE-001, IMP-003, IMP-004, NAME-011); no separate verifier round, the A-5 mutate run covers all 135 rules.
+- 28 Dec: A-1 merged (test_comfort.py, make py-run); gates green (test 3403). Nine rules apply to no comfort file (observation only). Branch gate 30 lines and 26 arcs short: A-5. Next: A-2 brief; A-3 and A-4 running.
