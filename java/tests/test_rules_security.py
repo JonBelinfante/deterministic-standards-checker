@@ -159,6 +159,21 @@ class TheSec002Rule(unittest.TestCase):
         body = expr(f"MessageDigest.getInstance({text})", DIGEST)
         self.assertEqual(found(security.Sec002, body), [])
 
+    def test_a_continued_line_joins_the_next_line(self):
+        text = '"""\n      MD\\\n      5"""'
+        body = expr(f"MessageDigest.getInstance({text})", DIGEST)
+        self.assertEqual(len(found(security.Sec002, body)), 1)
+
+    def test_a_continuation_before_the_closing_line_is_judged(self):
+        text = '"""\n      MD5\\\n      """'
+        body = expr(f"MessageDigest.getInstance({text})", DIGEST)
+        self.assertEqual(len(found(security.Sec002, body)), 1)
+
+    def test_an_escaped_backslash_is_not_a_continuation(self):
+        text = '"""\n      MD5\\\\\n      x"""'
+        body = expr(f"MessageDigest.getInstance({text})", DIGEST)
+        self.assertEqual(found(security.Sec002, body), [])
+
     def test_a_leading_space_is_not_trimmed(self):
         body = expr('MessageDigest.getInstance(" MD5")', DIGEST)
         self.assertEqual(found(security.Sec002, body), [])

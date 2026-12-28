@@ -101,7 +101,26 @@ def _text_block_value(spelling: str) -> str:
     lines = body.split("\n")[1:]
     judged = [x for x in lines[:-1] if x.strip(" \t")] + lines[-1:]
     margin = min(_indent(x) for x in judged)
-    return "\n".join(x[margin:].rstrip(" \t") for x in lines)
+    stripped = "\n".join(x[margin:].rstrip(" \t") for x in lines)
+    return _join_continuations(stripped)
+
+
+def _join_continuations(text: str) -> str:
+    """Drop each backslash that ends a line, with the line break after it.
+
+    A backslash that is itself escaped (`\\\\`) does not continue the line.
+    """
+    kept: list[str] = []
+    index = 0
+    while index < len(text):
+        pair = text[index:index + 2]
+        if pair == "\\\n":
+            index += 2
+            continue
+        step = 2 if pair[:1] == "\\" else 1
+        kept.append(text[index:index + step])
+        index += step
+    return "".join(kept)
 
 
 def _text_value(literal: tree.Literal, spelling: str) -> str:
