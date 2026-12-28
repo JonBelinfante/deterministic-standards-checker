@@ -18,6 +18,8 @@ __all__ = [
     "Doc003",
     "Doc004",
     "Doc005",
+    "Doc006",
+    "Doc007",
     "RULES",
 ]
 
@@ -281,10 +283,92 @@ class Doc005(base.TreeRule):
         )
 
 
+def _has_author(doc: javadoc.Javadoc) -> bool:
+    return any(tag.name == "author" for tag in doc.tags)
+
+
+class Doc006(base.TreeRule):
+    """JAV-DOC-006: no Javadoc comment has an `@author` tag."""
+
+    rule_id = "JAV-DOC-006"
+
+    @override
+    def check_tree(
+        self, unit: tree.CompilationUnit, source: Source,
+    ) -> base.Outcome:
+        comments = [
+            item for item in source.parsed.comments
+            if item.kind == "javadoc"
+        ]
+        return base.report(
+            _at_comment(source, item, "A Javadoc comment has an @author tag.")
+            for item in comments if _has_author(javadoc.read(item))
+        ) if comments else base.Outcome()
+
+
+def _thrown_names(node: tree.Node, source: Source) -> list[str]:
+    tokens = source.parsed.tokens
+    return [
+        "".join(
+            tokens[index].text for index in range(item.first, item.last + 1)
+        )
+        for item in getattr(node, "throws", ())
+    ]
+
+
+def _same_type(clause: str, tagged: str) -> bool:
+    # A simple name and a qualified one meet at the last segment; two
+    # qualified names must be the same.
+    if "." in clause and "." in tagged:
+        return clause == tagged
+    return clause.rsplit(".", 1)[-1] == tagged.rsplit(".", 1)[-1]
+
+
+def _tagged_types(doc: javadoc.Javadoc) -> list[str]:
+    return [
+        tag.argument for tag in doc.tags
+        if tag.name in ("throws", "exception")
+    ]
+
+
+def _is_untagged(clause: str, tagged: list[str]) -> bool:
+    return not any(_same_type(clause, item) for item in tagged)
+
+
+class Doc007(base.TreeRule):
+    """JAV-DOC-007: each type of a `throws` clause has a `@throws` tag."""
+
+    rule_id = "JAV-DOC-007"
+    profiles = (base.APPLICATION, base.LIBRARY)
+
+    @override
+    def check_tree(
+        self, unit: tree.CompilationUnit, source: Source,
+    ) -> base.Outcome:
+        found = []
+        judged = False
+        for node, _, comment in _documented_methods(unit, source):
+            thrown = _thrown_names(node, source)
+            if not thrown:
+                continue
+            judged = True
+            tagged = _tagged_types(javadoc.read(comment))
+            if any(_is_untagged(name, tagged) for name in thrown):
+                found.append(_at_comment(
+                    source,
+                    comment,
+                    "The Javadoc has no @throws tag for a type of the "
+                    "throws clause.",
+                ))
+        return base.report(found) if judged else base.Outcome()
+
+
 RULES: tuple[type[base.Rule], ...] = (
     Doc001,
     Doc002,
     Doc003,
     Doc004,
     Doc005,
+    Doc006,
+    Doc007,
 )
