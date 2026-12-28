@@ -20,6 +20,8 @@
 
 - JAV-LAMBDA-001 and 002: an anonymous class that implements a one-method functional interface is a lambda, and a lambda that only passes its parameters to a method or constructor is a method reference.
 
+- JAV-LAMBDA-005: a chain of calls that starts at a call of `stream()` or `parallelStream()` with no arguments, `Stream.of(...)` or `Arrays.stream(...)` has at most 6 calls after that call (a lambda or a call inside an argument starts a chain of its own, and `Stream` and `Arrays` must be JDK names).
+
 - JAV-CLS-001, 002, 004, 005 and 006: at most 15 distinct method names and 10 instance fields in a class, no type named with a last word of `Util`, `Helper` or `Misc`, `equals` and `hashCode` declared together, and `@Override` on `equals`, `hashCode`, `toString` and every method that overrides a method of a same-file supertype.
 
 - JAV-IDIOM-004, 005, 008, 009 and 010: an `instanceof` test followed by a cast uses a pattern, a concatenation of three or more string literals is a text block, a class that only holds private final fields and accessors is a record, a loop that only adds to a new list is a stream, and an index loop that only reads elements is an enhanced `for`.
