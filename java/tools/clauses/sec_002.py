@@ -1,0 +1,248 @@
+# python-kind: library
+"""The clauses of SEC-002, one for each statement.
+
+A call of `MessageDigest.getInstance` whose first argument is a string
+literal that is `MD2`, `MD4`, `MD5`, `SHA-1` or `SHA1`, in any letter case,
+is a finding, at the first token of the call, `MessageDigest` (the
+standard's position row for SEC-002). A second argument (a provider name)
+does not change that. The count is the default, once for each fault: each
+such call is a finding. The rule applies to the kinds application and
+library, as the Profiles column says (A, L): a file of kind test, and a file
+with no valid kind line, are not judged. `MessageDigest` must be a JDK name
+(Definitions): a single-type import of `java.security.MessageDigest`.
+
+Not judged are other names (`SHA-256`, `SHA-512`, `SHA3-256`), an argument
+that is not a string literal (a parameter, or a constant that holds
+`"MD5"`: a constant is not followed), a `getInstance` of another class
+(`Mac`, `Signature`), and another method of `MessageDigest`.
+
+Open points, not sampled (see the readings in the report): the position of
+a call written with a qualified name, `java.security.MessageDigest
+.getInstance("MD5")`; a text block as the argument; a literal that has other
+characters around the name (`"MD5withRSA"`, `" MD5"`); the name `SHA`, which
+the JDK takes as an alias of SHA-1 and the text does not list; a
+parenthesised literal; a concatenation of literals; and the method
+reference `MessageDigest::getInstance`.
+"""
+
+__all__ = ["CLAUSES"]
+
+SEC_002 = "SEC-002"
+STRONG = "strong_digest"
+NOT_PARSED = "not_parsed"
+
+CLAUSES = [
+    (
+        SEC_002,
+        0,
+        (
+            "`MessageDigest.getInstance(\"MD5\")` fails, at the first "
+            "token of the call, `MessageDigest`."
+        ),
+        STRONG,
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        "`MessageDigest.getInstance(\"MD2\")` fails, at `MessageDigest`.",
+        STRONG,
+        "md2",
+    ),
+    (
+        SEC_002,
+        0,
+        "`MessageDigest.getInstance(\"MD4\")` fails, at `MessageDigest`.",
+        STRONG,
+        "md4",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "`MessageDigest.getInstance(\"SHA-1\")` fails, at "
+            "`MessageDigest`."
+        ),
+        STRONG,
+        "sha_1",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "`MessageDigest.getInstance(\"SHA1\")`, with no hyphen, "
+            "fails, at `MessageDigest`."
+        ),
+        STRONG,
+        "sha1_no_hyphen",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "The letter case does not matter: `\"md5\"` in lower case "
+            "fails."
+        ),
+        STRONG,
+        "lower_case",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "The letter case does not matter: `\"Sha-1\"` in mixed case "
+            "fails."
+        ),
+        STRONG,
+        "mixed_case",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "`MessageDigest.getInstance(\"MD5\", \"SUN\")` with a "
+            "provider as a second argument fails, at `MessageDigest`."
+        ),
+        STRONG,
+        "with_provider",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A call that is the start of a chain, "
+            "`MessageDigest.getInstance(\"MD5\").digest(data)`, fails, "
+            "at `MessageDigest`."
+        ),
+        STRONG,
+        "chained_call",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "Once for each fault: a call with `\"MD5\"` and a call with "
+            "`\"SHA-1\"` are two findings."
+        ),
+        STRONG,
+        "two_findings",
+    ),
+    (
+        SEC_002,
+        0,
+        "A file of kind application is judged.",
+        STRONG,
+        "application_kind",
+    ),
+    (
+        SEC_002,
+        0,
+        "A file of kind test is not judged.",
+        "test_kind_not_judged",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A file with no valid kind line is judged only by the rules "
+            "for every kind, so not by this one."
+        ),
+        "no_kind_line",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "Other names are not judged: `\"SHA-224\"`, `\"SHA-384\"` "
+            "and `\"sha3-512\"` pass, as do `\"SHA-256\"`, `\"SHA-512\"` "
+            "and `\"SHA3-256\"`."
+        ),
+        "other_names",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "An argument that is not a string literal is not judged: a "
+            "parameter, and a constant that holds `\"MD5\"` (a constant "
+            "is not followed)."
+        ),
+        "non_literal_argument",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A `getInstance` of another class is not judged: "
+            "`Mac.getInstance(\"HmacMD5\")` and "
+            "`Signature.getInstance(\"SHA1withRSA\")`."
+        ),
+        "other_get_instance",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "The name `\"MD5\"` anywhere but as the argument of "
+            "`MessageDigest.getInstance` is not judged, nor is another "
+            "method of `MessageDigest` (`isEqual`)."
+        ),
+        "literal_elsewhere",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A `MessageDigest` that is not imported by name is not a JDK "
+            "name: `MessageDigest.getInstance(\"MD5\")` is not judged."
+        ),
+        "not_imported",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A `MessageDigest` imported by name from another package is "
+            "not the JDK type: not judged."
+        ),
+        "imported_other_package",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A `MessageDigest` that the file declares is not the JDK "
+            "type: not judged."
+        ),
+        "declared_in_file",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "The text of a call in a comment or in a string literal is "
+            "not a call."
+        ),
+        "comment_and_string",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A file that does not parse is judged by STRUCT-001 only, "
+            "and gets no finding here."
+        ),
+        NOT_PARSED,
+        "md5",
+    ),
+]

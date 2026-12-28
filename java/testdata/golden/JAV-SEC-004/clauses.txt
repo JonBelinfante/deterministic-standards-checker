@@ -1,0 +1,37 @@
+1	`connection.prepareStatement("..." + id + "...")` fails, at the first token of the argument, the first string literal.	parameterised	prepare_statement_concat
+2	`statement.executeQuery("..." + id)` fails, at the first token of the argument.	parameterised	execute_query
+3	`statement.executeUpdate("..." + id)` fails.	parameterised	execute_update
+4	`statement.executeLargeUpdate("..." + id)` fails.	parameterised	execute_large_update
+5	`connection.prepareCall("..." + id + "...")` fails.	parameterised	prepare_call
+6	`entityManager.createQuery("..." + id)` fails.	parameterised	create_query
+7	`entityManager.createNativeQuery("..." + id)` fails.	parameterised	create_native_query
+8	`String.format("... %s", id)` as the argument fails, at its first token, `String`.	parameterised	format_call
+9	`"... %s".formatted(id)` as the argument fails, at its first token, the string literal.	parameterised	formatted_call
+10	A text block with `.formatted(id)` as the argument fails, at the first token of the text block.	parameterised	text_block_formatted
+11	A call as an operand, `"..." + tableName() + "..."`, is not a string literal or a constant: it fails.	parameterised	call_operand
+12	A name in lower case as the first operand, `prefix + "..."`, fails, at the name.	parameterised	name_first_operand
+13	A qualified name whose last part is in lower case, `config.table`, is not a constant: it fails.	parameterised	qualified_lower_case
+14	A name in mixed case, `Table`, is not UPPER_SNAKE_CASE: it fails.	parameterised	mixed_case_name
+15	A name with a trailing underscore, `TABLE_`, does not match UPPER_SNAKE_CASE as NAME-004 writes it: it fails.	parameterised	trailing_underscore
+16	A number literal as an operand, `"... LIMIT " + 10`, is not a string literal or a constant: it fails.	parameterised	number_literal_operand
+17	Once for each call, however many operands are at fault: `"..." + table + "..." + id` is one finding.	parameterised	several_operands
+18	A receiver that is a call, `connection.createStatement().executeQuery("..." + id)`, is judged: the finding is at the first token of the argument.	parameterised	chained_receiver
+19	The query is the first argument: `entityManager.createQuery("..." + id, Account.class)` fails, at the first token of the first argument.	parameterised	two_arguments
+20	Once for each fault: an `executeUpdate` and an `executeQuery` that are both built from a value are two findings.	parameterised	two_findings
+21	A file of kind application is judged.	parameterised	application_kind
+22	A file of kind test is not judged.	test_kind_not_judged	prepare_statement_concat
+23	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	prepare_statement_concat
+24	A constant name as the whole argument, `Queries.SELECT_BY_ID` and `SELECT_ALL`, is not judged.	constant_name_argument	execute_query
+25	A concatenation of three or more operands that are all string literals or constants (`TABLE`, `Queries.ID_COLUMN`) passes.	constant_operands	several_operands
+26	A concatenation of string literals only passes.	literal_concatenation	prepare_statement_concat
+27	Names at the limit of UPPER_SNAKE_CASE pass: `T`, `T2`, `ACCOUNT_2` and `A_B_9`.	constant_name_boundaries	mixed_case_name
+28	Only the last part of a qualified name is judged: `schema.ACCOUNT` is a constant.	qualified_constant_lower_first	qualified_lower_case
+29	`String.format` and `formatted` with only string literals and constants pass, including a format with no other argument.	format_constants	format_call
+30	A query held in a variable first is not followed: `statement.executeQuery(sql)` passes.	query_in_variable	execute_query
+31	An argument that is a call, `buildQuery(id)` or `Queries.select(id)`, is neither a concatenation nor a format call: not judged.	call_argument	execute_query
+32	Methods that are not in the list are not judged: `execute`, `addBatch`, `createNamedQuery` and `executeQueries`.	other_methods	execute_update
+33	Other ways of building the text, `"...".concat(id)` and a `StringBuilder`, are not judged.	other_builders	prepare_statement_concat
+34	A call with no argument, `statement.executeQuery()`, passes.	no_arguments	execute_query
+35	Only the first argument is judged: a name in a later argument, `createQuery(SELECT_ALL, type)`, is not a fault.	later_argument	two_arguments
+36	The text of a call in a comment or in a string literal is not a call.	comment_and_string	execute_query
+37	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	prepare_statement_concat

@@ -1,0 +1,17 @@
+1	`new ObjectInputStream(in)` fails, at the type name token after `new`, `ObjectInputStream`.	no_deserialisation	plain_new
+2	The argument does not matter: `new ObjectInputStream(new BufferedInputStream(in))` is one finding, at the `ObjectInputStream`.	no_deserialisation	nested_argument
+3	A `new ObjectInputStream(in)` in the resource list of a `try` fails.	no_deserialisation	try_with_resources
+4	A filter set on the stream afterwards does not make the `new` pass: it still fails.	no_deserialisation	filter_set_afterwards
+5	Once for each fault: two `new ObjectInputStream(...)` are two findings.	no_deserialisation	two_findings
+6	A file of kind application is judged.	no_deserialisation	application_kind
+7	A file of kind test is not judged.	test_kind_not_judged	plain_new
+8	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	plain_new
+9	A class that extends `ObjectInputStream` is not judged: its declaration, its `super(in)` call and a `new` of that class pass.	named_subclass	plain_new
+10	The name used as a type, in a field, a parameter and `ObjectInputStream.class`, is not a `new`.	type_use_only	plain_new
+11	The creation of an array, `new ObjectInputStream[3]`, is not a `new` of the class: not judged.	array_creation	plain_new
+12	Other classes are not judged: `new ObjectOutputStream(out)` and `new ObjectInputStreamFactory(out)`, a name that only starts with `ObjectInputStream`.	other_streams	plain_new
+13	An `ObjectInputStream` that is not imported by name is not a JDK name: `new ObjectInputStream(in)` is not judged.	not_imported	plain_new
+14	An `ObjectInputStream` imported by name from another package is not the JDK type: not judged.	imported_other_package	plain_new
+15	An `ObjectInputStream` that the file declares is not the JDK type: not judged.	declared_in_file	plain_new
+16	The text of a `new` in a comment or in a string literal is not a `new` expression.	comment_and_string	plain_new
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	plain_new
