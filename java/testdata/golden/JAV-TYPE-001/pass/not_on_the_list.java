@@ -2,10 +2,10 @@
 
 package com.example;
 
-import java.util.ArrayDeque;
-import java.util.PriorityQueue;
+import java.util.Stack;
+import java.util.Vector;
 
 public class NotOnTheList {
-    private ArrayDeque<String> queue;
-    private PriorityQueue<String> waiting;
+    private Stack<String> pile;
+    private Vector<String> rows;
 }

@@ -7,7 +7,9 @@ file's own package are findings, at the `import` keyword, once for each
 such import. A subpackage, a nested type, a wildcard and a static import
 of java.lang are not judged, and neither is a subpackage or the parent
 of the file's package. A nested type, a static member and a wildcard of
-the own package are not judged here (Jon's reading, Q139).
+the own package are not judged here (Jon's reading, Q139). An import
+line is one finding at most, even when it is both a java.lang import
+and a repeat. A wildcard import is judged only as a repeat.
 """
 
 __all__ = ["CLAUSES"]
@@ -162,6 +164,58 @@ CLAUSES = [
         ),
         "similar_package_name",
         OWN_PACKAGE_TYPE,
+    ),
+    (
+        IMP_003,
+        0,
+        (
+            "A repeated java.lang single-type import is two findings: "
+            "the first copy as a java.lang import and the second as a "
+            "repeat, each at its own `import` keyword."
+        ),
+        NEEDED_IMPORT,
+        "java_lang_repeated_twice",
+    ),
+    (
+        IMP_003,
+        0,
+        (
+            "An import line is one finding at most: a line that is both "
+            "a java.lang import and a repeat is one finding, so three "
+            "copies are three findings."
+        ),
+        NEEDED_IMPORT,
+        "java_lang_repeated_three_times",
+    ),
+    (
+        IMP_003,
+        0,
+        (
+            "A wildcard import is judged as a repeat: the later copy of "
+            "a repeated wildcard import fails, at its `import` keyword."
+        ),
+        "wildcard_once",
+        "repeated_wildcard",
+    ),
+    (
+        IMP_003,
+        0,
+        (
+            "A wildcard import and a single-type import of the same "
+            "package are two imports, not a repeat."
+        ),
+        "wildcard_and_type_not_repeated",
+        "repeated_wildcard",
+    ),
+    (
+        IMP_003,
+        0,
+        (
+            "`import java.lang.*;` is judged only as a repeat: once it "
+            "is no finding here, and only a later copy of it fails."
+        ),
+        "java_lang_wildcard",
+        "repeated_java_lang_wildcard",
     ),
     (
         IMP_003,

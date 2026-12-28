@@ -7,10 +7,10 @@ is a finding, at the name token of the method, once for each method.
 Only a `void` method and a method with parameters are judged, in a
 file of kind application or library. The exemptions are the ones the
 text lists; each has a pass sample and a fail sample beside it that
-the exemption does not reach.
-
-Open point, not sampled: the first word of a name that does not start
-with a lower-case letter (`Item(String)`, `_item(String)`).
+the exemption does not reach. A name that does not start with a
+lower-case letter has an empty first word, which is not a verb, so it
+is a finding (`Item(String)`, `_item(String)`). A method of an
+anonymous class or of an enum constant body is judged like any other.
 """
 
 __all__ = ["CLAUSES"]
@@ -145,6 +145,46 @@ CLAUSES = [
         ),
         VERB_FIRST,
         "anonymous_class_method",
+    ),
+    (
+        NAME_011,
+        0,
+        (
+            "A method of an anonymous class annotated `@Override` is not "
+            "judged; the same method without it is."
+        ),
+        "anonymous_class_override",
+        "anonymous_class_method",
+    ),
+    (
+        NAME_011,
+        0,
+        (
+            "A method in the body of an enum constant is judged like any "
+            "other."
+        ),
+        "enum_constant_body_method",
+        "enum_constant_body_method",
+    ),
+    (
+        NAME_011,
+        0,
+        (
+            "A name that starts with an upper-case letter has an empty "
+            "first word, which is not a verb, and is a finding."
+        ),
+        VERB_FIRST,
+        "name_starts_upper",
+    ),
+    (
+        NAME_011,
+        0,
+        (
+            "A name that starts with an underscore has an empty first "
+            "word, which is not a verb, and is a finding."
+        ),
+        VERB_FIRST,
+        "name_starts_underscore",
     ),
     (
         NAME_011,

@@ -5,7 +5,8 @@ The other imports come first and the static imports after them, with
 one blank line between the two blocks and none inside one, and each
 block is in ASCII order of the full name. A comment line between two
 imports is allowed inside a block, and it is not the blank line between
-the blocks. A file whose imports break this is one finding, at the
+the blocks, but a blank line is any line that holds only white space,
+one inside a comment included. A file whose imports break this is one finding, at the
 `import` keyword of the first import that is out of place (Jon's
 reading, Q139): for an ordering fault, the first import that follows
 one that belongs after it; for a blank-line fault, the import just
@@ -158,6 +159,28 @@ CLAUSES = [
         ),
         "comment_inside_block",
         "comment_instead_of_blank",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "A blank line inside a block comment between two imports of "
+            "one block is a blank line and fails, at the import after "
+            "it; a block comment with no blank line is allowed there."
+        ),
+        "block_comment_inside_block",
+        "blank_in_block_comment",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "A blank line inside a block comment between the blocks is "
+            "the one blank line between them; a block comment with no "
+            "blank line in its place fails, at the first static import."
+        ),
+        "blank_in_comment_between_blocks",
+        "block_comment_instead_of_blank",
     ),
     (
         IMP_004,

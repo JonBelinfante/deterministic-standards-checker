@@ -2,7 +2,8 @@
 """The clauses of TYPE-001, one for each statement.
 
 The declared type of a field, a parameter, a return value or a record
-component is not a concrete JDK collection. It is a finding, at the first
+component is not a concrete JDK collection: one of ten names, which since
+the amendment include ArrayDeque and PriorityQueue. It is a finding, at the first
 token of the type name (a qualified name starts at its first part), once
 for each fault. The name must be a JDK name from `java.util`. A local
 variable is not in the list of declarations the rule judges. An array is
@@ -16,6 +17,8 @@ TYPE_001 = "TYPE-001"
 INTERFACE_FIELD = "interface_field"
 FIELD_ARRAY_LIST = "field_array_list"
 NOT_PARSED = "not_parsed"
+INTERFACE_DEQUE = "interface_deque"
+INTERFACE_QUEUE = "interface_queue"
 
 CLAUSES = [
     (
@@ -214,7 +217,7 @@ CLAUSES = [
     (
         TYPE_001,
         0,
-        "A java.util collection that is not one of the eight is not judged.",
+        "A java.util collection that is not one of the ten is not judged.",
         "not_on_the_list",
         FIELD_ARRAY_LIST,
     ),
@@ -265,5 +268,132 @@ CLAUSES = [
         ),
         NOT_PARSED,
         FIELD_ARRAY_LIST,
+    ),
+    (
+        TYPE_001,
+        0,
+        "A field declared as ArrayDeque fails.",
+        INTERFACE_DEQUE,
+        "field_array_deque",
+    ),
+    (
+        TYPE_001,
+        0,
+        "A field declared as PriorityQueue fails.",
+        INTERFACE_QUEUE,
+        "field_priority_queue",
+    ),
+    (
+        TYPE_001,
+        0,
+        "A parameter declared as ArrayDeque fails.",
+        INTERFACE_DEQUE,
+        "parameter_array_deque",
+    ),
+    (
+        TYPE_001,
+        0,
+        "A parameter declared as PriorityQueue fails.",
+        INTERFACE_QUEUE,
+        "parameter_priority_queue",
+    ),
+    (
+        TYPE_001,
+        0,
+        "A return type of ArrayDeque fails.",
+        INTERFACE_DEQUE,
+        "return_array_deque",
+    ),
+    (
+        TYPE_001,
+        0,
+        "A return type of PriorityQueue fails.",
+        INTERFACE_QUEUE,
+        "return_priority_queue",
+    ),
+    (
+        TYPE_001,
+        0,
+        "A record component of type ArrayDeque fails.",
+        INTERFACE_DEQUE,
+        "component_array_deque",
+    ),
+    (
+        TYPE_001,
+        0,
+        "A record component of type PriorityQueue fails.",
+        INTERFACE_QUEUE,
+        "component_priority_queue",
+    ),
+    (
+        TYPE_001,
+        0,
+        "An array of ArrayDeque is judged by its element type and fails.",
+        INTERFACE_DEQUE,
+        "array_element_array_deque",
+    ),
+    (
+        TYPE_001,
+        0,
+        (
+            "An array of PriorityQueue is judged by its element type "
+            "and fails."
+        ),
+        INTERFACE_QUEUE,
+        "array_element_priority_queue",
+    ),
+    (
+        TYPE_001,
+        0,
+        "An ArrayDeque inside a type argument is not judged.",
+        "type_argument_array_deque",
+        "field_array_deque",
+    ),
+    (
+        TYPE_001,
+        0,
+        "A PriorityQueue inside a type argument is not judged.",
+        "type_argument_priority_queue",
+        "field_priority_queue",
+    ),
+    (
+        TYPE_001,
+        0,
+        (
+            "A class called ArrayDeque declared in the same file, with "
+            "no import of the JDK type, is not a JDK name."
+        ),
+        "same_file_array_deque",
+        "field_array_deque",
+    ),
+    (
+        TYPE_001,
+        0,
+        (
+            "A class called PriorityQueue declared in the same file, "
+            "with no import of the JDK type, is not a JDK name."
+        ),
+        "same_file_priority_queue",
+        "field_priority_queue",
+    ),
+    (
+        TYPE_001,
+        0,
+        (
+            "Deque, the interface for ArrayDeque, passes as a field, "
+            "parameter, return type, record component and array element."
+        ),
+        INTERFACE_DEQUE,
+        "field_array_deque",
+    ),
+    (
+        TYPE_001,
+        0,
+        (
+            "Queue, the interface for PriorityQueue, passes as a field, "
+            "parameter, return type, record component and array element."
+        ),
+        INTERFACE_QUEUE,
+        "field_priority_queue",
     ),
 ]
