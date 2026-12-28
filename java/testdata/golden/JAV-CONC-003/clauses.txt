@@ -31,6 +31,10 @@
 31	`com.example.text.SimpleDateFormat` and `Other.SimpleDateFormat`, qualified names of another package, are not judged.	qualified_other_package	qualified_type
 32	Names that only resemble it, `DateFormatSymbols`, `SimpleDateFormatter` and `MySimpleDateFormat`, are not judged.	similar_names	static_type_only
 33	The text of a `static SimpleDateFormat` field in a comment or in a string literal is not a declaration.	comment_and_string	static_type_only
-34	A file of kind test is not judged.	test_kind_not_judged	static_type_only
-35	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	static_type_only
-36	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	static_type_only
+34	A `static` field whose type is not a class type, `int` or the array `String[]`, is not of the type `SimpleDateFormat`: not judged, even when the file imports `java.text.SimpleDateFormat`.	non_class_type_fields	static_type_only
+35	A qualified name of another package, `Other.SimpleDateFormat`, is not a JDK name even when the file imports `java.text.SimpleDateFormat`: not judged.	qualified_other_with_import	qualified_type
+36	Only a plain `new SimpleDateFormat(...)` is an initialiser that counts: a parenthesised one, `(new SimpleDateFormat())`, is not judged (approved reading 19).	parenthesised_initialiser	initialiser_only
+37	A field with no modifier in a class is an instance field: `SimpleDateFormat format;` and `int count;` are not judged.	no_modifier_fields	static_type_only
+38	A file of kind test is not judged.	test_kind_not_judged	static_type_only
+39	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	static_type_only
+40	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	static_type_only

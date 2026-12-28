@@ -365,6 +365,50 @@ CLAUSES = [
     (
         CONC_003,
         0,
+        (
+            "A `static` field whose type is not a class type, `int` or the "
+            "array `String[]`, is not of the type `SimpleDateFormat`: not "
+            "judged, even when the file imports `java.text."
+            "SimpleDateFormat`."
+        ),
+        "non_class_type_fields",
+        TYPE_ONLY,
+    ),
+    (
+        CONC_003,
+        0,
+        (
+            "A qualified name of another package, `Other.SimpleDateFormat`, "
+            "is not a JDK name even when the file imports `java.text."
+            "SimpleDateFormat`: not judged."
+        ),
+        "qualified_other_with_import",
+        "qualified_type",
+    ),
+    (
+        CONC_003,
+        0,
+        (
+            "Only a plain `new SimpleDateFormat(...)` is an initialiser "
+            "that counts: a parenthesised one, `(new SimpleDateFormat())`, "
+            "is not judged (approved reading 19)."
+        ),
+        "parenthesised_initialiser",
+        INIT_ONLY,
+    ),
+    (
+        CONC_003,
+        0,
+        (
+            "A field with no modifier in a class is an instance field: "
+            "`SimpleDateFormat format;` and `int count;` are not judged."
+        ),
+        "no_modifier_fields",
+        TYPE_ONLY,
+    ),
+    (
+        CONC_003,
+        0,
         "A file of kind test is not judged.",
         "test_kind_not_judged",
         TYPE_ONLY,

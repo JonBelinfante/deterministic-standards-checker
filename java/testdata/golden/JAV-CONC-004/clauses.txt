@@ -37,6 +37,8 @@
 37	A field or a variable named `wait` is not a call: not judged.	identifier_wait	wait_no_arguments
 38	The declaration of a method named `wait`, with one or two parameters, is not a call: not judged.	declaration_not_call	declared_wait_method
 39	The text of a `wait` call in a comment or in a string literal is not a call.	comment_and_string	wait_no_arguments
-40	A file of kind test is not judged.	test_kind_not_judged	wait_no_arguments
-41	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	wait_no_arguments
-42	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	wait_no_arguments
+40	A `wait` in a field initialiser of an anonymous class is judged like one in a method, and the class body is the innermost body: a loop outside the class does not count, so it fails, at the `wait` token (approved reading 21).	while_loop	wait_in_field_initialiser
+41	A `wait` in the arguments of a class creation that has a class body, inside a loop, is outside the class body and inside the loop: not judged.	wait_in_creation_arguments	wait_in_anonymous_class
+42	A file of kind test is not judged.	test_kind_not_judged	wait_no_arguments
+43	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	wait_no_arguments
+44	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	wait_no_arguments

@@ -403,6 +403,29 @@ CLAUSES = [
     (
         CONC_004,
         0,
+        (
+            "A `wait` in a field initialiser of an anonymous class is "
+            "judged like one in a method, and the class body is the "
+            "innermost body: a loop outside the class does not count, so "
+            "it fails, at the `wait` token (approved reading 21)."
+        ),
+        LOOP_OK,
+        "wait_in_field_initialiser",
+    ),
+    (
+        CONC_004,
+        0,
+        (
+            "A `wait` in the arguments of a class creation that has a "
+            "class body, inside a loop, is outside the class body and "
+            "inside the loop: not judged."
+        ),
+        "wait_in_creation_arguments",
+        "wait_in_anonymous_class",
+    ),
+    (
+        CONC_004,
+        0,
         "A file of kind test is not judged.",
         "test_kind_not_judged",
         NO_LOOP,
