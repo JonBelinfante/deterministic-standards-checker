@@ -14,16 +14,21 @@ file.
 __all__ = [
     "Conc001",
     "Conc002",
+    "Conc003",
+    "Conc004",
     "RULES",
 ]
 
+import itertools
 from collections.abc import Sequence
-from typing import cast, override
+from typing import cast
+from typing import override
 
 from javacheck import jdk, nodes
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree
+from javacheck.syntax.tokens import Token
 
 _THREAD = "Thread"
 _HOOK = "addShutdownHook"
@@ -134,6 +139,89 @@ class _Facts:
                     self.hook_classes.add(self.texts[segments[0].name])
 
 
+_FORMAT = "SimpleDateFormat"
+_FORMAT_PACKAGE = "java.text"
+_FORMAT_DETAIL = "a static field holds a SimpleDateFormat"
+_WAIT = "wait"
+_LOOPS = (tree.WhileStatement, tree.DoStatement)
+_SCOPES = (*_METHODS, tree.TypeDecl, tree.Lambda)
+
+
+def _is_format(
+    declared: tree.Node | None, texts: Sequence[str], names: jdk.JdkNames
+) -> bool:
+    """Say whether a type is the JDK class `java.text.SimpleDateFormat`."""
+    if not isinstance(declared, tree.ClassType):
+        return False
+    parts = [texts[segment.name] for segment in declared.segments]
+    if parts[-1] != _FORMAT:
+        return False
+    if len(parts) > 1:
+        return jdk.is_qualified_jdk_name(parts, _FORMAT_PACKAGE)
+    return names.is_jdk_name(_FORMAT, _FORMAT_PACKAGE)
+
+
+def _creates_format(
+    initial: tree.Node | None, texts: Sequence[str], names: jdk.JdkNames
+) -> bool:
+    """Say whether an initialiser is a plain `new SimpleDateFormat` call."""
+    return (
+        isinstance(initial, tree.ClassCreation)
+        and initial.body is None
+        and texts[initial.first - 1] != "("
+        and _is_format(initial.type, texts, names)
+    )
+
+
+def _is_static_field(
+    field: tree.FieldDecl, owner: tree.Node, tokens: Sequence[Token]
+) -> bool:
+    """Say whether a field is static, by its modifier or by its interface."""
+    if isinstance(owner, (tree.InterfaceDecl, tree.AnnotationTypeDecl)):
+        return True
+    if field.modifiers is None:
+        return False
+    return any(tokens[word].text == "static" for word in field.modifiers.words)
+
+
+def _wait_calls(node: tree.Node, texts: Sequence[str]) -> int:
+    """Count the calls named `wait` with up to two arguments in a node."""
+    if isinstance(node, tree.UnqualifiedCall):
+        calls: Sequence[tree.Node] = (node,)
+    else:
+        calls = cast("tree.MemberChain", node).links
+    return sum(
+        1
+        for call in calls
+        if isinstance(call, (tree.UnqualifiedCall, tree.CallLink))
+        and texts[call.name] == _WAIT
+        and len(call.arguments) <= 2
+    )
+
+
+def _holds(scope: tree.Node, node: tree.Node) -> bool:
+    """Say whether a node is in the body of a loop or of a class creation."""
+    if isinstance(scope, (tree.WhileStatement, tree.DoStatement)):
+        return scope.body.first <= node.first <= scope.body.last
+    body = cast("tree.ClassCreation", scope).body
+    return bool(body) and node.first >= body[0].first
+
+
+def _in_loop(node: tree.Node, parents: tuple[tree.Node, ...]) -> bool:
+    """Say whether a node is in a loop body inside its nearest method."""
+    inside = itertools.takewhile(
+        lambda scope: not _stops(scope, node), reversed(parents)
+    )
+    return any(isinstance(scope, _LOOPS) and _holds(scope, node) for scope in inside)
+
+
+def _stops(scope: tree.Node, node: tree.Node) -> bool:
+    """Say whether a scope cuts a node off from the loops round it."""
+    if isinstance(scope, _SCOPES):
+        return True
+    return isinstance(scope, tree.ClassCreation) and _holds(scope, node)
+
+
 def _first_name(declared: tree.Node) -> int:
     """Give the token of the first name of a class type."""
     return cast("tree.ClassType", declared).segments[0].name
@@ -215,7 +303,63 @@ class Conc002(base.NodeRule):
         return base.report((base.at_token(source, tokens[method.name], detail),))
 
 
+class Conc003(base.NodeRule):
+    """JAV-CONC-003: no static field of the type `SimpleDateFormat`."""
+
+    rule_id = "JAV-CONC-003"
+    profiles = (base.APPLICATION, base.LIBRARY)
+    node_types = (tree.FieldDecl,)
+
+    @override
+    def check_node(
+        self,
+        node: tree.Node,
+        parents: tuple[tree.Node, ...],
+        source: Source,
+    ) -> base.Outcome:
+        field = cast("tree.FieldDecl", node)
+        tokens = source.parsed.tokens
+        if not _is_static_field(field, parents[-1], tokens):
+            return base.report(())
+        unit = source.parsed.unit
+        assert unit is not None
+        texts = [token.text for token in tokens]
+        names = jdk.JdkNames(unit, texts)
+        typed = _is_format(field.type, texts, names)
+        found = [
+            base.at_token(source, tokens[item.name], _FORMAT_DETAIL)
+            for item in field.declarators
+            if typed or _creates_format(item.initializer, texts, names)
+        ]
+        return base.report(found)
+
+
+class Conc004(base.NodeRule):
+    """JAV-CONC-004: a call of `wait` is inside the body of a loop."""
+
+    rule_id = "JAV-CONC-004"
+    profiles = (base.APPLICATION, base.LIBRARY)
+    node_types = (tree.UnqualifiedCall, tree.MemberChain)
+
+    @override
+    def check_node(
+        self,
+        node: tree.Node,
+        parents: tuple[tree.Node, ...],
+        source: Source,
+    ) -> base.Outcome:
+        texts = [token.text for token in source.parsed.tokens]
+        count = _wait_calls(node, texts)
+        if not count or _in_loop(node, parents):
+            return base.report(())
+        token = source.parsed.tokens[node.first]
+        detail = "a call of wait is outside the body of a loop"
+        return base.report([base.at_token(source, token, detail)] * count)
+
+
 RULES: tuple[type[base.Rule], ...] = (
     Conc001,
     Conc002,
+    Conc003,
+    Conc004,
 )
