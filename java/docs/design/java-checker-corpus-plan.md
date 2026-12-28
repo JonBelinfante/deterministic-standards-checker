@@ -38,7 +38,7 @@ The corpus is written from the [standard](../java-standard.md) alone, by the cor
 
 182 corpus files and 6 comfort files.
 
-**Part 2 (28 December 2026), proposed, not agreed.** The standard now has 135 rules, so every rule still needs a failing file. The delivery plan (K-9) proposes 27 more failures, one for each new rule (the failures set becomes 139), and 6 more near-misses, for the exceptions of CLS-007, FLOW-010, API-010, API-011, SEC-004 and ANN-001 (the near-miss set becomes 46). That makes 215 corpus files and 221 whole files with the comfort files. `CLAUDE.md` says a whole file is added only when Jon agrees, so K-9 waits for him. The 182 and 188 above are the numbers Jon agreed on 22 December 2026 and are not changed.
+**Part 2 (28 December 2026), agreed by Jon on 28 December 2026.** The standard now has 135 rules, so every rule still needs a failing file. The delivery plan (K-9) proposes 27 more failures, one for each new rule (the failures set becomes 139), and 6 more near-misses, for the exceptions of CLS-007, FLOW-010, API-010, API-011, SEC-004 and ANN-001 (the near-miss set becomes 46). That makes 215 corpus files and 221 whole files with the comfort files. Jon agreed the numbers on 28 December 2026. The 182 and 188 above are the numbers Jon agreed on 22 December 2026 and are not changed.
 
 **Only `.java` files** are samples under `corpus/` and `testdata/comfort/`. There is no `README.md` or manifest there: `corpus_lint` and the tests treat every `.java` file there as a sample, and records are `.json`.
 
