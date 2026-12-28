@@ -12,7 +12,10 @@ and a body that is only `;` after `if`, `else`, `for`, `while` or `do`,
 which FLOW-001 reports. A double report with LAY-008 on `x;;` is
 accepted (Jon). The samples that name a `;` between two members put a
 member after it, and the samples of an import put the `;` after the
-last import.
+last import. Only the forms the text names are judged (Jon): a `;` after
+`package`, between two imports, or before the first declaration of a
+file is not judged. A `;` in the body of an enum constant or of an
+anonymous class is a `;` between the members of a type.
 """
 
 __all__ = ["CLAUSES"]
@@ -205,5 +208,66 @@ CLAUSES = [
         ),
         "not_parsed",
         IN_BLOCK,
+    ),
+    (
+        FLOW_008,
+        0,
+        (
+            "A `;` between the members of the body of an enum "
+            "constant, `ON { void run() { }; }`, fails, at the `;`."
+        ),
+        CLEAN,
+        "enum_constant_body",
+    ),
+    (
+        FLOW_008,
+        0,
+        (
+            "A `;` between the members of an anonymous class body, "
+            "`new Object() { void run() { }; }`, fails, at the `;`."
+        ),
+        CLEAN,
+        "anonymous_class_body",
+    ),
+    (
+        FLOW_008,
+        0,
+        (
+            "The `;` after the constant list of an enum is not judged "
+            "but a second one, `ON;;`, is a stray `;` and fails, at "
+            "the second `;`."
+        ),
+        "enum_constant_list",
+        "enum_second_semicolon",
+    ),
+    (
+        FLOW_008,
+        0,
+        (
+            "A `;` after the `package` declaration is not judged: only "
+            "the forms the text names are."
+        ),
+        "after_package",
+        "after_import",
+    ),
+    (
+        FLOW_008,
+        0,
+        (
+            "A `;` between two imports is not judged: only the `;` "
+            "after the last import is."
+        ),
+        "between_imports",
+        "after_import",
+    ),
+    (
+        FLOW_008,
+        0,
+        (
+            "A `;` before the `package` declaration, the first token "
+            "of the file, is not judged."
+        ),
+        "before_package",
+        "after_import",
     ),
 ]

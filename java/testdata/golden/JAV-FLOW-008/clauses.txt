@@ -19,3 +19,9 @@
 19	A file of kind test is judged.	no_stray_semicolon	test_kind
 20	A file with no valid kind line is judged too.	no_stray_semicolon	no_kind_line
 21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	empty_in_block
+22	A `;` between the members of the body of an enum constant, `ON { void run() { }; }`, fails, at the `;`.	no_stray_semicolon	enum_constant_body
+23	A `;` between the members of an anonymous class body, `new Object() { void run() { }; }`, fails, at the `;`.	no_stray_semicolon	anonymous_class_body
+24	The `;` after the constant list of an enum is not judged but a second one, `ON;;`, is a stray `;` and fails, at the second `;`.	enum_constant_list	enum_second_semicolon
+25	A `;` after the `package` declaration is not judged: only the forms the text names are.	after_package	after_import
+26	A `;` between two imports is not judged: only the `;` after the last import is.	between_imports	after_import
+27	A `;` before the `package` declaration, the first token of the file, is not judged.	before_package	after_import

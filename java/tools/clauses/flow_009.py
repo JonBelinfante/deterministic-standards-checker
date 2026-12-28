@@ -250,4 +250,16 @@ CLAUSES = [
         "not_parsed",
         STRING_FAIL,
     ),
+    (
+        FLOW_009,
+        0,
+        (
+            "`case null ->` is ignored when the labels are read, and on "
+            "its own it is not a `default`: a `switch` with a string "
+            "label and `case null` and no `default` fails, at the "
+            "`switch` keyword."
+        ),
+        WITH_DEFAULT,
+        "string_case_null_no_default",
+    ),
 ]

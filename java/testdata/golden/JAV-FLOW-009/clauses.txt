@@ -23,3 +23,4 @@
 23	A file of kind test is judged.	with_default	test_kind
 24	A file with no valid kind line is judged too.	with_default	no_kind_line
 25	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	string_switch_no_default
+26	`case null ->` is ignored when the labels are read, and on its own it is not a `default`: a `switch` with a string label and `case null` and no `default` fails, at the `switch` keyword.	with_default	string_case_null_no_default

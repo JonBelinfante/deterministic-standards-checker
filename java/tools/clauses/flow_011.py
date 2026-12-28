@@ -11,9 +11,10 @@ primitive is not judged, nor is an operand that is a call. A finding is
 at the first token of the comparison (the position table of the
 standard), once for each comparison. A name with no declaration in the
 file is not judged: the standard says the rule judges declared names
-only. A name declared with `var` is an open reading (see the report),
-and no sample depends on it; the sample file named `var_declarations`
-holds a type variable and not `var`. The `!(a == b)` form is judged at
+only. A name declared with `var` is not judged (Jon), and no sample
+depends on it; the sample file named `var_declarations` holds a type
+variable and not `var`. A parenthesised operand, `(a) == b`, is not a
+simple name and is not judged (Jon). The `!(a == b)` form is judged at
 the `a`.
 """
 
@@ -279,5 +280,37 @@ CLAUSES = [
         ),
         "not_parsed",
         BOXED,
+    ),
+    (
+        FLOW_011,
+        0,
+        (
+            "A parenthesised operand, `(a) == b` or `a == (b)`, is not "
+            "a simple name: the comparison is not judged."
+        ),
+        "parenthesised_operand_unjudged",
+        BOXED,
+    ),
+    (
+        FLOW_011,
+        0,
+        (
+            "A comparison in its own parentheses on the right of "
+            "`&&`, `ready && (a == b)`, is judged, at the first token "
+            "of the comparison and not at the bracket."
+        ),
+        CLEAN,
+        "parenthesised_comparison_right",
+    ),
+    (
+        FLOW_011,
+        0,
+        (
+            "A comparison in its own parentheses on the left of "
+            "`&&`, `(a == b) && ready`, is judged, at the first token "
+            "of the comparison and not at the bracket."
+        ),
+        CLEAN,
+        "parenthesised_comparison_left",
     ),
 ]

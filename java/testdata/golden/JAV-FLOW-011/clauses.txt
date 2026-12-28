@@ -27,3 +27,6 @@
 27	A file of kind test is judged.	equals_and_unboxing	test_kind
 28	A file with no valid kind line is judged too.	equals_and_unboxing	no_kind_line
 29	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	integer_parameters
+30	A parenthesised operand, `(a) == b` or `a == (b)`, is not a simple name: the comparison is not judged.	parenthesised_operand_unjudged	integer_parameters
+31	A comparison in its own parentheses on the right of `&&`, `ready && (a == b)`, is judged, at the first token of the comparison and not at the bracket.	equals_and_unboxing	parenthesised_comparison_right
+32	A comparison in its own parentheses on the left of `&&`, `(a == b) && ready`, is judged, at the first token of the comparison and not at the bracket.	equals_and_unboxing	parenthesised_comparison_left
