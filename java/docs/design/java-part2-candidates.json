@@ -14,12 +14,12 @@
   "rules": [
     {
       "id": "JAV-ANN-001", "family": "ANN", "stage": 4, "principles": ["P3", "P4"],
-      "text": "The annotations that stand before the modifiers of a type, method or constructor declaration are each on a line of their own: nothing but white space or a comment is on the line before the annotation's first token, and nothing but a comment is after its last token. This is stricter than the Google Java Style Guide and than the defaults of Checkstyle's `AnnotationLocation`, which let one annotation without parameters share the line. Not judged: an annotation that follows a modifier (`public @Nullable String name()`); a leading annotation of a method that has no modifier (`@Nullable String find(String key);` in an interface); an annotation on a parameter, a local variable, a record component, an enum constant or a field; and an annotation inside a type (`List<@Nullable String>`).",
-      "why": "An annotation on its own line keeps a declaration's line for the declaration, and a diff that adds or removes an annotation touches one line. This is a house rule, stricter than the Google Java Style Guide (section 4.8.5), which lets a method or constructor with a single annotation without parameters keep it on the signature line, and stricter than Checkstyle's `AnnotationLocation`, whose defaults let one annotation without parameters share its element's line. It agrees with the layout that google-java-format gives to the annotations of a type, a method and a constructor, as the register reads that tool's source. A method with no modifier is not judged because one file cannot tell a declaration annotation from a type annotation, and the formatter may keep a type annotation on the return type's line.",
+      "text": "The annotations that stand before the modifiers of a type, method or constructor declaration are each on a line of their own: nothing but white space or a comment is on the line before the annotation's first token, and nothing but a comment is after its last token. A type or a constructor that has no modifier is judged too (`@Entity class Order {`, `@Inject Service(Dep dep) {`). This is stricter than the Google Java Style Guide and than the defaults of Checkstyle's `AnnotationLocation`, which let one annotation without parameters share the line. Not judged: an annotation that follows a modifier (`public @Nullable String name()`); a leading annotation of a method that has no modifier (`@Nullable String find(String key);` in an interface); an annotation on a parameter, a local variable, a record component, an enum constant or a field; and an annotation inside a type (`List<@Nullable String>`).",
+      "why": "An annotation on its own line keeps a declaration's line for the declaration, and a diff that adds or removes an annotation touches one line. This is a house rule, stricter than the Google Java Style Guide (section 4.8.5), which lets a method or constructor with a single annotation without parameters keep it on the signature line, and stricter than Checkstyle's `AnnotationLocation`, whose defaults let one annotation without parameters share its element's line. It agrees with the layout that google-java-format gives to the annotations of a type, a method and a constructor, as the register reads that tool's source. A method with no modifier is not judged because one file cannot tell a declaration annotation from a type annotation, and the formatter may keep a type annotation on the return type's line. A type or a constructor has no return type, so a leading annotation of one is a declaration annotation whether or not it has a modifier, and both are judged (Jon, 28 December 2026).",
       "fix": "Put each annotation on a line of its own, above the modifiers.",
       "profiles": ["A", "L", "T"], "decidable": true,
       "sources": ["google-java-style-annotations", "checkstyle-annotationlocation", "gjf-annotation-layout"],
-      "reason": "Position: the `@` of each annotation that shares a line. Count: once per annotation (`@A @B class X` is two findings). Fails: `@Override public String toString() {` and `@Nullable @Deprecated class Old {`. Passes: `@Override` on one line and `public String toString() {` on the next; `public @Nullable String name() {`. The register's reading of google-java-format is second-hand and was not run; the field clause is dropped (Jon, 27 December 2026)."
+      "reason": "Position: the `@` of each annotation that shares a line. Count: once per annotation (`@A @B class X` is two findings). Fails: `@Override public String toString() {` and `@Nullable @Deprecated class Old {`. Passes: `@Override` on one line and `public String toString() {` on the next; `public @Nullable String name() {`. Also a finding: `@Entity class Order {`. Proxy test 5: 123 hits in 24 files, 20 of 20 true; kept. The register's reading of google-java-format is second-hand and was not run; the field clause is dropped (Jon, 27 December 2026)."
     },
     {
       "id": "JAV-ANN-002", "family": "ANN", "stage": 4, "principles": ["P3", "P5"],
@@ -61,31 +61,22 @@
       "id": "JAV-FLOW-009", "family": "FLOW", "stage": 4, "principles": ["P1", "P2"],
       "text": "A `switch` statement whose case labels are all string literals, or all constants of one enum declared in the same file (as IDIOM-006 reads them, a qualified label included), has a `default`, unless its labels name every constant of that enum, where IDIOM-006 says it has none. `case null, default` counts as a `default`. A `switch` expression, a `switch` with a pattern label, and a `switch` over any other labels are not judged.",
       "why": "A value that no `case` names passes through a `switch` statement without a word. Unlike a `switch` expression, a statement over an enum or a string need not cover every value, so the compiler says nothing when a constant is added to the enum later. A `default` says what happens to the rest. With IDIOM-006 the pair settles it: a statement that names every constant has no `default`, and when a constant is added later it no longer names them all, so this rule reports it. PMD's `NonExhaustiveSwitch` and Checkstyle's `MissingSwitchDefault` ask for the same.",
-      "fix": "Add `default -> throw new IllegalArgumentException(\"mode\");` to refuse other values, or a `default` arm that handles them. `default -> { }` says that nothing is to be done, and FLOW-011 allows it.",
+      "fix": "Add `default -> throw new IllegalArgumentException(\"mode\");` to refuse other values, or a `default` arm that handles them. `default -> { }` says that nothing is to be done.",
       "profiles": ["A", "L", "T"], "decidable": true,
       "sources": ["pmd-java-bestpractices", "checkstyle-checks-index"],
-      "reason": "Position: the `switch` keyword. Count: once per `switch`. Fails: `switch (mode) { case \"fast\" -> start(); case \"slow\" -> stop(); }`. Passes: the same with the `default` added. An enum from another file cannot be told from an `int` constant by one file's syntax, so only same-file enums and string literals are judged. Proxy candidate: string switches without a default are common."
+      "reason": "Position: the `switch` keyword. Count: once per `switch`. Fails: `switch (mode) { case \"fast\" -> start(); case \"slow\" -> stop(); }`. Passes: the same with the `default` added. An enum from another file cannot be told from an `int` constant by one file's syntax, so only same-file enums and string literals are judged. Kept as written after proxy test 5 (8 hits, all code that means to ignore the other values; Jon, 28 December 2026). Proxy candidate: string switches without a default are common."
     },
     {
       "id": "JAV-FLOW-010", "family": "FLOW", "stage": 4, "principles": ["P3", "P5"],
-      "text": "The condition of an `if`, `while`, `do` or `?:`, and the condition (the middle part) of a `for`, contains no assignment, `=` or a compound form such as `+=`, at any depth of parentheses, `!`, `&&`, `||` or comparison. `++` and `--` are not assignments here, and an assignment inside a lambda or class body that sits in the condition is not in the condition. Not judged: the condition of a `while` that is one comparison, by `!=` or `==`, of a parenthesised assignment with `null` or a literal (`while ((line = reader.readLine()) != null)`, `while ((count = in.read(buffer)) != -1)`). A unary minus directly before a literal is part of the literal.",
-      "why": "An assignment inside a condition reads like a comparison (`if (ready = check())` for `==`) and hides a side effect in a test. Checkstyle's `InnerAssignment` gives the same reason: each assignment should be a statement of its own, so that a reader sees where a variable gets its value. Reading until the end of a stream is an everyday loop, and the other forms (`for` with the read twice, or `while (true)` with a `break`) are worse, so that one form is exempt. Checkstyle makes the same exemption for `while` and also for `for` and `do` loops; this standard exempts the `while` form only. It also judges conditions only, where Checkstyle also judges call arguments and returned values.",
+      "text": "The condition of an `if`, `while`, `do` or `?:`, and the condition (the middle part) of a `for`, contains no assignment, `=` or a compound form such as `+=`, at any depth of parentheses, `!`, `&&`, `||` or comparison. `++` and `--` are not assignments here, and an assignment inside a lambda or class body that sits in the condition is not in the condition. Not judged: the condition of a `while` or of a `do`-`while` that is one comparison, or two or more comparisons joined by `&&`, in which every assignment is written in its own parentheses (one pair or more) and is a direct operand of a comparison, by `==`, `!=`, `<`, `<=`, `>` or `>=` (`while ((line = reader.readLine()) != null)`, `while ((count = in.read(buffer)) > 0)`, `while ((count = in.read(buffer)) >= 0 && total < limit)`). An assignment that is not such an operand, such as the inner one of `(a = (b = c)) != null`, is still a finding. The condition of a `for` and of an `if` or `?:` has no exemption. A unary minus directly before a literal is part of the literal.",
+      "why": "An assignment inside a condition reads like a comparison (`if (ready = check())` for `==`) and hides a side effect in a test. Checkstyle's `InnerAssignment` gives the same reason: each assignment should be a statement of its own, so that a reader sees where a variable gets its value. Reading until the end of a stream is an everyday loop, and the other forms (`for` with the read twice, or `while (true)` with a `break`) are worse, so that one form is exempt in a `while` and a `do`-`while`. The standard is narrower than Checkstyle in two places only: Checkstyle also exempts the form in a `for` condition, and this standard does not; and it judges conditions only, where Checkstyle also judges call arguments and returned values. The Checkstyle page names a comparison with a value such as `null` or `-1` and does not list the operators or a join by `&&`, so the six operators and the `&&` join are this standard's reading of the idiom, taken from the proxy test, where `>= 0`, `> 0` and a second test joined by `&&` are common in read loops.",
       "fix": "Assign on its own line before the condition (`next = lookup(key);` then `if (next != null)`), or in the update part of a `for`. For a `while`, assign at the top of the body and `break` when the value ends the loop.",
       "profiles": ["A", "L", "T"], "decidable": true,
       "sources": ["checkstyle-innerassignment"],
-      "reason": "Position: the first token of the assignment (its target). Count: once per assignment, so `if ((a = b = c) > 0)` is two findings. Fails: `if ((match = pattern.matcher(text)).matches()) {`. Passes: the `while` read idiom. Proxy candidate: the exemption may be too narrow or too wide."
+      "reason": "Position: the first token of the assignment (its target). Count: once per assignment, so `if ((a = b = c) > 0)` is two findings. Fails: `if ((match = pattern.matcher(text)).matches()) {`. Passes: `while ((n = in.read(buf)) != -1) {`; `do { ... } while ((n = in.read(buf)) > 0);`; `while ((n = in.read(buf)) >= 0 && total < limit) {`. Fails also: `while (more = check()) {` (no parentheses of its own, no comparison); `for (; (n = in.read(buf)) != -1; ) {` (a `for` is not exempt). Narrowed after proxy test 5 (Jon, 28 December 2026): the first draft exempted only `!=` and `==` with `null` or a literal in a `while`, which left read loops with `>= 0`, `> 0` and an `&&` join as findings. Proxy candidate: the exemption may still be too narrow or too wide."
     },
     {
-      "id": "JAV-FLOW-011", "family": "FLOW", "stage": 4, "principles": ["P3", "P5"],
-      "text": "No block is empty (`{ }`, whatever comments it holds) where it is the body of an `if`, `else`, `for`, `while`, `do`, `try` or `finally`, the body of a `synchronized` statement, or a block that stands alone. Not judged: a `catch` block (ERR-001), the body of a method, constructor, initialiser, lambda or type, the body of an arrow `case` (`default -> { }` states that nothing is done), and a body that is only `;` (FLOW-001).",
-      "why": "An empty block is unfinished code or code that no longer does anything, and a reader cannot tell which. A comment inside does not say, as ERR-001 reads a comment in a `catch` block. Checkstyle (`EmptyBlock`) and PMD (`EmptyCatchBlock`) have checks of this kind; the register holds their names only. Empty methods, lambdas and type bodies are everyday and legitimate (a no-op `close()`, a no-op callback), so they are not judged.",
-      "fix": "Delete the block and the statement that owns it, or write what the block was meant to hold. For a loop that waits, put `Thread.onSpinWait();` in its body.",
-      "profiles": ["A", "L", "T"], "decidable": true,
-      "sources": ["checkstyle-checks-index", "pmd-java-rules-index"],
-      "reason": "Position: the `{` of the block. Count: once per block. Fails: `if (ready) { }`, `else { }`, `while (!done()) { }`. Passes: `Runnable idle = () -> { };`. Proxy candidate: a spin loop, or an `else { }` that holds a comment."
-    },
-    {
-      "id": "JAV-FLOW-012", "family": "FLOW", "stage": 4, "principles": ["P1", "P3"],
+      "id": "JAV-FLOW-011", "family": "FLOW", "stage": 4, "principles": ["P1", "P3"],
       "text": "`==` and `!=` do not compare two boxed values. Both operands are simple names (or `this.name`), and every declaration of each of them in the file has the type `Integer`, `Long`, `Short`, `Byte`, `Character`, `Boolean`, `Float` or `Double`, as a JDK name. A comparison with `null`, a literal or a primitive is not judged, nor is an operand that is a call.",
       "why": "The language guarantees that two boxings of a value give the same object only for some values: booleans, bytes, characters up to `\\u007f`, and int or long values from -128 to 127 that come from constant expressions (JLS 5.1.7). For every other value a program must not assume it, so `==` on two boxed variables can hold in a test and fail in use.",
       "fix": "Compare with `equals`, `Objects.equals(a, b)` or by unboxing one side: `a.intValue() == b.intValue()`.",
@@ -112,31 +103,13 @@
       "reason": "Position: the name token of the class. Count: once per class. Fails: `class Point implements Serializable { int x; }`. Passes: the same with the declaration added; `class Boom extends Exception { }` (not judged). The scope 'same file only' is Jon's."
     },
     {
-      "id": "JAV-NAME-012", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
-      "text": "A method that has no parameters and returns `boolean` has a name whose first word is `is`, `has`, `can`, `should` or `try` (`tryLock`). The first word is cut as NAME-011 cuts it. Not judged: a method annotated `@Override`, a method declared in an annotation type, a method named for a field or a record component of its own class (a record's accessors), and every method of a type whose name ends in `Builder`. A method with parameters is not judged here, and NAME-011 covers it.",
-      "why": "A name that starts with `is`, `has`, `can` or `should` tells a reader that the method answers a yes-or-no question and changes nothing; a name that starts with `try` tells a reader that it is an action that reports whether it worked, which would otherwise be an everyday exception to the rule. This is a house rule. JLS 6.1 says only that method names should be verbs or verb phrases, and nothing makes a prefix mandatory. NAME-011 leaves a method with no parameters that returns a value unjudged, so `valid()` passes NAME-011 and is judged here. A method with parameters is not judged, because `contains(x)`, `matches(x)` and `equals(Object)` are the everyday names of the collection and comparison contracts.",
-      "fix": "Rename it: `isValid()`, `hasChildren()`, `canRetry()`, `shouldFlush()`.",
-      "profiles": ["A", "L"], "decidable": true,
-      "sources": ["jls21-6-1-naming", "oracle-tutorial-defining-methods", "google-java-style-naming"],
-      "reason": "Position: the name token of the method. Count: once per method. Fails: `boolean valid()`, `boolean empty()`. Passes: `boolean isValid()`; `boolean tryLock()`; `boolean contains(String name)`. The prefix list `is`, `has`, `can`, `should`, `try` is Jon's choice (b). No source makes a question-word prefix mandatory. A no-parameter action that returns a success flag (`delete()`, `next()`) is a finding, and its fix is a rename or a `void` return. Proxy candidate."
-    },
-    {
-      "id": "JAV-TYPE-005", "family": "TYPE", "stage": 4, "principles": ["P3", "P5"],
-      "text": "The declared type of a field, parameter, return value or record component is not a type whose last word is `Impl` (`UserServiceImpl`). A word ends at an upper-case letter, a digit or an underscore, as CLS-004 reads it. An array is judged by its element type, a type argument is not judged, and a type declared in the same file is not judged.",
-      "why": "A declared type that names an implementation ties every caller to it, as TYPE-001 says of a collection. The suffix `Impl` marks a class that implements an interface by a common convention that one file cannot confirm, so the rule is a name proxy. This is a house rule: Checkstyle's `IllegalType` and PMD's `LooseCoupling` are about named collection types, and no registered source speaks of the `Impl` suffix.",
-      "fix": "Declare the interface (`UserService`) and create the object with `new UserServiceImpl()`. This works with or without dependency injection, and the standard asks for neither.",
-      "profiles": ["A", "L"], "decidable": true,
-      "sources": ["checkstyle-illegaltype", "pmd-java-bestpractices"],
-      "reason": "Position: the first token of the type name. Count: once per declaration. Fails: `private final UserServiceImpl service;`. Passes: `private final UserService service;`. Jon's 'DI-002', numbered TYPE-005. Proxy candidate."
-    },
-    {
       "id": "JAV-API-007", "family": "API", "stage": 4, "principles": ["P2", "P8"],
-      "text": "A library does not use `System.out` or `System.err`: no expression `System.out` or `System.err`, whether it is called (`System.out.println(x)`) or passed (`new PrintWriter(System.out, true)`). `System` must be a JDK name (Definitions).",
-      "why": "A library cannot know where its caller wants output to go, so one that prints decides for every program that uses it, and its output cannot be redirected, kept or silenced by the caller. A caller can pass the destination in. PMD's `SystemPrintln` is a check of this kind.",
+      "text": "A library does not print to `System.out` or `System.err`: no call of a print method on either, that is, no call of `print`, `println`, `printf`, `format`, `write` or `append` whose receiver is `System.out` or `System.err` (`System.out.println(x)`, `System.err.printf(\"%s\", x)`), and no call of `printStackTrace(System.out)` or `printStackTrace(System.err)`. Not judged: `System.out` or `System.err` passed as any other argument, stored in a variable or a field, or returned (`new PrintWriter(System.out, true)`, `PrintStream out = System.out;`, `System.setOut(...)`). `System` must be a JDK name (Definitions).",
+      "why": "A library cannot know where its caller wants output to go, so one that prints decides for every program that uses it, and its output cannot be redirected, kept or silenced by the caller. A caller can pass the destination in. PMD's `SystemPrintln` is a check of this kind. The rule is narrower than the plain ban on the two names: the proxy test found that a library which saves, wraps or restores the standard stream (`System.setOut(new Handler(System.out))`, `PrintStream out = System.out;`) cannot conform without a redesign, and those uses print nothing themselves.",
       "fix": "Take a `PrintStream` or an `Appendable` as a parameter, or log through the file's logger.",
       "profiles": ["L"], "decidable": true,
       "sources": ["pmd-java-bestpractices"],
-      "reason": "Position: the first token of the expression (`System`). Count: once per use. Fails: `System.err.println(\"retrying\");` in a library. Passes: `out.println(\"retrying\");` where `out` is a `PrintStream` parameter. An application may print and a test may. Proxy candidate: a library whose job is to print, such as a console helper, cannot conform."
+      "reason": "Position: the first token of the call (`System` in `System.err.println(...)`; `e` in `e.printStackTrace(System.out)`, the name token when the call has no receiver). Count: once per call. Fails: `System.err.println(\"retrying\");` in a library; `e.printStackTrace(System.out);`. Passes: `out.println(\"retrying\");` where `out` is a `PrintStream` parameter; `PrintStream saved = System.out;`. An application may print and a test may. The list of print methods is the drafter's, from the `PrintStream` methods that write; the first draft judged every use of the two names and was narrowed after proxy test 5 (Jon, 28 December 2026). Proxy candidate: a library whose job is to print, such as a console helper, cannot conform."
     },
     {
       "id": "JAV-API-008", "family": "API", "stage": 4, "principles": ["P1", "P5"],
@@ -158,12 +131,12 @@
     },
     {
       "id": "JAV-API-010", "family": "API", "stage": 4, "principles": ["P2"],
-      "text": "A character set is named where text and bytes meet. These are findings: a call of `getBytes()` with no arguments; `new FileReader(x)` or `new FileWriter(x)` with one argument, or with two when the second is the literal `true` or `false`; and `new String(x)` where `x` is a name every declaration of which in the file has the type `byte[]`. The `new` forms must be JDK names (Definitions).",
-      "why": "The call says which character set the bytes use, so the code does not rely on a default. From Java 18 the default is UTF-8 on every platform unless the `file.encoding` property is set to `COMPAT`, so this rule is about saying it in the code and not about a platform default that differs. Naming the charset in code is the advice of an Oracle engineer's article on JEP 400 (the JEP itself could not be read), and the JDK `String` page says that `getBytes()` and `new String(bytes)` use the default charset.",
+      "text": "A character set is named where text and bytes meet. These are findings: a call of `getBytes()` with no arguments whose receiver is a string literal (`\"abc\".getBytes()`) or a simple name (or `this.name`) every declaration of which in the file has the type `String`; `new FileReader(x)` or `new FileWriter(x)` with one argument, or with two when the second is the literal `true` or `false`; and `new String(x)` where `x` is a name every declaration of which in the file has the type `byte[]`. The `new` forms must be JDK names (Definitions).",
+      "why": "The call says which character set the bytes use, so the code does not rely on a default. From Java 18 the default is UTF-8 on every platform unless the `file.encoding` property is set to `COMPAT`, so this rule is about saying it in the code and not about a platform default that differs. Naming the charset in code is the advice of an Oracle engineer's article on JEP 400 (the JEP itself could not be read), and the JDK `String` page says that `getBytes()` and `new String(bytes)` use the default charset. A `getBytes()` with no argument is judged only on a receiver that one file shows to be a `String`: other classes have a method of that name that has nothing to do with a character set (`ByteChunk.getBytes()`), as proxy test 5 found.",
       "fix": "Write `text.getBytes(StandardCharsets.UTF_8)`, `new FileReader(file, StandardCharsets.UTF_8)` or `new String(bytes, StandardCharsets.UTF_8)`.",
       "profiles": ["A", "L", "T"], "decidable": true,
       "sources": ["inside-java-jep400", "jdk21-string", "jdk21-charset"],
-      "reason": "Position: the first token of the call, or the type name after `new`. Count: once per call. Fails: `byte[] data = text.getBytes();`. Passes: `text.getBytes(StandardCharsets.UTF_8)`. `new String(x)` also takes a `char[]`, a `String` and a `StringBuilder`, so only a name declared `byte[]` is judged. `new FileWriter(x, true)` is a finding because its second argument is a flag. The weakest rule at a Java 21 baseline. Proxy candidate."
+      "reason": "Position: the first token of the call, or the type name after `new`. Count: once per call. Fails: `String text = \"abc\"; byte[] data = text.getBytes();` and `\"abc\".getBytes()`. Passes: `text.getBytes(StandardCharsets.UTF_8)`; `chunk.getBytes()` where `chunk` is not declared `String` in the file; `build().getBytes()` (a call is not a name). A name with one declaration of `String` and another of another type is not judged. `new String(x)` also takes a `char[]`, a `String` and a `StringBuilder`, so only a name declared `byte[]` is judged. `new FileWriter(x, true)` is a finding because its second argument is a flag. The weakest rule at a Java 21 baseline. The `getBytes()` form was narrowed after proxy test 5 (Jon, 28 December 2026): of 30 hits, at most 2 were shown to be on a `String`. Proxy candidate."
     },
     {
       "id": "JAV-API-011", "family": "API", "stage": 4, "principles": ["P1"],
@@ -266,12 +239,12 @@
     },
     {
       "id": "JAV-DOC-007", "family": "DOC", "stage": 4, "principles": ["P3", "P4"],
-      "text": "The Javadoc of a method or constructor that DOC-001 covers has a `@throws` (or `@exception`) tag for each type named in its `throws` clause, by simple name or qualified. A method annotated `@Override`, and a comment that contains `{@inheritDoc}`, are exempt. A type named twice in the clause needs one tag.",
+      "text": "The Javadoc of a method or constructor that DOC-001 covers has a `@throws` (or `@exception`) tag for each type named in its `throws` clause, by simple name or qualified. A method annotated `@Override` or `@java.lang.Override`, and a comment that contains `{@inheritDoc}`, are exempt. A type named twice in the clause needs one tag.",
       "why": "A caller learns from the documentation what can fail and why, without opening the code. This is a house rule: the Javadoc specification recommends `@throws` and says a tag names an exception the method might throw and says when, but does not require a tag for each exception of the `throws` clause (the standard doclet lists a checked exception that has no tag, with no description). One file cannot tell whether a name is checked (`IOException` is, `IllegalStateException` is not), so the rule uses the `throws` clause as it is written.",
       "fix": "Write `@throws IOException when the file cannot be read`.",
       "profiles": ["A", "L"], "decidable": true,
       "sources": ["jdk21-doc-comment-spec", "checkstyle-checks-index"],
-      "reason": "Position: the `/**` that starts the comment. Count: once per Javadoc comment, whatever tags are missing (as DOC-003 and DOC-004). Fails: a documented `void load() throws IOException` with no `@throws`. Passes: the same with the tag. Proxy candidate: the count is likely high."
+      "reason": "Position: the `/**` that starts the comment. Count: once per Javadoc comment, whatever tags are missing (as DOC-003 and DOC-004). Fails: a documented `void load() throws IOException` with no `@throws`. Passes: the same with the tag. Proxy test 5: 6 hits in 5 files, all true under the text, 3 of them naming only an unchecked type; kept as written (Jon, 28 December 2026). Proxy candidate: the count is likely high."
     },
     {
       "id": "JAV-LAMBDA-005", "family": "LAMBDA", "stage": 4, "principles": ["P3", "P5"],
@@ -451,11 +424,11 @@
     {
       "id": "JAV-IDIOM-006", "family": "IDIOM", "stage": 4, "principles": ["P1", "P3"],
       "text": "A `switch` whose case labels name every constant of an enum declared in the same file, or every permitted subtype of a sealed type declared in the same file, has no `default`. A sealed type with no `permits` clause permits the subtypes declared in the same file. A label may be qualified (`Colour.RED`), and the `switch` may use colon labels. `case null, default` is a `default`. A label with a guard does not name its type.",
-      "why": "A `default` there turns off the compiler's check that every case is covered, so adding a constant later is not reported.",
+      "why": "A `default` there means that a constant added later is not reported: not by the compiler, for a `switch` expression or a pattern `switch`, and not by FLOW-009, for a `switch` statement.",
       "fix": "Delete the `default` arm.",
       "profiles": ["A", "L", "T"], "decidable": true,
       "sources": ["pmd-java-bestpractices", "oracle-language-guide-21"],
-      "reason": "Amendment (1.17, Q155, Q159, Q163): five sentences added. The WHY IS NOT CHANGED and it overstates for a plain switch statement over an enum, where a `default` does not turn off a compiler check (PMD's ExhaustiveSwitchHasDefault speaks of a switch over an enum or sealed type); a corrected why is offered in the report for Jon."
+      "reason": "Amendment (1.17, Q155, Q159, Q163): five sentences added. The why is reworded (Jon, 28 December 2026): the old why overstated for a plain `switch` statement over an enum, where a `default` does not turn off a compiler check (PMD's ExhaustiveSwitchHasDefault speaks of a switch over an enum or sealed type). The new why names FLOW-009 for the statement."
     },
     {
       "id": "JAV-IDIOM-007", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
@@ -515,12 +488,21 @@
 
     {
       "id": "JAV-CLS-001", "family": "CLS", "stage": 4, "principles": ["P3", "P5"],
-      "text": "A class, enum or record has at most 15 distinct method names. Constructors, methods annotated `@Override`, and methods of one statement named `getX`, `isX` or `setX` (`X` an upper-case letter or a digit, then any rest), are not counted, and overloads of one name count once. An interface or annotation type is not judged, and nor is an anonymous class. A record counts only the methods it declares.",
+      "text": "A class, enum or record has at most 15 distinct method names. Constructors, methods annotated `@Override`, and methods of one statement named `getX`, `isX` or `setX` (`X` an upper-case letter or a digit, then any rest), are not counted, and overloads of one name count once. An interface or annotation type is not judged, and nor is an anonymous class. A record counts only the methods it declares. The methods of a nested class count for that class only, not for the class that holds it.",
       "why": "A class with many methods is a sign that it does more than one job. The count is a proxy and proves nothing.",
       "fix": "Split the class by job.",
       "profiles": ["A", "L"], "decidable": true,
       "sources": ["pmd-java-design"],
-      "reason": "Amendment (1.17, Q167): two sentences added. Q91's reading of the accessor name is written as 'an upper-case letter or a digit' only. Why, fix and position unchanged."
+      "reason": "Amendment (1.17, Q167; Jon, 28 December 2026): two sentences added, and one more for the nested class. Q91's reading of the accessor name is written as 'an upper-case letter or a digit' only. Why, fix and position unchanged."
+    },
+    {
+      "id": "JAV-CLS-002", "family": "CLS", "stage": 4, "principles": ["P3", "P5"],
+      "text": "A class has at most 10 instance fields. Only a class declaration is judged: an enum, a record, an interface and an annotation type are not. The fields of a nested class count for that class only, not for the class that holds it. Each declarator is one field: `int a, b;` is two fields.",
+      "why": "A class that holds much state is a sign that it does more than one job. The count is a proxy and proves nothing.",
+      "fix": "Group related fields into their own class or record.",
+      "profiles": ["A", "L"], "decidable": true,
+      "sources": ["pmd-java-design"],
+      "reason": "Amendment (Jon, 28 December 2026): two sentences added to the approved text, to match CLS-001 for a nested class and to say how a declaration of several names is counted. Why, fix and position unchanged. The rule was not among the first amendments in this file and is added here; the register source is the one CLS-001 uses."
     },
     {
       "id": "JAV-CLS-004", "family": "CLS", "stage": 4, "principles": ["P3"],
@@ -529,7 +511,7 @@
       "fix": "Name the type for its job: `OrderPricer`, not `OrderHelper`.",
       "profiles": ["A", "L"], "decidable": true,
       "sources": ["pmd-java-design"],
-      "reason": "Amendment (1.17, Q168): one sentence added. TYPE-005 reads words the same way."
+      "reason": "Amendment (1.17, Q168): one sentence added."
     },
     {
       "id": "JAV-CLS-005", "family": "CLS", "stage": 4, "principles": ["P1", "P3"],
@@ -848,8 +830,8 @@
 
   "new_rules": [
     "JAV-ANN-001", "JAV-ANN-002", "JAV-ANN-003", "JAV-ANN-004",
-    "JAV-FLOW-008", "JAV-FLOW-009", "JAV-FLOW-010", "JAV-FLOW-011", "JAV-FLOW-012",
-    "JAV-CLS-007", "JAV-CLS-008", "JAV-NAME-012", "JAV-TYPE-005",
+    "JAV-FLOW-008", "JAV-FLOW-009", "JAV-FLOW-010", "JAV-FLOW-011",
+    "JAV-CLS-007", "JAV-CLS-008",
     "JAV-API-007", "JAV-API-008", "JAV-API-009", "JAV-API-010", "JAV-API-011",
     "JAV-SEC-001", "JAV-SEC-002", "JAV-SEC-003", "JAV-SEC-004",
     "JAV-TEST-001", "JAV-TEST-002", "JAV-CONC-003", "JAV-CONC-004",
@@ -862,7 +844,7 @@
     "JAV-IDIOM-002", "JAV-IDIOM-003", "JAV-IDIOM-004", "JAV-IDIOM-005", "JAV-IDIOM-006",
     "JAV-IDIOM-007", "JAV-IDIOM-008", "JAV-IDIOM-009", "JAV-IDIOM-010",
     "JAV-LAMBDA-001", "JAV-LAMBDA-002",
-    "JAV-CLS-001", "JAV-CLS-004", "JAV-CLS-005", "JAV-CLS-006",
+    "JAV-CLS-001", "JAV-CLS-002", "JAV-CLS-004", "JAV-CLS-005", "JAV-CLS-006",
     "JAV-ERR-001", "JAV-ERR-002", "JAV-ERR-004", "JAV-ERR-005", "JAV-ERR-006", "JAV-ERR-007",
     "JAV-IMM-001", "JAV-IMM-002", "JAV-IMM-003", "JAV-IMM-004", "JAV-IMM-005", "JAV-IMM-006",
     "JAV-OPT-001", "JAV-OPT-002", "JAV-OPT-003", "JAV-OPT-004", "JAV-OPT-005",
@@ -874,9 +856,12 @@
   "dropped_not_built": [
     "ANN-005 (arguments in declared order)", "SEC-X (Random for tokens)",
     "TEST-X (a test has an assertion)", "CONC-X (Thread.sleep outside tests)",
-    "LAMBDA-X (no lambda in a lambda)", "the ANN-001 clause for fields"
+    "LAMBDA-X (no lambda in a lambda)", "the ANN-001 clause for fields",
+    "the empty-block rule (drafted as FLOW-011; dropped after proxy test 5, Jon, 28 December 2026)",
+    "the boolean-method-prefix rule (drafted as NAME-012; dropped after proxy test 5, Jon, 28 December 2026)",
+    "the Impl-suffix rule (drafted as TYPE-005; dropped after proxy test 5, Jon, 28 December 2026)"
   ],
-  "totals": "108 rules in 18 families now; 30 new rules and three new families (ANN, SEC, TEST) make 138 rules in 21 families.",
+  "totals": "108 rules in 18 families now; 27 new rules and three new families (ANN, SEC, TEST) make 135 rules in 21 families. The three dropped rules are not defined. The boxed-comparison rule, drafted as FLOW-012, is numbered FLOW-011 so that FLOW has no gap (FLOW-008 to FLOW-011); NAME ends at 011 and TYPE at 004.",
   "position_rows": {
     "note": "Rows for the table 'Where a rule differs' in How findings are reported. A rule not named reports at the default (a declaration at its name token, a statement or expression at its first token).",
     "rows": [
@@ -895,13 +880,10 @@
       { "rules": ["FLOW-008"], "position": "The `;`." },
       { "rules": ["FLOW-009"], "position": "The `switch` keyword." },
       { "rules": ["FLOW-010"], "position": "The first token of the assignment (its target)." },
-      { "rules": ["FLOW-011"], "position": "The `{` of the block." },
-      { "rules": ["FLOW-012"], "position": "The first token of the comparison." },
+      { "rules": ["FLOW-011"], "position": "The first token of the comparison (the boxed-value comparison, drafted as FLOW-012)." },
       { "rules": ["CLS-007", "CONC-003"], "position": "The name token of the member (CONC-003: of the field)." },
       { "rules": ["CLS-008"], "position": "The name token of the class." },
-      { "rules": ["TYPE-005"], "position": "The first token of the type name." },
-      { "rules": ["NAME-012"], "position": "The name token of the method." },
-      { "rules": ["API-007"], "position": "The first token of the expression (`System`)." },
+      { "rules": ["API-007"], "position": "The first token of the call (`System` in `System.err.println(...)`; `e` in `e.printStackTrace(System.out)`, the name token when the call has no receiver)." },
       { "rules": ["API-008"], "position": "The type name token after `new`." },
       { "rules": ["API-009", "API-010", "API-011"], "position": "The first token of the call (API-010: the type name after `new` for a `new` form; API-011: the first token of the concatenation)." },
       { "rules": ["SEC-001", "SEC-004"], "position": "The first token of the argument." },
@@ -933,12 +915,12 @@
   },
   "definitions_change": {
     "pinned_list": "Concrete JDK collections (TYPE-001): `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet`, `TreeSet`, `ArrayDeque`, `PriorityQueue`. IMM-004 uses the first eight and `ArrayDeque`, and not `PriorityQueue` (decision B2).",
-    "kinds_not_applicable_to_a_test_file": "The list in Definitions (Kind) gains API-007 (library only), NAME-012, TYPE-005, SEC-001 to SEC-004, CONC-003, CONC-004, IDIOM-011, DOC-007 and LAMBDA-005. TEST-001 and TEST-002 are for kind T only. Every other new rule applies to all three kinds."
+    "kinds_not_applicable_to_a_test_file": "The list in Definitions (Kind) gains API-007 (library only), SEC-001 to SEC-004, CONC-003, CONC-004, IDIOM-011, DOC-007 and LAMBDA-005. TEST-001 and TEST-002 are for kind T only. Every other new rule applies to all three kinds."
   },
   "proxy_candidates": [
-    "JAV-FLOW-009", "JAV-FLOW-010", "JAV-FLOW-011", "JAV-CLS-007", "JAV-NAME-012", "JAV-TYPE-005",
+    "JAV-FLOW-009", "JAV-FLOW-010", "JAV-CLS-007",
     "JAV-API-007", "JAV-API-009", "JAV-API-010", "JAV-SEC-002", "JAV-SEC-003", "JAV-SEC-004",
     "JAV-IDIOM-011", "JAV-DOC-006", "JAV-DOC-007", "JAV-LAMBDA-005"
   ],
-  "not_tested_on_real_code": "Every new rule (the proxy tester has not run them). TEST-001 and TEST-002 cannot be shown on the proxy set, which has few test files."
+  "not_tested_on_real_code": "Proxy test 5 ran ANN-001, FLOW-009, FLOW-010, CLS-007, API-007, API-009, API-010, SEC-002, SEC-003, SEC-004, IDIOM-011, DOC-006, DOC-007 and LAMBDA-005. Not tested on real code: ANN-002 to ANN-004, FLOW-008, FLOW-011 (the boxed-value comparison), CLS-008, API-008, API-011, SEC-001, TEST-001, TEST-002, CONC-003 and CONC-004. The narrowed forms of FLOW-010, API-007 and API-010 and the added sentences of ANN-001 and DOC-007 were not run again after the changes (the proxy report gave the effect of the FLOW-010, API-007 and API-010 narrowing: 18, 9 and about 11 hits). TEST-001 and TEST-002 cannot be shown on the proxy set, which has few test files."
 }
