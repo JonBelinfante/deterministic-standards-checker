@@ -18,7 +18,6 @@ Which type a selector has is not in the syntax.
 __all__ = [
     "as_java21",
     "find_all_in_tokens",
-    "find_in_tokens",
     "template_at",
 ]
 
@@ -42,25 +41,6 @@ def _primitive_after(tokens: tuple[Token, ...], index: int) -> int | None:
         return None
     follower = tokens[at + 1].text if at + 1 < len(tokens) else ""
     return None if follower in ("[", ".") else at
-
-
-def find_in_tokens(tokens: tuple[Token, ...]) -> int | None:
-    """Find the first `_` or primitive pattern.
-
-    Args:
-        tokens: The tokens of a file that does not parse.
-
-    Returns:
-        The raw offset of the first token of the first form, or None.
-    """
-    for index, token in enumerate(tokens):
-        if token.kind == "keyword" and token.text == "_":
-            return token.start
-        if token.kind == "keyword" and token.text in _LEADERS:
-            found = _primitive_after(tokens, index)
-            if found is not None:
-                return tokens[found].start
-    return None
 
 
 def _is_underscore(token: Token) -> bool:

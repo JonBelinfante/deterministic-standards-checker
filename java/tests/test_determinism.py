@@ -5,11 +5,8 @@ The output is the same on repeat, in any file order, for a file named
 twice or in two ways, from any working folder, under any locale or
 environment (a `JAVA_HOME` that does not exist, a `PATH` with no `java`,
 another `HOME`), for any hash seed, and in a process of its own. No Java
-installation is needed. The output is UTF-8 in a locale that is UTF-8 or
-unknown, names that are not ASCII included. In a locale whose encoding
-is not UTF-8 (`en_US.ISO8859-1`), a name that is not ASCII stops the run
-with exit 3 (`UnicodeEncodeError`): that is a reading for Jon, not a
-test, and the tests here show only the names that are ASCII there.
+installation is needed. The output is UTF-8 in every locale, names that
+are not ASCII included (reading 29, tests/test_main.py).
 """
 
 import json

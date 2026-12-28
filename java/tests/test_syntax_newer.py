@@ -7,7 +7,6 @@ from javacheck.syntax.lexer import lex
 from javacheck.syntax.newer import (
     as_java21,
     find_all_in_tokens,
-    find_in_tokens,
     template_at,
 )
 from javacheck.syntax.parse import parse
@@ -15,7 +14,9 @@ from javacheck.syntax.parse import parse
 
 def first_form(text):
     """Give the raw offset of the first token or text form, or None."""
-    return find_in_tokens(lex(text).tokens)
+    tokens = lex(text).tokens
+    found = find_all_in_tokens(tokens)
+    return tokens[found[0]].start if found else None
 
 
 def states(text):
@@ -218,15 +219,6 @@ class TheTokensOfTheForms(unittest.TestCase):
     def test_find_all_gives_every_index(self):
         tokens = lex("int _ = 1; o instanceof int i; case long n").tokens
         self.assertEqual([tokens[i].text for i in find_all_in_tokens(tokens)], ["_", "int", "long"])
-
-    def test_find_all_agrees_with_find_in_tokens_on_the_first(self):
-        for text in ("int _ = 1;", "case int i -> _", "int x = 1;", "o instanceof R(int x)"):
-            with self.subTest(text=text):
-                tokens = lex(text).tokens
-                found = find_all_in_tokens(tokens)
-                self.assertEqual(
-                    tokens[found[0]].start if found else None, find_in_tokens(tokens)
-                )
 
     def test_as_java21_turns_forms_into_names(self):
         tokens = lex("o instanceof int i; int _ = 1;").tokens
