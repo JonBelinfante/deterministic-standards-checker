@@ -16,7 +16,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from javacheck import catalogue, cli, config, deadline
+from javacheck import catalogue, cli, config, deadline, nodes
 from javacheck.rules import registry
 from javacheck.syntax import cursor, lexer
 from tests import test_syntax_parse
@@ -38,10 +38,10 @@ DEEP = 300
 DATA = catalogue.Catalogue.load()
 RULES = registry.all_rules(config.Thresholds())
 STRUCT = "JAV-STRUCT-001"
-# The few rules that show a long form was judged. Every rule over a file
-# of 20,000 lines takes minutes under a coverage trace, so the forms at
-# their full size are judged by these six rules, and the forms at a
-# tenth of the size by every rule.
+# The few rules that count the work of the parser (`_reads`): the clock
+# is read once for every 64 steps of the parser and between the rules,
+# so the readings count the same work whatever the rules. Every form at
+# its full size is judged by every rule (A-7, Java decision 008).
 SHOWN = (
     "JAV-FUNC-001", "JAV-FUNC-002", "JAV-LAY-005", "JAV-NAME-011",
     "JAV-STRUCT-001", "JAV-STRUCT-010",
@@ -241,32 +241,32 @@ class TheLongForms(unittest.TestCase):
     def test_a_concatenation_of_10_000_terms_is_judged(self):
         data = _concatenation(10_000)
         self.assertEqual(data.count(b'"a"'), 10_000)
-        found = _rules(data, FEW)
+        found = _rules(data)
         self.assertNotIn(STRUCT, found)
         self.assertIn("JAV-STRUCT-010", found)
 
     def test_an_else_if_chain_of_5000_branches_is_judged(self):
         data = _else_if_chain(5000)
         self.assertEqual(data.count(b"else if"), 4999)
-        found = _rules(data, FEW)
+        found = _rules(data)
         self.assertNotIn(STRUCT, found)
         self.assertTrue({"JAV-FUNC-001", "JAV-FUNC-002"} <= found)
 
     def test_a_member_chain_of_10_000_calls_is_judged(self):
         data = _chain_on_one_line(10_000)
         self.assertEqual(data.count(b".g()"), 10_000)
-        found = _rules(data, FEW)
+        found = _rules(data)
         self.assertNotIn(STRUCT, found)
         self.assertIn("JAV-LAY-005", found)
 
     def test_a_member_chain_with_a_call_on_each_line_is_judged(self):
-        found = _rules(_chain_on_many_lines(10_000), FEW)
+        found = _rules(_chain_on_many_lines(10_000))
         self.assertNotIn(STRUCT, found)
         self.assertTrue({"JAV-FUNC-002", "JAV-STRUCT-010"} <= found)
 
     def test_a_long_run_of_comparisons_is_judged(self):
         data = _class(b"  boolean b = " + b"a < " * 5000 + b"b;\n")
-        found = _rules(data, FEW)
+        found = _rules(data)
         self.assertNotIn(STRUCT, found)
         self.assertIn("JAV-LAY-005", found)
 
@@ -275,7 +275,8 @@ class TheLongFormsWithEveryRule(unittest.TestCase):
     """The same forms at an eighth of the size, judged by every rule.
 
     A rule that goes down the tree one frame for each level would fail
-    at 1,200 levels, past the 1,000 frames of the interpreter.
+    at 1,200 levels, past the 1,000 frames of the interpreter. The forms
+    at their full size, with every rule, are in `TheLongForms`.
     """
 
     def test_every_form_is_judged_by_every_rule(self):
@@ -294,11 +295,41 @@ class TheLongFormsWithEveryRule(unittest.TestCase):
                 self.assertIn(shown, found)
 
 
+class TheRulesShareOneWalk(unittest.TestCase):
+    """Every rule reads the one walk of the tree (A-7)."""
+
+    def walks(self, data: bytes) -> int:
+        count = []
+        original = nodes._Order.__init__
+
+        def counted(order, root):
+            count.append(root)
+            original(order, root)
+
+        nodes._Order.__init__ = counted
+        try:
+            _judged(data)
+        finally:
+            nodes._Order.__init__ = original
+        return len(count)
+
+    def test_a_file_is_walked_once_by_all_the_rules(self):
+        forms = {
+            "a concatenation": _concatenation(300),
+            "an else if chain": _else_if_chain(300),
+            "a chain on one line": _chain_on_one_line(300),
+            "many methods": _methods(40),
+        }
+        for label, data in forms.items():
+            with self.subTest(form=label):
+                self.assertEqual(self.walks(data), 1)
+
+
 class TheLongFile(unittest.TestCase):
     def test_a_file_of_more_than_20_000_lines_is_judged(self):
         data = _methods(2000)
         self.assertGreater(len(data.split(b"\n")), 20_000)
-        code, found = _judged(data, rules=FEW)
+        code, found = _judged(data)
         self.assertEqual(code, 1)
         rules = {rule for rule, _, _ in found}
         self.assertNotIn(STRUCT, rules)
@@ -370,13 +401,13 @@ class TheHostileInputs(unittest.TestCase):
     def test_each_that_is_refused_ends_with_one_finding_at_the_start(self):
         for label, build in REFUSED.items():
             with self.subTest(input=label):
-                self.assertEqual(_judged(build(5000), rules=FEW),
+                self.assertEqual(_judged(build(5000)),
                                  (1, [(STRUCT, 1, 1)]))
 
     def test_each_that_needs_a_look_ahead_is_read_and_judged(self):
         for label, build in LOOK_AHEAD.items():
             with self.subTest(input=label):
-                self.assertNotIn(STRUCT, _rules(build(1000), FEW))
+                self.assertNotIn(STRUCT, _rules(build(1000)))
 
     def test_the_work_grows_in_step_with_the_input(self):
         # The clock is read once for every 64 steps of the parser, so

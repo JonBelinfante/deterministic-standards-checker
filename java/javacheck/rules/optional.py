@@ -213,7 +213,28 @@ def _repeated_test(node: tree.Conditional, texts: list[str]) -> bool:
     return False
 
 
-class Opt003(base.NodeRule):
+class _TokenTexts:
+    """Remember the token texts of the file a rule judged last."""
+
+    _text_seen: tuple[Source, list[str]] | None = None
+
+    def _texts_of(self, source: Source) -> list[str]:
+        """Give the token texts of a file, read once for it.
+
+        Args:
+            source: The file being judged.
+
+        Returns:
+            The text of each token, in order.
+        """
+        seen = self._text_seen
+        if seen is None or seen[0] is not source:
+            seen = (source, _texts(source))
+            self._text_seen = seen
+        return seen[1]
+
+
+class Opt003(_TokenTexts, base.NodeRule):
     """JAV-OPT-003: use Objects.requireNonNullElse for a null default."""
 
     rule_id = "JAV-OPT-003"
@@ -228,7 +249,7 @@ class Opt003(base.NodeRule):
         source: Source,
     ) -> base.Outcome:
         assert isinstance(node, tree.Conditional)
-        if not _repeated_test(node, _texts(source)):
+        if not _repeated_test(node, self._texts_of(source)):
             return base.report(())
         detail = "a conditional expression repeats a name and its null test"
         return base.report((base.at_node(source, node, detail),))
@@ -278,7 +299,7 @@ def _runs(
         yield run[0][0], [spelling for _, spelling in run]
 
 
-class Opt004(base.NodeRule):
+class Opt004(_TokenTexts, base.NodeRule):
     """JAV-OPT-004: write a chain of null tests as an Optional chain."""
 
     rule_id = "JAV-OPT-004"
@@ -296,7 +317,7 @@ class Opt004(base.NodeRule):
         detail = "a chain of null tests repeats the path in each test"
         return base.report(
             base.at_node(source, first, detail)
-            for first, run in _runs(node, _texts(source))
+            for first, run in _runs(node, self._texts_of(source))
             if _has_built_test(run)
         )
 
@@ -350,7 +371,7 @@ def _map_call(node: tree.Node, names: frozenset[str], texts: list[str]) -> bool:
     return _receiver(node, texts) in names
 
 
-class Opt005(_Lookup, base.NodeRule):
+class Opt005(_Lookup, _TokenTexts, base.NodeRule):
     """JAV-OPT-005: use containsKey, not a get that is compared with null."""
 
     rule_id = "JAV-OPT-005"
@@ -380,7 +401,7 @@ class Opt005(_Lookup, base.NodeRule):
         source: Source,
     ) -> base.Outcome:
         assert isinstance(node, tree.EqualityChain)
-        names, texts = self._map_names(source), _texts(source)
+        names, texts = self._map_names(source), self._texts_of(source)
         detail = "a get on a map is compared with null in the same expression"
         pairs = zip(node.operands, node.operands[1:], strict=False)
         return base.report(

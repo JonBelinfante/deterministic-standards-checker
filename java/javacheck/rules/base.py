@@ -329,10 +329,8 @@ class TreeRule(Rule):
 def _matches(
     unit: CompilationUnit, kinds: tuple[type[Node], ...]
 ) -> Iterator[tuple[Node, tuple[Node, ...]]]:
-    """Walk the unit and keep the nodes of the kinds, with their parents."""
-    for found, parents in nodes.walk(unit):
-        if isinstance(found, kinds):
-            yield found, parents
+    """Keep the nodes of the kinds, with their parents, from the shared walk."""
+    return nodes.matching(unit, kinds)
 
 
 def _types_of(parents: tuple[Node, ...]) -> tuple[TypeDecl, ...]:

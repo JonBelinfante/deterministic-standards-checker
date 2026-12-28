@@ -41,7 +41,7 @@ STDLIB = {
     "literals.py": (),
     "members.py": ("collections.abc",),
     "names.py": (),
-    "nodes.py": ("collections.abc",),
+    "nodes.py": ("bisect", "collections.abc"),
     "orchestrator.py": ("collections.abc", "typing"),
     "publicity.py": ("collections.abc",),
     "rules/__init__.py": (),

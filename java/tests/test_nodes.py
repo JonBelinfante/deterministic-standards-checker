@@ -96,3 +96,101 @@ class TheDepth(unittest.TestCase):
     def test_a_wide_tree_is_walked(self):
         root = tree.Block(0, DEPTH, tuple(leaf(i) for i in range(DEPTH)))
         self.assertEqual(len(list(nodes.below(root))), DEPTH)
+
+
+def reference(root, parents=()):
+    """Every node below the root with its parents, by plain recursion."""
+    found = []
+    for child in tree.child_nodes(root):
+        found.append((child, (*parents, root)))
+        found += reference(child, (*parents, root))
+    return found
+
+
+def mixed():
+    """A tree that goes down, comes back up and goes down again."""
+    first = tree.Parenthesized(1, 3, tree.Parenthesized(2, 2, leaf(2)))
+    second = tree.Block(4, 9, (leaf(5), tree.Parenthesized(6, 8, leaf(7))))
+    third = tree.Block(10, 14, (tree.Block(11, 13, (leaf(12),)),))
+    return tree.Block(0, 15, (first, second, leaf(9), third, leaf(14)))
+
+
+def same_parents(test, found, wanted):
+    test.assertEqual(len(found), len(wanted))
+    for (item, parents), (other, above) in zip(found, wanted, strict=True):
+        test.assertIs(item, other)
+        test.assertEqual(len(parents), len(above))
+        for left, right in zip(parents, above, strict=True):
+            test.assertIs(left, right)
+
+
+class TheSharedWalk(unittest.TestCase):
+    """A tree is walked once, and every question is answered from that."""
+
+    def test_walk_gives_what_plain_recursion_gives(self):
+        built = mixed()
+        same_parents(self, list(nodes.walk(built)), reference(built))
+
+    def test_the_walk_of_a_node_inside_a_tree_has_parents_from_that_node(self):
+        built = mixed()
+        list(nodes.walk(built))
+        for inner, _ in reference(built):
+            with self.subTest(inner=repr(inner)):
+                same_parents(self, list(nodes.walk(inner)), reference(inner))
+                self.assertEqual(
+                    len(list(nodes.below(inner))), len(reference(inner)))
+
+    def test_matching_is_the_walk_kept_to_the_kinds(self):
+        built = mixed()
+        for kinds in ((tree.Parenthesized,), (tree.Block,), (tree.Node,),
+                      (tree.Block, tree.EmptyStatement), ()):
+            with self.subTest(kinds=[kind.__name__ for kind in kinds]):
+                wanted = [pair for pair in reference(built)
+                          if isinstance(pair[0], kinds)]
+                same_parents(self, list(nodes.matching(built, kinds)), wanted)
+
+    def test_matching_below_a_node_inside_a_tree_stays_inside_it(self):
+        built = mixed()
+        list(nodes.walk(built))
+        inner = tree.child_nodes(built)[3]
+        wanted = [pair for pair in reference(inner)
+                  if isinstance(pair[0], tree.EmptyStatement)]
+        same_parents(
+            self, list(nodes.matching(inner, (tree.EmptyStatement,))), wanted)
+
+    def test_matching_in_a_deep_tree_keeps_every_parent(self):
+        root = deep(DEPTH, leaf())
+        found = list(nodes.matching(root, (tree.EmptyStatement,)))
+        self.assertEqual(len(found), 1)
+        self.assertEqual(len(found[0][1]), DEPTH)
+
+    def test_a_tree_is_walked_once_whatever_is_asked_of_it(self):
+        built = mixed()
+        walks = []
+        original = nodes._Order.__init__
+
+        def counted(order, root):
+            walks.append(root)
+            original(order, root)
+
+        nodes._Order.__init__ = counted
+        try:
+            list(nodes.walk(built))
+            list(nodes.below(built))
+            list(nodes.matching(built, (tree.Block,)))
+            for inner, _ in reference(built):
+                list(nodes.walk(inner))
+                list(nodes.below(inner))
+                list(nodes.matching(inner, (tree.Block,)))
+        finally:
+            nodes._Order.__init__ = original
+        self.assertEqual(walks, [built])
+
+    def test_the_tree_is_not_changed_by_a_walk(self):
+        built = mixed()
+        before = [(type(item), item.first, item.last)
+                  for item, _ in reference(built)]
+        list(nodes.walk(built))
+        self.assertEqual(built, mixed())
+        self.assertEqual(before, [(type(item), item.first, item.last)
+                                  for item, _ in reference(built)])
