@@ -34,6 +34,8 @@
 
 - JAV-FLOW-001 to JAV-FLOW-007: braces on every branch and loop body, no nested conditional expression, no redundant `if` that returns a boolean, no comparison of a boolean with `true` or `false`, no `==` on a string literal, no trailing `return;`, and no chain of four or more equality branches that a `switch` replaces.
 
+- JAV-FLOW-008 to 011: no empty statement and no stray semicolon (a `;` by itself in a block or after a label, between the members of a type, after the last import or after a top-level type; the `;` ending an enum's constant list and a `;` after the package declaration or between two imports are not judged), a `switch` statement over string literals or over the constants of one enum declared in the file has a `default` unless it names every constant, the condition of an `if`, `while`, `do`, `?:` or `for` contains no assignment (the `while ((line = reader.readLine()) != null)` read idiom is exempt), and `==` and `!=` do not compare two names whose every declaration has a boxed type such as `Integer`.
+
 - Standard text amended (24 December 2026, Q145 and Q152), before any release: the position and count tables gain rows for FLOW-002, FLOW-003, FLOW-004, FLOW-006, IDIOM-002 to IDIOM-006 and IDIOM-010. No rule text changed.
 
 - JAV-NAME-007 to JAV-NAME-011: type variables in the class style, every identifier token in ASCII with a few exceptions, every declared name, the first top-level type, and no empty first word.

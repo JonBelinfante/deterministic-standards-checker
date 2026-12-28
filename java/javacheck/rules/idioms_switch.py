@@ -15,10 +15,10 @@ __all__ = [
     "RULES",
 ]
 
-from collections.abc import Iterator
+from functools import partial
 from typing import override
 
-from javacheck import nodes, shapes
+from javacheck import nodes, shapes, switch_labels
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree
@@ -31,15 +31,6 @@ Arm = tuple[tree.Node, ...]
 def _text(source: Source, index: int) -> str:
     """Give the text of a token."""
     return source.parsed.tokens[index].text
-
-
-def _has_default(switch: tree.Node) -> bool:
-    """Say whether a switch has a `default`, alone or in `case null, default`."""
-    return any(
-        case.is_default
-        or any(isinstance(label, tree.DefaultLabel) for label in case.labels)
-        for case in switch.cases
-    )
 
 
 def _arms(switch: tree.Node) -> list[Arm]:
@@ -159,7 +150,8 @@ class Idiom003(base.NodeRule):
         source: Source,
     ) -> base.Outcome:
         arrows = all(case.is_arrow for case in node.cases)
-        if arrows and _has_default(node) and _assigns_one_target(node, source):
+        has_default = switch_labels.has_default(node)
+        if arrows and has_default and _assigns_one_target(node, source):
             detail = "every arm of this switch assigns one target: assign a switch expression"
             return base.report((base.at_node(source, node, detail),))
         return base.report(())
@@ -172,48 +164,10 @@ def _type_name(kind: tree.Node, source: Source) -> str | None:
     return None
 
 
-def _is_field_path(label: tree.Node) -> bool:
-    """Say whether a label is a name followed by field links only."""
-    return (
-        isinstance(label, tree.MemberChain)
-        and isinstance(label.root, tree.NameExpression)
-        and all(isinstance(link, tree.FieldLink) for link in label.links)
-    )
-
-
-def _constant_name(label: tree.Node, source: Source) -> tuple[str | None, str] | None:
-    """Give the qualifier and the name an enum label names, or None."""
-    if isinstance(label, tree.NameExpression):
-        return None, _text(source, label.name)
-    if not _is_field_path(label):
-        return None
-    names = [label.root.name] + [link.name for link in label.links]
-    return _text(source, names[-2]), _text(source, names[-1])
-
-
-def _labels(switch: tree.Node) -> Iterator[tree.Node]:
-    """Give the labels of the cases that have no guard."""
-    for case in switch.cases:
-        if case.guard is None:
-            yield from case.labels
-
-
 def _pattern_type(label: tree.Node) -> tree.Node | None:
     if isinstance(label, (tree.TypePattern, tree.RecordPattern)):
         return label.type
     return None
-
-
-def _enums_covered(switch: tree.Node, enum: tree.EnumDecl, source: Source) -> bool:
-    """Say whether the labels of a switch name every constant of an enum."""
-    own = _text(source, enum.name)
-    named = set()
-    for label in _labels(switch):
-        found = _constant_name(label, source)
-        if found is not None and found[0] in (None, own):
-            named.add(found[1])
-    wanted = {_text(source, item.name) for item in enum.constants}
-    return bool(wanted) and wanted <= named
 
 
 def _super_names(declaration: tree.TypeDecl, source: Source) -> set[str]:
@@ -255,7 +209,7 @@ def _sealed_covered(
     """Say whether the labels of a switch name every permitted subtype."""
     named = {
         _type_name(kind, source)
-        for kind in map(_pattern_type, _labels(switch))
+        for kind in map(_pattern_type, switch_labels.labels(switch))
         if kind is not None
     }
     wanted = _permitted(sealed, types, source)
@@ -268,7 +222,9 @@ def _covers_a_type(
     """Say whether a switch names all of an enum or of a sealed type."""
     for declaration in types:
         if isinstance(declaration, tree.EnumDecl):
-            if _enums_covered(switch, declaration, source):
+            if switch_labels.covers(
+                switch, declaration, partial(_text, source)
+            ):
                 return True
         elif _is_sealed(declaration, source):
             if _sealed_covered(switch, declaration, types, source):
@@ -292,7 +248,7 @@ class Idiom006(base.TreeRule):
             base.at_node(source, item, detail)
             for item, _ in found
             if isinstance(item, _SWITCHES)
-            and _has_default(item)
+            and switch_labels.has_default(item)
             and _covers_a_type(item, types, source)
         )
 
