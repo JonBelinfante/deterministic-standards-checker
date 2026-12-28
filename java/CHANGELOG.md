@@ -32,6 +32,8 @@
 
 - JAV-IDIOM-001, 002, 003, 006 and 007: no colon labels in a `switch`; a final `switch` statement whose arms all return or throw, and a `switch` whose arms all assign one variable, are written as a `switch` expression; a `switch` over every enum constant or permitted subtype has no `default`; and an `if` / `else if` chain of `instanceof` tests on one name is a pattern `switch`.
 
+- JAV-IDIOM-011: a `String` is not extended with `+=` in a loop (a `+=` statement in the body of a `for`, enhanced `for`, `while` or `do` loop, whose target is a simple name or `this.name` declared outside the innermost such loop and every declaration of which in the file has the type `String`; a lambda body or a class body is a boundary).
+
 - JAV-FUNC-004 to JAV-FUNC-006 and JAV-NUM-001: at most 3 nested control statements in a method, at most 4 `return` statements in a method, no boolean parameter used as a condition, and a numeric literal other than -1, 0, 1 and 2 only where the rule lists (constants, annotations, enum arguments, subscripts, case labels, bit operands and similar).
 
 - JAV-FLOW-001 to JAV-FLOW-007: braces on every branch and loop body, no nested conditional expression, no redundant `if` that returns a boolean, no comparison of a boolean with `true` or `false`, no `==` on a string literal, no trailing `return;`, and no chain of four or more equality branches that a `switch` replaces.
