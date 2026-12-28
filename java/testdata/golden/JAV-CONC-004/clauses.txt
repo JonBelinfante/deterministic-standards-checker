@@ -1,0 +1,42 @@
+1	`lock.wait()` outside a loop fails, at the first token of the call, `lock`.	while_loop	wait_no_arguments
+2	`lock.wait(timeout)` outside a loop fails.	while_timeout	wait_timeout
+3	`lock.wait(timeout, nanos)` outside a loop fails.	while_timeout_nanos	wait_timeout_nanos
+4	`wait()` with no receiver fails, at the `wait` token.	while_loop	wait_no_receiver
+5	`this.wait()` fails, at `this`.	while_loop	wait_this_receiver
+6	`this.lock.wait(100)` fails, at the first token of the receiver, `this`.	while_loop	wait_field_receiver
+7	A call written over two lines, `getLock()` and `.wait()`, fails at its first token, `getLock`.	while_loop	wait_multiline_call
+8	A `wait()` in an `if` with no loop fails.	while_loop	wait_in_if
+9	A `wait()` in the body of a `for` loop fails.	while_loop	wait_in_for
+10	A `wait()` in the body of an enhanced `for` loop fails.	while_loop	wait_in_enhanced_for
+11	A `wait()` before a `while` loop of the method fails.	while_loop	wait_before_loop
+12	A `wait()` after a `while` loop has closed fails.	while_loop	wait_after_loop
+13	A `wait(...)` in the condition of a `while` loop and in the condition of a `do` loop is not in the body: each fails.	while_loop	wait_in_condition
+14	A `wait()` in a block lambda is not in the loop outside the lambda: it fails, at its first token.	while_loop	wait_in_block_lambda
+15	A `wait()` in an expression lambda is not in the loop outside the lambda: it fails.	while_loop	wait_in_expression_lambda
+16	A `wait()` in a method of an anonymous class is not in the loop outside the class: it fails.	while_loop	wait_in_anonymous_class
+17	A `wait()` in a method of a local class is not in the loop outside the class: it fails.	while_loop	wait_in_local_class
+18	A loop in another method does not count: the `wait()` of the method that has no loop fails.	while_loop	loop_in_other_method
+19	The receiver is not looked at: `client.wait(5)`, on a type that is not `Object`, fails.	while_loop	unrelated_receiver
+20	A call of a method of the file that is named `wait` and takes one argument is judged by name and count: it fails, and the declaration of the method is not a finding.	declaration_not_call	declared_wait_method
+21	Once for each fault: two `wait` calls on two lines are two findings.	while_loop	two_findings
+22	Once for each fault: two `wait` calls on one line are two findings, each at its own first token.	while_loop	same_line
+23	A file of kind application is judged.	while_loop	application_kind
+24	`lock.wait()` in the body of a `while` loop is not judged, and the `synchronized` block round the loop changes nothing.	while_loop	wait_no_arguments
+25	`lock.wait(timeout)` in the body of a `while` loop is not judged.	while_timeout	wait_timeout
+26	`lock.wait(timeout, nanos)` in the body of a `while` loop is not judged.	while_timeout_nanos	wait_timeout_nanos
+27	`wait()`, `wait(timeout)` and `wait(timeout, nanos)` in the body of a `do` loop are not judged.	do_loop	wait_no_arguments
+28	A loop body with no braces, `while (!ready) lock.wait();` and `do lock.wait(); while (!ready);`, is a body: not judged.	unbraced_body	wait_no_arguments
+29	A `wait()` nested in an `if`, a `synchronized` block and a `try` inside the body of a `while` loop is inside the body: not judged.	nested_in_loop	wait_in_if
+30	A `wait()` in a `for` loop that is inside the body of a `while` loop is inside the body of the `while`: not judged.	for_inside_while	wait_in_for
+31	A `while` loop inside a `for` loop counts: the `wait()` in its body is not judged.	while_inside_for	wait_in_for
+32	A loop inside a lambda body counts for a `wait()` inside that loop: not judged.	loop_in_lambda	wait_in_block_lambda
+33	A loop inside a method of an anonymous class and one inside a method of a local class count for a `wait` inside them: not judged.	loop_in_class_body	wait_in_anonymous_class
+34	A call with three or four arguments is not one of the three forms of `wait`: not judged.	other_argument_counts	wait_no_arguments
+35	`await()`, `waitFor(...)`, `notify()`, `notifyAll()`, `Thread.sleep(...)` and `join()` are not `wait`: not judged.	similar_names	wait_no_arguments
+36	The method reference `lock::wait` is not a call: not judged.	method_reference	wait_no_arguments
+37	A field or a variable named `wait` is not a call: not judged.	identifier_wait	wait_no_arguments
+38	The declaration of a method named `wait`, with one or two parameters, is not a call: not judged.	declaration_not_call	declared_wait_method
+39	The text of a `wait` call in a comment or in a string literal is not a call.	comment_and_string	wait_no_arguments
+40	A file of kind test is not judged.	test_kind_not_judged	wait_no_arguments
+41	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	wait_no_arguments
+42	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	wait_no_arguments

@@ -9,16 +9,19 @@ methods annotated `@Override`, and methods of one statement named
 or annotation type is not judged. The rule is judged in files of kind
 application and library only.
 
-Assumed, not in the text: a nested class is judged on its own methods,
-and its methods are not added to those of the class that holds it.
+The text says (amended 28 December 2026): `X` in `getX`, `isX` and
+`setX` is an upper-case letter or a digit, then any rest, so `get()`,
+`issue()`, `settle()` and `get_size()` are not accessors; and a nested
+class counts for itself only. An anonymous class is not judged.
 
-Open points, not sampled: whether `X` in `getX` may be empty or start
-with a lower-case letter (`get()`, `settle()`, `issue()`); a getter, an
-`isX` or a `setX` with an empty or no body; whether one compound
-statement, an `if` with two branches, is one statement; an anonymous
-class, which has no name token; a method of an enum constant body; the
-implicit accessor of a record, which is not declared and so is taken
-as not counted.
+Open points, not sampled: a getter, an `isX` or a `setX` with an empty
+or no body; whether one compound statement, an `if` with two branches,
+is one statement; whether `X` may be a non-ASCII upper-case letter; a
+method of an enum constant body.
+
+An anonymous class is a nested class, so its methods count for itself
+only and are not added to those of the class that holds it; the sample
+`anonymous_not_judged` follows that.
 """
 
 __all__ = ["CLAUSES"]
@@ -117,6 +120,71 @@ CLAUSES = [
         CLS_001,
         0,
         (
+            "`X` in `getX` may be a digit (`get2`, `is2`, `set2`); a "
+            "lower-case letter after `get` is not an accessor "
+            "(`getsize`)."
+        ),
+        "accessor_digit_not_counted",
+        "accessor_lower_case_get_counted",
+    ),
+    (
+        CLS_001,
+        0,
+        (
+            "A lower-case letter after `is` is not an accessor "
+            "(`issue` is counted)."
+        ),
+        "accessor_digit_not_counted",
+        "accessor_lower_case_is_counted",
+    ),
+    (
+        CLS_001,
+        0,
+        (
+            "A lower-case letter after `set` is not an accessor "
+            "(`settle` is counted)."
+        ),
+        "accessor_digit_not_counted",
+        "accessor_lower_case_set_counted",
+    ),
+    (
+        CLS_001,
+        0,
+        (
+            "`X` may be the last character (`getA`, `isA`, `setA` are "
+            "not counted); `get` with nothing after it is counted."
+        ),
+        "accessor_one_letter_not_counted",
+        "bare_get_counted",
+    ),
+    (
+        CLS_001,
+        0,
+        "`is` with nothing after it is counted.",
+        "accessor_one_letter_not_counted",
+        "bare_is_counted",
+    ),
+    (
+        CLS_001,
+        0,
+        "`set` with nothing after it is counted.",
+        "accessor_one_letter_not_counted",
+        "bare_set_counted",
+    ),
+    (
+        CLS_001,
+        0,
+        (
+            "An underscore after the prefix is not an upper-case "
+            "letter or a digit: `get_size` is counted."
+        ),
+        FIFTEEN,
+        "accessor_underscore_counted",
+    ),
+    (
+        CLS_001,
+        0,
+        (
             "A name with one exempt overload and one counted overload "
             "counts once, and counts."
         ),
@@ -204,6 +272,16 @@ CLAUSES = [
         ),
         FIFTEEN,
         "annotated_class",
+    ),
+    (
+        CLS_001,
+        0,
+        (
+            "An anonymous class is not judged, however many methods it "
+            "has."
+        ),
+        "anonymous_not_judged",
+        SIXTEEN,
     ),
     (
         CLS_001,

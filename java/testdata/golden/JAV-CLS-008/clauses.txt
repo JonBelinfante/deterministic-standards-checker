@@ -1,0 +1,31 @@
+1	A class that implements an imported `Serializable` and declares the field passes; without it, it fails, at the name token of the class.	has_uid	missing_uid
+2	`java.io.Serializable` written in full is the JDK name: judged in the same way.	qualified_has_uid	qualified_missing_uid
+3	`Serializable` anywhere in the `implements` list counts, not only the first.	among_several_has_uid	among_several_missing_uid
+4	A `Serializable` that is not imported is not a JDK name: not judged.	not_imported_not_judged	missing_uid
+5	A wildcard import does not make `Serializable` a JDK name: not judged.	wildcard_import_not_judged	missing_uid
+6	A `Serializable` imported from another package is not a JDK name: not judged.	other_package_not_judged	missing_uid
+7	A `Serializable` declared in the file is not a JDK name: not judged.	declared_in_file_not_judged	missing_uid
+8	The field may have any visibility: one with none is enough.	uid_not_private	missing_uid
+9	A field that is `final` but not `static` does not count.	has_uid	uid_not_static
+10	A field that is `static` but not `final` does not count.	has_uid	uid_not_final
+11	A field of type `int` does not count.	has_uid	uid_type_int
+12	A field of type `Long` does not count.	has_uid	uid_type_boxed
+13	A field named `serialVersionUid` does not count.	has_uid	uid_wrong_case
+14	A method named `serialVersionUID` does not count.	has_uid	uid_as_method
+15	A local variable named `serialVersionUID` does not count.	has_uid	uid_as_local
+16	A field of a nested class does not count for the class that holds it.	has_uid	uid_in_nested_class_only
+17	An enum is not judged.	enum_not_judged	missing_uid
+18	A record is not judged.	record_not_judged	missing_uid
+19	An interface is not judged.	interface_not_judged	missing_uid
+20	An anonymous class is not judged.	anonymous_not_judged	missing_uid
+21	A class that is serialisable only through a supertype of the file (a class, or an interface that extends `Serializable`) is not judged; the class that names `Serializable` itself is.	supertype_only	base_without_uid
+22	`Externalizable` is not `Serializable` by name: a class that implements it is not judged.	externalizable_not_judged	missing_uid
+23	A class that extends `Exception` is serialisable only through a supertype: not judged.	exception_subclass_not_judged	missing_uid
+24	A nested class is judged on its own `implements` clause, at its own name token.	has_uid	nested_class_missing_uid
+25	A local class is judged on its own `implements` clause, at its own name token.	has_uid	local_class_missing_uid
+26	Once per fault: each class that lacks the field is a finding.	has_uid	two_classes
+27	An annotation or a modifier before the class does not move the finding from the name token, and an annotation does not exempt the class.	has_uid	annotated_class
+28	A file of kind application is judged.	has_uid	application_kind
+29	A file of kind test is judged.	has_uid	test_kind
+30	A file with no valid kind line is judged too.	has_uid	no_kind_line
+31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	missing_uid

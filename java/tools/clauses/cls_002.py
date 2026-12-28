@@ -7,9 +7,9 @@ table has the row for CLS-002). Only a class declaration is judged: an
 enum, a record, an interface and an annotation type are not. The rule
 is judged in files of kind application and library only.
 
-Assumed, not in the text: a field is a variable, so `int a, b;` is two
-fields; and a nested class is judged on its own fields, which are not
-added to those of the class that holds it.
+The text says (amended 28 December 2026): each declarator is one field,
+so `int a, b;` is two fields; and a nested class is judged on its own
+fields, which are not added to those of the class that holds it.
 
 Open points, not sampled: an anonymous class, which has no name token;
 a local class.
