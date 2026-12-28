@@ -1,0 +1,19 @@
+1	`text.toLowerCase()` with no argument fails, at the first token of the call, `text`.	locale_argument	to_lower_case
+2	`text.toUpperCase()` with no argument fails, at `text`.	locale_argument	to_upper_case
+3	A string literal as the receiver, `"Hello".toUpperCase()`, fails, at the literal.	locale_argument	literal_receiver
+4	A chained receiver, `text.trim().toLowerCase()`, fails, at the first token of the receiver, `text`.	locale_argument	chained_receiver
+5	A call with no receiver, `toLowerCase()`, fails, at the name.	locale_argument	no_receiver
+6	The type of the receiver is not looked at: `toLowerCase()` on a variable that is not a `String` fails.	locale_argument	other_receiver_type
+7	Once for each fault: a `toLowerCase()` call and a `toUpperCase()` call are two findings.	locale_argument	two_findings
+8	`text.toLowerCase().toUpperCase()` is two findings, at the same position, `text`.	locale_argument	both_in_chain
+9	A call with a locale chained before a call with none, `text.toLowerCase(Locale.ROOT).toUpperCase()`, is one finding, for the call with none.	locale_argument	locale_then_none
+10	A file of kind application is judged.	locale_argument	application_kind
+11	A file of kind test is judged.	locale_argument	test_kind
+12	A file with no valid kind line is judged too.	locale_argument	no_kind_line
+13	A call with a locale argument passes: `Locale.ROOT`, `Locale.getDefault()` and a variable, for both names.	locale_argument	to_lower_case
+14	Any argument counts: `Character.toLowerCase(letter)` is not judged.	any_argument	to_lower_case
+15	The declaration of a method named `toLowerCase` or `toUpperCase` is not a call.	declaration_not_call	to_lower_case
+16	A method reference, `String::toLowerCase`, is not a call.	method_reference	to_lower_case
+17	Methods with a similar name, such as `toLowerCaseRoot`, `toLower`, `tolowercase`, `lowerCase`, `toUpper`, `ToUpperCase` and `toUpperCases`, are not judged.	similar_names	to_lower_case
+18	The text of a call in a comment or in a string literal is not a call.	comment_and_string	to_lower_case
+19	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	to_lower_case

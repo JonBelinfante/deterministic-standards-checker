@@ -1,0 +1,35 @@
+1	`"abc".getBytes()` with no arguments fails, at the first token of the call, the string literal.	charset_named	literal_get_bytes
+2	`text.getBytes()` on a parameter declared `String` fails, at `text`.	charset_named	parameter_get_bytes
+3	`text.getBytes()` on a field declared `String` fails.	charset_named	field_get_bytes
+4	`text.getBytes()` on a local variable declared `String` fails.	charset_named	local_get_bytes
+5	`this.text.getBytes()` on a field declared `String` fails, at the `this`.	charset_named	this_name_get_bytes
+6	A name declared more than once, every time as `String`, is judged at each call.	charset_named	repeated_declarations
+7	`new FileReader(file)` with one argument fails, at the type name after `new`, `FileReader`.	charset_named	file_reader_one_argument
+8	`new FileReader(name)` with a string as its one argument fails.	charset_named	file_reader_string_argument
+9	`new FileWriter(file)` with one argument fails.	charset_named	file_writer_one_argument
+10	`new FileWriter(file, true)` with the literal `true` as the second argument fails.	charset_named	file_writer_append_true
+11	`new FileWriter(file, false)` with the literal `false` as the second argument fails.	charset_named	file_writer_append_false
+12	`new String(bytes)` where `bytes` is a parameter declared `byte[]` fails, at `String`.	charset_named	new_string_bytes
+13	`new String(bytes)` where `bytes` is a local variable declared `byte[]` fails.	charset_named	new_string_local
+14	Once for each fault: two `getBytes()` calls are two findings.	charset_named	two_findings
+15	A file of kind application is judged.	charset_named	application_kind
+16	A file of kind test is judged.	charset_named	test_kind
+17	A file with no valid kind line is judged too.	charset_named	no_kind_line
+18	A character set that is named passes: `getBytes` with an argument, `new FileReader(file, charset)`, `new FileWriter(file, charset)`, a `FileWriter` with three arguments and `new String(bytes, charset)`.	charset_named	literal_get_bytes
+19	A name declared `String` in one place and with another type in another is not judged: not every declaration is `String`.	mixed_declarations	repeated_declarations
+20	A name with no declaration in the file is not shown to be a `String`: `payload.getBytes()` is not judged.	undeclared_receiver	parameter_get_bytes
+21	`chunk.getBytes()` on a variable declared with another type is not judged.	other_type_receiver	parameter_get_bytes
+22	A receiver that is a call, `text.trim().getBytes()` and `getName().getBytes()`, is not judged.	call_receiver	parameter_get_bytes
+23	A receiver that is a longer name, `order.name.getBytes()`, is not judged: only a simple name and `this.name` are.	qualified_name_receiver	this_name_get_bytes
+24	A receiver declared with `var` is not declared `String`: `text.getBytes()` is not judged.	var_receiver	local_get_bytes
+25	A call of `getBytes()` with no receiver is not judged.	no_receiver	literal_get_bytes
+26	`new FileWriter(file, append)` with a second argument that is a variable and not the literal `true` or `false` is not judged.	file_writer_variable	file_writer_append_true
+27	A `FileReader` or `FileWriter` that is not imported by name is not a JDK name: `new FileReader(file)` is not judged.	not_imported	file_reader_one_argument
+28	A `FileWriter` imported by name from another package is not the JDK type: `new FileWriter(file)` is not judged.	imported_other_package	file_writer_one_argument
+29	`new String(x)` is not judged when `x` is declared `char[]`, is a literal, an undeclared name, a call or a `StringBuilder`, nor when there are three arguments.	new_string_other	new_string_bytes
+30	A name declared `byte[]` in one place and `char[]` in another is not judged: not every declaration is `byte[]`.	new_string_mixed_declarations	new_string_bytes
+31	A `String` that the file declares is not the JDK type: `new String(bytes)` is not judged.	declared_string	new_string_bytes
+32	Other readers and streams, `new InputStreamReader(in)`, `new BufferedReader(reader)`, `new FileInputStream(file)` and `new FileOutputStream(file)`, are not judged.	other_readers	file_reader_one_argument
+33	A method reference, `String::getBytes`, is not a call.	method_reference	literal_get_bytes
+34	The text of a call or of a `new` in a comment or in a string literal is not a call.	comment_and_string	literal_get_bytes
+35	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	literal_get_bytes

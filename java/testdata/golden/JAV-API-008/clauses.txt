@@ -1,0 +1,19 @@
+1	`new Integer(5)` fails, at the type name token after `new`, `Integer`.	value_of_and_boxing	new_integer
+2	`new Long(5L)` fails, at `Long`.	value_of_and_boxing	new_long
+3	`new Short((short) 5)` fails, at `Short`.	value_of_and_boxing	new_short
+4	`new Byte((byte) 5)` fails, at `Byte`.	value_of_and_boxing	new_byte
+5	`new Character('a')` fails, at `Character`.	value_of_and_boxing	new_character
+6	`new Boolean(true)` fails, at `Boolean`.	value_of_and_boxing	new_boolean
+7	`new Float(1.5f)` fails, at `Float`.	value_of_and_boxing	new_float
+8	`new Double(1.5)` fails, at `Double`.	value_of_and_boxing	new_double
+9	The argument does not matter: `new Integer(text)` with a string fails.	value_of_and_boxing	string_argument
+10	Once for each fault: a `new Integer(1)` and a `new Long(2L)` are two findings.	value_of_and_boxing	two_findings
+11	A file of kind application is judged.	value_of_and_boxing	application_kind
+12	A file of kind test is judged.	value_of_and_boxing	test_kind
+13	A file with no valid kind line is judged too.	value_of_and_boxing	no_kind_line
+14	The creation of an array of a boxed type, `new Integer[3]`, is not a `new` of the class: not judged.	array_creation	new_integer
+15	Other classes are not judged: `new BigInteger("1")`, `new AtomicInteger(1)`, `new Object()`, and classes whose names only start with a boxed name.	other_classes	new_integer
+16	An `Integer` that the file declares is not the JDK type: `new Integer(5)` is not judged.	declared_integer	new_integer
+17	A `Long` imported by name from another package is not the JDK type: `new Long(5)` is not judged.	imported_other_type	new_long
+18	The text of a call in a comment or in a string literal is not a `new` expression.	comment_and_string	new_integer
+19	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	new_integer

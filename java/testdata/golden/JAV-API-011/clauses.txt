@@ -1,0 +1,31 @@
+1	`String.format("user " + name, count)` with a variable operand fails, at the first token of the concatenation.	literal_format	variable_operand
+2	A method call as an operand, `"user " + getName()`, fails.	literal_format	method_call_operand
+3	A qualified name whose last part is lower case, `"user " + user.name`, is not a constant: it fails.	literal_format	qualified_lower_operand
+4	A number literal as an operand, `"id " + 42`, is not a string literal or a constant: it fails.	literal_format	number_operand
+5	A concatenation that starts with a variable, `prefix + ": %s"`, fails, at the variable.	literal_format	name_first
+6	A qualified name whose last part is not UPPER_SNAKE_CASE, `Messages.greeting + " %s"`, fails, at `Messages`.	literal_format	qualified_not_upper
+7	A constant beside a value, `GREETING + name`, fails: one operand that is not a constant is enough.	literal_format	constant_and_value
+8	Once for each call: two operands that are values are one finding, at the first token of the concatenation.	literal_format	two_bad_operands
+9	A call with no value arguments, `String.format("user " + name)`, fails.	literal_format	format_only
+10	When the first argument is `Locale.ROOT`, the format is the second argument: `String.format(Locale.ROOT, "user " + name, count)` fails, at the first token of the concatenation.	literal_format	locale_constant
+11	When the first argument is `Locale.of("en")`, the format is the second argument: it fails.	literal_format	locale_of
+12	When the first argument is `Locale.forLanguageTag("en")`, the format is the second argument: it fails.	literal_format	locale_for_language_tag
+13	When the first argument is `new Locale("en")`, the format is the second argument: it fails.	literal_format	locale_new
+14	`java.lang.String.format(...)` written in full is judged, at the first token of the concatenation.	literal_format	qualified_string
+15	Once for each fault: two `String.format` calls with a value in the format are two findings.	literal_format	two_findings
+16	A file of kind application is judged.	literal_format	application_kind
+17	A file of kind test is judged.	literal_format	test_kind
+18	A file with no valid kind line is judged too.	literal_format	no_kind_line
+19	A format that is a literal, with or without a locale first, passes.	literal_format	variable_operand
+20	A concatenation of string literals and constants passes: `GREETING`, `Messages.GREETING` and `Messages.MAX_SIZE` are constants.	constants_only	variable_operand
+21	A concatenation in a later argument, a value of the format and not the format, passes, with and without a locale.	value_in_later_argument	variable_operand
+22	A format held in a variable is not followed: `String.format(pattern, count)` passes.	format_in_variable	variable_operand
+23	A format that is not a concatenation, a call, a conditional, a constant name or a qualified constant, passes.	not_a_concatenation	variable_operand
+24	A first argument that is not one of the four locale forms, `locale` and `Locale.getDefault()`, is itself the format: a concatenation in the second argument is not judged.	unlisted_locale_forms	locale_constant
+25	`("user " + name).formatted(count)`, a receiver that is a concatenation with a value operand, fails, at the first token of the concatenation, the literal, and not at the parenthesis.	formatted_receivers	formatted_value
+26	`formatted` on a literal, a constant, a variable, a parenthesised concatenation of constants, or a name inside a larger concatenation, passes.	formatted_receivers	variable_operand
+27	Other calls named `format` or `printf`, `MessageFormat.format`, `formatter.format`, `Other.format` and `format(...)` with no receiver, are not judged.	other_format_calls	variable_operand
+28	A `String` that the file declares is not the JDK type: `String.format("user " + name)` is not judged.	declared_string	variable_operand
+29	A method reference, `String::format` or `String::formatted`, is not a call.	method_reference	variable_operand
+30	The text of a call in a comment or in a string literal is not a call.	comment_and_string	variable_operand
+31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	variable_operand
