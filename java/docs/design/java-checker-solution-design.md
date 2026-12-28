@@ -32,7 +32,7 @@
 
 Version 0.1, 22 December 2026. Written before any code, as a proposal for Jon. Nothing here is approved. Owner and approver: Jon Belinfante.
 
-The rules are in [java-standard.md](../java-standard.md) (version 1, 108 rules in 18 families), and their words in [rules-approved.json](../rules-approved.json). The checker follows the Python checker's pattern and the Markdown checker's own-parser pattern, and shares no code with any flavour. It rests on the Product Requirements Document (PRD) `docs/prd-deterministic-standards-checker.md`, version 1.9, which has the Java part of section 14, and on Repository decision 010. The first release is planned as 0.1.0.
+The rules are in [java-standard.md](../java-standard.md) (version 1, 135 rules in 21 families: the 108 rules in 18 families of 22 December 2026, and Part 2 of 28 December 2026, which adds 27 rules, the families ANN, SEC and TEST, and 62 amended texts), and their words in [rules-approved.json](../rules-approved.json). The checker follows the Python checker's pattern and the Markdown checker's own-parser pattern, and shares no code with any flavour. It rests on the Product Requirements Document (PRD) `docs/prd-deterministic-standards-checker.md`, version 1.9, which has the Java part of section 14, and on Repository decision 010. The first release is planned as 0.1.0.
 
 ## 1. Goal
 
@@ -42,7 +42,7 @@ A deterministic checker judges whether a Java file is written to the house stand
 
 | Decision | Detail |
 | --- | --- |
-| The standard | 108 rules in 18 families, version 1, approved by Jon on 22 December 2026. The choices behind it are A1 to E7 in [java-standard-decisions.md](java-standard-decisions.md). |
+| The standard | 135 rules in 21 families, version 1: 108 rules in 18 families approved by Jon on 22 December 2026, and 27 new rules and 62 amended texts (Part 2) approved on 28 December 2026. The choices behind it are A1 to E7 in [java-standard-decisions.md](java-standard-decisions.md). |
 | Names | Package `javacheck`, rule prefix `JAV-`, suffix `.java`, tag `java-vX.Y.Z`, plugin `java-standard`, kind comment `// java-kind:`, interpreter `python3.12`. First release 0.1.0 (Repository decision 010). |
 | Python 3.12 or later | Java decision 006. Output identical on 3.12, 3.13 and 3.14. |
 | Independent of the other flavours | Its own copy of every module. It never imports another flavour's package. |
@@ -60,7 +60,7 @@ A deterministic checker judges whether a Java file is written to the house stand
 
 ## 3. Scope (version 0.1.0)
 
-In scope: one `.java` file per judgement, as one ordinary compilation unit, and the 108 rules. Output as text and as JavaScript Object Notation (JSON). The commands are `check`, `rules`, `explain` and `version`. `package-info.java` is judged (exempt from STRUCT-007 and STRUCT-008 only).
+In scope: one `.java` file per judgement, as one ordinary compilation unit, and the 135 rules. Output as text and as JavaScript Object Notation (JSON). The commands are `check`, `rules`, `explain` and `version`. `package-info.java` is judged (exempt from STRUCT-007 and STRUCT-008 only).
 
 Out of scope:
 
@@ -102,7 +102,9 @@ The rule modules, a proposal for the rule tasks to settle:
 | STRUCT | `structure` (001 to 003), `toplevel` (004 to 007, 011), `filename` (008, 009, 010) | `Rule`, `TreeRule`, `MemberRule` |
 | LAY | `layout_bytes` (001 to 004), `layout_lines` (005, 006), `layout_style` (007 to 011) | `Rule`, `TokenRule`, `NodeRule` |
 | NAME | `naming`, `naming_members` (011) | `TypeRule`, `MemberRule`, `NodeRule` |
-| IMP, TYPE, FLOW, LAMBDA, API, CONC | one module each | `TreeRule`, `NodeRule`, `TypeRule` |
+| IMP, TYPE, LAMBDA | one module each (the 108-rule standard) | `TreeRule`, `NodeRule`, `TypeRule` |
+| FLOW, API, CONC | `flow`, `api`, `concurrency` (the 108-rule standard) | `NodeRule` |
+| Part 2, new rules | `flow_extra` (FLOW-008 to 011), `classes_extra` (CLS-007, 008), `api_output` (API-007, 008), `api_text` (API-009 to 011), `idioms_strings` (IDIOM-011), `lambdas_streams` (LAMBDA-005), `annotations` (ANN-001 to 004), `security` (SEC-001 to 004), `testfiles` (TEST-001, 002); CONC-003, 004 extend `concurrency` and DOC-006, 007 extend `documentation` | `TreeRule`, `NodeRule`, `TypeRule`, `MemberRule` |
 | FUNC, NUM | `methods`, `numbers` | `MemberRule`, `NodeRule` |
 | IDIOM | `idioms_switch` (001 to 003, 006, 007), `idioms_forms` (004, 005, 008 to 010) | `NodeRule`, `TypeRule` |
 | CLS, IMM | `classes`, `immutability` | `TypeRule`, `MemberRule` |
@@ -181,6 +183,9 @@ Several families ask the same question. Each answer is computed in one module th
 | `imports` | Is an import used (including in Javadoc), redundant or out of order? |
 | `javadoc` | What does a Javadoc comment hold: its first sentence, tags and `{@link}` references? Which declaration does a doc comment belong to? |
 | `shapes` | Is this an `if` / `else if` chain, a `switch` whose arms are all returns or assignments, a loop that only adds to a list? |
+| `switch_labels` (Part 2) | Which constants of a same-file enum, or which strings, do the labels of a `switch` name, and do they name all of them? Shared by IDIOM-006 and FLOW-009 |
+| `declared_types` (Part 2) | Does every declaration of this simple name in the file have this type? Shared by FLOW-011, API-010 and IDIOM-011 |
+| `built_text` (Part 2) | Is this expression a `+` concatenation, or a `String.format` or `formatted` call, with an operand that is neither a string literal nor a constant? Shared by API-011 and SEC-004 |
 
 `standard.py` holds the numbers and pinned lists that the rule texts quote: the 43 `java.util.function` interfaces, the collection, legacy, date, optional and closeable lists, the immutable types of NAME-004, the verbs of NAME-011, the modifier order, the suppression markers, the internal packages and the thresholds. A test compares each list with its rule text in `rules-approved.json`, so the two cannot drift apart.
 
@@ -311,7 +316,7 @@ Findings are reported in four fixed stages, then by line, column and rule. The s
 | 1. Input (4) | STRUCT-001, STRUCT-002, LAY-001, LAY-002 |
 | 2. Format (9) | LAY-003 to LAY-011 |
 | 3. Structure (25) | STRUCT-003 to STRUCT-011, NAME-001 to NAME-011, IMP-001 to IMP-005 |
-| 4. Constructs (70) | TYPE, FUNC, NUM, FLOW, IDIOM, LAMBDA, CLS, ERR, IMM, OPT, API, CONC, DOC and CMT |
+| 4. Constructs (97) | TYPE, FUNC, NUM, FLOW, IDIOM, LAMBDA, CLS, ERR, IMM, OPT, API, CONC, DOC, CMT, ANN, SEC and TEST (70 rules of the first standard and the 27 of Part 2, all of stage 4) |
 
 ### 4.10 The syntax module
 
@@ -397,7 +402,7 @@ com/example/Order.java:12:5  JAV-DOC-001  (P3)
   Why: The public API is what other people read first, and Javadoc is where tools and editors show it.
   Fix: Add a `/** ... */` comment with a one-sentence summary before the declaration.
 com/example/Order.java: does not conform to the Java standard, version 1
-javacheck 0.1.0; constitution 1; 108 of 108 rules checked
+javacheck 0.1.0; constitution 1; 135 of 135 rules checked
 ```
 
 **No value is ever printed back.** A finding names a construct, never the text of the file: "a public method", not its name; "a method of 12 parameters" gives the number, never a name or a literal. The same holds for standard error and the exit 2 and 3 messages. `tests/test_no_secret_in_output.py` plants a marker and requires that it appears in no output.

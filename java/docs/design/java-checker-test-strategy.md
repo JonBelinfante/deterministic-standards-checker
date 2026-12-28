@@ -40,7 +40,7 @@ Test names and data use the full rule identifiers (`JAV-DOC-001`); the standard 
 ## 1. Argument in six steps
 
 1. The Product Requirements Document (PRD) says a file conforms only if no rule has a violation (section 11).
-2. So the 108 rule results decide the verdict.
+2. So the 135 rule results decide the verdict (the 108 rules of 22 December 2026 and the 27 of Part 2, 28 December 2026).
 3. Each rule's text is split into **clauses** in `java/tools/clauses/`, written by the clause author from the approved text alone.
 4. Each clause has a **passing sample**, where the rule reports nothing, and a **failing sample**, where it reports exactly the recorded lines and columns.
 5. The rules are independent and all run on every file, so proving every clause proves the verdict, **provided the tree is right**.
@@ -118,7 +118,7 @@ No compiler or Java tool is run (Java decision 007). The parser is judged by wha
 
 ## 6. The sample corpus as a test
 
-The corpus is in `java/corpus/`, as the [corpus plan](java-checker-corpus-plan.md) describes: 182 files in five sets, with the author's intent in `corpus/intent.json`. `tools/make_corpus.py` runs the checker with `--root corpus` and writes `corpus/expected.json`. `tests/test_corpus.py` fails if the record differs from what the tool writes, or if a file does not behave as its intent says: a good or near-miss file has no finding; a failing file breaks its named rule; a poor or legacy file fails, with the rules its entry lists.
+The corpus is in `java/corpus/`, as the [corpus plan](java-checker-corpus-plan.md) describes: 182 files in five sets (215 with the 33 files proposed for Part 2, delivery plan K-9, which need Jon's agreement), with the author's intent in `corpus/intent.json`. `tools/make_corpus.py` runs the checker with `--root corpus` and writes `corpus/expected.json`. `tests/test_corpus.py` fails if the record differs from what the tool writes, or if a file does not behave as its intent says: a good or near-miss file has no finding; a failing file breaks its named rule; a poor or legacy file fails, with the rules its entry lists.
 
 The comfort files in `testdata/comfort/` must conform (`tests/test_comfort.py`, `make py-run`).
 
