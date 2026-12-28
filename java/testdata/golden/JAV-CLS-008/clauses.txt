@@ -29,3 +29,4 @@
 29	A file of kind test is judged.	has_uid	test_kind
 30	A file with no valid kind line is judged too.	has_uid	no_kind_line
 31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	missing_uid
+32	Members that are not fields (a `static { }` initialiser block, a `static final` method) do not count as the field: a class that has only those, and no `serialVersionUID`, is reported, at the name token of the class.	has_uid	missing_uid_other_members

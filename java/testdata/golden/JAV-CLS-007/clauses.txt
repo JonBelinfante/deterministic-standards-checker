@@ -60,3 +60,4 @@
 60	Each declarator is one field: in `private int first, second;` two unused names are two findings, one at each name token.	declarators_both_used	declarators_both_unused
 61	A private nested type is not judged, but a private member inside it is: one finding, at the member.	private_type_not_judged	private_type_member_unused
 62	A record component is not judged, but an unused private member of the record is.	record_component_not_judged	record_private_member_unused
+63	A private field whose initialiser ends in its own name (`private int count = this.count;`) and that is used nowhere else is reported, at the name token of the field: the declaration runs to the last token of the initialiser, and a name inside it is not a use.	field_initialiser_and_outside_use	field_initialiser_ends_in_own_name

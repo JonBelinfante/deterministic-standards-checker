@@ -288,4 +288,17 @@ CLAUSES = [
         NOT_PARSED,
         MISSING_UID,
     ),
+    (
+        CLS_008,
+        0,
+        (
+            "Members that are not fields (a `static { }` initialiser "
+            "block, a `static final` method) do not count as the "
+            "field: a class that has only those, and no "
+            "`serialVersionUID`, is reported, at the name token of "
+            "the class."
+        ),
+        HAS_UID,
+        "missing_uid_other_members",
+    ),
 ]

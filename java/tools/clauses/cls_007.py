@@ -636,4 +636,17 @@ CLAUSES = [
         "record_component_not_judged",
         "record_private_member_unused",
     ),
+    (
+        CLS_007,
+        0,
+        (
+            "A private field whose initialiser ends in its own name "
+            "(`private int count = this.count;`) and that is used "
+            "nowhere else is reported, at the name token of the "
+            "field: the declaration runs to the last token of the "
+            "initialiser, and a name inside it is not a use."
+        ),
+        "field_initialiser_and_outside_use",
+        "field_initialiser_ends_in_own_name",
+    ),
 ]
