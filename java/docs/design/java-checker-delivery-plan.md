@@ -365,3 +365,6 @@ From `touchpoints --like python` and `touchpoints --like dockerfile`, run on 22 
 | R-35 | done |
 | R-28 | done |
 | R-34 | done |
+| K-9 | done |
+| K-10 | done |
+| R-36 | done |
