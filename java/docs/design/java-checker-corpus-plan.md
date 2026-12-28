@@ -14,7 +14,7 @@
 
 <!-- tocstop -->
 
-Version 0.1, 22 December 2026. **A proposal for Jon. Not agreed.** No corpus file exists. Owner and approver: Jon Belinfante.
+Version 0.1, 22 December 2026. **Agreed by Jon on 22 December 2026** (188 whole files); the corpus files exist. Owner and approver: Jon Belinfante.
 
 The corpus is written from the [standard](../java-standard.md) alone, by the corpus author, before the checker exists (guide, phase K). It follows the Python and Markdown corpus plans. `CLAUDE.md` says a whole file is added only when Jon agrees, so Jon's agreement to this plan and to the 188 whole files below is a separate stop (delivery plan, K-1).
 
@@ -145,7 +145,7 @@ The authored corpus carries our biases. The parser is also exercised on the **pr
 
 ## 8. Open points
 
-- **Jon's agreement** to this plan and to the 188 whole files (182 corpus files and 6 comfort files).
+- **Jon's agreement** to this plan and to the 188 whole files (182 corpus files and 6 comfort files): given on 22 December 2026.
 - **The comfort files** are authored whole files, not the standard's own examples, because the standard has none yet. Whether the standard's section 1 should later show them is Jon's.
 - **`corpus_lint`** must honour `declares_kind: false` (T0-5), a small change to a shared tool.
 
