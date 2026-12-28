@@ -12,6 +12,7 @@ import itertools
 
 from javacheck import config
 from javacheck.rules import (
+    annotations,
     api,
     base,
     classes,
@@ -43,12 +44,14 @@ from javacheck.rules import (
     numbers,
     optional,
     structure,
+    testfiles,
     toplevel,
     typeuse,
 )
 
 # The rule families, as modules that each end with `RULES`.
 FAMILIES: tuple[object, ...] = (
+    annotations,
     api,
     classes,
     classes_extra,
@@ -79,6 +82,7 @@ FAMILIES: tuple[object, ...] = (
     numbers,
     optional,
     structure,
+    testfiles,
     toplevel,
     typeuse,
 )
