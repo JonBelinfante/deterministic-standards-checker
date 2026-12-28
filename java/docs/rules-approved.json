@@ -936,28 +936,28 @@
 
     {
       "id": "JAV-SEC-001", "family": "SEC", "stage": 4, "principles": ["P1", "P7"],
-      "text": "The key, password or initialisation vector of a cipher is not written in the file: the first argument of `new SecretKeySpec(...)`, `new PBEKeySpec(...)` and `new IvParameterSpec(...)` is not a string literal, a call of `getBytes` or `toCharArray` on a string literal, or an array creation with an initialiser. The names must be JDK names (Definitions).",
+      "text": "The key, password or initialisation vector of a cipher is not written in the file: the first argument of `new SecretKeySpec(...)`, `new PBEKeySpec(...)` and `new IvParameterSpec(...)` is not a string literal, a call of `getBytes` or `toCharArray` on a string literal, or an array creation with an initialiser. A text block counts as a string literal. A call of `getBytes` on a call, as in `\"..\".trim().getBytes()`, is not judged. The names must be JDK names (Definitions).",
       "why": "A key in the source goes into every copy of the program and of its history, and cannot be changed without a release. PMD has two checks of this kind, `HardCodedCryptoKey` and `InsecureCryptoIv`, and its guidance is to keep keys outside the code or generate them randomly, and to generate the initialisation vector randomly. The choice of these three constructors is the standard's: the PMD page does not say which constructors its checks look at.",
       "fix": "Read the key from a key store or the environment and pass it in: `new SecretKeySpec(keyBytes, \"AES\")`. Generate an initialisation vector with `SecureRandom`.",
       "profiles": ["A", "L"]
     },
     {
       "id": "JAV-SEC-002", "family": "SEC", "stage": 4, "principles": ["P1"],
-      "text": "`MessageDigest.getInstance` is not called with a string literal that names `MD2`, `MD4`, `MD5`, `SHA-1` or `SHA1`, in any letter case. `MessageDigest` must be a JDK name (Definitions).",
+      "text": "`MessageDigest.getInstance` is not called with a string literal that names `MD2`, `MD4`, `MD5`, `SHA-1` or `SHA1`, in any letter case. A text block counts as a string literal. `MessageDigest` must be a JDK name (Definitions).",
       "why": "NIST deprecated SHA-1 in 2011 and disallowed it for digital signatures from the end of 2013, citing a published collision attack. RFC 6151 says collision attacks on MD5 are fast and that it should not be used where collision resistance is needed, such as digital signatures. The same RFC accepts MD5 as a plain error-checking checksum, so this rule is stricter than it: one file cannot tell a checksum from a signature, so the rule bans the name. `MD2` and `MD4` are house additions: no registered source names them. The JDK `MessageDigest` page says nothing on the strength of any algorithm.",
       "fix": "Use `MessageDigest.getInstance(\"SHA-256\")` or a stronger digest. NIST names the SHA-2 and SHA-3 families as approved.",
       "profiles": ["A", "L"]
     },
     {
       "id": "JAV-SEC-003", "family": "SEC", "stage": 4, "principles": ["P1"],
-      "text": "No `new ObjectInputStream(...)`. `ObjectInputStream` must be a JDK name (`java.io`). A class that extends it is not judged.",
+      "text": "No `new ObjectInputStream(...)`. `ObjectInputStream` must be a JDK name (`java.io`). A named class that extends it is not judged; an anonymous class `new ObjectInputStream(in) { ... }` is judged like the plain `new`.",
       "why": "The JDK's page on serialisation filters warns that deserialising untrusted data is inherently dangerous and should be avoided, and says that where it cannot be avoided the data is to be validated, for example with a filter. One file cannot show that the bytes it reads are trusted, so this rule bans the constructor. That is stricter than the JDK, which allows it with a filter, and the page does not forbid the class.",
       "fix": "Read a data format that carries no code, such as JSON, with a library that reads it.",
       "profiles": ["A", "L"]
     },
     {
       "id": "JAV-SEC-004", "family": "SEC", "stage": 4, "principles": ["P1"],
-      "text": "The query passed to a call of `executeQuery`, `executeUpdate`, `executeLargeUpdate`, `prepareStatement`, `prepareCall`, `createQuery` or `createNativeQuery` is not built in the call from a value: the argument is not a `+` concatenation, and not a call of `String.format` or `formatted`, that has an operand or an argument which is not a string literal or a constant. A constant is a string literal, or a name or a qualified name (`Queries.SELECT_BY_ID`) whose last part is written in UPPER_SNAKE_CASE (NAME-004). A query held in a variable first is not followed.",
+      "text": "The query passed to a call of `executeQuery`, `executeUpdate`, `executeLargeUpdate`, `prepareStatement`, `prepareCall`, `createQuery` or `createNativeQuery` is not built in the call from a value: the argument is not a `+` concatenation, and not a call of `String.format` or `formatted`, that has an operand or an argument which is not a string literal or a constant. A text block counts as a string literal. For `formatted` the receiver counts as an operand (the receiver is the format). A call of the listed names is judged with or without a receiver, and only the first argument of the call is the query. A constant is a string literal, or a name or a qualified name (`Queries.SELECT_BY_ID`) whose last part is written in UPPER_SNAKE_CASE (NAME-004): a number literal is not a constant, and `TABLE_` with a trailing underscore is not UPPER_SNAKE_CASE. A query held in a variable first is not followed.",
       "why": "SQL injection happens when untrusted input is merged into the text of a query and so changes what the query does. The OWASP cheat sheet names the parameterised query, with placeholders for the data values, as the first primary defence: the database then receives the values apart from the SQL. The JDK page of `PreparedStatement` describes placeholders but does not speak of injection.",
       "fix": "Write the query with `?` placeholders and set the values on a `PreparedStatement`: `connection.prepareStatement(\"SELECT name FROM account WHERE id = ?\")`.",
       "profiles": ["A", "L"]
