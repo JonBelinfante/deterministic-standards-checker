@@ -421,4 +421,68 @@ CLAUSES = [
         NOT_PARSED,
         METHOD_SAME_LINE,
     ),
+    (
+        ANN_001,
+        0,
+        (
+            "An annotation that is the first token of the file, with "
+            "nothing before it and a line break after it, passes."
+        ),
+        "first_token_annotation",
+        "type_no_modifier",
+    ),
+    (
+        ANN_001,
+        0,
+        (
+            "Code before the annotation on its line fails, at its `@`: "
+            "a stray `;` that is the token before it."
+        ),
+        TYPES_OWN_LINE,
+        "stray_semicolon_before",
+    ),
+    (
+        ANN_001,
+        0,
+        (
+            "Code before the annotation on its line fails, at its `@`: "
+            "an opening brace that is on a line of its own after the "
+            "head of the class."
+        ),
+        OWN_LINES,
+        "after_brace_on_own_line",
+    ),
+    (
+        ANN_001,
+        0,
+        (
+            "Code before the annotation on its line fails, at its `@`: "
+            "a closing brace at the start of the line."
+        ),
+        TYPES_OWN_LINE,
+        "after_closing_brace_column_zero",
+    ),
+    (
+        ANN_001,
+        0,
+        (
+            "An annotation whose arguments run over several lines fails "
+            "when code follows its closing parenthesis on that line, at "
+            "its `@` on the first line, even when the parenthesis is at "
+            "the start of its line."
+        ),
+        "multiline_arguments",
+        "closing_parenthesis_then_code",
+    ),
+    (
+        ANN_001,
+        0,
+        (
+            "Code after the annotation on its line fails, at its `@`, "
+            "even when it is a single token: `@Entity public` and then "
+            "a line break."
+        ),
+        TYPES_OWN_LINE,
+        "one_token_after",
+    ),
 ]

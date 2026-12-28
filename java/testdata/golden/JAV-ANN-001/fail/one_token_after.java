@@ -1,0 +1,2 @@
+@Entity public
+class Order {}

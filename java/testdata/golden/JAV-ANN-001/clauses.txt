@@ -39,3 +39,9 @@
 39	A file of kind test is judged.	own_lines	test_kind_judged
 40	A file with no valid kind line is judged: the rule is for all kinds.	own_lines	no_kind_line
 41	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	method_same_line
+42	An annotation that is the first token of the file, with nothing before it and a line break after it, passes.	first_token_annotation	type_no_modifier
+43	Code before the annotation on its line fails, at its `@`: a stray `;` that is the token before it.	types_own_line	stray_semicolon_before
+44	Code before the annotation on its line fails, at its `@`: an opening brace that is on a line of its own after the head of the class.	own_lines	after_brace_on_own_line
+45	Code before the annotation on its line fails, at its `@`: a closing brace at the start of the line.	types_own_line	after_closing_brace_column_zero
+46	An annotation whose arguments run over several lines fails when code follows its closing parenthesis on that line, at its `@` on the first line, even when the parenthesis is at the start of its line.	multiline_arguments	closing_parenthesis_then_code
+47	Code after the annotation on its line fails, at its `@`, even when it is a single token: `@Entity public` and then a line break.	types_own_line	one_token_after
