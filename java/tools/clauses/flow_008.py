@@ -10,12 +10,13 @@ Not judged: the `;` that ends the constant list of an enum, the `;` that
 separates or ends the resources of a `try`, the `;` of a `for` header,
 and a body that is only `;` after `if`, `else`, `for`, `while` or `do`,
 which FLOW-001 reports. A double report with LAY-008 on `x;;` is
-accepted (Jon). The samples that name a `;` between two members put a
-member after it, and the samples of an import put the `;` after the
-last import. Only the forms the text names are judged (Jon): a `;` after
-`package`, between two imports, or before the first declaration of a
-file is not judged. A `;` in the body of an enum constant or of an
-anonymous class is a `;` between the members of a type.
+accepted (Jon). A `;` before the first member of a type, or in a body
+with no member, is a finding too, at the `;` (approved reading 32). The
+samples of an import put the `;` after the last import. Only the forms
+the text names are judged (Jon): a `;` after `package`, between two
+imports, or before the first declaration of a file is not judged. A `;`
+in the body of an enum constant or of an anonymous class is a `;`
+between the members of a type.
 """
 
 __all__ = ["CLAUSES"]
@@ -269,5 +270,25 @@ CLAUSES = [
         ),
         "before_package",
         "after_import",
+    ),
+    (
+        FLOW_008,
+        0,
+        (
+            "A `;` in a type body with no member, `class A { ; }`, "
+            "fails, at the `;` (approved reading 32)."
+        ),
+        CLEAN,
+        "only_semicolon_body",
+    ),
+    (
+        FLOW_008,
+        0,
+        (
+            "A `;` before the first member of a type, `class B { ; "
+            "int x; }`, fails, at the `;` (approved reading 32)."
+        ),
+        CLEAN,
+        "before_first_member",
     ),
 ]

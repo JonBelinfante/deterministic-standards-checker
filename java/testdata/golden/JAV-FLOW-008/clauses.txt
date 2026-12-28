@@ -25,3 +25,5 @@
 25	A `;` after the `package` declaration is not judged: only the forms the text names are.	after_package	after_import
 26	A `;` between two imports is not judged: only the `;` after the last import is.	between_imports	after_import
 27	A `;` before the `package` declaration, the first token of the file, is not judged.	before_package	after_import
+28	A `;` in a type body with no member, `class A { ; }`, fails, at the `;` (approved reading 32).	no_stray_semicolon	only_semicolon_body
+29	A `;` before the first member of a type, `class B { ; int x; }`, fails, at the `;` (approved reading 32).	no_stray_semicolon	before_first_member
