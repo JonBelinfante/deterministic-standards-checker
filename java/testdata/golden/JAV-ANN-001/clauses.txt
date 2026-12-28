@@ -1,0 +1,41 @@
+1	An annotation that shares its line with the modifiers of a method fails, at its `@`.	own_lines	method_same_line
+2	An annotation with arguments is judged as one without: `@Named("run") public void run()` fails.	arguments_own_line	annotation_with_arguments
+3	Two annotations on one line, above the declaration, are two findings, each at its own `@`.	own_lines	two_on_one_line
+4	Only the annotation that shares its line is reported: an annotation on its own line, above one that shares, is not.	own_lines	one_of_two_shares
+5	An annotation that shares its line with a class fails.	types_own_line	class_same_line
+6	An annotation that shares its line with an interface fails.	types_own_line	interface_same_line
+7	An annotation that shares its line with an enum fails.	types_own_line	enum_same_line
+8	An annotation that shares its line with a record fails.	types_own_line	record_same_line
+9	An annotation that shares its line with an annotation type fails, at the `@` of the annotation and not at the `@` of `@interface`.	types_own_line	annotation_type_same_line
+10	The `@` of the keyword `@interface` is not an annotation: `public @interface Name` is not judged.	at_interface_keyword	annotation_type_same_line
+11	A type that has no modifier is judged too: `@Entity class Order {` fails.	types_own_line	type_no_modifier
+12	A nested type is judged too.	types_own_line	nested_type
+13	A type declared inside a method (a local type) is judged too, though it has no modifier.	local_type_own_line	local_type
+14	An annotation that shares its line with the modifiers of a constructor fails.	constructors_own_line	constructor_same_line
+15	A constructor that has no modifier is judged too: `@Inject Service(Dep dep) {` fails.	constructors_own_line	constructor_no_modifier
+16	A generic constructor that has no modifier is judged too: `@Inject <T> Service(T dep) {` fails.	constructors_own_line	generic_constructor_no_modifier
+17	A compact constructor of a record is a constructor: an annotation that shares its line with its modifier fails.	constructors_own_line	compact_constructor_same_line
+18	A compact constructor that has no modifier is judged too.	constructors_own_line	compact_constructor_no_modifier
+19	A default method of an interface has the modifier `default` and is judged: an annotation on its line fails.	default_method_own_line	interface_default_method
+20	An annotation that follows a modifier is not judged: `public @Nullable String name()` passes.	annotation_after_modifier	method_same_line
+21	In `@A public @B String m()` only the leading `@A` is reported, at its `@`; `@B` follows a modifier.	annotation_after_modifier	leading_judged_trailing_not
+22	A leading annotation of a method that has no modifier is not judged (`@Nullable String find(String key);` in an interface), with one annotation, with two, and before type parameters.	method_without_modifier	method_same_line
+23	A leading annotation of a package-private method of a class is not judged either.	package_private_method	method_same_line
+24	An annotation on a parameter is not judged, though it shares its line.	parameter_annotation	method_same_line
+25	An annotation on a local variable is not judged, though it shares its line.	local_variable_annotation	method_same_line
+26	An annotation on a record component is not judged, though it shares its line.	record_component_annotation	method_same_line
+27	An annotation on an enum constant is not judged, though it shares its line.	enum_constant_annotation	method_same_line
+28	An annotation on a field is not judged, though it shares its line, also before the modifiers.	field_annotation	method_same_line
+29	An annotation inside a type (`List<@Nullable String>`) is not judged.	type_use_annotation	method_same_line
+30	A comment before the annotation on its line is allowed: a block comment and a Javadoc comment.	comment_before_annotation	method_same_line
+31	A comment after the annotation on its line is allowed: a line comment and a block comment.	comment_after_annotation	method_same_line
+32	A comment between the annotation and a modifier on the same line does not help: the modifier is not a comment.	own_lines	comment_then_modifier
+33	Code before the annotation on its line fails, at its `@`: an opening brace.	own_lines	after_open_brace
+34	Code before the annotation on its line fails, at its `@`: a member that ends on the same line.	own_lines	after_previous_member
+35	An annotation whose arguments run over several lines passes when nothing follows its closing parenthesis.	multiline_arguments	method_same_line
+36	An annotation whose arguments run over several lines fails when a modifier follows its closing parenthesis, at its `@` on the first line.	multiline_arguments	multiline_then_modifier
+37	Text in a comment or a string that looks like an annotation before a modifier is not an annotation.	text_not_annotation	method_same_line
+38	A file of kind application is judged.	own_lines	application_kind
+39	A file of kind test is judged.	own_lines	test_kind_judged
+40	A file with no valid kind line is judged: the rule is for all kinds.	own_lines	no_kind_line
+41	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	method_same_line
