@@ -16,9 +16,6 @@ for the method of another class.
 Jon's readings (Q171): `equals(Object...)` and `equals(Object o[])` are
 not `equals(Object)`; an anonymous class and the body of an enum
 constant are classes that the rule judges; an interface is not judged.
-
-Open points, not sampled: `equals(java.lang.Object other)`, written
-fully qualified; a record and a local class.
 """
 
 __all__ = ["CLAUSES"]
@@ -271,5 +268,47 @@ CLAUSES = [
         ),
         NOT_PARSED,
         EQUALS_ONLY,
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "`equals(java.lang.Object)` counts as `equals(Object)`: "
+            "with `hashCode()` it passes, and alone it fails, at the "
+            "name token of `equals`."
+        ),
+        "qualified_equals_pair",
+        "qualified_equals_only",
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "A record is judged: one that declares both passes, and "
+            "one that declares `equals(Object)` alone fails."
+        ),
+        "record_pair",
+        "record_equals_only",
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "A local class is judged: one that declares both passes, "
+            "and one that declares `hashCode()` alone fails."
+        ),
+        "local_class_pair",
+        "local_class_hash_code_only",
+    ),
+    (
+        CLS_005,
+        0,
+        (
+            "The body of an enum itself is judged: one that declares "
+            "both passes, and one that declares `equals(Object)` "
+            "alone fails."
+        ),
+        "enum_pair",
+        "enum_equals_only",
     ),
 ]

@@ -19,6 +19,7 @@ IMP_004 = "IMP-004"
 TWO_BLOCKS = "two_blocks"
 NO_BLANK_BETWEEN_BLOCKS = "no_blank_between_blocks"
 NOT_PARSED = "not_parsed"
+SPACES_BETWEEN_BLOCKS = "spaces_line_between_blocks"
 
 CLAUSES = [
     (
@@ -239,5 +240,49 @@ CLAUSES = [
         ),
         NOT_PARSED,
         NO_BLANK_BETWEEN_BLOCKS,
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "A line that holds only spaces is a blank line: it is the "
+            "one blank line between the blocks, and inside a block it "
+            "fails, at the import after it."
+        ),
+        SPACES_BETWEEN_BLOCKS,
+        "spaces_line_inside_block",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "A line that holds only a tab is a blank line: it is the "
+            "one blank line between the blocks, and inside a block it "
+            "fails, at the import after it."
+        ),
+        "tab_line_between_blocks",
+        "tab_line_inside_block",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "A line that holds only spaces inside a block comment is a "
+            "blank line: it is the one blank line between the blocks, "
+            "and inside a block it fails, at the import after it."
+        ),
+        "spaces_line_in_comment_between_blocks",
+        "spaces_line_in_block_comment",
+    ),
+    (
+        IMP_004,
+        0,
+        (
+            "An empty line and a line that holds only spaces are two "
+            "blank lines: between the blocks they fail, at the first "
+            "static import."
+        ),
+        SPACES_BETWEEN_BLOCKS,
+        "empty_and_spaces_lines_between_blocks",
     ),
 ]

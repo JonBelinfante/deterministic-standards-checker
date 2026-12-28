@@ -30,6 +30,7 @@ ERR_002 = "ERR-002"
 RETHROWN = "rethrown"
 CATCHES_EXCEPTION = "catches_exception"
 NOT_PARSED = "not_parsed"
+ARRAY_DECLARATOR_MAIN = "array_declarator_main"
 
 CLAUSES = [
     (
@@ -440,5 +441,26 @@ CLAUSES = [
         ),
         "qualified_first_part",
         "qualified_exception",
+    ),
+    (
+        ERR_002,
+        0,
+        (
+            "`public static void main(String args[])`, with the "
+            "brackets after the name, is the exempt `main` as well; "
+            "`main(int args[])` is not."
+        ),
+        ARRAY_DECLARATOR_MAIN,
+        "main_int_array_declarator",
+    ),
+    (
+        ERR_002,
+        0,
+        (
+            "`main(String args[][])` has two dimensions, is none of "
+            "the three forms and is not exempt."
+        ),
+        ARRAY_DECLARATOR_MAIN,
+        "main_two_dimensions_declarator",
     ),
 ]

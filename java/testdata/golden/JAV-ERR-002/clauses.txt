@@ -41,3 +41,5 @@
 41	A swallowing `catch` in a constructor of an application fails.	main_in_application	catch_in_constructor
 42	A swallowing `catch` in a static initialiser of an application fails.	main_in_application	catch_in_static_initialiser
 43	A two-part name whose first part resolves to `java.lang`, `String.Exception`, is not `java.lang.Exception`: not judged.	qualified_first_part	qualified_exception
+44	`public static void main(String args[])`, with the brackets after the name, is the exempt `main` as well; `main(int args[])` is not.	array_declarator_main	main_int_array_declarator
+45	`main(String args[][])` has two dimensions, is none of the three forms and is not exempt.	array_declarator_main	main_two_dimensions_declarator

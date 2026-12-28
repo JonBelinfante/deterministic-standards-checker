@@ -24,3 +24,7 @@
 24	A file of kind test is judged.	both_declared	test_kind
 25	A file with no valid kind line is judged too.	both_declared	no_kind_line
 26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	equals_only
+27	`equals(java.lang.Object)` counts as `equals(Object)`: with `hashCode()` it passes, and alone it fails, at the name token of `equals`.	qualified_equals_pair	qualified_equals_only
+28	A record is judged: one that declares both passes, and one that declares `equals(Object)` alone fails.	record_pair	record_equals_only
+29	A local class is judged: one that declares both passes, and one that declares `hashCode()` alone fails.	local_class_pair	local_class_hash_code_only
+30	The body of an enum itself is judged: one that declares both passes, and one that declares `equals(Object)` alone fails.	enum_pair	enum_equals_only

@@ -34,3 +34,5 @@
 34	A file of kind test is judged.	annotated_object_methods	test_kind
 35	A file with no valid kind line is judged too.	annotated_object_methods	no_kind_line
 36	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	to_string_without_override
+37	A class that extends a class declared elsewhere and implements an interface of the file is judged against the interface: `area()` needs `@Override`, and `run()` of the class elsewhere needs nothing.	external_superclass_overridden	external_superclass_without_override
+38	A class that extends a class of the file and implements an interface declared elsewhere is judged against the class: `stop()` needs `@Override`, and `run()` of the interface elsewhere needs nothing.	external_interface_overridden	external_interface_without_override

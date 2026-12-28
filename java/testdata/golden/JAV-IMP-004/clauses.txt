@@ -21,3 +21,7 @@
 21	The rule applies to a test file.	two_blocks	test_kind
 22	A file with no valid kind line is judged too.	two_blocks	no_kind_line
 23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	no_blank_between_blocks
+24	A line that holds only spaces is a blank line: it is the one blank line between the blocks, and inside a block it fails, at the import after it.	spaces_line_between_blocks	spaces_line_inside_block
+25	A line that holds only a tab is a blank line: it is the one blank line between the blocks, and inside a block it fails, at the import after it.	tab_line_between_blocks	tab_line_inside_block
+26	A line that holds only spaces inside a block comment is a blank line: it is the one blank line between the blocks, and inside a block it fails, at the import after it.	spaces_line_in_comment_between_blocks	spaces_line_in_block_comment
+27	An empty line and a line that holds only spaces are two blank lines: between the blocks they fail, at the first static import.	spaces_line_between_blocks	empty_and_spaces_lines_between_blocks

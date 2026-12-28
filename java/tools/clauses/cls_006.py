@@ -21,8 +21,7 @@ are compared as written, with their dimensions; a private or static
 method of the supertype is not overridden, and a field is not a
 method.
 
-Open points, not sampled: a class with one supertype in the file and
-one elsewhere; an indirect superclass (a class that extends a class
+Open points, not sampled: an indirect superclass (a class that extends a class
 that extends a class); parameter types that are type variables, varargs
 against a single array (`f(String...)` and `f(String[])`), or a
 qualified name against a simple one; an interface that declares
@@ -366,5 +365,29 @@ CLAUSES = [
         ),
         NOT_PARSED,
         "to_string_without_override",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "A class that extends a class declared elsewhere and "
+            "implements an interface of the file is judged against the "
+            "interface: `area()` needs `@Override`, and `run()` of the "
+            "class elsewhere needs nothing."
+        ),
+        "external_superclass_overridden",
+        "external_superclass_without_override",
+    ),
+    (
+        CLS_006,
+        0,
+        (
+            "A class that extends a class of the file and implements "
+            "an interface declared elsewhere is judged against the "
+            "class: `stop()` needs `@Override`, and `run()` of the "
+            "interface elsewhere needs nothing."
+        ),
+        "external_interface_overridden",
+        "external_interface_without_override",
     ),
 ]
