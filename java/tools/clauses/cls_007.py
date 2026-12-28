@@ -34,13 +34,19 @@ Jon's readings 22 to 27 (28 December 2026, java-part2-readings.md):
 27. Each declarator is one field; a private nested type and a record
     component are not judged (their private members are).
 
-Not sampled, because the readings do not settle them (each is raised in
-the report): a field read only in its own initialiser; a non-private or
-annotated overload that is never called in the file but calls a private
-overload of its name; whether "one finding for each name" groups by
-type, by file or by kind when an unused private method name is repeated
-in two types, or an unused private field and an unused private method
-share a name.
+Four more readings, approved by Jon on 28 December 2026, settle what
+was once left open ("Not sampled / open points"):
+
+a. A non-private or annotated overload that nothing in the file calls,
+   but which calls a private overload of its name, counts as a use: the
+   private overload is not reported (reading 22 holds only for a caller
+   that is itself private and judged).
+b. A private field named only inside its own initialiser is not used,
+   and is reported (the initialiser is part of its declaration).
+c. One finding for each name, for each type and for each kind: the same
+   unused private method name in two types is two findings, and an
+   unused private field and an unused private method that share a name
+   are two findings.
 """
 
 __all__ = ["CLAUSES"]
@@ -472,6 +478,62 @@ CLAUSES = [
         ),
         "same_field_name_in_two_types_used",
         "same_field_name_in_two_types",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A non-private overload that nothing calls, but which "
+            "calls a private overload of its name, is a use: that "
+            "private overload is not reported, though a private "
+            "caller that nothing calls does not save it."
+        ),
+        "public_overload_calls_private",
+        "overload_used_only_by_overload",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "An annotated overload that nothing calls, but which calls "
+            "a private overload of its name, is a use: that private "
+            "overload is not reported."
+        ),
+        "annotated_overload_calls_private",
+        "overload_used_only_by_overload",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A private field named only inside its own initialiser is "
+            "not used: it is reported, at the name token of the "
+            "field; with a use outside the initialiser it passes."
+        ),
+        "field_initialiser_and_outside_use",
+        "field_read_only_in_own_initialiser",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "One finding for each name in each type: the same unused "
+            "private method name in two types is two findings, one at "
+            "each method."
+        ),
+        "same_method_name_in_two_types_used",
+        "same_method_name_in_two_types",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "One finding for each name of each kind: an unused "
+            "private field and an unused private method that share a "
+            "name are two findings, one at each name token."
+        ),
+        "field_and_method_same_name_both_used",
+        "field_and_method_same_name_both_unused",
     ),
     (
         CLS_007,

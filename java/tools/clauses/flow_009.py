@@ -12,6 +12,12 @@ the standard), once for each `switch` statement (the default of one
 finding for each fault). A colon-label `switch` statement is judged as
 an arrow one is. The sample of the `switch` expression has no `default`
 and does not compile; it parses, which is all the checker needs.
+
+Not sampled / open points, now settled by a reading Jon approved on 28
+December 2026: when two enums of the file share constant names and the
+labels of a `switch` fit both, the `switch` passes when any one of the
+fitting enums has every constant named by the labels, and has no
+`default` to demand; it fails only when none of them is fully named.
 """
 
 __all__ = ["CLAUSES"]
@@ -218,6 +224,18 @@ CLAUSES = [
         ),
         "enum_not_in_file",
         ENUM_FAIL,
+    ),
+    (
+        FLOW_009,
+        0,
+        (
+            "When the labels fit two enums of the file that share "
+            "constant names, a `switch` without a `default` passes if "
+            "any fitting enum is fully named, and fails, at the "
+            "`switch` keyword, if none is."
+        ),
+        "shared_constants_one_enum_named",
+        "shared_constants_neither_named",
     ),
     (
         FLOW_009,

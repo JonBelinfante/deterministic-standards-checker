@@ -19,8 +19,9 @@
 19	A `switch` over named constants that are not enum constants is not judged.	named_constants_unjudged	string_switch_no_default
 20	A `switch` whose labels are a string literal and a named constant is not all string literals: it is not judged.	mixed_labels_unjudged	string_switch_no_default
 21	A `switch` over the constants of an enum that is not declared in the file is not judged.	enum_not_in_file	enum_missing_constant
-22	A file of kind application is judged.	with_default	application_kind
-23	A file of kind test is judged.	with_default	test_kind
-24	A file with no valid kind line is judged too.	with_default	no_kind_line
-25	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	string_switch_no_default
-26	`case null ->` is ignored when the labels are read, and on its own it is not a `default`: a `switch` with a string label and `case null` and no `default` fails, at the `switch` keyword.	with_default	string_case_null_no_default
+22	When the labels fit two enums of the file that share constant names, a `switch` without a `default` passes if any fitting enum is fully named, and fails, at the `switch` keyword, if none is.	shared_constants_one_enum_named	shared_constants_neither_named
+23	A file of kind application is judged.	with_default	application_kind
+24	A file of kind test is judged.	with_default	test_kind
+25	A file with no valid kind line is judged too.	with_default	no_kind_line
+26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	string_switch_no_default
+27	`case null ->` is ignored when the labels are read, and on its own it is not a `default`: a `switch` with a string label and `case null` and no `default` fails, at the `switch` keyword.	with_default	string_case_null_no_default
