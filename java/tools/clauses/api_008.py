@@ -180,6 +180,17 @@ CLAUSES = [
         API_008,
         0,
         (
+            "A qualified creation, `outer.new Integer(1)`, is the "
+            "creation of a member class of `outer` and not a `new` of "
+            "the JDK class: not judged."
+        ),
+        "qualified_creation",
+        NEW_INTEGER,
+    ),
+    (
+        API_008,
+        0,
+        (
             "A file that does not parse is judged by STRUCT-001 only, "
             "and gets no finding here."
         ),

@@ -315,6 +315,28 @@ CLAUSES = [
         API_007,
         0,
         (
+            "A receiver that only looks like the stream is not judged: "
+            "`java.lang.System` with no field, `System.in.println(x)`, "
+            "`System.foo.println(x)` and `System.out().println(x)`."
+        ),
+        "stream_lookalike_receivers",
+        PRINTLN_OUT,
+    ),
+    (
+        API_007,
+        0,
+        (
+            "`System.out.println` with no call, `Object o = "
+            "System.out.println;`, and `System.out` passed to a method "
+            "of another name, `show(System.out);`, are not judged."
+        ),
+        "stream_not_called",
+        PRINTLN_OUT,
+    ),
+    (
+        API_007,
+        0,
+        (
             "A file that does not parse is judged by STRUCT-001 only, "
             "and gets no finding here."
         ),

@@ -16,4 +16,5 @@
 16	A method reference, `String::toLowerCase`, is not a call.	method_reference	to_lower_case
 17	Methods with a similar name, such as `toLowerCaseRoot`, `toLower`, `tolowercase`, `lowerCase`, `toUpper`, `ToUpperCase` and `toUpperCases`, are not judged.	similar_names	to_lower_case
 18	The text of a call in a comment or in a string literal is not a call.	comment_and_string	to_lower_case
-19	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	to_lower_case
+19	A call with no receiver is not a finding when the name is another, `helper();`, or when the call has the locale argument, `toLowerCase(Locale.ROOT)`.	no_receiver_calls	no_receiver
+20	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	to_lower_case

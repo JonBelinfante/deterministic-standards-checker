@@ -32,4 +32,6 @@
 32	Other readers and streams, `new InputStreamReader(in)`, `new BufferedReader(reader)`, `new FileInputStream(file)` and `new FileOutputStream(file)`, are not judged.	other_readers	file_reader_one_argument
 33	A method reference, `String::getBytes`, is not a call.	method_reference	literal_get_bytes
 34	The text of a call or of a `new` in a comment or in a string literal is not a call.	comment_and_string	literal_get_bytes
-35	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	literal_get_bytes
+35	`this.name().getBytes()` has a call as its receiver, not `this.name`, even when the file declares a field `String name`: not judged.	this_call_receiver	this_name_get_bytes
+36	`String s = this.name;`, a read of the field with no `getBytes()` call, is not judged.	this_name_no_call	this_name_get_bytes
+37	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	literal_get_bytes

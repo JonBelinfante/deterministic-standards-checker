@@ -373,6 +373,27 @@ CLAUSES = [
         API_010,
         0,
         (
+            "`this.name().getBytes()` has a call as its receiver, not "
+            "`this.name`, even when the file declares a field `String "
+            "name`: not judged."
+        ),
+        "this_call_receiver",
+        "this_name_get_bytes",
+    ),
+    (
+        API_010,
+        0,
+        (
+            "`String s = this.name;`, a read of the field with no "
+            "`getBytes()` call, is not judged."
+        ),
+        "this_name_no_call",
+        "this_name_get_bytes",
+    ),
+    (
+        API_010,
+        0,
+        (
             "A file that does not parse is judged by STRUCT-001 only, "
             "and gets no finding here."
         ),

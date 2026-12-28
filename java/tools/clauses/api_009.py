@@ -196,6 +196,17 @@ CLAUSES = [
         API_009,
         0,
         (
+            "A call with no receiver is not a finding when the name is "
+            "another, `helper();`, or when the call has the locale "
+            "argument, `toLowerCase(Locale.ROOT)`."
+        ),
+        "no_receiver_calls",
+        "no_receiver",
+    ),
+    (
+        API_009,
+        0,
+        (
             "A file that does not parse is judged by STRUCT-001 only, "
             "and gets no finding here."
         ),

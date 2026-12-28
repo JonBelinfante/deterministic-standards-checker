@@ -16,4 +16,5 @@
 16	An `Integer` that the file declares is not the JDK type: `new Integer(5)` is not judged.	declared_integer	new_integer
 17	A `Long` imported by name from another package is not the JDK type: `new Long(5)` is not judged.	imported_other_type	new_long
 18	The text of a call in a comment or in a string literal is not a `new` expression.	comment_and_string	new_integer
-19	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	new_integer
+19	A qualified creation, `outer.new Integer(1)`, is the creation of a member class of `outer` and not a `new` of the JDK class: not judged.	qualified_creation	new_integer
+20	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	new_integer

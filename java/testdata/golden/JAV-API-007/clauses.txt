@@ -27,4 +27,6 @@
 27	The text of a call in a comment or in a string literal is not a call.	comment_and_string	println_out
 28	A `System` that the file declares is not the JDK type: `System.out.println(x)` is not judged.	declared_system	println_out
 29	A `System` imported by name from another package is not the JDK type: `System.out.println(x)` is not judged.	imported_other_system	println_out
-30	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	println_out
+30	A receiver that only looks like the stream is not judged: `java.lang.System` with no field, `System.in.println(x)`, `System.foo.println(x)` and `System.out().println(x)`.	stream_lookalike_receivers	println_out
+31	`System.out.println` with no call, `Object o = System.out.println;`, and `System.out` passed to a method of another name, `show(System.out);`, are not judged.	stream_not_called	println_out
+32	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	println_out

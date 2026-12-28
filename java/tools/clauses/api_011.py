@@ -346,6 +346,51 @@ CLAUSES = [
         API_011,
         0,
         (
+            "A first argument that is not a locale form is the format, "
+            "so a concatenation in a later argument is not judged: "
+            "`this.pattern`, `Messages.GREETING` and `new Foo()`."
+        ),
+        "first_argument_is_format",
+        VARIABLE_OPERAND,
+    ),
+    (
+        API_011,
+        0,
+        (
+            "`Locale.` followed by a longer chain, `Locale.FOO.BAR`, is "
+            "not `Locale.` followed by an upper-case name: it is the "
+            "format, and a concatenation in the second argument is not "
+            "judged."
+        ),
+        "locale_longer_chain",
+        "locale_constant",
+    ),
+    (
+        API_011,
+        0,
+        (
+            "A call with no format argument, `String.format()`, or with "
+            "only a locale, `String.format(Locale.ROOT)`, has no format "
+            "to judge: not judged."
+        ),
+        "missing_format_argument",
+        VARIABLE_OPERAND,
+    ),
+    (
+        API_011,
+        0,
+        (
+            "A locale and a format that is a concatenation, with no "
+            "other argument, `String.format(Locale.ROOT, \"user \" + "
+            "name)`, fails, at the first token of the concatenation."
+        ),
+        LITERAL,
+        "locale_two_arguments",
+    ),
+    (
+        API_011,
+        0,
+        (
             "A file that does not parse is judged by STRUCT-001 only, "
             "and gets no finding here."
         ),
