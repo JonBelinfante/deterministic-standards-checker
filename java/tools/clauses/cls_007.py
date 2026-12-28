@@ -16,15 +16,31 @@ CLS-002, that each declarator is one field).
 The text takes a name to appear as an identifier token, so a name in a
 comment or a string, or as part of a longer identifier, is not a use.
 
-Open points, not sampled (each is a reading in the report): a name used
-only inside its own body (a private method that calls itself, or that
-only another uncalled overload calls), or a field read only in its own
-initialiser; whether the declaration of another member of the same name
-(a private field beside a non-private method of that name, or the same
-private name in two types) is a use; which overload is the first when
-an earlier one is annotated or not private; the name in a Javadoc
-`{@link}`; a private member of a local class, an anonymous class or the
-body of an enum constant.
+Jon's readings 22 to 27 (28 December 2026, java-part2-readings.md):
+
+22. A name used only inside the bodies of its own overloads (a private
+    method that calls itself, or that only another uncalled overload of
+    the same name calls) is not used, and is reported.
+23. The declaration of another member of the same name (a private
+    field beside a method `size()`, or the same private field name in
+    two types) is never a use.
+24. One finding for each method name, at the first judged overload (the
+    first that is private and has no annotation); an annotation exempts
+    only its own member.
+25. A name in a Javadoc `{@link}` is not a use (a Javadoc comment is a
+    comment).
+26. The private members of a local class, an anonymous class and the
+    body of an enum constant are judged.
+27. Each declarator is one field; a private nested type and a record
+    component are not judged (their private members are).
+
+Not sampled, because the readings do not settle them (each is raised in
+the report): a field read only in its own initialiser; a non-private or
+annotated overload that is never called in the file but calls a private
+overload of its name; whether "one finding for each name" groups by
+type, by file or by kind when an unused private method name is repeated
+in two types, or an unused private field and an unused private method
+share a name.
 """
 
 __all__ = ["CLAUSES"]
@@ -401,5 +417,161 @@ CLAUSES = [
         ),
         NOT_PARSED,
         UNUSED_FIELD,
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A private method that only calls itself is not used: "
+            "the call in its own body is not a use, and the method is "
+            "reported."
+        ),
+        "self_call_and_outside_use",
+        "self_call_only",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A private method that only another overload of its name "
+            "calls is not used when nothing else calls that name: it "
+            "is reported once, at the first overload."
+        ),
+        "overloads_one_used",
+        "overload_used_only_by_overload",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "The declaration of another member of the same name is "
+            "not a use: a private field beside a method of that name "
+            "that does not read it is reported."
+        ),
+        "field_read_beside_method_same_name",
+        "field_beside_method_same_name",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "The declaration of another member of the same name is "
+            "not a use: a private method beside a field of that name "
+            "that nothing calls is reported."
+        ),
+        "method_called_beside_field_same_name",
+        "method_beside_field_same_name",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "The declaration of the same private field name in "
+            "another type is not a use: two unused fields of one name "
+            "in two types are two findings."
+        ),
+        "same_field_name_in_two_types_used",
+        "same_field_name_in_two_types",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A method name is reported at the first judged overload: "
+            "an earlier overload that is not private is skipped."
+        ),
+        "non_private_not_judged",
+        "overloads_first_not_private",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A method name is reported at the first judged overload: "
+            "an earlier overload that has an annotation is skipped, "
+            "and the annotation exempts only its own member."
+        ),
+        "overloads_all_annotated",
+        "overloads_first_annotated",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "An annotation exempts only its own field: an unused "
+            "private field beside it is still reported."
+        ),
+        "annotated_field",
+        "annotated_field_neighbour_judged",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A name in a Javadoc `{@link}` is not a use of it."
+        ),
+        "javadoc_link_and_real_use",
+        "javadoc_link_not_a_use",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A private field and a private method of a local class "
+            "are judged."
+        ),
+        "inner_bodies_used",
+        "local_class_judged",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A private field and a private method of an anonymous "
+            "class are judged."
+        ),
+        "inner_bodies_used",
+        "anonymous_class_judged",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A private field and a private method in the body of an "
+            "enum constant are judged."
+        ),
+        "inner_bodies_used",
+        "enum_constant_body_judged",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "Each declarator is one field: in `private int first, "
+            "second;` two unused names are two findings, one at each "
+            "name token."
+        ),
+        "declarators_both_used",
+        "declarators_both_unused",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A private nested type is not judged, but a private "
+            "member inside it is: one finding, at the member."
+        ),
+        "private_type_not_judged",
+        "private_type_member_unused",
+    ),
+    (
+        CLS_007,
+        0,
+        (
+            "A record component is not judged, but an unused private "
+            "member of the record is."
+        ),
+        "record_component_not_judged",
+        "record_private_member_unused",
     ),
 ]

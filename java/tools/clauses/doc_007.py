@@ -24,10 +24,13 @@ simple name in the clause with a qualified name in the tag, and the reverse
 (`throws IOException` with `@throws java.io.IOException`), are sampled as
 passing.
 
-Open points, not sampled: two qualified names that differ
-(`java.io.IOException` in the clause, `com.other.IOException` in the tag),
-two clause types that share a simple name, and a tag at the start of a line
-inside a multi-line `{@code ...}` (a tag or literal text).
+Approved reading 12: when both names are qualified they are compared as
+written, so `java.io.IOException` in the clause and `com.other.IOException`
+in the tag are different types (sampled as failing).
+
+Open points, not sampled: two clause types that share a simple name, and a
+tag at the start of a line inside a multi-line `{@code ...}` (a tag or
+literal text).
 """
 
 __all__ = ["CLAUSES"]
@@ -128,6 +131,18 @@ CLAUSES = [
         ),
         "qualified_names",
         "qualified_missing",
+    ),
+    (
+        DOC_007,
+        0,
+        (
+            "Two qualified names are compared as written: `throws "
+            "java.io.IOException` with `@throws com.other.IOException` "
+            "has no tag for the clause type, and the equal qualified "
+            "pair passes."
+        ),
+        "qualified_names",
+        "qualified_differ",
     ),
     (
         DOC_007,

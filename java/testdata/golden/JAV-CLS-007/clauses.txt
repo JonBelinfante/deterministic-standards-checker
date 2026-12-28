@@ -40,3 +40,18 @@
 40	A file of kind test is judged.	used_field	test_kind
 41	A file with no valid kind line is judged too.	used_field	no_kind_line
 42	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	unused_field
+43	A private method that only calls itself is not used: the call in its own body is not a use, and the method is reported.	self_call_and_outside_use	self_call_only
+44	A private method that only another overload of its name calls is not used when nothing else calls that name: it is reported once, at the first overload.	overloads_one_used	overload_used_only_by_overload
+45	The declaration of another member of the same name is not a use: a private field beside a method of that name that does not read it is reported.	field_read_beside_method_same_name	field_beside_method_same_name
+46	The declaration of another member of the same name is not a use: a private method beside a field of that name that nothing calls is reported.	method_called_beside_field_same_name	method_beside_field_same_name
+47	The declaration of the same private field name in another type is not a use: two unused fields of one name in two types are two findings.	same_field_name_in_two_types_used	same_field_name_in_two_types
+48	A method name is reported at the first judged overload: an earlier overload that is not private is skipped.	non_private_not_judged	overloads_first_not_private
+49	A method name is reported at the first judged overload: an earlier overload that has an annotation is skipped, and the annotation exempts only its own member.	overloads_all_annotated	overloads_first_annotated
+50	An annotation exempts only its own field: an unused private field beside it is still reported.	annotated_field	annotated_field_neighbour_judged
+51	A name in a Javadoc `{@link}` is not a use of it.	javadoc_link_and_real_use	javadoc_link_not_a_use
+52	A private field and a private method of a local class are judged.	inner_bodies_used	local_class_judged
+53	A private field and a private method of an anonymous class are judged.	inner_bodies_used	anonymous_class_judged
+54	A private field and a private method in the body of an enum constant are judged.	inner_bodies_used	enum_constant_body_judged
+55	Each declarator is one field: in `private int first, second;` two unused names are two findings, one at each name token.	declarators_both_used	declarators_both_unused
+56	A private nested type is not judged, but a private member inside it is: one finding, at the member.	private_type_not_judged	private_type_member_unused
+57	A record component is not judged, but an unused private member of the record is.	record_component_not_judged	record_private_member_unused
