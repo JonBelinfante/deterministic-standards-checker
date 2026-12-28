@@ -21,11 +21,15 @@ that is itself a call (`"abc".trim().getBytes()`: the `getBytes` is not on
 the literal), an array creation with no initialiser (`new byte[16]`), and
 other classes (`GCMParameterSpec`, `DESKeySpec`).
 
-Open points, not sampled: a text block as the first argument or as the
-receiver; a parenthesised first argument; an empty initialiser
-(`new byte[] {}`); an array initialiser whose elements are variables; a
-concatenation of literals (`"a" + "b"`); `SecretKeySpec::new`; an anonymous
-subclass `new SecretKeySpec(...) { }`.
+Approved readings (Jon, 28 December 2026): a text block counts as a string
+literal (reading 22), so a text block as the first argument, or as the
+receiver of `getBytes` or `toCharArray`, is a finding at its first token;
+`"...".trim().getBytes()` passes (reading 26, sampled above).
+
+Open points, not sampled: a parenthesised first argument; an empty
+initialiser (`new byte[] {}`); an array initialiser whose elements are
+variables; a concatenation of literals (`"a" + "b"`); `SecretKeySpec::new`;
+an anonymous subclass `new SecretKeySpec(...) { }`.
 """
 
 __all__ = ["CLAUSES"]
@@ -167,6 +171,29 @@ CLAUSES = [
         ),
         FROM_OUTSIDE,
         "two_findings",
+    ),
+    (
+        SEC_001,
+        0,
+        (
+            "A text block counts as a string literal (approved reading "
+            "22): `new IvParameterSpec(\"\"\"...\"\"\")` fails, at the "
+            "first token of the text block."
+        ),
+        FROM_OUTSIDE,
+        "text_block_literal",
+    ),
+    (
+        SEC_001,
+        0,
+        (
+            "A text block as the receiver of `getBytes` counts as a "
+            "string literal (approved reading 22): `new SecretKeySpec("
+            "\"\"\"...\"\"\".getBytes(), \"AES\")` fails, at the first "
+            "token of the text block."
+        ),
+        FROM_OUTSIDE,
+        "text_block_get_bytes",
     ),
     (
         SEC_001,

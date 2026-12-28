@@ -8,15 +8,19 @@
 8	`MessageDigest.getInstance("MD5", "SUN")` with a provider as a second argument fails, at `MessageDigest`.	strong_digest	with_provider
 9	A call that is the start of a chain, `MessageDigest.getInstance("MD5").digest(data)`, fails, at `MessageDigest`.	strong_digest	chained_call
 10	Once for each fault: a call with `"MD5"` and a call with `"SHA-1"` are two findings.	strong_digest	two_findings
-11	A file of kind application is judged.	strong_digest	application_kind
-12	A file of kind test is not judged.	test_kind_not_judged	md5
-13	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	md5
-14	Other names are not judged: `"SHA-224"`, `"SHA-384"` and `"sha3-512"` pass, as do `"SHA-256"`, `"SHA-512"` and `"SHA3-256"`.	other_names	md5
-15	An argument that is not a string literal is not judged: a parameter, and a constant that holds `"MD5"` (a constant is not followed).	non_literal_argument	md5
-16	A `getInstance` of another class is not judged: `Mac.getInstance("HmacMD5")` and `Signature.getInstance("SHA1withRSA")`.	other_get_instance	md5
-17	The name `"MD5"` anywhere but as the argument of `MessageDigest.getInstance` is not judged, nor is another method of `MessageDigest` (`isEqual`).	literal_elsewhere	md5
-18	A `MessageDigest` that is not imported by name is not a JDK name: `MessageDigest.getInstance("MD5")` is not judged.	not_imported	md5
-19	A `MessageDigest` imported by name from another package is not the JDK type: not judged.	imported_other_package	md5
-20	A `MessageDigest` that the file declares is not the JDK type: not judged.	declared_in_file	md5
-21	The text of a call in a comment or in a string literal is not a call.	comment_and_string	md5
-22	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	md5
+11	A call written with a qualified name, `java.security.MessageDigest.getInstance("MD5")`, fails (approved reading 18), at the first token of the call, `java`.	strong_digest	qualified_call
+12	A text block counts as a string literal (approved reading 22): `MessageDigest.getInstance(` with a text block whose text is `MD5` fails, at `MessageDigest`.	strong_digest	text_block_argument
+13	A text block whose text is `SHA-256` is judged as that literal and passes (approved reading 22).	text_block_strong	text_block_argument
+14	A qualified name of a package other than `java.security`, `com.example.crypto.MessageDigest.getInstance("MD5")`, is not the JDK name: not judged.	qualified_other_package	qualified_call
+15	A file of kind application is judged.	strong_digest	application_kind
+16	A file of kind test is not judged.	test_kind_not_judged	md5
+17	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	md5
+18	Other names are not judged: `"SHA-224"`, `"SHA-384"` and `"sha3-512"` pass, as do `"SHA-256"`, `"SHA-512"` and `"SHA3-256"`.	other_names	md5
+19	An argument that is not a string literal is not judged: a parameter, and a constant that holds `"MD5"` (a constant is not followed).	non_literal_argument	md5
+20	A `getInstance` of another class is not judged: `Mac.getInstance("HmacMD5")` and `Signature.getInstance("SHA1withRSA")`.	other_get_instance	md5
+21	The name `"MD5"` anywhere but as the argument of `MessageDigest.getInstance` is not judged, nor is another method of `MessageDigest` (`isEqual`).	literal_elsewhere	md5
+22	A `MessageDigest` that is not imported by name is not a JDK name: `MessageDigest.getInstance("MD5")` is not judged.	not_imported	md5
+23	A `MessageDigest` imported by name from another package is not the JDK type: not judged.	imported_other_package	md5
+24	A `MessageDigest` that the file declares is not the JDK type: not judged.	declared_in_file	md5
+25	The text of a call in a comment or in a string literal is not a call.	comment_and_string	md5
+26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	md5

@@ -17,12 +17,16 @@ its `super(in)` call, and a `new` of it), the name used only as a type
 `DataInputStream`, and a class whose name only starts with
 `ObjectInputStream`).
 
-Open points, not sampled (see the readings in the report): the position of
-a `new` written with a qualified name, `new java.io.ObjectInputStream(in)`
-(the first part, `java`, or the simple name); an anonymous class,
-`new ObjectInputStream(in) { ... }`, which is both the banned `new` and a
-class that extends it; and the constructor reference
-`ObjectInputStream::new`.
+Approved readings (Jon, 28 December 2026): a `new` written with a qualified
+name is reported at its first token (reading 18): `new
+java.io.ObjectInputStream(in)` is at `java`, and the qualified name is the
+JDK name without an import; a name written with the package of another type
+(`com.example.io.ObjectInputStream`) is not the JDK name (Definitions). An
+anonymous class, `new ObjectInputStream(in) { ... }`, is a finding, at
+`ObjectInputStream` (reading 19): only a named class that extends
+`ObjectInputStream` is not judged.
+
+Open points, not sampled: the constructor reference `ObjectInputStream::new`.
 """
 
 __all__ = ["CLAUSES"]
@@ -83,6 +87,40 @@ CLAUSES = [
         ),
         SAFE,
         "two_findings",
+    ),
+    (
+        SEC_003,
+        0,
+        (
+            "A `new` written with a qualified name, `new "
+            "java.io.ObjectInputStream(in)`, fails (approved reading 18), "
+            "at the first token after `new`, `java`."
+        ),
+        SAFE,
+        "qualified_new",
+    ),
+    (
+        SEC_003,
+        0,
+        (
+            "An anonymous class, `new ObjectInputStream(in) { ... }`, is "
+            "a finding (approved reading 19), at the type name token "
+            "after `new`: it is a `new` of the class itself, not a named "
+            "class that extends it."
+        ),
+        "named_subclass",
+        "anonymous_subclass",
+    ),
+    (
+        SEC_003,
+        0,
+        (
+            "A qualified name of a package other than `java.io`, `new "
+            "com.example.io.ObjectInputStream(in)`, is not the JDK name: "
+            "not judged."
+        ),
+        "qualified_other_package",
+        "qualified_new",
     ),
     (
         SEC_003,

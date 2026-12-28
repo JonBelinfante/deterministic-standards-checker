@@ -11,17 +11,19 @@
 11	`new SecretKeySpec("...".getBytes(), 0, 16, "AES")` with four arguments fails: the first argument is judged.	key_from_outside	four_argument_key_spec
 12	A name written fully qualified is a JDK name: `new javax.crypto.spec.SecretKeySpec("...".getBytes(), "AES")` fails, at the first token of the argument.	key_from_outside	fully_qualified_key_spec
 13	Once for each fault: a bad `new IvParameterSpec` and a bad `new SecretKeySpec` are two findings.	key_from_outside	two_findings
-14	A file of kind application is judged.	key_from_outside	application_kind
-15	A file of kind test is not judged.	test_kind_not_judged	secret_key_spec_get_bytes
-16	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	secret_key_spec_get_bytes
-17	Only the first argument is judged: a literal in a later argument (`"AES"`, a salt from `"salt".getBytes()`, or the offset and length of a key) is not a fault.	later_arguments	pbe_key_spec_four_arguments
-18	A `getBytes` or `toCharArray` on a name is not on a string literal: a constant `KEY.getBytes()`, `text.getBytes()` and `password.toCharArray()` are not judged (a constant is not followed to its value).	name_receiver	secret_key_spec_get_bytes
-19	An array creation with no initialiser, `new byte[16]` and `new char[8]`, is not judged.	array_without_initialiser	array_initialiser_key
-20	A `getBytes` or `toCharArray` on a call, `System.getenv("APP_KEY").getBytes()`, is not on a string literal: not judged.	call_receiver	secret_key_spec_get_bytes
-21	`"...".trim().getBytes()` is a `getBytes` on a call, not on the literal: not judged.	literal_then_other_call	secret_key_spec_get_bytes
-22	Other constructors are not judged: `new GCMParameterSpec(128, "...".getBytes())` and `new DESKeySpec("...".getBytes())`.	other_specs	secret_key_spec_get_bytes
-23	A `SecretKeySpec` that is not imported by name is not a JDK name: `new SecretKeySpec("...".getBytes(), "AES")` is not judged.	not_imported	secret_key_spec_get_bytes
-24	A `SecretKeySpec` imported by name from another package is not the JDK type: not judged.	imported_other_package	secret_key_spec_get_bytes
-25	A `SecretKeySpec` that the file declares is not the JDK type: not judged.	declared_in_file	secret_key_spec_get_bytes
-26	The text of a `new` in a comment or in a string literal is not a `new` expression.	comment_and_string	secret_key_spec_get_bytes
-27	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	secret_key_spec_get_bytes
+14	A text block counts as a string literal (approved reading 22): `new IvParameterSpec("""...""")` fails, at the first token of the text block.	key_from_outside	text_block_literal
+15	A text block as the receiver of `getBytes` counts as a string literal (approved reading 22): `new SecretKeySpec("""...""".getBytes(), "AES")` fails, at the first token of the text block.	key_from_outside	text_block_get_bytes
+16	A file of kind application is judged.	key_from_outside	application_kind
+17	A file of kind test is not judged.	test_kind_not_judged	secret_key_spec_get_bytes
+18	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	secret_key_spec_get_bytes
+19	Only the first argument is judged: a literal in a later argument (`"AES"`, a salt from `"salt".getBytes()`, or the offset and length of a key) is not a fault.	later_arguments	pbe_key_spec_four_arguments
+20	A `getBytes` or `toCharArray` on a name is not on a string literal: a constant `KEY.getBytes()`, `text.getBytes()` and `password.toCharArray()` are not judged (a constant is not followed to its value).	name_receiver	secret_key_spec_get_bytes
+21	An array creation with no initialiser, `new byte[16]` and `new char[8]`, is not judged.	array_without_initialiser	array_initialiser_key
+22	A `getBytes` or `toCharArray` on a call, `System.getenv("APP_KEY").getBytes()`, is not on a string literal: not judged.	call_receiver	secret_key_spec_get_bytes
+23	`"...".trim().getBytes()` is a `getBytes` on a call, not on the literal: not judged.	literal_then_other_call	secret_key_spec_get_bytes
+24	Other constructors are not judged: `new GCMParameterSpec(128, "...".getBytes())` and `new DESKeySpec("...".getBytes())`.	other_specs	secret_key_spec_get_bytes
+25	A `SecretKeySpec` that is not imported by name is not a JDK name: `new SecretKeySpec("...".getBytes(), "AES")` is not judged.	not_imported	secret_key_spec_get_bytes
+26	A `SecretKeySpec` imported by name from another package is not the JDK type: not judged.	imported_other_package	secret_key_spec_get_bytes
+27	A `SecretKeySpec` that the file declares is not the JDK type: not judged.	declared_in_file	secret_key_spec_get_bytes
+28	The text of a `new` in a comment or in a string literal is not a `new` expression.	comment_and_string	secret_key_spec_get_bytes
+29	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	secret_key_spec_get_bytes

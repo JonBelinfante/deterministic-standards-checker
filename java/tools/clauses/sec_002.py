@@ -16,13 +16,20 @@ that is not a string literal (a parameter, or a constant that holds
 `"MD5"`: a constant is not followed), a `getInstance` of another class
 (`Mac`, `Signature`), and another method of `MessageDigest`.
 
-Open points, not sampled (see the readings in the report): the position of
-a call written with a qualified name, `java.security.MessageDigest
-.getInstance("MD5")`; a text block as the argument; a literal that has other
-characters around the name (`"MD5withRSA"`, `" MD5"`); the name `SHA`, which
-the JDK takes as an alias of SHA-1 and the text does not list; a
-parenthesised literal; a concatenation of literals; and the method
-reference `MessageDigest::getInstance`.
+Approved readings (Jon, 28 December 2026): a call written with a qualified
+name is reported at its first token (reading 18): `java.security
+.MessageDigest.getInstance("MD5")` is at `java`, and the qualified name is
+the JDK name without an import; a name written with the package of another
+type (`com.example.crypto.MessageDigest`) is not the JDK name (Definitions).
+A text block counts as a string literal (reading 22): three quote marks and a line end,
+then `MD5`, is judged as the literal `MD5`. (A text block cannot be written
+on one line: the opening three quote marks must end their line.)
+
+Open points, not sampled: a literal that has other characters around the
+name (`"MD5withRSA"`, `" MD5"`, and a text block that ends in a line end);
+the name `SHA`, which the JDK takes as an alias of SHA-1 and the text does
+not list; a parenthesised literal; a concatenation of literals; and the
+method reference `MessageDigest::getInstance`.
 """
 
 __all__ = ["CLAUSES"]
@@ -126,6 +133,49 @@ CLAUSES = [
         ),
         STRONG,
         "two_findings",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A call written with a qualified name, `java.security"
+            ".MessageDigest.getInstance(\"MD5\")`, fails (approved "
+            "reading 18), at the first token of the call, `java`."
+        ),
+        STRONG,
+        "qualified_call",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A text block counts as a string literal (approved reading "
+            "22): `MessageDigest.getInstance(` with a text block whose "
+            "text is `MD5` fails, at `MessageDigest`."
+        ),
+        STRONG,
+        "text_block_argument",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A text block whose text is `SHA-256` is judged as that "
+            "literal and passes (approved reading 22)."
+        ),
+        "text_block_strong",
+        "text_block_argument",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A qualified name of a package other than `java.security`, "
+            "`com.example.crypto.MessageDigest.getInstance(\"MD5\")`, is "
+            "not the JDK name: not judged."
+        ),
+        "qualified_other_package",
+        "qualified_call",
     ),
     (
         SEC_002,
