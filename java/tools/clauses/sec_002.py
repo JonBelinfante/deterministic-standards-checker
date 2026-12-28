@@ -24,12 +24,14 @@ type (`com.example.crypto.MessageDigest`) is not the JDK name (Definitions).
 A text block counts as a string literal (reading 22): three quote marks and a line end,
 then `MD5`, is judged as the literal `MD5`. (A text block cannot be written
 on one line: the opening three quote marks must end their line.)
+The value of the literal must be exactly one of the five names, apart from
+letter case, and white space around the name is not ignored (reading 27):
+`" MD5"`, and a text block whose closing delimiter is on its own line (its
+value is `MD5` and a line end), are not findings. By the same reading
+`"MD5withRSA"` and `"SHA"` are not among the names; they are not sampled.
 
-Open points, not sampled: a literal that has other characters around the
-name (`"MD5withRSA"`, `" MD5"`, and a text block that ends in a line end);
-the name `SHA`, which the JDK takes as an alias of SHA-1 and the text does
-not list; a parenthesised literal; a concatenation of literals; and the
-method reference `MessageDigest::getInstance`.
+Open points, not sampled: a parenthesised literal; and a concatenation of
+literals.
 """
 
 __all__ = ["CLAUSES"]
@@ -293,6 +295,71 @@ CLAUSES = [
             "and gets no finding here."
         ),
         NOT_PARSED,
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A field after the type, `MessageDigest.SOME_FIELD`, is not "
+            "a call: not judged."
+        ),
+        "field_of_type",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "`MessageDigest.getInstance()` with no arguments is not "
+            "called with a string literal: it passes."
+        ),
+        "no_arguments",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "Another method of `MessageDigest` called with the literal, "
+            "`MessageDigest.isEqual(\"MD5\", other)`, is not "
+            "`getInstance`: not judged."
+        ),
+        "other_method_with_name",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "A method reference, `java.security.MessageDigest"
+            "::getInstance` or `MessageDigest::getInstance`, is not a "
+            "call."
+        ),
+        "method_reference",
+        "md5",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "White space around the name is not ignored (approved "
+            "reading 27): a text block whose closing delimiter is on its "
+            "own line has the value `MD5` and a line end, which is not "
+            "one of the names, and passes."
+        ),
+        "text_block_line_end",
+        "text_block_argument",
+    ),
+    (
+        SEC_002,
+        0,
+        (
+            "White space around the name is not ignored (approved "
+            "reading 27): `MessageDigest.getInstance(\" MD5\")`, with a "
+            "space before the name, passes."
+        ),
+        "leading_space",
         "md5",
     ),
 ]

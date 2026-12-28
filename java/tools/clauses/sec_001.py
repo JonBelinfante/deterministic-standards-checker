@@ -335,4 +335,14 @@ CLAUSES = [
         NOT_PARSED,
         KEY_BYTES,
     ),
+    (
+        SEC_001,
+        0,
+        (
+            "A `new SecretKeySpec()` with no arguments has no first "
+            "argument to judge: it passes."
+        ),
+        "new_without_arguments",
+        KEY_BYTES,
+    ),
 ]

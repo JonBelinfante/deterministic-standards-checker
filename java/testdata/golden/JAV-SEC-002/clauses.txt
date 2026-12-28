@@ -24,3 +24,9 @@
 24	A `MessageDigest` that the file declares is not the JDK type: not judged.	declared_in_file	md5
 25	The text of a call in a comment or in a string literal is not a call.	comment_and_string	md5
 26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	md5
+27	A field after the type, `MessageDigest.SOME_FIELD`, is not a call: not judged.	field_of_type	md5
+28	`MessageDigest.getInstance()` with no arguments is not called with a string literal: it passes.	no_arguments	md5
+29	Another method of `MessageDigest` called with the literal, `MessageDigest.isEqual("MD5", other)`, is not `getInstance`: not judged.	other_method_with_name	md5
+30	A method reference, `java.security.MessageDigest::getInstance` or `MessageDigest::getInstance`, is not a call.	method_reference	md5
+31	White space around the name is not ignored (approved reading 27): a text block whose closing delimiter is on its own line has the value `MD5` and a line end, which is not one of the names, and passes.	text_block_line_end	text_block_argument
+32	White space around the name is not ignored (approved reading 27): `MessageDigest.getInstance(" MD5")`, with a space before the name, passes.	leading_space	md5

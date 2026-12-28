@@ -41,9 +41,8 @@ text block; `"... LIMIT " + 10` is a finding (reading 23); `TABLE_` is not a
 constant (reading 24); only the first argument of the query call is judged
 (reading 25).
 
-Open points, not sampled: a parenthesised argument or operand; `this.TABLE`;
-a `+` that is inside the argument of `String.format`; and a method
-reference.
+Open points, not sampled: a parenthesised argument or operand; a `+` that is
+inside the argument of `String.format`; and a method reference.
 """
 
 __all__ = ["CLAUSES"]
@@ -482,5 +481,60 @@ CLAUSES = [
         ),
         NOT_PARSED,
         CONCAT,
+    ),
+    (
+        SEC_004,
+        0,
+        (
+            "A receiver of `formatted` that is a field of `this`, "
+            "`this.SQL.formatted(\"a\")`, is not a name or a qualified "
+            "name, so not a constant: it fails, at the first token of "
+            "the argument, `this`."
+        ),
+        "formatted_constant_receiver",
+        "formatted_this_receiver",
+    ),
+    (
+        SEC_004,
+        0,
+        (
+            "A receiver of `formatted` that is a field of the result of "
+            "a call, `Queries.get().SELECT.formatted(\"a\")`, is not a "
+            "name or a qualified name, so not a constant: it fails, at "
+            "the first token of the argument, `Queries`."
+        ),
+        "formatted_constant_receiver",
+        "formatted_call_chain_receiver",
+    ),
+    (
+        SEC_004,
+        0,
+        (
+            "A field named `formatted`, `config.formatted`, is not a "
+            "call of `formatted`: not judged."
+        ),
+        "field_named_formatted",
+        "formatted_call",
+    ),
+    (
+        SEC_004,
+        0,
+        (
+            "A call of another method of `String`, "
+            "`String.valueOf(id)`, is not a call of `String.format`: "
+            "not judged."
+        ),
+        "other_string_method",
+        "format_call",
+    ),
+    (
+        SEC_004,
+        0,
+        (
+            "A `format` of another type, `Other.format(id)`, is not a "
+            "call of `String.format`: not judged."
+        ),
+        "format_of_other_type",
+        "format_call",
     ),
 ]

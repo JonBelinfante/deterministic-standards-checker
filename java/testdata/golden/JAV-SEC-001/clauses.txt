@@ -27,3 +27,4 @@
 27	A `SecretKeySpec` that the file declares is not the JDK type: not judged.	declared_in_file	secret_key_spec_get_bytes
 28	The text of a `new` in a comment or in a string literal is not a `new` expression.	comment_and_string	secret_key_spec_get_bytes
 29	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	secret_key_spec_get_bytes
+30	A `new SecretKeySpec()` with no arguments has no first argument to judge: it passes.	new_without_arguments	secret_key_spec_get_bytes

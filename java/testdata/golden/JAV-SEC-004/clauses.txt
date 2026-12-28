@@ -42,3 +42,8 @@
 42	Only the first argument is judged: a name in a later argument, `createQuery(SELECT_ALL, type)`, is not a fault.	later_argument	two_arguments
 43	The text of a call in a comment or in a string literal is not a call.	comment_and_string	execute_query
 44	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	prepare_statement_concat
+45	A receiver of `formatted` that is a field of `this`, `this.SQL.formatted("a")`, is not a name or a qualified name, so not a constant: it fails, at the first token of the argument, `this`.	formatted_constant_receiver	formatted_this_receiver
+46	A receiver of `formatted` that is a field of the result of a call, `Queries.get().SELECT.formatted("a")`, is not a name or a qualified name, so not a constant: it fails, at the first token of the argument, `Queries`.	formatted_constant_receiver	formatted_call_chain_receiver
+47	A field named `formatted`, `config.formatted`, is not a call of `formatted`: not judged.	field_named_formatted	formatted_call
+48	A call of another method of `String`, `String.valueOf(id)`, is not a call of `String.format`: not judged.	other_string_method	format_call
+49	A `format` of another type, `Other.format(id)`, is not a call of `String.format`: not judged.	format_of_other_type	format_call
