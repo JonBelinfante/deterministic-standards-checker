@@ -18,8 +18,10 @@
 18	An ordinary array initialiser is not an annotation argument: `String[] x = {"a"};` and `new String[] {"a"}` pass.	ordinary_arrays	named_braces
 19	The body of a `default` method of an interface is not the default value of an annotation element.	default_method_body	named_braces
 20	In an annotation type, a default written as a single value without braces passes; a default of `{}` or of two or more elements is not judged.	default_values_not_judged	named_braces
-21	Text in a comment, in a Javadoc comment and in a string that looks like `@Secured({"admin"})` is not an annotation.	text_not_annotation	named_braces
-22	A file of kind application is judged.	no_braces	application_kind
-23	A file of kind test is judged.	no_braces	test_kind_judged
-24	A file with no valid kind line is judged: the rule is for all kinds.	no_braces	no_kind_line
-25	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	named_braces
+21	In an annotation type, a default of one braced element fails, at the `{` of the default value: `String[] roles() default {"admin"};`.	default_values_not_judged	default_braces_single
+22	Once for each default: two defaults of one braced element in one annotation type are two findings, and a default of `{}` between them is not judged.	default_values_not_judged	default_braces_two_defaults
+23	Text in a comment, in a Javadoc comment and in a string that looks like `@Secured({"admin"})` is not an annotation.	text_not_annotation	named_braces
+24	A file of kind application is judged.	no_braces	application_kind
+25	A file of kind test is judged.	no_braces	test_kind_judged
+26	A file with no valid kind line is judged: the rule is for all kinds.	no_braces	no_kind_line
+27	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	named_braces
