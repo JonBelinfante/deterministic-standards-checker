@@ -50,6 +50,22 @@ class TheType001Rule(unittest.TestCase):
         body = "class A {\n  Object f = (java.util.function.Consumer<Object>) s -> { };\n}"
         self.assertEqual(found(typeuse.Type001, body), [])
 
+    def test_each_added_name_is_judged_in_each_place(self):
+        places = {
+            "field": ("class A {{\n  {0}<String> f;\n}}", 1),
+            "parameter": ("class A {{\n  void m({0}<String> p) {{ }}\n}}", 1),
+            "return": ("class A {{\n  {0}<String> m() {{ return null; }}\n}}", 1),
+            "record": ("record A({0}<String> c) {{ }}", 1),
+            "array": ("class A {{\n  {0}<String>[] f;\n}}", 1),
+            "same-file class": ("class A {{\n  {0} f;\n  class {0} {{ }}\n}}", 0),
+            "type argument": ("class A {{\n  java.util.List<{0}<String>> f;\n}}", 0),
+        }
+        for name in ("ArrayDeque", "PriorityQueue"):
+            for place, (shape, count) in places.items():
+                with self.subTest(name=name, place=place):
+                    body = UTIL.format(name) + shape.format(name)
+                    self.assertEqual(len(found(typeuse.Type001, body)), count)
+
     def test_a_primitive_return_passes(self):
         self.assertEqual(found(typeuse.Type001, "class A {\n  int m() { return 1; }\n}"), [])
 

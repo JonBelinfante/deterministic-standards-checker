@@ -65,11 +65,14 @@ LAMBDA_INTERFACES: tuple[str, ...] = FUNCTION_INTERFACES + (
 # TYPE-001: the concrete JDK collections.
 CONCRETE_COLLECTIONS: tuple[str, ...] = (
     "ArrayList", "LinkedList", "HashMap", "LinkedHashMap", "TreeMap",
-    "HashSet", "LinkedHashSet", "TreeSet",
+    "HashSet", "LinkedHashSet", "TreeSet", "ArrayDeque", "PriorityQueue",
 )
 
-# IMM-004: the same eight and ArrayDeque.
-STATIC_COLLECTIONS: tuple[str, ...] = CONCRETE_COLLECTIONS + ("ArrayDeque",)
+# IMM-004: nine names, written out; PriorityQueue is not one of them.
+STATIC_COLLECTIONS: tuple[str, ...] = (
+    "ArrayList", "LinkedList", "HashMap", "LinkedHashMap", "TreeMap",
+    "HashSet", "LinkedHashSet", "TreeSet", "ArrayDeque",
+)
 
 # OPT-001 and IMM-005: six interfaces and the nine of IMM-004.
 COLLECTION_TYPES: tuple[str, ...] = (

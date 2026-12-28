@@ -50,7 +50,7 @@ def _catalogue(rules: list[dict[str, object]]) -> catalogue.Catalogue:
 class TheStandard(unittest.TestCase):
     def test_the_approved_rows_are_written_back_unchanged(self):
         data = json.loads(APPROVED.read_text(encoding="utf-8"))
-        self.assertEqual(len(data["rules"]), 108)
+        self.assertEqual(len(data["rules"]), 135)
         document = STANDARD.read_text(encoding="utf-8")
         after = standard_docs.render(document, catalogue.Catalogue(data))
         self.assertEqual(after, document)

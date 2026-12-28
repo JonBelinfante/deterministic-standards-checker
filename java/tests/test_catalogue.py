@@ -53,7 +53,7 @@ class TheApprovedFile(unittest.TestCase):
     def test_every_row_is_accepted(self):
         data = json.loads(APPROVED.read_text(encoding="utf-8"))
         found = catalogue.Catalogue(data)
-        self.assertEqual(len(found.rules), 108)
+        self.assertEqual(len(found.rules), 135)
         self.assertEqual(found.rule("STRUCT-001").profiles, ("A", "L", "T"))
 
 

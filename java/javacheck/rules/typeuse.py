@@ -27,7 +27,7 @@ _UTIL = "java.util"
 _CONCRETE = dict.fromkeys(
     (
         "ArrayList", "LinkedList", "HashMap", "LinkedHashMap", "TreeMap",
-        "HashSet", "LinkedHashSet", "TreeSet",
+        "HashSet", "LinkedHashSet", "TreeSet", "ArrayDeque", "PriorityQueue",
     ),
     _UTIL,
 )

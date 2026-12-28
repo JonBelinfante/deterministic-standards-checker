@@ -16,7 +16,7 @@ APPROVED = ROOT / "docs" / "rules-approved.json"
 SHIPPED = ROOT / "javacheck" / "data" / "rules.json"
 ENCODING = "utf-8"
 STAGES = {"STRUCT-009": 3, "LAY-003": 2, "LAY-004": 2, "NAME-009": 3}
-STAGE_FOUR = ("CMT", "TYPE", "DOC", "CLS")
+STAGE_FOUR = ("CMT", "TYPE", "DOC", "CLS", "ANN", "SEC", "TEST")
 
 
 def _approved() -> list[dict[str, object]]:
@@ -67,8 +67,8 @@ class Base(unittest.TestCase):
 class TheFamilies(Base):
     """Each family is copied as approved."""
 
-    def test_there_are_eighteen(self):
-        self.assertEqual(len(_families()), 18)
+    def test_there_are_twenty_one(self):
+        self.assertEqual(len(_families()), 21)
 
     def test_each_family_is_copied_unchanged(self):
         for family in _families():

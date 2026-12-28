@@ -149,6 +149,18 @@ class TheImm004Rule(unittest.TestCase):
         body = UTIL.format("ArrayList") + "class A {\n  final Object L = new ArrayList<>();\n}"
         self.assertEqual(found(immutability.Imm004, body), [])
 
+    def test_a_priority_queue_is_not_judged(self):
+        body = UTIL.format("PriorityQueue") + (
+            "class A {\n  static final Object L = new PriorityQueue<>();\n}"
+        )
+        self.assertEqual(found(immutability.Imm004, body), [])
+
+    def test_an_array_deque_is_judged(self):
+        body = UTIL.format("ArrayDeque") + (
+            "class A {\n  static final Object L = new ArrayDeque<>();\n}"
+        )
+        self.assertEqual(len(found(immutability.Imm004, body)), 1)
+
 
 class TheImm005Rule(unittest.TestCase):
     def test_it_is_one_of_the_rules_of_its_module(self):
