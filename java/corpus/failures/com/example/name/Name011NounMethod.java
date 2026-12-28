@@ -4,6 +4,7 @@
 package com.example.name;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -23,11 +24,12 @@ public final class Name011NounMethod {
   }
 
   /**
-   * Gives the number of items in the basket.
+   * Gives the number of times an item is in the basket.
    *
-   * @return the number of items
+   * @param item the name of the item
+   * @return the number of times it was added
    */
-  public int itemCount() {
-    return items.size();
+  public int itemCount(String item) {
+    return Collections.frequency(items, item);
   }
 }

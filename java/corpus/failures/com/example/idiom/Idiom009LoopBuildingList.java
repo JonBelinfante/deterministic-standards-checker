@@ -5,6 +5,7 @@ package com.example.idiom;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Changes the case of names.
@@ -20,7 +21,7 @@ public final class Idiom009LoopBuildingList {
   public static List<String> convertToUpperCase(List<String> names) {
     List<String> result = new ArrayList<>();
     for (String name : names) {
-      result.add(name.toUpperCase());
+      result.add(name.toUpperCase(Locale.ROOT));
     }
     return result;
   }

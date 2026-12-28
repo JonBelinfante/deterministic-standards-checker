@@ -15,6 +15,7 @@ public final class Idiom005StringsEndingInNewline {
    * @return the heading
    */
   public static String buildHeading(String customer) {
-    return "Order report\n" + "============\n" + "Customer: " + customer;
+    String heading = "Order report\n" + "============\n" + "Customer: ";
+    return heading + customer;
   }
 }

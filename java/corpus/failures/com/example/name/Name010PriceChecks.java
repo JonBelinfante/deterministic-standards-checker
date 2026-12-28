@@ -3,6 +3,7 @@
 
 package com.example.name;
 
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,6 +23,6 @@ final class Name010PriceChecks {
 
   @Test
   void upperCaseLabelsMatchTheCatalogue() {
-    assertEquals("TEA", "tea".toUpperCase());
+    assertEquals("TEA", "tea".toUpperCase(Locale.ROOT));
   }
 }

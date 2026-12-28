@@ -4,6 +4,7 @@
 package com.example.lambdas;
 
 import java.util.Comparator;
+import java.util.List;
 
 /**
  * Makes callbacks and orderings.
@@ -14,13 +15,14 @@ public final class CallbackWithThis {
    * Makes a task that reports itself when it runs.
    *
    * @param name the name of the task
+   * @param messages the list that takes the report
    * @return the task
    */
-  public Runnable createTask(String name) {
+  public Runnable createTask(String name, List<String> messages) {
     return new Runnable() {
       @Override
       public void run() {
-        System.out.println(name + " runs as " + this);
+        messages.add(name + " runs as " + this);
       }
     };
   }

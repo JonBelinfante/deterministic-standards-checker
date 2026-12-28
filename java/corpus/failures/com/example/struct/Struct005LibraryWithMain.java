@@ -23,13 +23,14 @@ public final class Struct005LibraryWithMain {
   }
 
   /**
-   * Prints an amount for a quick check by hand.
+   * Checks the format of one amount by hand.
    *
-   * @param args the amounts in cents
+   * @param args the amount in cents, then the text expected for it
    */
   public static void main(String[] args) {
-    for (String arg : args) {
-      System.out.println(formatAmount(Integer.parseInt(arg)));
+    String actual = formatAmount(Integer.parseInt(args[0]));
+    if (!actual.equals(args[1])) {
+      throw new IllegalStateException("expected " + args[1] + " but got " + actual);
     }
   }
 }

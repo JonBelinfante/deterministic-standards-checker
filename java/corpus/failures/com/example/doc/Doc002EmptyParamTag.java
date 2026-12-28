@@ -3,6 +3,8 @@
 
 package com.example.doc;
 
+import java.util.Locale;
+
 /**
  * Formats labels for display.
  */
@@ -18,6 +20,6 @@ public final class Doc002EmptyParamTag {
    * @return the label in capitals
    */
   public static String formatLabel(String text) {
-    return text.toUpperCase();
+    return text.toUpperCase(Locale.ROOT);
   }
 }

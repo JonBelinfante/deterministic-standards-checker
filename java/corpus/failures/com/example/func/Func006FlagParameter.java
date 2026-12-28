@@ -3,6 +3,8 @@
 
 package com.example.func;
 
+import java.util.Locale;
+
 /**
  * Formats names for labels.
  */
@@ -17,7 +19,7 @@ public final class Func006FlagParameter {
    */
   public static String formatName(String name, boolean upper) {
     if (upper) {
-      return name.toUpperCase();
+      return name.toUpperCase(Locale.ROOT);
     }
     return name;
   }

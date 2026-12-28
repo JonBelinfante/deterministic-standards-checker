@@ -37,6 +37,7 @@ public final class ArrowCaseOneLine {
     switch (kind) {
       case "open" -> gained = 1;
       case "close" -> lost = 1;
+      default -> { }
     }
     return gained - lost;
   }
