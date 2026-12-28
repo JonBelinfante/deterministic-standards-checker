@@ -12,7 +12,7 @@ PACKAGE = "javacheck"
 SYNTAX = ("syntax",)
 FACTS = ("nodes", "names", "jdk", "jdktypes", "publicity", "members", "complexity",
          "literals", "imports", "javadoc", "shapes", "switch_labels",
-         "declared_types")
+         "declared_types", "built_text", "jdk_use")
 FOUNDATION = ("syntax", "standard", "exits", "version")
 INPUT = ("sources", "catalogue", "deadline", "config")
 
@@ -50,6 +50,8 @@ STDLIB = {
     "shapes.py": ("collections.abc", "dataclasses"),
     "switch_labels.py": ("collections.abc",),
     "declared_types.py": ("collections.abc",),
+    "built_text.py": ("collections.abc",),
+    "jdk_use.py": ("collections.abc", "typing"),
     "sources.py": ("collections.abc", "dataclasses", "pathlib", "stat"),
     "standard.py": (),
     "verdict.py": ("dataclasses", "json"),

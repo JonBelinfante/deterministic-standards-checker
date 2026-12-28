@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-API-007 to 011: a library does not print to `System.out` or `System.err` (a call of `print`, `println`, `printf`, `format`, `write` or `append` on either, or `printStackTrace(System.out)`; other uses of the two streams are not judged), no `new` of a boxed primitive class (`new Integer(...)` and the other seven), a call of `toLowerCase` or `toUpperCase` has a locale argument, a character set is named where text and bytes meet (`getBytes()` with no arguments on a `String` literal or name, `new FileReader(x)` and `new FileWriter(x)` without a charset, `new String(x)` of a `byte[]` name), and the format of `String.format` and `formatted` is not built by `+` from a value that is not a string literal or an UPPER_SNAKE_CASE constant (a format held in a variable is not followed).
+
 - JAV-CONC-001 and 002: no `new Thread(...)` and no class that `extends Thread` (`Thread.ofVirtual()`, `Thread.ofPlatform()`, `Thread.startVirtualThread`, a `new Thread(...)` in a method named `newThread` and a thread passed to `Runtime.addShutdownHook` are not judged), and no `public` method declared `synchronized`.
 
 - JAV-CONC-003 and 004: a `static` field (a field of an interface counts) is not of the type `SimpleDateFormat` and is not initialised with `new SimpleDateFormat(...)` (a JDK name from `java.text`), and a call of `wait()`, `wait(timeout)` or `wait(timeout, nanos)` is inside the body of a `while` or `do` loop of the same method (a lambda body or a class body is a boundary; the receiver is not looked at).
