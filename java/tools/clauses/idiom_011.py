@@ -339,4 +339,70 @@ CLAUSES = [
         "not_parsed",
         FOR_LOOP,
     ),
+    (
+        IDIOM_011,
+        0,
+        (
+            "The type `String` may be written in full: a local declared "
+            "`java.lang.String text = \"\";` is a `String` and fails."
+        ),
+        BUILDER,
+        "java_lang_string",
+    ),
+    (
+        IDIOM_011,
+        0,
+        (
+            "The target is a simple name or `this.name`: an array "
+            "element, `parts[0] += part;`, is not."
+        ),
+        "array_element_target",
+        FOR_LOOP,
+    ),
+    (
+        IDIOM_011,
+        0,
+        (
+            "The target is a simple name or `this.name`: a field of a "
+            "call result, `next().text += part;`, is not, though "
+            "`text` is a `String` field of the file."
+        ),
+        "call_target",
+        FOR_LOOP,
+    ),
+    (
+        IDIOM_011,
+        0,
+        (
+            "A variable declared in the header of a `for` is declared "
+            "by the loop, not outside it, though another `String` of "
+            "the same name is declared elsewhere in the file."
+        ),
+        "for_header_variable",
+        FOR_LOOP,
+    ),
+    (
+        IDIOM_011,
+        0,
+        (
+            "A name declared in a `switch` case inside the loop is "
+            "declared in the loop, though another `String` of the "
+            "same name is declared outside it."
+        ),
+        "switch_case_declaration",
+        FOR_LOOP,
+    ),
+    (
+        IDIOM_011,
+        0,
+        (
+            "A pattern variable of the condition of a `while`, "
+            "`o instanceof String text`, is declared by the loop; a "
+            "pattern of another name, `o instanceof Integer n`, does "
+            "not hide a `String` declared outside the loop, which "
+            "fails."
+        ),
+        "pattern_variable",
+        "other_pattern",
+    ),
 ]

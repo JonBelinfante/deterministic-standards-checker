@@ -31,3 +31,9 @@
 31	A file of kind test is not judged.	test_kind_not_judged	for_loop
 32	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	for_loop
 33	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	for_loop
+34	The type `String` may be written in full: a local declared `java.lang.String text = "";` is a `String` and fails.	builder_append	java_lang_string
+35	The target is a simple name or `this.name`: an array element, `parts[0] += part;`, is not.	array_element_target	for_loop
+36	The target is a simple name or `this.name`: a field of a call result, `next().text += part;`, is not, though `text` is a `String` field of the file.	call_target	for_loop
+37	A variable declared in the header of a `for` is declared by the loop, not outside it, though another `String` of the same name is declared elsewhere in the file.	for_header_variable	for_loop
+38	A name declared in a `switch` case inside the loop is declared in the loop, though another `String` of the same name is declared outside it.	switch_case_declaration	for_loop
+39	A pattern variable of the condition of a `while`, `o instanceof String text`, is declared by the loop; a pattern of another name, `o instanceof Integer n`, does not hide a `String` declared outside the loop, which fails.	pattern_variable	other_pattern
