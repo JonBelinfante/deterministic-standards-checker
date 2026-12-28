@@ -7,7 +7,7 @@ REAL ?= ../.agent/real-files/proxy/java
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-real py-run py-test py-branch py-bytes py-clauses py-complexity py-docs py-build
+.PHONY: py-real py-run py-corpus py-test py-branch py-bytes py-clauses py-complexity py-docs py-build
 
 # The comfort files, relative to their root. tests/test_comfort.py fails if the folder holds any other.
 COMFORT := com/example/comfort
@@ -20,6 +20,10 @@ py-test:
 # Check the comfort files. Every file must conform (exit 0).
 py-run:
 	$(PYTHON) -B -m javacheck check --root testdata/comfort $(COMFORT_FILES)
+
+# Run the checker on the corpus and record what each file gives. Read the diff.
+py-corpus:
+	$(PYTHON) -B -m tools.make_corpus
 
 # Line and branch coverage must both be 100 per cent.
 py-branch:
