@@ -22,9 +22,13 @@ are not judged. The `@` of a declaration `@interface Disabled` is a keyword
 and not an annotation. The text of an annotation in a comment or a string
 is not an annotation.
 
-Open points, not sampled (see the readings in the report): the named form
-`@Disabled(value = "reason")`; a text block as the reason; a literal that
-holds only escapes such as `"\\t"`.
+Approved by Jon: the named form `@Disabled(value = "reason")` counts like
+`@Disabled("reason")`; a text block is a string literal; white space is
+judged on the value of the literal, so `"\\t"` is white space only and
+`"\\""` is not.
+
+Open point, not sampled: the named element `reason`
+(`@Disabled(reason = "why")`).
 """
 
 __all__ = ["CLAUSES"]
@@ -218,6 +222,41 @@ CLAUSES = [
         ),
         "no_kind_line",
         MARKER_DISABLED,
+    ),
+    (
+        TEST_001,
+        0,
+        (
+            "White space is judged on the value of the literal: `\"\\t\"` "
+            "and `\"\\n\"` are white space only and fail, each at its "
+            "own `@`; `\"\\\"\"` is a character that is not white space "
+            "and `\"\\tx\"` has one, so both pass."
+        ),
+        "escape_character_reason",
+        "escape_white_space",
+    ),
+    (
+        TEST_001,
+        0,
+        (
+            "A named element `value` counts like the plain argument: "
+            "`@Disabled(value = \"why\")` passes, and `@Disabled(value = "
+            "\" \")` and `@Disabled(value = \"\")` fail, each at its "
+            "own `@`."
+        ),
+        "named_value_reason",
+        "named_value_blank",
+    ),
+    (
+        TEST_001,
+        0,
+        (
+            "A text block is a string literal: one whose value has a "
+            "character that is not white space passes, and one whose "
+            "value is empty or white space only fails, at its `@`."
+        ),
+        "text_block_reason",
+        "text_block_blank",
     ),
     (
         TEST_001,

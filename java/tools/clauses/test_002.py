@@ -202,6 +202,39 @@ CLAUSES = [
         TEST_002,
         0,
         (
+            "`Foo.Thread.sleep(100)`, where `Thread` is the last part of "
+            "a longer name that does not begin `java.lang`, is not the JDK "
+            "type and is not judged, with no import."
+        ),
+        "nested_thread_name",
+        SLEEP_CALL,
+    ),
+    (
+        TEST_002,
+        0,
+        (
+            "`lang.Thread.sleep(100)`, a name that stops short of "
+            "`java.lang`, is not the JDK type and is not judged, with no "
+            "import."
+        ),
+        "partial_java_lang",
+        SLEEP_CALL,
+    ),
+    (
+        TEST_002,
+        0,
+        (
+            "A call whose receiver chain begins with something other than "
+            "a name, `threads[0].sleep(1)` with a field `Thread[] "
+            "threads`, is not a call of `Thread.sleep` and is not judged."
+        ),
+        "array_element_receiver",
+        SLEEP_CALL,
+    ),
+    (
+        TEST_002,
+        0,
+        (
             "A file that does not parse is judged by STRUCT-001 only, "
             "and gets no finding here."
         ),

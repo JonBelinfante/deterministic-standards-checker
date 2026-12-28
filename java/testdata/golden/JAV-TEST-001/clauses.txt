@@ -17,4 +17,7 @@
 17	A file of kind application is not judged.	application_kind	marker_disabled
 18	A file of kind library is not judged.	library_kind	marker_disabled
 19	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	marker_disabled
-20	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	marker_disabled
+20	White space is judged on the value of the literal: `"\t"` and `"\n"` are white space only and fail, each at its own `@`; `"\""` is a character that is not white space and `"\tx"` has one, so both pass.	escape_character_reason	escape_white_space
+21	A named element `value` counts like the plain argument: `@Disabled(value = "why")` passes, and `@Disabled(value = " ")` and `@Disabled(value = "")` fail, each at its own `@`.	named_value_reason	named_value_blank
+22	A text block is a string literal: one whose value has a character that is not white space passes, and one whose value is empty or white space only fails, at its `@`.	text_block_reason	text_block_blank
+23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	marker_disabled
