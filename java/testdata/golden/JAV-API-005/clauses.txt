@@ -26,3 +26,4 @@
 26	A method reference, `runtime::exec`, is not a call.	method_reference	chained_exec
 27	The text of a call in a comment or in a string literal is not a call.	comment_and_string	chained_exec
 28	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	chained_exec
+29	`exec` on a field or a local variable of a nested type, `Map.Vector` with `Map` imported, is not on a variable declared `Runtime`: not judged.	nested_type_variable	variable_field

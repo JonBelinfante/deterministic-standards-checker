@@ -405,4 +405,49 @@ CLAUSES = [
         "pattern_variable",
         "other_pattern",
     ),
+    (
+        IDIOM_011,
+        0,
+        (
+            "The body of an enhanced `for` may be the statement itself, "
+            "with no braces: it fails, at the target, on the line of "
+            "the `for`."
+        ),
+        BUILDER,
+        "enhanced_for_unbraced",
+    ),
+    (
+        IDIOM_011,
+        0,
+        (
+            "A `+=` in the block of a `try` with a `finally` is in the "
+            "body of the loop, whether the `try` is the body itself or "
+            "stands in the block of the loop."
+        ),
+        BUILDER,
+        "in_try_finally",
+    ),
+    (
+        IDIOM_011,
+        0,
+        (
+            "A `+=` in the block of a `try` whose resource is an "
+            "existing variable, `try (lock)`, is in the body of the "
+            "loop."
+        ),
+        BUILDER,
+        "in_try_existing",
+    ),
+    (
+        IDIOM_011,
+        0,
+        (
+            "A pattern variable that an `if (!(value instanceof String "
+            "text)) { continue; }` brings into scope for the rest of "
+            "the body is declared in the loop, though a `String` field "
+            "of the same name is declared outside it."
+        ),
+        "pattern_after_continue",
+        "other_pattern",
+    ),
 ]

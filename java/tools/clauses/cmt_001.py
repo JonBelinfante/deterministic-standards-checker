@@ -378,4 +378,16 @@ CLAUSES = [
         "not_parsed",
         STATEMENT,
     ),
+    (
+        CMT_001,
+        0,
+        (
+            "A leading `*` is removed on the last line too, when that "
+            "line holds the code and the `*/`: `/* note` and then "
+            "`* count = 1; */` read `note count = 1;`, a declaration, "
+            "and fail, at the `/*`."
+        ),
+        PROSE,
+        "star_code_on_last_line",
+    ),
 ]

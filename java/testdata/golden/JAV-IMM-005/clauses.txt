@@ -70,3 +70,5 @@
 70	A test is not judged.	test_kind_not_judged	return_list
 71	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	return_list
 72	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	return_list
+73	A static field initialised with a call of `of` on a new object, `new Maker().of("a")`, is not initialised with `List.of`, `Set.of` or `Map.of`: it is judged.	initialised_list_of	initialised_new_object_chain
+74	A field initialised with a chain that has a call before its last call is judged by the last call: `Registry.open().copyNames()` begins with `copy` and is exempt; `Registry.open().list()` is not, nor is `Registry.List().of("a")`, which is not `List.of`.	initialised_chain_copy	initialised_call_chain

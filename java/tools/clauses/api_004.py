@@ -339,4 +339,27 @@ CLAUSES = [
         NOT_PARSED,
         OTHER_METHOD,
     ),
+    (
+        API_004,
+        0,
+        (
+            "`exit` and `halt` on a field or a local variable of a "
+            "nested type, `Map.Vector` with `Map` imported, are not "
+            "one of the three forms: not judged."
+        ),
+        "nested_type_variable",
+        OTHER_METHOD,
+    ),
+    (
+        API_004,
+        0,
+        (
+            "A `System.exit(0)` in a lambda in the constructor "
+            "arguments of an anonymous class belongs to the method "
+            "that creates it: in `main` it passes, and in another "
+            "method it fails, at `System`."
+        ),
+        "anonymous_argument_in_main",
+        "anonymous_argument_other_method",
+    ),
 ]

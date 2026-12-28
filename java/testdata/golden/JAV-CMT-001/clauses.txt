@@ -36,3 +36,4 @@
 36	A file of kind test is judged.	prose_comments	test_kind_judged
 37	A file with no valid kind line is judged: the rule is for all kinds.	prose_comments	no_kind_line
 38	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	statement_comment
+39	A leading `*` is removed on the last line too, when that line holds the code and the `*/`: `/* note` and then `* count = 1; */` read `note count = 1;`, a declaration, and fail, at the `/*`.	prose_comments	star_code_on_last_line

@@ -362,4 +362,17 @@ CLAUSES = [
         "leading_space",
         "md5",
     ),
+    (
+        SEC_002,
+        0,
+        (
+            "The value of a text block is what is left when the "
+            "smallest indentation of its lines, the line of the "
+            "closing delimiter included, is removed: `MD5` with spaces "
+            "left before it passes, and `MD5\\` above a delimiter that "
+            "is indented further has the value `MD5` and fails."
+        ),
+        "text_block_uneven_indent",
+        "text_block_delimiter_right",
+    ),
 ]

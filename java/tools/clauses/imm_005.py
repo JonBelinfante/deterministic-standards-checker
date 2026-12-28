@@ -670,4 +670,28 @@ CLAUSES = [
         NOT_PARSED,
         RETURN_LIST,
     ),
+    (
+        IMM_005,
+        0,
+        (
+            "A static field initialised with a call of `of` on a new "
+            "object, `new Maker().of(\"a\")`, is not initialised with "
+            "`List.of`, `Set.of` or `Map.of`: it is judged."
+        ),
+        "initialised_list_of",
+        "initialised_new_object_chain",
+    ),
+    (
+        IMM_005,
+        0,
+        (
+            "A field initialised with a chain that has a call before "
+            "its last call is judged by the last call: "
+            "`Registry.open().copyNames()` begins with `copy` and is "
+            "exempt; `Registry.open().list()` is not, nor is "
+            "`Registry.List().of(\"a\")`, which is not `List.of`."
+        ),
+        "initialised_chain_copy",
+        "initialised_call_chain",
+    ),
 ]

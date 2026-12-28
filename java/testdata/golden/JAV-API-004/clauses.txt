@@ -29,3 +29,5 @@
 29	A method reference, `System::exit`, is not a call.	method_reference	system_exit_other_method
 30	The text of a call in a comment or in a string literal is not a call.	comment_and_string	system_exit_other_method
 31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	system_exit_other_method
+32	`exit` and `halt` on a field or a local variable of a nested type, `Map.Vector` with `Map` imported, are not one of the three forms: not judged.	nested_type_variable	system_exit_other_method
+33	A `System.exit(0)` in a lambda in the constructor arguments of an anonymous class belongs to the method that creates it: in `main` it passes, and in another method it fails, at `System`.	anonymous_argument_in_main	anonymous_argument_other_method

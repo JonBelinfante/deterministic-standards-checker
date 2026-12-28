@@ -30,3 +30,6 @@
 30	A file of kind test is not judged.	test_kind_not_judged	map_get_not_null
 31	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	map_get_not_null
 32	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	map_get_not_null
+33	In a declaration of several names, `Map<String, String> first, second[], third;`, the array `second` is not a `Map` and the name after it still is.	contains_key	after_array_declarator
+34	A declaration of another type between two `Map` declarations is not judged, and both names declared as `Map`, before it and after it, are.	contains_key	after_concrete_map
+35	In `try (existing; Map<String, String> m = open())` the first resource declares nothing, and the one after it still makes `m` a `Map`.	contains_key	after_existing_resource

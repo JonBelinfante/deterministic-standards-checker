@@ -485,4 +485,16 @@ CLAUSES = [
         "not_parsed",
         SEVEN,
     ),
+    (
+        LAMBDA_005,
+        0,
+        (
+            "A bracketed chain that is the receiver of another call, "
+            "`(values.stream()...).size()`, with 7 calls after the "
+            "source inside the brackets, is one finding, at the first "
+            "token of the receiver of `stream()`, `values`."
+        ),
+        SIX,
+        "bracketed_chain_receiver",
+    ),
 ]

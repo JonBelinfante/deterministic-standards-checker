@@ -268,4 +268,15 @@ CLAUSES = [
         "not_parsed",
         MARKER_DISABLED,
     ),
+    (
+        TEST_001,
+        0,
+        (
+            "A text block whose only character that is not white space "
+            "is the last one before the closing delimiter has a "
+            "reason, and passes."
+        ),
+        "text_block_last_character",
+        "text_block_blank",
+    ),
 ]

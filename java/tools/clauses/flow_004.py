@@ -180,4 +180,26 @@ CLAUSES = [
         "not_parsed",
         EQUALS_TRUE,
     ),
+    (
+        FLOW_004,
+        0,
+        (
+            "The first operand may be a call with an argument, `return "
+            "isReady(flag) == true;`: it fails, at the name of the "
+            "call, the first token of the comparison."
+        ),
+        DIRECT,
+        "returned_call_comparison",
+    ),
+    (
+        FLOW_004,
+        0,
+        (
+            "A bracketed call with an argument, `return "
+            "(isReady(flag)) == true;`, fails, at the `(` that starts "
+            "the comparison."
+        ),
+        DIRECT,
+        "returned_bracketed_call",
+    ),
 ]

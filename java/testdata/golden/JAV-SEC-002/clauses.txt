@@ -30,3 +30,4 @@
 30	A method reference, `java.security.MessageDigest::getInstance` or `MessageDigest::getInstance`, is not a call.	method_reference	md5
 31	White space around the name is not ignored (approved reading 27): a text block whose closing delimiter is on its own line has the value `MD5` and a line end, which is not one of the names, and passes.	text_block_line_end	text_block_argument
 32	White space around the name is not ignored (approved reading 27): `MessageDigest.getInstance(" MD5")`, with a space before the name, passes.	leading_space	md5
+33	The value of a text block is what is left when the smallest indentation of its lines, the line of the closing delimiter included, is removed: `MD5` with spaces left before it passes, and `MD5\` above a delimiter that is indented further has the value `MD5` and fails.	text_block_uneven_indent	text_block_delimiter_right

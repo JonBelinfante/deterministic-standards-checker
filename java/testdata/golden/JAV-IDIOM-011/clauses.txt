@@ -37,3 +37,7 @@
 37	A variable declared in the header of a `for` is declared by the loop, not outside it, though another `String` of the same name is declared elsewhere in the file.	for_header_variable	for_loop
 38	A name declared in a `switch` case inside the loop is declared in the loop, though another `String` of the same name is declared outside it.	switch_case_declaration	for_loop
 39	A pattern variable of the condition of a `while`, `o instanceof String text`, is declared by the loop; a pattern of another name, `o instanceof Integer n`, does not hide a `String` declared outside the loop, which fails.	pattern_variable	other_pattern
+40	The body of an enhanced `for` may be the statement itself, with no braces: it fails, at the target, on the line of the `for`.	builder_append	enhanced_for_unbraced
+41	A `+=` in the block of a `try` with a `finally` is in the body of the loop, whether the `try` is the body itself or stands in the block of the loop.	builder_append	in_try_finally
+42	A `+=` in the block of a `try` whose resource is an existing variable, `try (lock)`, is in the body of the loop.	builder_append	in_try_existing
+43	A pattern variable that an `if (!(value instanceof String text)) { continue; }` brings into scope for the rest of the body is declared in the loop, though a `String` field of the same name is declared outside it.	pattern_after_continue	other_pattern

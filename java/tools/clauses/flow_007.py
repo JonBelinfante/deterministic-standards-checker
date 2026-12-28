@@ -300,4 +300,25 @@ CLAUSES = [
         "not_parsed",
         FOUR_INT,
     ),
+    (
+        FLOW_007,
+        0,
+        (
+            "A minus sign before a name, `code == -limit`, is not part "
+            "of an integer literal: the branch compares something "
+            "else, and the chain is not judged."
+        ),
+        "negative_name_branch",
+        FOUR_INT,
+    ),
+    (
+        FLOW_007,
+        0,
+        (
+            "A comparison outside an `if` chain, `return "
+            "(isReady(flag)) == true;`, is not judged."
+        ),
+        "returned_bracketed_call",
+        FOUR_INT,
+    ),
 ]

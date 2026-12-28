@@ -29,3 +29,5 @@
 29	A file of kind test is judged.	three_int_branches	test_kind
 30	A file with no valid kind line is judged too.	three_int_branches	no_kind_line
 31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	four_int_branches
+32	A minus sign before a name, `code == -limit`, is not part of an integer literal: the branch compares something else, and the chain is not judged.	negative_name_branch	four_int_branches
+33	A comparison outside an `if` chain, `return (isReady(flag)) == true;`, is not judged.	returned_bracketed_call	four_int_branches

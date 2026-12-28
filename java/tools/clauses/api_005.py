@@ -311,4 +311,15 @@ CLAUSES = [
         NOT_PARSED,
         CHAINED_EXEC,
     ),
+    (
+        API_005,
+        0,
+        (
+            "`exec` on a field or a local variable of a nested type, "
+            "`Map.Vector` with `Map` imported, is not on a variable "
+            "declared `Runtime`: not judged."
+        ),
+        "nested_type_variable",
+        "variable_field",
+    ),
 ]

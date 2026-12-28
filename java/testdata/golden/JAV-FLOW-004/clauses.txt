@@ -17,3 +17,5 @@
 17	A file of kind test is judged.	value_used_directly	test_kind
 18	A file with no valid kind line is judged too.	value_used_directly	no_kind_line
 19	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	equals_true
+20	The first operand may be a call with an argument, `return isReady(flag) == true;`: it fails, at the name of the call, the first token of the comparison.	value_used_directly	returned_call_comparison
+21	A bracketed call with an argument, `return (isReady(flag)) == true;`, fails, at the `(` that starts the comparison.	value_used_directly	returned_bracketed_call

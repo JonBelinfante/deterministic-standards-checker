@@ -334,4 +334,37 @@ CLAUSES = [
         NOT_PARSED,
         NOT_NULL,
     ),
+    (
+        OPT_005,
+        0,
+        (
+            "In a declaration of several names, `Map<String, String> "
+            "first, second[], third;`, the array `second` is not a "
+            "`Map` and the name after it still is."
+        ),
+        FIX,
+        "after_array_declarator",
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "A declaration of another type between two `Map` "
+            "declarations is not judged, and both names declared as "
+            "`Map`, before it and after it, are."
+        ),
+        FIX,
+        "after_concrete_map",
+    ),
+    (
+        OPT_005,
+        0,
+        (
+            "In `try (existing; Map<String, String> m = open())` the "
+            "first resource declares nothing, and the one after it "
+            "still makes `m` a `Map`."
+        ),
+        FIX,
+        "after_existing_resource",
+    ),
 ]
