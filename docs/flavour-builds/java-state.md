@@ -492,3 +492,4 @@ None yet.
 - 29 Dec 2026: Open item 5 (LAMBDA-005 position with a bracketed receiver): Jon chose the built behaviour (first token inside the brackets) after the built rule was found to differ from the opening-bracket reading. Recorded as Java decision 015. No code change.
 - 29 Dec 2026: Open item 6 (package-annotation reading, IMM-001 and CONC-001) accepted by Jon as built. Recorded in Java decision 015.
 - 29 Dec 2026: Open item 7 (GitHub CI has never run: AC1, AC15, AC24 and the changelog check) accepted by Jon as open. Closes with a green java-test.yml run after Jon pushes.
+- 29 Dec 2026: Open item 8 (clause-author model): Jon left it at opus. No change.
