@@ -94,7 +94,7 @@ class TheTestSummary(unittest.TestCase):
 
     def test_usage_errors(self):
         self.assertEqual(test_runner.main([]), 2)
-        self.assertEqual(test_runner.main(["java"]), 2)
+        self.assertEqual(test_runner.main(["cobol"]), 2)
         self.assertEqual(test_runner.main(["bash", "--coverage"]), 2)
 
     def test_the_python_flavour_uses_its_own_interpreter(self):
