@@ -125,7 +125,7 @@ None yet.
 - Q72 (Jon): parser nesting limit 100; deeper fails STRUCT-001 (design decision 008).
 - Q73 (Jon): thresholds via --config FILE of "name = integer" lines (Bash model); values in force shown in the verdict header (design decision 010).
 - Q74 (Jon): the lexer accepts any code point from U+0080 up in an identifier; NAME-008 reports it (design decision 013).
-- Q75 (Jon): the kind line is exact: "// java-kind: <word>", nothing after the word, trailing space invalid, BOM stripped, CR LF tolerated (design decision 002).
+- Q75 (Jon): the kind line is exact: `// java-kind: <word>`, nothing after the word, trailing space invalid, BOM stripped, CR LF tolerated (design decision 002).
 - Q76 (Jon): the six comfort files are authored whole files by the corpus author; the standard gets no examples.
 - Q77 (Jon): STRUCT-008 and STRUCT-009 samples use a paths.json sidecar; byte-exact samples use bytes.json and make py-bytes (design decision 011).
 - Q78 (Jon): a rule that raises ends the run with exit 3 and no report (design decision 004). Note: my claim that Python does the same was not checked; Bash reports incomplete (Bash decision 028).
