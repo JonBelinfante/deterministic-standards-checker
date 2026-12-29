@@ -493,3 +493,4 @@ None yet.
 - 29 Dec 2026: Open item 6 (package-annotation reading, IMM-001 and CONC-001) accepted by Jon as built. Recorded in Java decision 015.
 - 29 Dec 2026: Open item 7 (GitHub CI has never run: AC1, AC15, AC24 and the changelog check) accepted by Jon as open. Closes with a green java-test.yml run after Jon pushes.
 - 29 Dec 2026: Open item 8 (clause-author model): Jon left it at opus. No change.
+- 29 Dec 2026: Open item 9: java-v* added to the GitHub ruleset Release tags are fixed (id 28353725) at Jon's request, via gh api; protections (deletion, update, non-fast-forward) and enforcement unchanged. All nine open items are decided.
