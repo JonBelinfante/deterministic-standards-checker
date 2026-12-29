@@ -7,19 +7,34 @@ import unittest
 from javacheck import catalogue, config, verdict, version
 
 RULE = {
-    "id": "JAV-DOC-001", "family": "DOC", "stage": 3,
-    "principles": ["P2", "P3"], "text": "t", "why": "w", "fix": "f",
+    "id": "JAV-DOC-001",
+    "family": "DOC",
+    "stage": 3,
+    "principles": ["P2", "P3"],
+    "text": "t",
+    "why": "w",
+    "fix": "f",
     "profiles": ["A", "L", "T"],
 }
-DATA = catalogue.Catalogue({
-    "standard": {"name": "Java standard", "version": 1},
-    "constitutionVersion": 1,
-    "principles": [{"id": "P2", "name": "Two"}, {"id": "P3", "name": "Three"}],
-    "rules": [RULE, {**RULE, "id": "JAV-DOC-002"}],
-})
+DATA = catalogue.Catalogue(
+    {
+        "standard": {"name": "Java standard", "version": 1},
+        "constitutionVersion": 1,
+        "principles": [
+            {"id": "P2", "name": "Two"},
+            {"id": "P3", "name": "Three"},
+        ],
+        "rules": [RULE, {**RULE, "id": "JAV-DOC-002"}],
+    }
+)
 REPORT = verdict.Report(
-    "JAV-DOC-001", ("P2", "P3"), 12, 5, "public function `parse` has no "
-    "docstring", "A public name is used by others.", "Add a docstring.",
+    "JAV-DOC-001",
+    ("P2", "P3"),
+    12,
+    5,
+    "public function `parse` has no " "docstring",
+    "A public name is used by others.",
+    "Add a docstring.",
 )
 FAILING = verdict.FileResult(
     "src/A.java", "library", (REPORT,), ("JAV-DOC-001",), ("JAV-DOC-002",)
@@ -41,13 +56,21 @@ class TheHeader(unittest.TestCase):
         header = _made(PASSING).header
         self.assertEqual(
             header,
-            {"checker": "javacheck", "checkerVersion": version.__version__,
-             "constitutionVersion": 1, "standard": "Java standard",
-             "standardVersion": 1, "rulesInStandard": 2, "rulesChecked": 2,
-             "thresholds": {"max_class_fields": 10,
-                            "max_class_methods": 15,
-                            "max_file_lines": 500},
-             "inputs": ["B.java"]},
+            {
+                "checker": "javacheck",
+                "checkerVersion": version.__version__,
+                "constitutionVersion": 1,
+                "standard": "Java standard",
+                "standardVersion": 1,
+                "rulesInStandard": 2,
+                "rulesChecked": 2,
+                "thresholds": {
+                    "max_class_fields": 10,
+                    "max_class_methods": 15,
+                    "max_file_lines": 500,
+                },
+                "inputs": ["B.java"],
+            },
         )
 
 
@@ -91,28 +114,38 @@ class TheThresholds(unittest.TestCase):
         found = verdict.build(DATA, (PASSING,), 2, ("B.java",), limits)
         self.assertEqual(
             list(found.header["thresholds"].items()),
-            [("max_class_fields", 3), ("max_class_methods", 4),
-             ("max_file_lines", 5)],
+            [
+                ("max_class_fields", 3),
+                ("max_class_methods", 4),
+                ("max_file_lines", 5),
+            ],
         )
 
     def test_the_text_names_them(self):
         limits = config.Thresholds(3, 4, 5)
         found = verdict.build(DATA, (PASSING,), 2, ("B.java",), limits)
-        self.assertTrue(verdict.render_text(found).endswith(
-            "thresholds: max_class_fields 3, max_class_methods 4, "
-            "max_file_lines 5\n"))
+        self.assertTrue(
+            verdict.render_text(found).endswith(
+                "thresholds: max_class_fields 3, max_class_methods 4, "
+                "max_file_lines 5\n"
+            )
+        )
 
     def test_the_json_names_them(self):
         data = json.loads(verdict.render_json(_made(PASSING)))
         self.assertEqual(
             data["header"]["thresholds"],
-            {"max_class_fields": 10, "max_class_methods": 15,
-             "max_file_lines": 500},
+            {
+                "max_class_fields": 10,
+                "max_class_methods": 15,
+                "max_file_lines": 500,
+            },
         )
 
     def test_a_header_with_no_limits_prints_an_empty_line_of_them(self):
         self.assertEqual(
-            verdict.thresholds_line({"thresholds": None}), "thresholds: ")
+            verdict.thresholds_line({"thresholds": None}), "thresholds: "
+        )
 
 
 class TheJson(unittest.TestCase):
@@ -123,15 +156,24 @@ class TheJson(unittest.TestCase):
         first, second = data["files"]
         self.assertEqual(
             first,
-            {"path": "src/A.java", "profile": "library",
-             "result": "does-not-conform",
-             "rulesApplied": ["JAV-DOC-001"],
-             "rulesNotApplicable": ["JAV-DOC-002"],
-             "findings": [{
-                 "rule": "JAV-DOC-001", "principles": ["P2", "P3"],
-                 "location": {"line": 12, "column": 5},
-                 "detail": REPORT.detail, "reason": REPORT.reason,
-                 "fix": REPORT.fix, "result": "fail"}]},
+            {
+                "path": "src/A.java",
+                "profile": "library",
+                "result": "does-not-conform",
+                "rulesApplied": ["JAV-DOC-001"],
+                "rulesNotApplicable": ["JAV-DOC-002"],
+                "findings": [
+                    {
+                        "rule": "JAV-DOC-001",
+                        "principles": ["P2", "P3"],
+                        "location": {"line": 12, "column": 5},
+                        "detail": REPORT.detail,
+                        "reason": REPORT.reason,
+                        "fix": REPORT.fix,
+                        "result": "fail",
+                    }
+                ],
+            },
         )
         self.assertEqual(second["profile"], None)
         self.assertEqual(second["result"], "conforms")
@@ -142,8 +184,7 @@ class TheJson(unittest.TestCase):
         self.assertEqual(data["result"], "conforms")
 
     def test_the_output_is_indented_ends_in_a_newline_and_keeps_unicode(self):
-        found = verdict.Report("JAV-DOC-001", ("P2",), 1, 1, "café",
-                               "r", "f")
+        found = verdict.Report("JAV-DOC-001", ("P2",), 1, 1, "café", "r", "f")
         result = verdict.FileResult("é.py", "test", (found,), (), ())
         text = verdict.render_json(_made(result))
         self.assertIn("\n  ", text)

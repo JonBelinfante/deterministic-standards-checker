@@ -1,5 +1,5 @@
 # python-kind: library
-"""What the labels of a `switch` name: a default, or constants of an enum.
+"""What the labels of a `switch` name: a default or enum constants.
 
 An answer says what is there and judges nothing. A name in the tree is
 the index of a token, so each question that compares names takes
@@ -19,12 +19,16 @@ from collections.abc import Callable, Iterator
 
 from javacheck.syntax import tree
 
-Spelling = Callable[[int], str]
-Constant = tuple[str | None, str]
+_SECOND_LAST = -2
+
+type Spelling = Callable[[int], str]
+type Constant = tuple[str | None, str]
 
 
 def has_default(switch: tree.Node) -> bool:
-    """Say whether a switch has a `default`, alone or in `case null, default`.
+    """Say whether a switch has a `default` label.
+
+    The label may stand alone or in `case null, default`.
 
     Args:
         switch: A switch statement or a switch expression.
@@ -54,7 +58,7 @@ def labels(switch: tree.Node) -> Iterator[tree.Node]:
 
 
 def _is_field_path(label: tree.Node) -> bool:
-    """Say whether a label is a name followed by field links only."""
+    # Say whether a label is a name followed by field links only.
     return (
         isinstance(label, tree.MemberChain)
         and isinstance(label.root, tree.NameExpression)
@@ -78,11 +82,11 @@ def constant_name(label: tree.Node, spelling: Spelling) -> Constant | None:
     if not _is_field_path(label):
         return None
     names = [label.root.name] + [link.name for link in label.links]
-    return spelling(names[-2]), spelling(names[-1])
+    return spelling(names[_SECOND_LAST]), spelling(names[-1])
 
 
 def _all_labels(switch: tree.Node) -> Iterator[tree.Node]:
-    """Give the labels of every case, guarded or not."""
+    # Give the labels of every case, guarded or not.
     for case in switch.cases:
         yield from case.labels
 
@@ -96,7 +100,7 @@ def _wanted(enum: tree.EnumDecl, spelling: Spelling) -> set[str]:
 
 
 def covers(switch: tree.Node, enum: tree.EnumDecl, spelling: Spelling) -> bool:
-    """Say whether the labels of a switch name every constant of an enum.
+    """Say whether the labels of a switch name every enum constant.
 
     Args:
         switch: A switch statement or a switch expression.
@@ -128,10 +132,10 @@ def all_constants_of(
         spelling: The text of a token, from its index.
 
     Returns:
-        True when the switch has a label other than `null`, and every label of every case
-        names a constant of the enum, plain or qualified by its name.
-        A default label, a pattern, a literal or any other name is not
-        one, so a switch with one is False.
+        True when the switch has a label other than `null`, and every
+        label of every case names a constant of the enum, plain or
+        qualified by its name. A default label, a pattern, a literal or
+        any other name is not one, so a switch with one is False.
     """
     own = spelling(enum.name)
     wanted = _wanted(enum, spelling)

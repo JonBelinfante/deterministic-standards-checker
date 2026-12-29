@@ -1,8 +1,15 @@
 # python-kind: library
 """The text of a release: dates, CHANGELOG and release record."""
 
-__all__ = ["CHANGELOG", "Release", "date_first_heading", "has_heading",
-           "long_date", "record", "roll_changelog"]
+__all__ = [
+    "CHANGELOG",
+    "Release",
+    "date_first_heading",
+    "has_heading",
+    "long_date",
+    "record",
+    "roll_changelog",
+]
 
 import datetime
 from typing import NamedTuple
@@ -14,8 +21,18 @@ UNRELEASED = "## Unreleased"
 HEADING = "## "
 NOTHING = "Nothing yet."
 MONTHS = (
-    "January", "February", "March", "April", "May", "June", "July",
-    "August", "September", "October", "November", "December",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 )
 
 
@@ -41,8 +58,9 @@ def headings(lines: list[str]) -> list[int]:
     Returns:
         The index of each heading line.
     """
-    return [index for index, line in enumerate(lines)
-            if line.startswith(HEADING)]
+    return [
+        index for index, line in enumerate(lines) if line.startswith(HEADING)
+    ]
 
 
 def under(lines: list[str], start: int) -> str:
@@ -57,7 +75,7 @@ def under(lines: list[str], start: int) -> str:
     """
     later = [index for index in headings(lines) if index > start]
     end = later[0] if later else len(lines)
-    return NEWLINE.join(lines[start + 1:end]).strip(NEWLINE)
+    return NEWLINE.join(lines[start + 1 : end]).strip(NEWLINE)
 
 
 def has_heading(lines: list[str], version: str) -> bool:
@@ -72,8 +90,10 @@ def has_heading(lines: list[str], version: str) -> bool:
         space.
     """
     own = f"{HEADING}{version}"
-    return any(lines[index] == own or lines[index].startswith(own + " ")
-               for index in headings(lines))
+    return any(
+        lines[index] == own or lines[index].startswith(own + " ")
+        for index in headings(lines)
+    )
 
 
 def date_first_heading(text: str, new: str, iso: str) -> tuple[str, str]:
@@ -92,11 +112,16 @@ def date_first_heading(text: str, new: str, iso: str) -> tuple[str, str]:
     """
     lines = text.split(NEWLINE)
     start = f"{HEADING}{new} (in preparation"
-    found = [index for index in headings(lines)
-             if lines[index].startswith(start) and lines[index].endswith(")")]
+    found = [
+        index
+        for index in headings(lines)
+        if lines[index].startswith(start) and lines[index].endswith(")")
+    ]
     if len(found) != 1:
-        message = (f"{CHANGELOG} needs exactly one '{HEADING}{new} (in "
-                   "preparation ...)' heading for a first release")
+        message = (
+            f"{CHANGELOG} needs exactly one '{HEADING}{new} (in "
+            "preparation ...)' heading for a first release"
+        )
         raise ReleaseError(message)
     lines[found[0]] = f"{HEADING}{new} ({long_date(iso)})"
     return NEWLINE.join(lines), under(lines, found[0])
@@ -116,11 +141,12 @@ def unreleased_index(lines: list[str], new: str) -> int:
         ReleaseError: There is not exactly one, or the version has a
             heading.
     """
-    found = [index for index in headings(lines)
-             if lines[index] == UNRELEASED]
+    found = [index for index in headings(lines) if lines[index] == UNRELEASED]
     if len(found) != 1:
-        message = (f"{CHANGELOG} needs exactly one '{UNRELEASED}' "
-                   f"section, found {len(found)}")
+        message = (
+            f"{CHANGELOG} needs exactly one '{UNRELEASED}' "
+            f"section, found {len(found)}"
+        )
         raise ReleaseError(message)
     if has_heading(lines, new):
         message = f"{CHANGELOG} already has a heading for {new}"
@@ -148,9 +174,14 @@ def roll_changelog(text: str, new: str, iso: str) -> tuple[str, str]:
     if body in ("", NOTHING):
         message = f"{CHANGELOG} has nothing under '{UNRELEASED}'"
         raise ReleaseError(message)
-    heading = [UNRELEASED, "", NOTHING, "",
-               f"{HEADING}{new} ({long_date(iso)})"]
-    lines[start:start + 1] = heading
+    heading = [
+        UNRELEASED,
+        "",
+        NOTHING,
+        "",
+        f"{HEADING}{new} ({long_date(iso)})",
+    ]
+    lines[start : start + 1] = heading
     return NEWLINE.join(lines), body
 
 
@@ -187,7 +218,8 @@ def summary(release: Release) -> list[str]:
     numbers = release.numbers
     date = long_date(release.iso)
     return [
-        f"# Release {release.version}", "",
+        f"# Release {release.version}",
+        "",
         f"Date: {date}. Previous release: {release.previous or 'none'}.",
         "",
         f"Checker {release.version} · Java standard version "
@@ -208,20 +240,24 @@ def carries(version: str) -> list[str]:
         The lines.
     """
     return [
-        "## What the release carries", "",
+        "## What the release carries",
+        "",
         f"`javacheck.pyz` and `javacheck.pyz.sha256`, "
         f"`java-standard-plugin-{version}.tar.gz`, and the release "
         f"pack: `release-pack-{version}.md` (this record with the "
         "checksums, the commit, the tag and the machine that built it) "
         f"and `comfort-trail-{version}.json` (the verdict on the "
         "reference files). They are on the GitHub Release, not in git: "
-        "the checksums depend on the build.", "",
-        "## How it is checked", "",
+        "the checksums depend on the build.",
+        "",
+        "## How it is checked",
+        "",
         "`tools/release.py` runs the whole test pyramid "
         "(`make py-release`), builds the checker and the plugin, tags, "
         "and creates the Release. `java-release.yml` then rebuilds on "
         "a clean runner and checks that the checksum in the Release "
-        "equals its own. See `docs/releasing.md`.", "",
+        "equals its own. See `docs/releasing.md`.",
+        "",
     ]
 
 
@@ -235,10 +271,16 @@ def record(release: Release) -> str:
         The text of `docs/releases/X.Y.Z.md`.
     """
     lines = summary(release) + [
-        "## What changed (from the CHANGELOG)", "", release.body.strip(),
-        "", f"## Decisions since {release.previous or 'the start'}", "",
+        "## What changed (from the CHANGELOG)",
+        "",
+        release.body.strip(),
+        "",
+        f"## Decisions since {release.previous or 'the start'}",
+        "",
     ]
-    lines += [f"- [{title}](../decisions/{name})"
-              for name, title in release.decisions] or ["- None."]
+    lines += [
+        f"- [{title}](../decisions/{name})"
+        for name, title in release.decisions
+    ] or ["- None."]
     lines += [""] + carries(release.version)
     return NEWLINE.join(lines)

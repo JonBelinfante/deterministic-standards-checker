@@ -12,7 +12,11 @@ import dataclasses
 import unittest
 
 from javacheck.rules import (
-    api, concurrency, idioms_strings, immutability, optional,
+    api,
+    concurrency,
+    idioms_strings,
+    immutability,
+    optional,
 )
 from javacheck.syntax import tree
 from tests.test_branches_support import first_of, source_of
@@ -40,8 +44,7 @@ class TheApi004Scope(unittest.TestCase):
         argument = main % "new Object(System.exit(0)) { void g() { } };"
         inside = main % "new Object() { void g() { System.exit(0); } };"
         self.assertEqual(_details(api.Api004, argument, "application"), [])
-        self.assertEqual(
-            _details(api.Api004, inside, "application"), [EXIT])
+        self.assertEqual(_details(api.Api004, inside, "application"), [EXIT])
 
 
 class TheApi001Use(unittest.TestCase):
@@ -54,14 +57,16 @@ class TheApi001Use(unittest.TestCase):
 
 class TheConc001Scope(unittest.TestCase):
     def test_a_creation_in_an_annotation_of_the_package_is_not_in_a_factory(
-            self):
+        self,
+    ):
         body = "@A(new Thread()) package p;\nclass B {}"
         self.assertEqual(_details(concurrency.Conc001, body), [THREAD])
 
 
 class TheImm001Scope(unittest.TestCase):
     def test_a_step_in_an_annotation_of_the_package_is_a_change_elsewhere(
-            self):
+        self,
+    ):
         field = "class B { private int x; B() { x = 1; } }"
         self.assertEqual(_details(immutability.Imm001, field), [NOT_FINAL])
         stepped = "@A(x++) package p;\n" + field
@@ -70,16 +75,20 @@ class TheImm001Scope(unittest.TestCase):
     def test_a_step_of_a_call_result_changes_no_name(self):
         for step in ("a.b()++", "f()++", "++f()"):
             with self.subTest(step=step):
-                body = ("class B { private int x; B() { x = 1; } "
-                        f"void f() {{ {step}; }} }}")
+                body = (
+                    "class B { private int x; B() { x = 1; } "
+                    f"void f() {{ {step}; }} }}"
+                )
                 self.assertEqual(
-                    _details(immutability.Imm001, body), [NOT_FINAL])
+                    _details(immutability.Imm001, body), [NOT_FINAL]
+                )
 
     def test_a_creation_of_a_primitive_type_is_no_new_collection(self):
         source = source_of("class A { static final Object o = new Object(); }")
         creation = first_of(source, tree.ClassCreation)
-        primitive = first_of(source_of("class A { int x; }"),
-                             tree.PrimitiveType)
+        primitive = first_of(
+            source_of("class A { int x; }"), tree.PrimitiveType
+        )
         made = dataclasses.replace(creation, type=primitive)
         rule = immutability.Imm004()
         self.assertFalse(rule._is_new_collection(made, source))
@@ -94,9 +103,11 @@ class TheOptionalScope(unittest.TestCase):
     def test_only_a_return_statement_returns_null(self):
         source = source_of("class A { Object f() { return null; } }")
         self.assertTrue(
-            optional._returns_null(first_of(source, tree.ReturnStatement)))
+            optional._returns_null(first_of(source, tree.ReturnStatement))
+        )
         self.assertFalse(
-            optional._returns_null(first_of(source, tree.Literal)))
+            optional._returns_null(first_of(source, tree.Literal))
+        )
 
     def test_a_map_with_dimensions_in_a_local_is_not_judged(self):
         body = (
@@ -114,5 +125,6 @@ class TheIdiom011Loop(unittest.TestCase):
     def test_a_statement_with_no_loop_or_boundary_round_it_has_no_loop(self):
         source = source_of("class A { void f() { s += 1; } }")
         self.assertIsNone(
-            idioms_strings._innermost_loop((source.parsed.unit,)))
+            idioms_strings._innermost_loop((source.parsed.unit,))
+        )
         self.assertIsNone(idioms_strings._innermost_loop(()))

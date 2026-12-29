@@ -24,6 +24,28 @@ Exit codes:
     2  a `bytes.json`, an entry of one or a file is not valid.
 """
 
+__all__ = [
+    "ENCODING",
+    "EXIT_DIFFERS",
+    "EXIT_OK",
+    "EXIT_USAGE",
+    "FOLDERS",
+    "NAME",
+    "ROOT",
+    "add",
+    "check",
+    "content",
+    "difference",
+    "entries",
+    "main",
+    "plain",
+    "planned",
+    "shown",
+    "target",
+    "unique",
+    "write",
+]
+
 import argparse
 from collections.abc import Sequence
 import json

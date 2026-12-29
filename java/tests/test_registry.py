@@ -40,12 +40,15 @@ class TheList(unittest.TestCase):
         self.assertTrue(all(isinstance(rule, base.Rule) for rule in found))
 
     def test_the_rules_are_sorted_whatever_the_order_of_the_families(self):
-        for families in ((_family(_Late, _Early), _family(_Other)),
-                         (_family(_Other), _family(_Early, _Late))):
+        for families in (
+            (_family(_Late, _Early), _family(_Other)),
+            (_family(_Other), _family(_Early, _Late)),
+        ):
             with mock.patch.object(registry, "FAMILIES", families):
                 ids = [rule.rule_id for rule in registry.all_rules()]
-            self.assertEqual(ids, ["JAV-FAKE-001", "JAV-FAKE-009",
-                                   "JAV-OTHER-002"])
+            self.assertEqual(
+                ids, ["JAV-FAKE-001", "JAV-FAKE-009", "JAV-OTHER-002"]
+            )
 
     def test_each_rule_is_an_instance_of_its_class(self):
         with mock.patch.object(registry, "FAMILIES", (_family(_Early),)):
@@ -106,8 +109,15 @@ class TheCatalogue(unittest.TestCase):
         for rule in self.rules:
             with self.subTest(rule=rule.rule_id):
                 self.assertTrue(
-                    any(name in type(rule).__dict__
-                        for name in ("check_source", "check_tokens",
-                                     "check_tree", "check_node",
-                                     "check_type", "check_member"))
+                    any(
+                        name in type(rule).__dict__
+                        for name in (
+                            "check_source",
+                            "check_tokens",
+                            "check_tree",
+                            "check_node",
+                            "check_type",
+                            "check_member",
+                        )
+                    )
                 )

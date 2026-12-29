@@ -33,27 +33,104 @@ TOKEN_KINDS = (
 )
 COMMENT_KINDS = ("line", "block", "javadoc")
 
-# The reserved words, "_", and the three literal words (JLS 3.8 to 3.10).
-# The contextual words (var, record, sealed, permits, yield and the like)
-# are ordinary identifiers here: the parser decides.
-KEYWORDS = frozenset((
-    "abstract", "assert", "boolean", "break", "byte", "case", "catch", "char",
-    "class", "const", "continue", "default", "do", "double", "else", "enum",
-    "extends", "final", "finally", "float", "for", "goto", "if", "implements",
-    "import", "instanceof", "int", "interface", "long", "native", "new",
-    "package", "private", "protected", "public", "return", "short", "static",
-    "strictfp", "super", "switch", "synchronized", "this", "throw", "throws",
-    "transient", "try", "void", "volatile", "while", "_", "true", "false",
-    "null",
-))
+# The reserved words, "_", and the three literal words (JLS 3.8 to
+# 3.10). The contextual words (var, record, sealed, permits, yield and
+# the like) are ordinary identifiers here: the parser decides.
+KEYWORDS = frozenset(
+    (
+        "abstract",
+        "assert",
+        "boolean",
+        "break",
+        "byte",
+        "case",
+        "catch",
+        "char",
+        "class",
+        "const",
+        "continue",
+        "default",
+        "do",
+        "double",
+        "else",
+        "enum",
+        "extends",
+        "final",
+        "finally",
+        "float",
+        "for",
+        "goto",
+        "if",
+        "implements",
+        "import",
+        "instanceof",
+        "int",
+        "interface",
+        "long",
+        "native",
+        "new",
+        "package",
+        "private",
+        "protected",
+        "public",
+        "return",
+        "short",
+        "static",
+        "strictfp",
+        "super",
+        "switch",
+        "synchronized",
+        "this",
+        "throw",
+        "throws",
+        "transient",
+        "try",
+        "void",
+        "volatile",
+        "while",
+        "_",
+        "true",
+        "false",
+        "null",
+    )
+)
 
 # JLS 3.11 and 3.12, longest first. ">" is not here: the lexer handles
 # every operator that starts with it.
 SEPARATORS = ("...", "::", "(", ")", "{", "}", "[", "]", ";", ",", ".", "@")
 OPERATORS = (
-    "<<=", "->", "<<", "<=", "==", "!=", "&&", "||", "++", "--", "+=", "-=",
-    "*=", "/=", "&=", "|=", "^=", "%=", "=", "<", "!", "~", "?", ":", "+",
-    "-", "*", "/", "&", "|", "^", "%",
+    "<<=",
+    "->",
+    "<<",
+    "<=",
+    "==",
+    "!=",
+    "&&",
+    "||",
+    "++",
+    "--",
+    "+=",
+    "-=",
+    "*=",
+    "/=",
+    "&=",
+    "|=",
+    "^=",
+    "%=",
+    "=",
+    "<",
+    "!",
+    "~",
+    "?",
+    ":",
+    "+",
+    "-",
+    "*",
+    "/",
+    "&",
+    "|",
+    "^",
+    "%",
 )
 
 
@@ -98,10 +175,10 @@ class Comment:
 
 @dataclass(frozen=True)
 class Lexed:
-    """The result of the lexer. A lexical error is a state, not a raise.
+    """The result of the lexer, in which an error is a state.
 
     Attributes:
-        tokens: The tokens read, in order. After an error, those before it.
+        tokens: The tokens read, in order; those before an error.
         comments: The comments read, in order.
         error: A key of `errors.KINDS`: "escape", "control", "lexical"
             or "literal"; or None.

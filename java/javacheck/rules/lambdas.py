@@ -2,18 +2,14 @@
 """The rules about lambdas: anonymous classes and method references.
 
 LAMBDA-001 is reported at the `new` keyword of the anonymous class and
-LAMBDA-002 at the first token of the lambda, once for each (Java decisions
-Q162 and Q164). A functional interface is a JDK name told from a same-file
-name with `javacheck.jdk`, or an interface the file declares with one
-abstract method of its own body. The details name the shape and never
-print a value of the file.
+LAMBDA-002 at the first token of the lambda, once for each (Java
+decisions Q162 and Q164). A functional interface is a JDK name told from
+a same-file name with `javacheck.jdk`, or an interface the file declares
+with one abstract method of its own body. The details name the shape and
+never print a value of the file.
 """
 
-__all__ = [
-    "Lambda001",
-    "Lambda002",
-    "RULES",
-]
+__all__ = ["Lambda001", "Lambda002", "RULES"]
 
 from collections import Counter
 from collections.abc import Sequence
@@ -29,7 +25,8 @@ _FUNCTION = "java.util.function"
 
 
 def _jdk_methods() -> dict[str, tuple[str, str]]:
-    """Give each judged JDK interface with its package and its one method."""
+    # Give each judged JDK interface with its package and its one
+    # method.
     groups = {
         "accept": "BiConsumer Consumer DoubleConsumer IntConsumer LongConsumer"
         " ObjDoubleConsumer ObjIntConsumer ObjLongConsumer",
@@ -70,7 +67,7 @@ class _Facts:
 
     def __init__(self, source: Source) -> None:
         unit = source.parsed.unit
-        assert unit is not None
+        unit = cast(tree.CompilationUnit, unit)
         self.texts = [token.text for token in source.parsed.tokens]
         self.names = jdk.JdkNames(unit, self.texts)
         self.declared: dict[str, list[tree.TypeDecl]] = {}
@@ -83,7 +80,7 @@ class _Facts:
                 self.methods[self.texts[found.name]] += 1
 
 
-class _Lookup:
+class _LookupMixin:
     """Remember the facts of the file a rule judged last."""
 
     _seen: tuple[Source, _Facts] | None = None
@@ -96,8 +93,10 @@ class _Lookup:
         return seen[1]
 
 
-def _one_abstract(declaration: tree.TypeDecl, texts: Sequence[str]) -> str | None:
-    """Give the name of the one abstract method of an interface body."""
+def _one_abstract(
+    declaration: tree.TypeDecl, texts: Sequence[str]
+) -> str | None:
+    # Give the name of the one abstract method of an interface body.
     if not isinstance(declaration, tree.InterfaceDecl):
         return None
     found = [
@@ -109,7 +108,7 @@ def _one_abstract(declaration: tree.TypeDecl, texts: Sequence[str]) -> str | Non
 
 
 def _jdk_method(parts: Sequence[str], facts: _Facts) -> str | None:
-    """Give the method of the JDK interface a name refers to, if it does."""
+    # Give the method of the JDK interface a name refers to, if it does.
     entry = _JDK.get(parts[-1])
     if entry is None:
         return None
@@ -118,9 +117,11 @@ def _jdk_method(parts: Sequence[str], facts: _Facts) -> str | None:
     return entry[1] if facts.names.is_jdk_name(parts[0], entry[0]) else None
 
 
-def _interface_method(creation: tree.ClassCreation, facts: _Facts) -> str | None:
-    """Give the one method of the functional interface a creation names."""
-    declared = cast("tree.ClassType", creation.type)
+def _interface_method(
+    creation: tree.ClassCreation, facts: _Facts
+) -> str | None:
+    # Give the one method of the functional interface a creation names.
+    declared = cast(tree.ClassType, creation.type)
     parts = [facts.texts[segment.name] for segment in declared.segments]
     method = _jdk_method(parts, facts)
     if method is not None or len(parts) > 1:
@@ -129,8 +130,11 @@ def _interface_method(creation: tree.ClassCreation, facts: _Facts) -> str | None
     return _one_abstract(found[0], facts.texts) if len(found) == 1 else None
 
 
-def _only_method(creation: tree.ClassCreation, name: str, texts: Sequence[str]) -> tree.MethodDecl | None:
-    """Give the method of the body when it is the only member and has the name."""
+def _only_method(
+    creation: tree.ClassCreation, name: str, texts: Sequence[str]
+) -> tree.MethodDecl | None:
+    # Give the method of the body when it is the only member and has the
+    # name.
     body = creation.body
     if body is None or len(body) != 1:
         return None
@@ -141,19 +145,21 @@ def _only_method(creation: tree.ClassCreation, name: str, texts: Sequence[str]) 
 
 
 def _uses_own_object(method: tree.MethodDecl, facts: _Facts) -> bool:
-    """Say whether the body has `this`, `super` or a call of its own method."""
+    # Say whether the body has `this`, `super` or a call of its own
+    # method.
     texts = facts.texts[method.first : method.last + 1]
     if "this" in texts or "super" in texts:
         return True
     own = facts.texts[method.name]
     return any(
-        isinstance(found, tree.UnqualifiedCall) and facts.texts[found.name] == own
+        isinstance(found, tree.UnqualifiedCall)
+        and facts.texts[found.name] == own
         for found in nodes.below(method)
     )
 
 
 def _pattern_names(node: tree.Node) -> tuple[int, ...]:
-    """Give the name tokens a node declares as parameters or locals."""
+    # Give the name tokens a node declares as parameters or locals.
     if isinstance(node, tree.LocalVariableStatement):
         return tuple(item.name for item in node.declarators)
     if isinstance(node, (tree.Parameter, tree.TypePattern, tree.CatchClause)):
@@ -165,8 +171,10 @@ def _pattern_names(node: tree.Node) -> tuple[int, ...]:
     return ()
 
 
-def _declared_inside(method: tree.MethodDecl, texts: Sequence[str]) -> set[str]:
-    """Give the names of the parameters and locals of the method."""
+def _declared_inside(
+    method: tree.MethodDecl, texts: Sequence[str]
+) -> set[str]:
+    # Give the names of the parameters and locals of the method.
     names = {texts[item.name] for item in method.parameters}
     for found in nodes.below(method):
         names.update(texts[token] for token in _pattern_names(found))
@@ -180,18 +188,20 @@ def _before(node: tree.Node, creation: tree.Node) -> bool:
 def _statement_names(
     statements: Sequence[tree.Node], creation: tree.Node
 ) -> tuple[int, ...]:
-    """Give the locals declared before the creation by some statements."""
+    # Give the locals declared before the creation by some statements.
     found: list[int] = []
     for statement in statements:
         if isinstance(statement, tree.LocalVariableStatement):
             found.extend(
-                item.name for item in statement.declarators if _before(item, creation)
+                item.name
+                for item in statement.declarators
+                if _before(item, creation)
             )
     return tuple(found)
 
 
 def _scope_names(scope: tree.Node, creation: tree.Node) -> tuple[int, ...]:
-    """Give the name tokens one enclosing node brings into scope."""
+    # Give the name tokens one enclosing node brings into scope.
     if isinstance(scope, (tree.MethodDecl, tree.ConstructorDecl, tree.Lambda)):
         return tuple(item.name for item in scope.parameters)
     if isinstance(scope, (tree.ForEachStatement, tree.CatchClause)):
@@ -202,7 +212,7 @@ def _scope_names(scope: tree.Node, creation: tree.Node) -> tuple[int, ...]:
 
 
 def _statements_of(scope: tree.Node) -> Sequence[tree.Node]:
-    """Give the statements a block, a switch or a for statement holds."""
+    # Give the statements a block, a switch or a for statement holds.
     if isinstance(scope, tree.Block):
         return scope.statements
     if isinstance(scope, (tree.SwitchStatement, tree.SwitchExpression)):
@@ -211,7 +221,7 @@ def _statements_of(scope: tree.Node) -> Sequence[tree.Node]:
 
 
 def _patterns_in(parts: Sequence[tree.Node]) -> tuple[int, ...]:
-    """Give the names of the pattern variables written in some nodes."""
+    # Give the names of the pattern variables written in some nodes.
     return tuple(
         found.name
         for part in parts
@@ -221,7 +231,8 @@ def _patterns_in(parts: Sequence[tree.Node]) -> tuple[int, ...]:
 
 
 def _tested_by(scope: tree.Node, creation: tree.Node) -> tuple[tree.Node, ...]:
-    """Give the parts of a node whose pattern variables reach the creation."""
+    # Give the parts of a node whose pattern variables reach the
+    # creation.
     if isinstance(scope, tree.SwitchCase):
         parts = tuple(scope.labels)
     elif isinstance(scope, tree.AndChain):
@@ -233,8 +244,10 @@ def _tested_by(scope: tree.Node, creation: tree.Node) -> tuple[tree.Node, ...]:
     return tuple(part for part in parts if part.last < creation.first)
 
 
-def _resource_names(scope: tree.TryStatement, creation: tree.Node) -> tuple[int, ...]:
-    """Give the resources declared before the creation."""
+def _resource_names(
+    scope: tree.TryStatement, creation: tree.Node
+) -> tuple[int, ...]:
+    # Give the resources declared before the creation.
     return tuple(
         item.name
         for item in scope.resources
@@ -251,10 +264,10 @@ _BOUNDARIES = (
 
 
 def _is_boundary(scope: tree.Node, creation: tree.Node) -> bool:
-    """Say whether a node holds a method or a class body round a creation.
-
-    The arguments of an anonymous creation are not in its body.
-    """
+    # Say whether a node holds a method or a class body round a
+    # creation.
+    #
+    # The arguments of an anonymous creation are not in its body.
     if isinstance(scope, (_BOUNDARIES, tree.TypeDecl)):
         return True
     if not isinstance(scope, tree.ClassCreation) or not scope.body:
@@ -265,11 +278,15 @@ def _is_boundary(scope: tree.Node, creation: tree.Node) -> bool:
 def _nearest(
     parents: tuple[tree.Node, ...], creation: tree.Node
 ) -> tuple[tree.Node, ...]:
-    """Keep the parents inside the nearest enclosing method or class body.
-
-    A creation always lies in a type, so a boundary always exists.
-    """
-    index = max(i for i, scope in enumerate(parents) if _is_boundary(scope, creation))
+    # Keep the parents inside the nearest enclosing method or class
+    # body.
+    #
+    # A creation always lies in a type, so a boundary always exists.
+    index = max(
+        position
+        for position, scope in enumerate(parents)
+        if _is_boundary(scope, creation)
+    )
     if isinstance(parents[index], _BOUNDARIES):
         return parents[index:]
     return parents[index + 1 :]
@@ -278,7 +295,8 @@ def _nearest(
 def _in_scope(
     creation: tree.Node, parents: tuple[tree.Node, ...], texts: Sequence[str]
 ) -> set[str]:
-    """Give the names of the parameters and locals in scope at a creation."""
+    # Give the names of the parameters and locals in scope at a
+    # creation.
     names: set[str] = set()
     for scope in _nearest(parents, creation):
         tokens = _scope_names(scope, creation) + _patterns_in(
@@ -288,25 +306,24 @@ def _in_scope(
     return names
 
 
-class Lambda001(_Lookup, base.NodeRule):
-    """JAV-LAMBDA-001: an anonymous class of a functional interface is a lambda."""
+class Lambda001(_LookupMixin, base.NodeRule):
+    """JAV-LAMBDA-001: an anonymous functional class is a lambda."""
 
     rule_id = "JAV-LAMBDA-001"
     node_types = (tree.ClassCreation,)
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        creation = cast("tree.ClassCreation", node)
+        creation = cast(tree.ClassCreation, node)
         if creation.body is None or isinstance(parents[-1], tree.NewLink):
             return base.Outcome()
         facts = self._facts(source)
         name = _interface_method(creation, facts)
-        method = None if name is None else _only_method(creation, name, facts.texts)
+        method = (
+            None if name is None else _only_method(creation, name, facts.texts)
+        )
         if method is None or _uses_own_object(method, facts):
             return base.report(())
         inside = _declared_inside(method, facts.texts)
@@ -317,7 +334,7 @@ class Lambda001(_Lookup, base.NodeRule):
 
 
 def _is_upper_name(node: tree.Node, texts: Sequence[str]) -> bool:
-    """Say whether a node is a simple name that starts with a capital."""
+    # Say whether a node is a simple name that starts with a capital.
     return isinstance(node, tree.NameExpression) and ascii_text.is_upper(
         texts[node.name][0]
     )
@@ -326,30 +343,35 @@ def _is_upper_name(node: tree.Node, texts: Sequence[str]) -> bool:
 def _same_names(
     arguments: Sequence[tree.Node], lambda_: tree.Lambda, texts: Sequence[str]
 ) -> bool:
-    """Say whether the arguments are the parameters, unchanged and in order."""
+    # Say whether the arguments are the parameters, unchanged and in
+    # order.
     if len(arguments) != len(lambda_.parameters):
         return False
     return all(
         isinstance(argument, tree.NameExpression)
         and texts[argument.name] == texts[parameter.name]
-        for argument, parameter in zip(arguments, lambda_.parameters, strict=True)
+        for argument, parameter in zip(
+            arguments, lambda_.parameters, strict=True
+        )
     )
 
 
 def _declared_once(name: int, facts: _Facts) -> bool:
-    """Say whether the file declares at most one method of a name."""
+    # Say whether the file declares at most one method of a name.
     return facts.methods[facts.texts[name]] <= 1
 
 
 def _is_upper_field(link: tree.Node, facts: _Facts) -> bool:
-    """Say whether a link is a dot and a name that starts with a capital."""
+    # Say whether a link is a dot and a name that starts with a capital.
     return isinstance(link, tree.FieldLink) and ascii_text.is_upper(
         facts.texts[link.name][0]
     )
 
 
-def _chain_arguments(body: tree.MemberChain, facts: _Facts) -> Sequence[tree.Node] | None:
-    """Give the arguments of a call on a capitalised name, or None."""
+def _chain_arguments(
+    body: tree.MemberChain, facts: _Facts
+) -> Sequence[tree.Node] | None:
+    # Give the arguments of a call on a capitalised name, or None.
     link = body.links[-1]
     if not isinstance(link, tree.CallLink):
         return None
@@ -363,49 +385,52 @@ def _chain_arguments(body: tree.MemberChain, facts: _Facts) -> Sequence[tree.Nod
 def _plain_creation(
     body: tree.ClassCreation, texts: Sequence[str]
 ) -> Sequence[tree.Node] | None:
-    """Give the arguments of a creation of a capitalised type, no body."""
-    declared = cast("tree.ClassType", body.type)
+    # Give the arguments of a creation of a capitalised type, no body.
+    declared = cast(tree.ClassType, body.type)
     first = texts[declared.segments[0].name]
     if body.body is not None or not ascii_text.is_upper(first[0]):
         return None
     return body.arguments
 
 
-def _arguments_of(body: tree.Node, facts: _Facts) -> Sequence[tree.Node] | None:
-    """Give the arguments of the call that is the whole body, if it is one
-    of the three forms of the rule."""
+def _arguments_of(
+    body: tree.Node, facts: _Facts
+) -> Sequence[tree.Node] | None:
+    # Give the arguments of the call that is the whole body, if it is
+    # one
+    # of the three forms of the rule.
     if isinstance(body, tree.MemberChain):
         return _chain_arguments(body, facts)
     if isinstance(body, tree.ClassCreation):
         return _plain_creation(body, facts.texts)
-    if isinstance(body, tree.UnqualifiedCall) and _declared_once(body.name, facts):
+    if isinstance(body, tree.UnqualifiedCall) and _declared_once(
+        body.name, facts
+    ):
         return body.arguments
     return None
 
 
-class Lambda002(_Lookup, base.NodeRule):
-    """JAV-LAMBDA-002: a lambda that only passes its parameters is a method reference."""
+class Lambda002(_LookupMixin, base.NodeRule):
+    """JAV-LAMBDA-002: a lambda that passes on its parameters."""
 
     rule_id = "JAV-LAMBDA-002"
     node_types = (tree.Lambda,)
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        lambda_ = cast("tree.Lambda", node)
+        lambda_ = cast(tree.Lambda, node)
         facts = self._facts(source)
         arguments = _arguments_of(lambda_.body, facts)
-        if arguments is None or not _same_names(arguments, lambda_, facts.texts):
+        if arguments is None or not _same_names(
+            arguments, lambda_, facts.texts
+        ):
             return base.report(())
-        detail = "a lambda that only passes its parameters is a method reference"
+        detail = (
+            "a lambda that only passes its parameters is a method reference"
+        )
         return base.report((base.at_node(source, lambda_, detail),))
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Lambda001,
-    Lambda002,
-)
+RULES: tuple[type[base.Rule], ...] = (Lambda001, Lambda002)

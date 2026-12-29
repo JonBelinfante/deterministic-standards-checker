@@ -23,6 +23,27 @@ Exit codes:
     2  the document or the data is not valid.
 """
 
+__all__ = [
+    "BEGIN",
+    "CLOSE",
+    "DEFAULT_DOCUMENT",
+    "END",
+    "HEADER",
+    "ROOT",
+    "RULER",
+    "TABLE_HEAD",
+    "escape",
+    "group_by_family",
+    "main",
+    "marker",
+    "profiles_text",
+    "render",
+    "row",
+    "table",
+    "table_block",
+    "table_end",
+]
+
 import argparse
 from pathlib import Path
 import sys
@@ -50,7 +71,7 @@ def marker(line: str, prefix: str) -> str | None:
         The name in a marker line, or None for any other line.
     """
     if line.startswith(prefix) and line.endswith(CLOSE):
-        return line[len(prefix):-len(CLOSE)]
+        return line[len(prefix) : -len(CLOSE)]
     return None
 
 
@@ -77,9 +98,15 @@ def row(rule: catalogue.RuleInfo) -> str:
     Returns:
         The line of the table for one rule.
     """
-    short = rule.id[len(catalogue.ID_PREFIX):]
-    cells = [short, rule.text, rule.why, rule.fix,
-             ", ".join(rule.principles), profiles_text(rule.profiles)]
+    short = rule.id[len(catalogue.ID_PREFIX) :]
+    cells = [
+        short,
+        rule.text,
+        rule.why,
+        rule.fix,
+        ", ".join(rule.principles),
+        profiles_text(rule.profiles),
+    ]
     return "| " + " | ".join(escape(cell) for cell in cells) + " |"
 
 
@@ -97,7 +124,7 @@ def table(rules: list[object], existing: list[str]) -> list[str]:
     Returns:
         The header, the ruler and one row for each rule.
     """
-    made = {rule.id[len(catalogue.ID_PREFIX):]: row(rule) for rule in rules}
+    made = {rule.id[len(catalogue.ID_PREFIX) :]: row(rule) for rule in rules}
     rows = [HEADER, RULER]
     for line in existing:
         short = line.split("|")[1].strip()
@@ -169,8 +196,8 @@ def table_block(
         The lines from the begin marker to the end marker.
     """
     if group is None:
-        return lines[index:end + 1]
-    rows = table(group, lines[index + TABLE_HEAD:end])
+        return lines[index : end + 1]
+    rows = table(group, lines[index + TABLE_HEAD : end])
     return [lines[index], *rows, lines[end]]
 
 

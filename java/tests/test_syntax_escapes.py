@@ -122,7 +122,3 @@ class Random(unittest.TestCase):
                 self.assertEqual(result.offsets[-1], len(raw))
             else:
                 self.assertEqual(result.offsets[-1], result.error)
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -22,6 +22,23 @@ Exit codes:
     1  at least one function is over the limit.
 """
 
+__all__ = [
+    "DECISIONS",
+    "FOLDERS",
+    "LIMIT",
+    "ROOT",
+    "SCOPES",
+    "SKIP",
+    "free_key",
+    "functions",
+    "main",
+    "measure",
+    "over",
+    "python_files",
+    "score",
+    "weight",
+]
+
 import argparse
 import ast
 from collections.abc import Iterator
@@ -213,18 +230,23 @@ def main() -> int:
     parser.add_argument("--all", action="store_true")
     args = parser.parse_args()
     scores = measure()
-    shown = scores if args.all else {
-        key: score for key, score in scores.items() if score[0] > args.limit
-    }
+    shown = (
+        scores
+        if args.all
+        else {
+            key: score
+            for key, score in scores.items()
+            if score[0] > args.limit
+        }
+    )
     for key, (value, line) in sorted(
         shown.items(), key=lambda item: (-item[1][0], item[0])
     ):
         path, name = key.split("::", 1)
         print(f"{value:3d}  {path}:{line}  {name}")
     print(
-        f"{len(shown)} of {len(scores)} functions" + (
-            "" if args.all else f" over {args.limit}"
-        )
+        f"{len(shown)} of {len(scores)} functions"
+        + ("" if args.all else f" over {args.limit}")
     )
     return 1 if over(scores, args.limit) else 0
 

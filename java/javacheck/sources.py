@@ -68,8 +68,10 @@ class Source:
             return ()
         starts = table.starts + (len(text) + len(table.ends[-1]),)
         found = [
-            text[start:following - len(end)]
-            for start, following, end in zip(starts, starts[1:], table.ends)
+            text[start : following - len(end)]
+            for start, following, end in zip(
+                starts, starts[1:], table.ends, strict=False
+            )
         ]
         if found[-1] == "":
             found.pop()

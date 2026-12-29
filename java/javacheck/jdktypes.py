@@ -7,14 +7,14 @@ whether a written type is one of them, as the standard's Definitions
 say. It judges nothing.
 """
 
-__all__ = ["JdkLookup", "class_type_of"]
+__all__ = ["JdkLookupMixin", "class_type_of"]
 
 from javacheck import jdk
 from javacheck.syntax import tree
 from javacheck.syntax.parse import Parsed
 
 _UTIL = "java.util"
-_Seen = tuple[Parsed, jdk.JdkNames, list[str]]
+type _Seen = tuple[Parsed, jdk.JdkNames, list[str]]
 
 
 def class_type_of(declared: tree.Node | None) -> tree.ClassType | None:
@@ -32,7 +32,7 @@ def class_type_of(declared: tree.Node | None) -> tree.ClassType | None:
     return declared if isinstance(declared, tree.ClassType) else None
 
 
-class JdkLookup:
+class JdkLookupMixin:
     """A mixin that remembers the JDK names of the file judged last."""
 
     _seen: _Seen | None = None
@@ -42,18 +42,14 @@ class JdkLookup:
         if seen is None or seen[0] is not parsed:
             unit = parsed.unit
             texts = [token.text for token in parsed.tokens]
-            assert unit is not None
             seen = (parsed, jdk.JdkNames(unit, texts), texts)
             self._seen = seen
         return seen[1], seen[2]
 
     def is_jdk_type(
-        self,
-        declared: tree.ClassType,
-        wanted: frozenset[str],
-        parsed: Parsed,
+        self, declared: tree.ClassType, wanted: frozenset[str], parsed: Parsed
     ) -> bool:
-        """Say whether a class type is one of the wanted types of `java.util`.
+        """Say whether a class type is a wanted type of `java.util`.
 
         Args:
             declared: The class type as written.
@@ -61,7 +57,7 @@ class JdkLookup:
             parsed: The parsed file.
 
         Returns:
-            True when the last name is wanted and the type is a JDK name:
+            True when the last name is wanted and is a JDK name:
             written in full as `java.util.X`, or a simple name imported
             by a single-type import from `java.util`.
         """

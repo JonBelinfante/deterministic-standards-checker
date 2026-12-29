@@ -9,16 +9,48 @@ from javacheck.syntax import parse
 
 
 def run(rule, body, kind="library", header="package com.example;\n"):
+    """Run the value.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        kind: The kind.
+        header: The header.
+
+    Returns:
+        The result.
+    """
     data = f"// java-kind: {kind}\n\n{header}{body}\n".encode("utf-8")
     source = Source("A.java", data, parse.parse(data))
     return rule().check(source)
 
 
 def found(rule, body, **kwargs):
-    return [(f.line, f.column) for f in run(rule, body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in run(rule, body, **kwargs).findings
+    ]
 
 
 def member(text):
+    """Give the member.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The result.
+    """
     return "class A {\n" + text + "\n}"
 
 
@@ -45,7 +77,9 @@ class TheAnn001Rule(unittest.TestCase):
         self.assertNotIn("Zq9x", detail)
 
     def test_two_on_one_line_are_two_findings(self):
-        body = member("  @A @B\n  public void g() { }\n  @C @D public void f() { }")
+        body = member(
+            "  @A @B\n  public void g() { }\n  @C @D public void f() { }"
+        )
         self.assertEqual(
             found(self.rule, body), [(5, 3), (5, 6), (7, 3), (7, 6)]
         )
@@ -58,7 +92,9 @@ class TheAnn001Rule(unittest.TestCase):
         data = b"// java-kind: library\n\n@Entity class B { }\n"
         source = Source("A.java", data, parse.parse(data))
         findings = self.rule().check(source).findings
-        self.assertEqual([(f.line, f.column) for f in findings], [(3, 1)])
+        self.assertEqual(
+            [(finding.line, finding.column) for finding in findings], [(3, 1)]
+        )
 
     def test_a_constructor_with_no_modifier_is_judged(self):
         body = member("  @Inject A() { }")
@@ -162,7 +198,9 @@ class TheAnn003Rule(unittest.TestCase):
         self.assertEqual(found(self.rule, body), [])
 
     def test_another_name_passes(self):
-        body = member("  @A(name = 1)\n  @B(values = 1)\n  @C(Value = 1)\n  void f() { }")
+        body = member(
+            "  @A(name = 1)\n  @B(values = 1)\n  @C(Value = 1)\n  void f() { }"
+        )
         self.assertEqual(found(self.rule, body), [])
 
     def test_a_second_argument_passes(self):

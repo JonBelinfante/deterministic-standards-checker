@@ -17,37 +17,76 @@ from javacheck.syntax.tree_base import Node
 from tests.syntax_fixtures import FIXTURES
 
 DIGESTS = {
-    "empty": "1844ba1748f8636fcccf944991862ff593ceaf471d6d818c5c68065c5142b0cc",
-    "package-and-imports": "e34d9ccc84703254d1a4d55b8846cc04bf4c95dff02a85d6278931378d5fd701",
-    "generics": "5cc2a8faa9a95f530248de492d5c9a5f229d8c49322f2b49889743e2e9a69069",
-    "statements": "24aa68ff173a1fd8763d53baa29edbf3d721ab7db60df8bd50c09027817545b3",
-    "switches": "0c4084126261293bbca25324f6515e7a7e393cd7c0eacdf81c7a771bb3082ff6",
-    "types": "bc352126d918843776c081ba4f83164f321f4560b5bcfa18a6b7cb20a086d501",
-    "expressions": "1dec8c027ac4f4353766c56efea64829205c0685b7faa3347e09f725b4125112",
-    "comments-and-escapes": "7d7563caa1c4e2593c4b04a6e14e6de6ccf0b98c59d37384993d77da57c68a74",
-    "line-ends-crlf": "a269450732966e8d181168abe53dcc22774ceddf29ab39bccb4bef825466f24f",
-    "line-ends-cr": "b5adc4dd1a5f4dc19a87c302a850c55ad7ff6abdde5859267cc1ef7d9d10e03f",
-    "annotations": "4ba3de877213e4d5087d18b441aa882dc8117d61750a349c080a906e7079408d",
+    "empty": (
+        "1844ba1748f8636fcccf944991862ff593ceaf471d6d818c5c68065c5142b0cc"
+    ),
+    "package-and-imports": (
+        "e34d9ccc84703254d1a4d55b8846cc04bf4c95dff02a85d6278931378d5fd701"
+    ),
+    "generics": (
+        "5cc2a8faa9a95f530248de492d5c9a5f229d8c49322f2b49889743e2e9a69069"
+    ),
+    "statements": (
+        "24aa68ff173a1fd8763d53baa29edbf3d721ab7db60df8bd50c09027817545b3"
+    ),
+    "switches": (
+        "0c4084126261293bbca25324f6515e7a7e393cd7c0eacdf81c7a771bb3082ff6"
+    ),
+    "types": (
+        "bc352126d918843776c081ba4f83164f321f4560b5bcfa18a6b7cb20a086d501"
+    ),
+    "expressions": (
+        "1dec8c027ac4f4353766c56efea64829205c0685b7faa3347e09f725b4125112"
+    ),
+    "comments-and-escapes": (
+        "7d7563caa1c4e2593c4b04a6e14e6de6ccf0b98c59d37384993d77da57c68a74"
+    ),
+    "line-ends-crlf": (
+        "a269450732966e8d181168abe53dcc22774ceddf29ab39bccb4bef825466f24f"
+    ),
+    "line-ends-cr": (
+        "b5adc4dd1a5f4dc19a87c302a850c55ad7ff6abdde5859267cc1ef7d9d10e03f"
+    ),
+    "annotations": (
+        "4ba3de877213e4d5087d18b441aa882dc8117d61750a349c080a906e7079408d"
+    ),
 }
 
 
 def scalar(value):
-    """A plain field as text that is the same on every interpreter."""
+    """A plain field as text that is the same on every interpreter.
+
+    Args:
+        value: The value.
+
+    Returns:
+        The result.
+    """
     if value is None or isinstance(value, (bool, int)):
         return str(value)
     return "s" + str(len(value)) + ":" + value
 
 
 def tree_lines(root):
-    """The tree as lines, by a loop: a node, its fields in order, and each tuple with its length."""
+    """The tree as lines, by a loop: a node, its fields, each tuple.
+
+    Args:
+        root: The root.
+
+    Returns:
+        The result.
+    """
     lines, pending = [], [("", root, 0)]
     while pending:
         label, value, depth = pending.pop()
         pad = " " * depth + label
         if isinstance(value, Node):
             lines.append(f"{pad}{type(value).__name__}")
-            names = [f.name for f in dataclasses.fields(value)]
-            pending.extend((f"{name}=", getattr(value, name), depth + 1) for name in reversed(names))
+            names = [field.name for field in dataclasses.fields(value)]
+            pending.extend(
+                (f"{name}=", getattr(value, name), depth + 1)
+                for name in reversed(names)
+            )
         elif isinstance(value, tuple):
             lines.append(f"{pad}[{len(value)}]")
             pending.extend(("", item, depth + 1) for item in reversed(value))
@@ -57,17 +96,43 @@ def tree_lines(root):
 
 
 def canonical(data):
-    """Tokens, comments and tree of a file as text."""
+    """Tokens, comments and tree of a file as text.
+
+    Args:
+        data: The data.
+
+    Returns:
+        The result.
+    """
     result = parse(data)
-    lines = [f"state={result.state} profile={scalar(result.profile)} error={scalar(result.error and result.error.kind)}"]
-    lines += [f"T {t.kind} {scalar(t.text)} {t.start} {t.end} {t.adjacent}" for t in result.tokens]
-    lines += [f"C {c.kind} {scalar(c.text)} {c.start} {c.end}" for c in result.comments]
+    lines = [
+        f"state={result.state} profile={scalar(result.profile)} "
+        f"error={scalar(result.error and result.error.kind)}"
+    ]
+    lines += [
+        f"T {token.kind} {scalar(token.text)} {token.start} "
+        f"{token.end} {token.adjacent}"
+        for token in result.tokens
+    ]
+    lines += [
+        f"C {comment.kind} {scalar(comment.text)} {comment.start} "
+        f"{comment.end}"
+        for comment in result.comments
+    ]
     if result.unit is not None:
         lines += tree_lines(result.unit)
     return "\n".join(lines) + "\n"
 
 
 def digest(data):
+    """Give the digest.
+
+    Args:
+        data: The data.
+
+    Returns:
+        The result.
+    """
     return hashlib.sha256(canonical(data).encode("utf-8")).hexdigest()
 
 
@@ -81,7 +146,10 @@ class Digest(unittest.TestCase):
     def test_the_text_is_the_same_twice(self):
         for name, text in FIXTURES.items():
             with self.subTest(name=name):
-                self.assertEqual(canonical(text.encode("utf-8")), canonical(text.encode("utf-8")))
+                self.assertEqual(
+                    canonical(text.encode("utf-8")),
+                    canonical(text.encode("utf-8")),
+                )
 
     def test_the_fixtures_differ_from_each_other(self):
         self.assertEqual(len(set(DIGESTS.values())), len(DIGESTS))
@@ -89,13 +157,26 @@ class Digest(unittest.TestCase):
     def test_a_change_of_a_token_or_a_position_changes_the_digest(self):
         text = FIXTURES["statements"]
         base = digest(text.encode())
-        self.assertNotEqual(base, digest(text.replace("n > 0", "n < 0").encode()))
-        self.assertNotEqual(base, digest(text.replace("int a", "int  a").encode()))
-        self.assertNotEqual(base, digest(text.replace("catch", "catch /* c */").encode()))
+        self.assertNotEqual(
+            base, digest(text.replace("n > 0", "n < 0").encode())
+        )
+        self.assertNotEqual(
+            base, digest(text.replace("int a", "int  a").encode())
+        )
+        self.assertNotEqual(
+            base, digest(text.replace("catch", "catch /* c */").encode())
+        )
 
     def test_the_text_holds_a_node_for_every_kind_of_a_fixture(self):
         lines = canonical(FIXTURES["types"].encode()).split("\n")
-        for kind in ("InterfaceDecl", "RecordDecl", "ClassDecl", "EnumDecl", "AnnotationTypeDecl", "CompactConstructorDecl"):
+        for kind in (
+            "InterfaceDecl",
+            "RecordDecl",
+            "ClassDecl",
+            "EnumDecl",
+            "AnnotationTypeDecl",
+            "CompactConstructorDecl",
+        ):
             with self.subTest(kind=kind):
                 self.assertTrue(any(line.strip() == kind for line in lines))
 
@@ -104,7 +185,3 @@ class Digest(unittest.TestCase):
         data = ("class A { int x = " + "-" * depth + "1; }").encode()
         self.assertEqual(parse(data).state, "parsed")
         self.assertGreater(canonical(data).count("PrefixExpression"), 0)
-
-
-if __name__ == "__main__":
-    unittest.main()

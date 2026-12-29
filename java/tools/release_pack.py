@@ -21,6 +21,23 @@ Exit codes:
     1  something is missing and no pack was written.
 """
 
+__all__ = [
+    "CHECKER",
+    "CHECKSUM",
+    "CHECK_SECONDS",
+    "COMFORT",
+    "EXIT_OK",
+    "EXIT_PROBLEM",
+    "SUFFIX",
+    "TRAIL_TAIL",
+    "build",
+    "built_files",
+    "main",
+    "pack_text",
+    "sha256_of",
+    "write_trail",
+]
+
 import argparse
 import hashlib
 from pathlib import Path
@@ -29,9 +46,7 @@ import subprocess
 import sys
 
 from tools.bump_version import TAG_PREFIX
-from tools.release_common import (
-    ENCODING, NEWLINE, ROOT, ReleaseError, git,
-)
+from tools.release_common import ENCODING, NEWLINE, ROOT, ReleaseError, git
 
 EXIT_OK = 0
 EXIT_PROBLEM = 1
@@ -68,13 +83,29 @@ def write_trail(root: Path, target: Path) -> None:
     comfort = root / COMFORT
     names = sorted(path.name for path in comfort.glob("*" + SUFFIX))
     done = subprocess.run(
-        [sys.executable, "-B", "-m", "javacheck", "check", "--root",
-         str(comfort), "--format", "json", *names],
-        cwd=root, capture_output=True, text=True, check=False,
-        timeout=CHECK_SECONDS)
+        [
+            sys.executable,
+            "-B",
+            "-m",
+            "javacheck",
+            "check",
+            "--root",
+            str(comfort),
+            "--format",
+            "json",
+            *names,
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=CHECK_SECONDS,
+    )
     if done.returncode != 0:
-        message = ("the reference files do not conform, so there is no "
-                   f"trail to keep:\n{done.stdout[-TRAIL_TAIL:]}")
+        message = (
+            "the reference files do not conform, so there is no "
+            f"trail to keep:\n{done.stdout[-TRAIL_TAIL:]}"
+        )
         raise ReleaseError(message)
     target.write_text(done.stdout, encoding=ENCODING, newline=NEWLINE)
 
@@ -91,8 +122,9 @@ def pack_text(record: str, version: str, facts: dict[str, object]) -> str:
     Returns:
         The text of the pack.
     """
-    rows = NEWLINE.join(f"| `{name}` | `{digest}` |"
-                        for name, digest in facts["files"])
+    rows = NEWLINE.join(
+        f"| `{name}` | `{digest}` |" for name, digest in facts["files"]
+    )
     return (
         record.rstrip(NEWLINE) + "\n\n## The build\n\n"
         f"- Tag: `{TAG_PREFIX}{version}`\n"
@@ -102,7 +134,8 @@ def pack_text(record: str, version: str, facts: dict[str, object]) -> str:
         f"Only `{CHECKER}` is reproducible: another machine must get the "
         "same checksum, and `java-release.yml` checks that on a clean "
         "runner. The plugin archive is not byte-reproducible; its "
-        "checksum says which file this record describes.\n")
+        "checksum says which file this record describes.\n"
+    )
 
 
 def built_files(out: Path, version: str) -> list[Path]:
@@ -118,8 +151,11 @@ def built_files(out: Path, version: str) -> list[Path]:
     Raises:
         ReleaseError: One of them is missing.
     """
-    needed = [out / CHECKER, out / CHECKSUM,
-              out / f"java-standard-plugin-{version}.tar.gz"]
+    needed = [
+        out / CHECKER,
+        out / CHECKSUM,
+        out / f"java-standard-plugin-{version}.tar.gz",
+    ]
     missing = [str(path) for path in needed if not path.is_file()]
     if missing:
         message = "not built yet: " + ", ".join(missing)
@@ -127,8 +163,9 @@ def built_files(out: Path, version: str) -> list[Path]:
     return needed
 
 
-def build(root: Path, version: str, out: Path,
-          records: Path | None = None) -> list[Path]:
+def build(
+    root: Path, version: str, out: Path, records: Path | None = None
+) -> list[Path]:
     """Write the pack and the trail.
 
     Args:
@@ -151,18 +188,26 @@ def build(root: Path, version: str, out: Path,
         message = f"{record_path} is missing: run tools.bump_version first"
         raise ReleaseError(message)
     needed = built_files(out, version)
-    files = [(path.name, sha256_of(path)) for path in needed
-             if path.suffix != ".sha256"]
+    files = [
+        (path.name, sha256_of(path))
+        for path in needed
+        if path.suffix != ".sha256"
+    ]
     commit = git(root, "rev-parse", "HEAD").stdout.strip()
-    facts = {"files": files, "commit": commit,
-             "python": platform.python_version(),
-             "platform": platform.platform()}
+    facts = {
+        "files": files,
+        "commit": commit,
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+    }
     trail = out / f"comfort-trail-{version}.json"
     write_trail(root, trail)
     pack = out / f"release-pack-{version}.md"
-    pack.write_text(pack_text(record_path.read_text(encoding=ENCODING),
-                              version, facts),
-                    encoding=ENCODING, newline=NEWLINE)
+    pack.write_text(
+        pack_text(record_path.read_text(encoding=ENCODING), version, facts),
+        encoding=ENCODING,
+        newline=NEWLINE,
+    )
     return [pack, trail]
 
 

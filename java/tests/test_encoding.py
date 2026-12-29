@@ -94,15 +94,15 @@ def _run(data: bytes, output_format: str) -> tuple[int, str, str]:
 
 
 def _found(data: bytes) -> list[tuple[str, int, int]]:
-    """List the findings of a file as rule, line and column.
-
-    Args:
-        data: The bytes of the file.
-
-    Returns:
-        The findings in the order of the verdict. The run must give exit
-        0 or 1 and nothing on standard error.
-    """
+    # List the findings of a file as rule, line and column.
+    #
+    # Args:
+    #     data: The bytes of the file.
+    #
+    # Returns:
+    #     The findings in the order of the verdict. The run must give
+    #     exit
+    #     0 or 1 and nothing on standard error.
     code, out, err = _run(data, "json")
     assert code in (0, 1), (code, err)
     assert err == ""
@@ -140,8 +140,9 @@ class TheByteOrderMark(unittest.TestCase):
 
     def test_the_mark_changes_no_other_position(self):
         data = _indented_by_tab(CLEAN)
-        self.assertEqual(_without(BOM + data, "JAV-LAY-001"),
-                         [("JAV-LAY-003", 17, 1)])
+        self.assertEqual(
+            _without(BOM + data, "JAV-LAY-001"), [("JAV-LAY-003", 17, 1)]
+        )
 
     def test_two_marks_are_one_finding_and_a_file_that_does_not_parse(self):
         self.assertEqual(
@@ -152,8 +153,12 @@ class TheByteOrderMark(unittest.TestCase):
     def test_a_file_of_only_the_mark_is_judged(self):
         self.assertEqual(
             _rules(BOM),
-            ["JAV-LAY-001", "JAV-STRUCT-003", "JAV-STRUCT-006",
-             "JAV-STRUCT-007"],
+            [
+                "JAV-LAY-001",
+                "JAV-STRUCT-003",
+                "JAV-STRUCT-006",
+                "JAV-STRUCT-007",
+            ],
         )
 
     def test_the_escape_of_the_mark_in_a_string_is_not_a_mark(self):
@@ -165,8 +170,9 @@ class TheLineEnds(unittest.TestCase):
     def test_every_crlf_is_a_finding_at_the_cr_of_its_line(self):
         found = _found(CLEAN.replace(b"\n", b"\r\n"))
         self.assertEqual({rule for rule, _, _ in found}, {"JAV-LAY-002"})
-        self.assertEqual([line for _, line, _ in found],
-                         list(range(1, LINES + 1)))
+        self.assertEqual(
+            [line for _, line, _ in found], list(range(1, LINES + 1))
+        )
         self.assertEqual(found[0], ("JAV-LAY-002", 1, 22))
         self.assertEqual(found[-1], ("JAV-LAY-002", LINES, 2))
 
@@ -182,15 +188,13 @@ class TheLineEnds(unittest.TestCase):
         data = _edit(b"Gives it.\n", b"Gives it.\r\n")
         data = data.replace(b"Makes it.\n", b"Makes it.\r")
         self.assertEqual(
-            _found(data),
-            [("JAV-LAY-002", 12, 15), ("JAV-LAY-002", 21, 15)],
+            _found(data), [("JAV-LAY-002", 12, 15), ("JAV-LAY-002", 21, 15)]
         )
 
     def test_a_cr_followed_by_a_crlf_is_two_line_ends(self):
         data = _edit(b"Gives it.\n", b"Gives it.\r\r\n")
         self.assertEqual(
-            _found(data),
-            [("JAV-LAY-002", 21, 15), ("JAV-LAY-002", 22, 1)],
+            _found(data), [("JAV-LAY-002", 21, 15), ("JAV-LAY-002", 22, 1)]
         )
 
     def test_a_final_crlf_is_a_final_newline_and_one_finding(self):
@@ -202,8 +206,9 @@ class TheLineEnds(unittest.TestCase):
         for end in (b"\n", b"\r\n", b"\r"):
             with self.subTest(end=end):
                 data = tabbed.replace(b"\n", end)
-                self.assertEqual(_without(data, "JAV-LAY-002"),
-                                 [("JAV-LAY-003", 17, 1)])
+                self.assertEqual(
+                    _without(data, "JAV-LAY-002"), [("JAV-LAY-003", 17, 1)]
+                )
 
     def test_the_other_line_separators_do_not_end_a_line(self):
         for piece in ("\u2028", "\u2029", "\u0085", "\x0b", "\x0c", "\x1c"):
@@ -217,8 +222,9 @@ class TheLineEnds(unittest.TestCase):
 
 class TheControlCharacters(unittest.TestCase):
     def test_a_null_byte_in_a_comment_is_one_finding(self):
-        self.assertEqual(_found(_in_comment(b"\x00")),
-                         [("JAV-LAY-006", 21, 11)])
+        self.assertEqual(
+            _found(_in_comment(b"\x00")), [("JAV-LAY-006", 21, 11)]
+        )
 
     def test_a_null_byte_in_a_string_is_one_finding_of_its_own(self):
         found = _found(_in_code(b'String s = "a\x00b";'))
@@ -230,17 +236,23 @@ class TheControlCharacters(unittest.TestCase):
         self.assertEqual(_found(data), [("JAV-STRUCT-001", 1, 1)])
 
     def test_each_kind_of_control_character_in_a_comment(self):
-        for piece in (b"\x01", b"\x1f", b"\x7f", "\u0085".encode("utf-8"),
-                      "\u009f".encode("utf-8"), b"\x0c"):
+        for piece in (
+            b"\x01",
+            b"\x1f",
+            b"\x7f",
+            "\u0085".encode("utf-8"),
+            "\u009f".encode("utf-8"),
+            b"\x0c",
+        ):
             with self.subTest(piece=piece):
-                self.assertEqual(_found(_in_comment(piece)),
-                                 [("JAV-LAY-006", 21, 11)])
+                self.assertEqual(
+                    _found(_in_comment(piece)), [("JAV-LAY-006", 21, 11)]
+                )
 
     def test_a_form_feed_at_the_end_of_a_line_is_two_findings(self):
         data = _edit(b"Gives it.\n", b"Gives it.\x0c\n")
         self.assertEqual(
-            _found(data),
-            [("JAV-LAY-004", 21, 15), ("JAV-LAY-006", 21, 15)],
+            _found(data), [("JAV-LAY-004", 21, 15), ("JAV-LAY-006", 21, 15)]
         )
 
     def test_a_control_character_in_code_is_a_file_that_does_not_parse(self):
@@ -271,8 +283,9 @@ class TheControlCharacters(unittest.TestCase):
                 self.assertNotIn("JAV-LAY-006", _rules(data))
 
     def test_a_tab_is_not_a_control_finding(self):
-        self.assertEqual(_found(_indented_by_tab(CLEAN)),
-                         [("JAV-LAY-003", 17, 1)])
+        self.assertEqual(
+            _found(_indented_by_tab(CLEAN)), [("JAV-LAY-003", 17, 1)]
+        )
 
 
 NOT_UTF8 = {
@@ -294,8 +307,7 @@ class TheBytesThatAreNotUtf8(unittest.TestCase):
                 self.assertEqual(_found(data), [("JAV-LAY-001", 1, 1)])
 
     def test_a_cut_sequence_at_the_end_of_the_file(self):
-        self.assertEqual(_found(CLEAN[:-1] + b"\xc3"),
-                         [("JAV-LAY-001", 1, 1)])
+        self.assertEqual(_found(CLEAN[:-1] + b"\xc3"), [("JAV-LAY-001", 1, 1)])
 
     def test_the_bad_bytes_are_the_only_finding_of_a_file_that_is_wrong(self):
         data = _in_comment(b"\xe9") + b"}"
@@ -349,8 +361,9 @@ class TheEnds(unittest.TestCase):
         self.assertEqual(_found(CLEAN[:-1]), [("JAV-LAY-004", LINES, 2)])
 
     def test_two_final_newlines_are_one_finding_on_the_empty_line(self):
-        self.assertEqual(_found(CLEAN + b"\n"),
-                         [("JAV-LAY-004", LINES + 1, 1)])
+        self.assertEqual(
+            _found(CLEAN + b"\n"), [("JAV-LAY-004", LINES + 1, 1)]
+        )
 
     def test_trailing_white_space_is_one_finding_at_its_first_column(self):
         data = _edit(b"Gives it.\n", b"Gives it.  \n")
@@ -359,8 +372,11 @@ class TheEnds(unittest.TestCase):
     def test_an_empty_file_is_a_verdict_without_a_kind(self):
         self.assertEqual(
             _found(b""),
-            [("JAV-STRUCT-003", 1, 1), ("JAV-STRUCT-006", 1, 1),
-             ("JAV-STRUCT-007", 1, 1)],
+            [
+                ("JAV-STRUCT-003", 1, 1),
+                ("JAV-STRUCT-006", 1, 1),
+                ("JAV-STRUCT-007", 1, 1),
+            ],
         )
 
     def test_a_file_of_one_newline_is_the_same(self):
@@ -404,9 +420,8 @@ FAULTS = {
     "bytes that are not UTF-8": _in_comment(b"\xe9"),
     "no final newline": CLEAN[:-1],
     "an empty file": b"",
-    "everything at once": BOM + _in_comment(b"\x00\xff").replace(
-        b"\n", b"\r\n"
-    )[:-2],
+    "everything at once": BOM
+    + _in_comment(b"\x00\xff").replace(b"\n", b"\r\n")[:-2],
 }
 
 
@@ -423,8 +438,9 @@ class EveryFaultIsAVerdict(unittest.TestCase):
         for label, data in FAULTS.items():
             for output_format in FORMATS:
                 with self.subTest(fault=label, output_format=output_format):
-                    self.assertEqual(_run(data, output_format),
-                                     _run(data, output_format))
+                    self.assertEqual(
+                        _run(data, output_format), _run(data, output_format)
+                    )
 
     def test_each_is_judged_by_all_135_rules(self):
         for label, data in FAULTS.items():
@@ -432,8 +448,9 @@ class EveryFaultIsAVerdict(unittest.TestCase):
                 result = json.loads(_run(data, "json")[1])
                 self.assertEqual(result["header"]["rulesChecked"], 135)
                 self.assertEqual(result["result"], "does-not-conform")
-                self.assertEqual(result["files"][0]["result"],
-                                 "does-not-conform")
+                self.assertEqual(
+                    result["files"][0]["result"], "does-not-conform"
+                )
 
     def test_the_text_and_json_formats_name_the_same_findings(self):
         for label, data in FAULTS.items():
@@ -445,5 +462,4 @@ class EveryFaultIsAVerdict(unittest.TestCase):
     def test_everything_at_once_is_the_two_judgements_of_the_bytes(self):
         found = _found(FAULTS["everything at once"])
         self.assertEqual(found[0], ("JAV-LAY-001", 1, 1))
-        self.assertEqual({rule for rule, _, _ in found[1:]},
-                         {"JAV-LAY-002"})
+        self.assertEqual({rule for rule, _, _ in found[1:]}, {"JAV-LAY-002"})

@@ -3,24 +3,25 @@
 
 A mixin on the expression grammar. It gives the four hooks that the
 expression grammar calls: `parse_lambda()` (at the first token of a
-lambda), `parse_method_reference(target)` (at `::`), `parse_switch_expression()`
-(at `switch`) and `parse_pattern()` (after `instanceof`, at the first
-token of the pattern, which may be `final`).
+lambda), `parse_method_reference(target)` (at `::`),
+`parse_switch_expression()` (at `switch`) and `parse_pattern()` (after
+`instanceof`, at the first token of the pattern, which may be `final`).
 
 Two parts belong to later parts of the grammar, and the parser that
 composes the mixins provides them:
 
 - `parse_block()`: at `{`, a block of statements.
-- `parse_block_statement()`: one statement, or a local declaration, up to
+- `parse_block_statement()`: one statement or local declaration, up
   and with its end. A switch calls it for a `throw` after `->` and for
   every statement after `:`.
 
 `parse_switch(kind)` is the switch of both the expression and the
 statement: the statement grammar calls it with `SwitchStatement`.
 
-A case body adds a level of its own, so a switch inside a switch costs two
-levels: a switch takes about fifteen Python frames, and a hundred of them
-would pass the recursion limit of the interpreter (Java decision 008).
+A case body adds a level of its own, so a switch inside a switch costs
+two levels: a switch takes about fifteen Python frames, and a hundred of
+them would pass the recursion limit of the interpreter (Java decision
+008).
 
 A lambda is not read in a case label or a guard before `->`, where
 `case a ? b : c -> x` ends the label at `->`. The flag that says so is
@@ -31,7 +32,6 @@ argument of a call in a guard is read.
 __all__ = ["PatternGrammar"]
 
 from collections.abc import Callable
-from typing import TypeVar
 
 from javacheck.syntax.grammar_expressions import ExpressionGrammar
 from javacheck.syntax.tree import (
@@ -51,9 +51,15 @@ from javacheck.syntax.tree import (
     TypePattern,
 )
 
-_T = TypeVar("_T")
+_DEFAULT = "default"
+_CLOSE_BRACE = "}"
+_OPEN_PAREN = "("
+_OPEN_BRACE = "{"
+_CLOSE_PAREN = ")"
+_COMMA = ","
+
 _PATTERNS = (TypePattern, RecordPattern)
-_CASE_ENDS = ("case", "default", "}")
+_CASE_ENDS = ("case", _DEFAULT, _CLOSE_BRACE)
 
 
 class PatternGrammar(ExpressionGrammar):
@@ -62,8 +68,10 @@ class PatternGrammar(ExpressionGrammar):
     _plain = False
     _inherited = False
 
-    def nested(self, production: Callable[[], _T]) -> _T:
-        """Run a production one level deeper, where a lambda may stand again.
+    def nested[T](self, production: Callable[[], T]) -> T:
+        """Run a production one level deeper.
+
+        A lambda may stand again at the new level.
 
         Args:
             production: What to parse inside the new level.
@@ -89,7 +97,8 @@ class PatternGrammar(ExpressionGrammar):
         return super()._conditional_false()
 
     def _without_lambda(self, production: Callable[[], Node]) -> Node:
-        """Run a production that does not start a lambda at its top level."""
+        # Run a production that does not start a lambda at its top
+        # level.
         saved = self._plain
         self._plain = True
         try:
@@ -106,36 +115,48 @@ class PatternGrammar(ExpressionGrammar):
             The Lambda. A body that is not a block is an expression.
         """
         first = self.pos
-        if self.at("("):
+        if self.at(_OPEN_PAREN):
             parameters = self.nested(self._parameters)
         else:
             name = self.expect_name()
             parameters = (Parameter(name, name, None, None, False, name, 0),)
         self.expect("->")
         body = self.nested(self._lambda_body)
-        return Lambda(first, body.last, parameters, self.tokens[first].text == "(", body)
+        return Lambda(
+            first,
+            body.last,
+            parameters,
+            self.tokens[first].text == _OPEN_PAREN,
+            body,
+        )
 
     def _lambda_body(self) -> Node:
-        if self.at("{"):
-            return self.parse_block()  # type: ignore[attr-defined, no-any-return]
+        if self.at(_OPEN_BRACE):
+            return self.parse_block()
         return self.parse_expression()
 
     def _parameters(self) -> tuple[Parameter, ...]:
-        """Read `(`, parameters of one style and `)`."""
-        self.expect("(")
+        # Read `(`, parameters of one style and `)`.
+        self.expect(_OPEN_PAREN)
         found: list[Parameter] = []
-        if not self.at(")"):
-            read = self._plain_parameter if self._implicit_ahead() else self._parameter
+        if not self.at(_CLOSE_PAREN):
+            read = (
+                self._plain_parameter
+                if self._implicit_ahead()
+                else self._parameter
+            )
             found.append(read())
-            while self.accept(","):
+            while self.accept(_COMMA):
                 found.append(read())
-        self.expect(")")
+        self.expect(_CLOSE_PAREN)
         if any(item.is_varargs for item in found[:-1]):
             raise self.fail()
         return tuple(found)
 
     def _implicit_ahead(self) -> bool:
-        return self.at_name() and (self.at(",", 1) or self.at(")", 1))
+        return self.at_name() and (
+            self.at(_COMMA, 1) or self.at(_CLOSE_PAREN, 1)
+        )
 
     def _plain_parameter(self) -> Parameter:
         name = self.expect_name()
@@ -148,10 +169,13 @@ class PatternGrammar(ExpressionGrammar):
         varargs = self.accept("...") is not None
         name = self.expect_name()
         dimensions, _ = self.parse_dimensions()
-        return Parameter(start, self.pos - 1, modifiers, found, varargs, name, dimensions)
+        return Parameter(
+            start, self.pos - 1, modifiers, found, varargs, name, dimensions
+        )
 
     def _modifiers(self) -> Modifiers | None:
-        """Read annotations and `final`, as before a pattern or a parameter."""
+        # Read annotations and `final`, as before a pattern or a
+        # parameter.
         start = self.pos
         annotations = []
         words = []
@@ -168,7 +192,9 @@ class PatternGrammar(ExpressionGrammar):
                 break
         if not order:
             return None
-        return Modifiers(start, self.pos - 1, tuple(annotations), tuple(words), tuple(order))
+        return Modifiers(
+            start, self.pos - 1, tuple(annotations), tuple(words), tuple(order)
+        )
 
     def parse_method_reference(self, target: Node) -> Node:
         """Read `::`, optional type arguments and a name or `new`.
@@ -187,56 +213,61 @@ class PatternGrammar(ExpressionGrammar):
     # Patterns
 
     def parse_pattern(self) -> Node:
-        """Read a type pattern or a record pattern, as after `instanceof`.
+        """Read a type pattern or a record pattern.
 
         Returns:
             The TypePattern or RecordPattern. The type is a reference
             type.
         """
-        return self._pattern(True)
+        return self._pattern(top=True)
 
-    def _pattern(self, top: bool) -> Node:
+    def _pattern(self, *, top: bool) -> Node:
         start = self.pos
         modifiers = self._modifiers()
         found = self.parse_reference_type() if top else self.parse_type()
-        if self.at("("):
+        if self.at(_OPEN_PAREN):
             if modifiers is not None or isinstance(found, PrimitiveType):
                 raise self.fail()
-            return self.nested(lambda: self._components(start, found))  # type: ignore[no-any-return]
+            return self.nested(lambda: self._components(start, found))
         name = self.expect_name()
         return TypePattern(start, name, modifiers, found, name)
 
     def _components(self, start: int, found: Node) -> RecordPattern:
-        self.expect("(")
+        self.expect(_OPEN_PAREN)
         patterns: list[Node] = []
-        if not self.at(")"):
-            patterns.append(self._pattern(False))
-            while self.accept(","):
-                patterns.append(self._pattern(False))
-        return RecordPattern(start, self.expect(")"), found, tuple(patterns))
+        if not self.at(_CLOSE_PAREN):
+            patterns.append(self._pattern(top=False))
+            while self.accept(_COMMA):
+                patterns.append(self._pattern(top=False))
+        return RecordPattern(
+            start, self.expect(_CLOSE_PAREN), found, tuple(patterns)
+        )
 
     def _pattern_ahead(self) -> bool:
-        """Say whether a pattern, and not a constant, starts a case label."""
+        # Say whether a pattern, and not a constant, starts a case
+        # label.
         if self.at("final") or self.at("@"):
             return True
         start = self.pos
         found = self._attempt("label-type", self.parse_reference_type)
-        ahead = found is not None and (self.at_name() or self.at("("))
+        ahead = found is not None and (self.at_name() or self.at(_OPEN_PAREN))
         self.pos = start
         return ahead
 
     # Switches
 
     def parse_switch_expression(self) -> Node:
-        """Read a switch that has a value, from `switch` to the last `}`.
+        """Read a switch that has a value, up to the last `}`.
 
         Returns:
             The SwitchExpression.
         """
         return self.parse_switch(SwitchExpression)
 
-    def parse_switch(self, kind: type[SwitchExpression] | type[SwitchStatement]) -> Node:
-        """Read `switch`, the selector in brackets and the cases in braces.
+    def parse_switch(
+        self, kind: type[SwitchExpression] | type[SwitchStatement]
+    ) -> Node:
+        """Read `switch`, its selector and its cases.
 
         Args:
             kind: SwitchExpression or SwitchStatement.
@@ -245,32 +276,32 @@ class PatternGrammar(ExpressionGrammar):
             A node of that kind.
         """
         first = self.expect("switch")
-        self.expect("(")
+        self.expect(_OPEN_PAREN)
         selector = self.nested(self._selector)
         cases = self.nested(self._cases)
         return kind(first, self.pos - 1, selector, cases)
 
     def _selector(self) -> Node:
         found = self.parse_expression()
-        self.expect(")")
+        self.expect(_CLOSE_PAREN)
         return found
 
     def _cases(self) -> tuple[SwitchCase, ...]:
-        """Read `{`, the cases and `}`; arrows and colons are not mixed."""
-        self.expect("{")
+        # Read `{`, the cases and `}`; arrows and colons are not mixed.
+        self.expect(_OPEN_BRACE)
         found: list[SwitchCase] = []
-        while not self.at("}"):
+        while not self.at(_CLOSE_BRACE):
             found.append(self._case())
             if found[-1].is_arrow != found[0].is_arrow:
                 raise self.fail()
-        self.expect("}")
+        self.expect(_CLOSE_BRACE)
         return tuple(found)
 
     def _case(self) -> SwitchCase:
         first = self.pos
         labels: tuple[Node, ...] = ()
         guard = None
-        is_default = self.accept("default") is not None
+        is_default = self.accept(_DEFAULT) is not None
         if not is_default:
             self.expect("case")
             labels = self._labels()
@@ -278,7 +309,9 @@ class PatternGrammar(ExpressionGrammar):
         if self.at("->"):
             self.advance()
             body = self.nested(self._arrow_body)
-            return SwitchCase(first, body[-1].last, labels, guard, True, body, is_default)
+            return SwitchCase(
+                first, body[-1].last, labels, guard, True, body, is_default
+            )
         self.expect(":")
         body = self.nested(self._statements)
         last = body[-1].last if body else self.pos - 1
@@ -286,12 +319,14 @@ class PatternGrammar(ExpressionGrammar):
 
     def _labels(self) -> tuple[Node, ...]:
         found = [self._label()]
-        while self.accept(","):
-            if self.at("default") and _is_null(found[-1]):
+        while self.accept(_COMMA):
+            if self.at(_DEFAULT) and _is_null(found[-1]):
                 found.append(DefaultLabel(self.pos, self.advance()))
                 break
             found.append(self._label())
-        if len(found) > 1 and any(isinstance(item, _PATTERNS) for item in found):
+        if len(found) > 1 and any(
+            isinstance(item, _PATTERNS) for item in found
+        ):
             raise self.fail()
         return tuple(found)
 
@@ -309,18 +344,18 @@ class PatternGrammar(ExpressionGrammar):
         return self._without_lambda(self.parse_expression)
 
     def _arrow_body(self) -> tuple[Node, ...]:
-        """Read what follows `->`: a block, a throw or an expression."""
-        if self.at("{"):
-            return (self.parse_block(),)  # type: ignore[attr-defined]
+        # Read what follows `->`: a block, a throw or an expression.
+        if self.at(_OPEN_BRACE):
+            return (self.parse_block(),)
         if self.at("throw"):
-            return (self.parse_block_statement(),)  # type: ignore[attr-defined]
+            return (self.parse_block_statement(),)
         value = self.parse_expression()
         return (ExpressionStatement(value.first, self.expect(";"), value),)
 
     def _statements(self) -> tuple[Node, ...]:
         found: list[Node] = []
         while not any(self.at(word) for word in _CASE_ENDS):
-            found.append(self.parse_block_statement())  # type: ignore[attr-defined]
+            found.append(self.parse_block_statement())
         return tuple(found)
 
 

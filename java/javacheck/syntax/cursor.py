@@ -3,25 +3,25 @@
 
 It holds the position in the token list, the nesting counter (Java
 decision 008), the memo of bounded speculation and the deadline poll
-(design, section 4.10). It knows no production of Java. A refusal is
-the exception `Refusal`, which carries one key of `errors.KINDS`; the
+(design, section 4.10). It knows no production of Java. A refusal is the
+exception `RefusalError`, which carries one key of `errors.KINDS`; the
 entry point turns it into the named error.
 """
 
-__all__ = ["NESTING_LIMIT", "POLL_EVERY", "Cursor", "Refusal"]
+__all__ = ["NESTING_LIMIT", "POLL_EVERY", "Cursor", "RefusalError"]
 
 from collections.abc import Callable
-from typing import TypeVar
 
 from javacheck.syntax.tokens import Token
+
+_SYNTAX_KIND = "syntax"
 
 NESTING_LIMIT = 64
 POLL_EVERY = 64
 _WORD_KINDS = ("keyword", "op", "sep")
-_T = TypeVar("_T")
 
 
-class Refusal(Exception):
+class RefusalError(Exception):
     """The tokens are not Java 21 as the grammar reads it.
 
     Attributes:
@@ -35,11 +35,11 @@ class Refusal(Exception):
 
     def __init__(
         self,
-        kind: str = "syntax",
+        kind: str = _SYNTAX_KIND,
         at: int | None = None,
         reports: tuple[int, ...] = (),
     ) -> None:
-        """Keep the kind. The message never quotes the file.
+        """Keep the kind, and never quote the file in the message.
 
         Args:
             kind: The key of `errors.KINDS`.
@@ -140,10 +140,10 @@ class Cursor:
             Its index.
 
         Raises:
-            Refusal: There is no next token.
+            RefusalError: There is no next token.
         """
         if self.pos >= len(self.tokens):
-            raise Refusal("syntax")
+            raise RefusalError(_SYNTAX_KIND)
         self.tick()
         self.pos += 1
         return self.pos - 1
@@ -169,10 +169,10 @@ class Cursor:
             The index of the token.
 
         Raises:
-            Refusal: Another token is next.
+            RefusalError: Another token is next.
         """
         if not self.at(text):
-            raise Refusal("syntax")
+            raise RefusalError(_SYNTAX_KIND)
         return self.advance()
 
     def expect_name(self, text: str | None = None) -> int:
@@ -185,21 +185,21 @@ class Cursor:
             The index of the token.
 
         Raises:
-            Refusal: Another token is next.
+            RefusalError: Another token is next.
         """
         if not self.at_name(text):
-            raise Refusal("syntax")
+            raise RefusalError(_SYNTAX_KIND)
         return self.advance()
 
-    def fail(self) -> Refusal:
+    def fail(self) -> RefusalError:
         """Make the refusal for tokens that cannot be read.
 
         Returns:
             The refusal, to be raised by the caller.
         """
-        return Refusal("syntax")
+        return RefusalError(_SYNTAX_KIND)
 
-    def nested(self, production: Callable[[], _T]) -> _T:
+    def nested[T](self, production: Callable[[], T]) -> T:
         """Run a production one level deeper.
 
         Args:
@@ -209,18 +209,18 @@ class Cursor:
             What the production gives.
 
         Raises:
-            Refusal: The level is deeper than the limit, with kind
+            RefusalError: The level is deeper than the limit, with kind
                 "nesting".
         """
         self.depth += 1
         try:
             if self.depth > self.limit:
-                raise Refusal("nesting")
+                raise RefusalError("nesting")
             return production()
         finally:
             self.depth -= 1
 
-    def memoised(self, name: str, production: Callable[[], _T]) -> _T:
+    def memoised[T](self, name: str, production: Callable[[], T]) -> T:
         """Run a production once for each place it starts.
 
         Its result, or its refusal, is kept, so a production that
@@ -235,27 +235,27 @@ class Cursor:
             What the production gives, with the cursor after it.
 
         Raises:
-            Refusal: The production refused here, now or earlier.
+            RefusalError: The production refused here, now or earlier.
         """
         key = (name, self.pos)
         if key in self.memo:
             entry = self.memo[key]
             if entry is None:
-                raise Refusal("syntax")
+                raise RefusalError(_SYNTAX_KIND)
             self.pos = entry[1]
-            return entry[0]  # type: ignore[return-value]
+            return entry[0]
         start = self.pos
         try:
             result = production()
-        except Refusal as refusal:
-            if refusal.kind == "syntax":
+        except RefusalError as refusal:
+            if refusal.kind == _SYNTAX_KIND:
                 self.memo[key] = None
                 self.pos = start
             raise
         self.memo[key] = (result, self.pos)
         return result
 
-    def speculate(self, name: str, production: Callable[[], _T]) -> _T | None:
+    def speculate[T](self, name: str, production: Callable[[], T]) -> T | None:
         """Try a production, and stand where it began if it refuses.
 
         A refusal of nesting is not undone: the file is refused.
@@ -269,11 +269,11 @@ class Cursor:
             production that gives None cannot be told from a refusal.
 
         Raises:
-            Refusal: The nesting is deeper than the limit.
+            RefusalError: The nesting is deeper than the limit.
         """
         try:
             return self.memoised(name, production)
-        except Refusal as refusal:
-            if refusal.kind != "syntax":
+        except RefusalError as refusal:
+            if refusal.kind != _SYNTAX_KIND:
                 raise
             return None

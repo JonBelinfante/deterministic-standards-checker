@@ -14,12 +14,7 @@ sits in a method body, a lambda, an anonymous class or the body of an
 enum constant is never public API.
 """
 
-__all__ = [
-    "has_annotation",
-    "is_public_api",
-    "modifier_words",
-    "public_api",
-]
+__all__ = ["has_annotation", "is_public_api", "modifier_words", "public_api"]
 
 from collections.abc import Sequence
 
@@ -38,13 +33,21 @@ from javacheck.syntax.tree import (
     TypeDecl,
 )
 
-_DECLARATIONS = (TypeDecl, MethodDecl, ConstructorDecl, CompactConstructorDecl, FieldDecl)
+_DECLARATIONS = (
+    TypeDecl,
+    MethodDecl,
+    ConstructorDecl,
+    CompactConstructorDecl,
+    FieldDecl,
+)
 _OPEN = frozenset(("public", "protected"))
-_PRIVATE = "private"
+_NO_ACCESS = "private"
 _PUBLIC = "public"
 
 
-def modifier_words(modifiers: Modifiers | None, tokens: Sequence[Token]) -> frozenset[str]:
+def modifier_words(
+    modifiers: Modifiers | None, tokens: Sequence[Token]
+) -> frozenset[str]:
     """Give the keywords of a declaration's modifiers.
 
     Args:
@@ -59,13 +62,16 @@ def modifier_words(modifiers: Modifiers | None, tokens: Sequence[Token]) -> froz
     return frozenset(tokens[index].text for index in modifiers.words)
 
 
-def has_annotation(modifiers: Modifiers | None, tokens: Sequence[Token], name: str) -> bool:
+def has_annotation(
+    modifiers: Modifiers | None, tokens: Sequence[Token], name: str
+) -> bool:
     """Say whether a declaration carries an annotation of a name.
 
     Args:
         modifiers: The modifiers, or None.
         tokens: The tokens of the file.
-        name: The name as written, such as "Override" or "java.lang.Override".
+        name: The name as written, such as "Override" or
+            "java.lang.Override".
 
     Returns:
         True when an annotation's dotted name, as written, is the name.
@@ -91,12 +97,12 @@ def _open(declaration: Node, parent: Node, tokens: Sequence[Token]) -> bool:
     if isinstance(parent, CompilationUnit):
         return _PUBLIC in words
     if _implicitly_public(parent):
-        return _PRIVATE not in words
+        return _NO_ACCESS not in words
     return bool(_OPEN & words)
 
 
 def is_public_api(
-    declaration: Node, parents: tuple[Node, ...], tokens: Sequence[Token],
+    declaration: Node, parents: tuple[Node, ...], tokens: Sequence[Token]
 ) -> bool:
     """Say whether a declaration is public API.
 
@@ -116,13 +122,17 @@ def is_public_api(
     if not isinstance(chain[0], CompilationUnit):
         return False
     return all(
-        isinstance(chain[index], TypeDecl if index < len(chain) - 1 else _DECLARATIONS)
+        isinstance(
+            chain[index], TypeDecl if index < len(chain) - 1 else _DECLARATIONS
+        )
         and _open(chain[index], chain[index - 1], tokens)
         for index in range(1, len(chain))
     )
 
 
-def public_api(unit: CompilationUnit, tokens: Sequence[Token]) -> tuple[Node, ...]:
+def public_api(
+    unit: CompilationUnit, tokens: Sequence[Token]
+) -> tuple[Node, ...]:
     """List the public API of a file.
 
     Args:
@@ -134,5 +144,7 @@ def public_api(unit: CompilationUnit, tokens: Sequence[Token]) -> tuple[Node, ..
         in document order.
     """
     return tuple(
-        found for found, parents in walk(unit) if is_public_api(found, parents, tokens)
+        found
+        for found, parents in walk(unit)
+        if is_public_api(found, parents, tokens)
     )

@@ -14,12 +14,14 @@ __all__ = ["Err006", "RULES"]
 
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from typing import override
+from typing import cast, override
 
 from javacheck import jdk, standard
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree
+
+_SECOND_LAST = -2
 
 _CLOSE = "close"
 _IO = "java.io"
@@ -29,7 +31,7 @@ _PACKAGE_OF_CLOSEABLE = {
     "ServerSocket": "java.net",
 }
 
-_Names = Callable[[str], str | None]
+type _Names = Callable[[str], str | None]
 
 
 def _closeable_package(name: str) -> str | None:
@@ -43,7 +45,7 @@ def _text(source: Source, index: int) -> str:
 
 
 def _children(parent: tree.Node) -> tuple[tree.Node, ...]:
-    """The nodes below a node, without the body of an anonymous class."""
+    # The nodes below a node, without the body of an anonymous class.
     found = tree.child_nodes(parent)
     if isinstance(parent, tree.ClassCreation) and parent.body:
         skipped = {id(member) for member in parent.body}
@@ -54,11 +56,10 @@ def _children(parent: tree.Node) -> tuple[tree.Node, ...]:
 def _own_below(
     root: tree.Node, stop: tuple[type[tree.Node], ...] = ()
 ) -> Iterator[tuple[tree.Node, tuple[tree.Node, ...]]]:
-    """Walk below a node, never into a type, an anonymous body or a stop.
-
-    Yields:
-        Each node in document order and its parents from the root.
-    """
+    # Walk below a node, never into a type, an anonymous body or a stop.
+    #
+    # Yields:
+    #     Each node in document order and its parents from the root.
     barrier = (tree.TypeDecl,) + stop
     path = [root]
     pending = [iter(_children(root))]
@@ -75,7 +76,8 @@ def _own_below(
 
 
 def _is_named_call(call: tree.Node, name: str, source: Source) -> bool:
-    """Say whether a call, or a call link, is a call of a name, no arguments."""
+    # Say whether a call, or a call link, is a call of a name, no
+    # arguments.
     return (
         isinstance(call, (tree.UnqualifiedCall, tree.CallLink))
         and _text(source, call.name) == name
@@ -83,7 +85,7 @@ def _is_named_call(call: tree.Node, name: str, source: Source) -> bool:
     )
 
 
-class _Lookup:
+class _LookupMixin:
     """Remember the JDK names of the file a rule judged last."""
 
     _seen: tuple[Source, jdk.JdkNames, list[str]] | None = None
@@ -93,13 +95,16 @@ class _Lookup:
         if seen is None or seen[0] is not source:
             unit = source.parsed.unit
             texts = [token.text for token in source.parsed.tokens]
-            assert unit is not None
+            unit = cast(tree.CompilationUnit, unit)
             seen = (source, jdk.JdkNames(unit, texts), texts)
             self._seen = seen
         return seen[1], seen[2]
 
-    def _named(self, declared: tree.Node, wanted: _Names, source: Source) -> bool:
-        """Say whether a type is a JDK type that `wanted` gives a package."""
+    def _named(
+        self, declared: tree.Node, wanted: _Names, source: Source
+    ) -> bool:
+        # Say whether a type is a JDK type that `wanted` gives a
+        # package.
         if not isinstance(declared, tree.ClassType):
             return False
         names, texts = self._facts(source)
@@ -135,12 +140,16 @@ class _Variable:
 def _declared(
     node: tree.Node, parents: tuple[tree.Node, ...], source: Source
 ) -> list[_Variable]:
-    """The names a node declares, with their scope."""
+    # The names a node declares, with their scope.
     owner = parents[-1] if parents else node
     if isinstance(node, tree.LocalVariableStatement):
-        scope = parents[-2] if isinstance(owner, tree.SwitchCase) else owner
+        scope = (
+            parents[_SECOND_LAST]
+            if isinstance(owner, tree.SwitchCase)
+            else owner
+        )
         return [
-            _variable(source, one.name, scope, one.first, True)
+            _variable(source, one.name, scope, one.first, local=True)
             for one in node.declarators
         ]
     token = _other_name(node)
@@ -150,11 +159,11 @@ def _declared(
     # parameter and a resource, in what holds them.
     own = isinstance(node, (tree.CatchClause, tree.ForEachStatement))
     scope = node if own else owner
-    return [_variable(source, token, scope, scope.first, False)]
+    return [_variable(source, token, scope, scope.first, local=False)]
 
 
 def _other_name(node: tree.Node) -> int | None:
-    """The name token of a parameter, a catch, a loop or a resource."""
+    # The name token of a parameter, a catch, a loop or a resource.
     if isinstance(node, (tree.Parameter, tree.CatchClause)):
         return node.name
     if isinstance(node, (tree.ForEachStatement, tree.Resource)):
@@ -163,7 +172,7 @@ def _other_name(node: tree.Node) -> int | None:
 
 
 def _variable(
-    source: Source, token: int, scope: tree.Node, start: int, local: bool
+    source: Source, token: int, scope: tree.Node, start: int, *, local: bool
 ) -> _Variable:
     return _Variable(_text(source, token), start, scope.last, token, local)
 
@@ -171,7 +180,7 @@ def _variable(
 def _resolve(
     variables: list[_Variable], name: str, position: int
 ) -> _Variable | None:
-    """The variable of a name that is in scope at a token index."""
+    # The variable of a name that is in scope at a token index.
     found = [
         one
         for one in variables
@@ -188,7 +197,7 @@ def _in_finally(parents: tuple[tree.Node, ...]) -> bool:
 
 
 def _closed_name(node: tree.Node, source: Source) -> int | None:
-    """The token of the name of `name.close()`, or None."""
+    # The token of the name of `name.close()`, or None.
     if not isinstance(node, tree.MemberChain) or len(node.links) != 1:
         return None
     if not _is_named_call(node.links[0], _CLOSE, source):
@@ -231,7 +240,7 @@ def _note_initialisers(
             variable = _resolve(
                 found.variables, _text(source, one.name), one.first
             )
-            assert variable is not None
+            variable = cast("_Variable", variable)
             found.initialised.append((variable, one.initializer))
 
 
@@ -240,18 +249,15 @@ def _note_assignment(found: _Scan, node: tree.Assignment) -> None:
         found.assigned.append((node.target.name, node.value))
 
 
-class Err006(_Lookup, base.NodeRule):
-    """JAV-ERR-006: a closeable that is closed in `finally` uses try-with."""
+class Err006(_LookupMixin, base.NodeRule):
+    """JAV-ERR-006: a closeable closed in `finally` uses try-with."""
 
     rule_id = "JAV-ERR-006"
     node_types = base.MEMBER_TYPES
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         found = _scan(node, source)
         opened = self._opened(found, source)
@@ -268,7 +274,7 @@ class Err006(_Lookup, base.NodeRule):
         )
 
     def _opened(self, found: _Scan, source: Source) -> set[_Variable | None]:
-        """The variables that are given a `new` of a closeable type."""
+        # The variables that are given a `new` of a closeable type.
         opened: set[_Variable | None] = {
             variable
             for variable, value in found.initialised
@@ -285,5 +291,6 @@ class Err006(_Lookup, base.NodeRule):
         return isinstance(value, tree.ClassCreation) and self._named(
             value.type, _closeable_package, source
         )
+
 
 RULES: tuple[type[base.Rule], ...] = (Err006,)

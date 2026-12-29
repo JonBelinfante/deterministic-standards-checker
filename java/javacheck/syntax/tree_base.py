@@ -12,21 +12,22 @@ the hash reads the kind and the two indexes (design, sections 4.10 and
 __all__ = ["Node", "child_nodes", "node"]
 
 from dataclasses import dataclass, fields
+
 # The field names of each class, in declaration order, which is the
 # order of the source text.
 _NAMES: dict[type["Node"], tuple[str, ...]] = {}
 
 
-def node(cls: type) -> type:
+def node(kind: type[object]) -> type[object]:
     """Make a class a frozen node, with the equality of the base.
 
     Args:
-        cls: The class to decorate.
+        kind: The class to decorate.
 
     Returns:
         The class as a frozen data class.
     """
-    return dataclass(frozen=True, eq=False, repr=False)(cls)
+    return dataclass(frozen=True, eq=False, repr=False)(kind)
 
 
 def _names(kind: type["Node"]) -> tuple[str, ...]:

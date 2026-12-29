@@ -9,20 +9,63 @@ from javacheck.syntax import parse
 
 
 def outcome(rule, body, kind="test", imports=""):
-    data = f"// java-kind: {kind}\n\npackage com.example;\n{imports}\n{body}\n".encode()
+    """Give the outcome.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        kind: The kind.
+        imports: The imports.
+
+    Returns:
+        The result.
+    """
+    data = (
+        f"// java-kind: {kind}\n\npackage "
+        f"com.example;\n{imports}\n{body}\n"
+    ).encode()
     source = Source("A.java", data, parse.parse(data))
     return rule().check(source)
 
 
 def found(rule, body, **kwargs):
-    return [(f.line, f.column) for f in outcome(rule, body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in outcome(rule, body, **kwargs).findings
+    ]
 
 
 def annotated(annotation):
+    """Give the annotated.
+
+    Args:
+        annotation: The annotation.
+
+    Returns:
+        The result.
+    """
     return f"class A {{\n{annotation}\nvoid m() {{}}\n}}"
 
 
 def in_method(code):
+    """Give the in method.
+
+    Args:
+        code: The code.
+
+    Returns:
+        The result.
+    """
     return f"class A {{\nvoid m() {{\n{code}\n}}\n}}"
 
 
@@ -41,7 +84,9 @@ class TheTest001Rule(unittest.TestCase):
         )
 
     def test_a_reason_with_one_character_passes(self):
-        self.assertEqual(found(testfiles.Test001, annotated('@Ignore(" x ")')), [])
+        self.assertEqual(
+            found(testfiles.Test001, annotated('@Ignore(" x ")')), []
+        )
 
     def test_empty_brackets_fail(self):
         self.assertEqual(
@@ -94,7 +139,8 @@ class TheTest001Rule(unittest.TestCase):
             found(testfiles.Test001, annotated('@Disabled(value = "why")')), []
         )
         self.assertEqual(
-            found(testfiles.Test001, annotated('@Disabled(value = "")')), [(6, 1)]
+            found(testfiles.Test001, annotated('@Disabled(value = "")')),
+            [(6, 1)],
         )
 
     def test_another_name_counts_when_its_value_is_a_reason(self):
@@ -118,7 +164,8 @@ class TheTest001Rule(unittest.TestCase):
             found(testfiles.Test001, annotated("@org.junit.Ignore")), [(6, 1)]
         )
         self.assertEqual(
-            found(testfiles.Test001, annotated("@DisabledOnOs(OS.WINDOWS)")), []
+            found(testfiles.Test001, annotated("@DisabledOnOs(OS.WINDOWS)")),
+            [],
         )
 
     def test_other_kinds_are_not_applicable(self):
@@ -148,7 +195,9 @@ class TheTest002Rule(unittest.TestCase):
 
     def test_the_jdk_type_imported_by_name_is_judged(self):
         body = in_method("Thread.sleep(1);")
-        got = found(testfiles.Test002, body, imports="import java.lang.Thread;")
+        got = found(
+            testfiles.Test002, body, imports="import java.lang.Thread;"
+        )
         self.assertEqual(got, [(7, 1)])
 
     def test_another_package_is_not_judged(self):
@@ -173,9 +222,7 @@ class TheTest002Rule(unittest.TestCase):
             "Thread.currentThread().sleep(1);",
         ):
             with self.subTest(code=code):
-                self.assertEqual(
-                    found(testfiles.Test002, in_method(code)), []
-                )
+                self.assertEqual(found(testfiles.Test002, in_method(code)), [])
 
     def test_a_method_reference_is_not_a_call(self):
         body = in_method("Object o = Thread::sleep;")

@@ -1,5 +1,5 @@
 # python-kind: test
-"""Tests of the rules in rules/immutability.py and rules/immutability_types.py."""
+"""Tests of the rules in immutability.py and immutability_types.py."""
 
 import unittest
 
@@ -11,13 +11,38 @@ UTIL = "import java.util.{};\n"
 
 
 def run(rule, body, kind="library"):
-    data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode("utf-8")
+    """Run the value.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        kind: The kind.
+
+    Returns:
+        The result.
+    """
+    data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode(
+        "utf-8"
+    )
     source = Source("A.java", data, parse.parse(data))
     return rule().check(source)
 
 
 def found(rule, body, **kwargs):
-    return [(f.line, f.column) for f in run(rule, body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in run(rule, body, **kwargs).findings
+    ]
 
 
 class TheImm001Rule(unittest.TestCase):
@@ -41,15 +66,23 @@ class TheImm001Rule(unittest.TestCase):
         self.assertEqual(len(found(immutability.Imm001, body)), 1)
 
     def test_an_array_element_assignment_is_not_a_change_of_the_name(self):
-        body = "class A {\n  private int[] n = new int[1];\n  void m() { n[0] = 1; }\n}"
+        body = (
+            "class A {\n  private int[] n = new int[1];\n  void m() { "
+            "n[0] = 1; }\n}"
+        )
         self.assertEqual(len(found(immutability.Imm001, body)), 1)
 
     def test_a_call_result_assignment_target_is_not_a_name(self):
-        body = "class A {\n  private int n = 0;\n  void m() { f().x = 1; g()[0]++; }\n}"
+        body = (
+            "class A {\n  private int n = 0;\n  void m() { f().x = 1; "
+            "g()[0]++; }\n}"
+        )
         self.assertEqual(len(found(immutability.Imm001, body)), 1)
 
     def test_a_field_of_an_interface_is_not_judged(self):
-        self.assertEqual(found(immutability.Imm001, "interface A {\n  int N = 1;\n}"), [])
+        self.assertEqual(
+            found(immutability.Imm001, "interface A {\n  int N = 1;\n}"), []
+        )
 
     def test_a_step_in_a_method_of_a_local_class_exempts(self):
         body = (
@@ -64,13 +97,16 @@ class TheImm001Rule(unittest.TestCase):
 
     def test_a_constructor_of_another_class_does_not_count(self):
         body = (
-            "class A {\n  private int n;\n  class B {\n    B() { n = 1; }\n  }\n}"
+            "class A {\n  private int n;\n  class B {\n    B() { n = "
+            "1; }\n  }\n}"
         )
         self.assertEqual(found(immutability.Imm001, body), [])
 
     def test_a_test_file_is_not_applicable(self):
         body = "class A {\n  private int n = 0;\n}"
-        self.assertFalse(run(immutability.Imm001, body, kind="test").applicable)
+        self.assertFalse(
+            run(immutability.Imm001, body, kind="test").applicable
+        )
 
     def test_the_detail_names_no_value(self):
         body = "class A {\n  private int secret = 7;\n}"
@@ -84,7 +120,8 @@ class TheImm002Rule(unittest.TestCase):
 
     def test_a_public_field_fails_at_its_name(self):
         self.assertEqual(
-            found(immutability.Imm002, "class A {\n  public int n;\n}"), [(5, 14)]
+            found(immutability.Imm002, "class A {\n  public int n;\n}"),
+            [(5, 14)],
         )
 
     def test_an_annotation_exempts_it(self):
@@ -96,7 +133,9 @@ class TheImm002Rule(unittest.TestCase):
         self.assertEqual(found(immutability.Imm002, body), [])
 
     def test_a_package_field_is_not_judged(self):
-        self.assertEqual(found(immutability.Imm002, "class A {\n  int n;\n}"), [])
+        self.assertEqual(
+            found(immutability.Imm002, "class A {\n  int n;\n}"), []
+        )
 
 
 class TheImm003Rule(unittest.TestCase):
@@ -112,7 +151,9 @@ class TheImm003Rule(unittest.TestCase):
         self.assertEqual(found(immutability.Imm003, body), [])
 
     def test_an_interface_field_passes(self):
-        self.assertEqual(found(immutability.Imm003, "interface A {\n  int N = 1;\n}"), [])
+        self.assertEqual(
+            found(immutability.Imm003, "interface A {\n  int N = 1;\n}"), []
+        )
 
 
 class TheImm004Rule(unittest.TestCase):
@@ -121,16 +162,23 @@ class TheImm004Rule(unittest.TestCase):
 
     def test_a_new_imported_collection_fails_at_the_name(self):
         body = UTIL.format("ArrayList") + (
-            "class A {\n  static final ArrayList<String> L = new ArrayList<>();\n}"
+            "class A {\n  static final ArrayList<String> L = new "
+            "ArrayList<>();\n}"
         )
         self.assertEqual(found(immutability.Imm004, body), [(6, 34)])
 
     def test_a_qualified_name_fails(self):
-        body = "class A {\n  static final Object L = new java.util.ArrayList<>();\n}"
+        body = (
+            "class A {\n  static final Object L = new "
+            "java.util.ArrayList<>();\n}"
+        )
         self.assertEqual(len(found(immutability.Imm004, body)), 1)
 
     def test_an_interface_field_fails(self):
-        body = UTIL.format("HashMap") + "interface A {\n  Object L = new HashMap<>();\n}"
+        body = (
+            UTIL.format("HashMap")
+            + "interface A {\n  Object L = new HashMap<>();\n}"
+        )
         self.assertEqual(len(found(immutability.Imm004, body)), 1)
 
     def test_a_field_with_no_initialiser_passes(self):
@@ -146,7 +194,10 @@ class TheImm004Rule(unittest.TestCase):
         self.assertEqual(found(immutability.Imm004, body), [])
 
     def test_a_non_static_field_passes(self):
-        body = UTIL.format("ArrayList") + "class A {\n  final Object L = new ArrayList<>();\n}"
+        body = (
+            UTIL.format("ArrayList")
+            + "class A {\n  final Object L = new ArrayList<>();\n}"
+        )
         self.assertEqual(found(immutability.Imm004, body), [])
 
     def test_a_priority_queue_is_not_judged(self):
@@ -183,7 +234,8 @@ class TheImm005Rule(unittest.TestCase):
     def test_a_local_of_the_same_name_passes(self):
         body = UTIL.format("List") + (
             "class A {\n  private List<String> xs;\n"
-            "  List<String> m() {\n    List<String> xs = null;\n    return xs;\n  }\n}"
+            "  List<String> m() {\n    List<String> xs = null;\n    return xs;"
+            "\n  }\n}"
         )
         self.assertEqual(found(immutability_types.Imm005, body), [])
 
@@ -211,7 +263,8 @@ class TheImm005Rule(unittest.TestCase):
 
     def test_an_array_return_type_passes(self):
         body = UTIL.format("List") + (
-            "class A {\n  private List<String>[] xs;\n  List<String>[] m() { return xs; }\n}"
+            "class A {\n  private List<String>[] xs;\n  "
+            "List<String>[] m() { return xs; }\n}"
         )
         self.assertEqual(found(immutability_types.Imm005, body), [])
 
@@ -224,7 +277,8 @@ class TheImm005Rule(unittest.TestCase):
 
     def test_a_qualified_factory_passes(self):
         body = UTIL.format("Map") + (
-            "class A {\n  private final Map<String, String> xs = java.util.Map.ofEntries();\n"
+            "class A {\n  private final Map<String, String> xs = java.util.Map"
+            ".ofEntries();\n"
             "  Map<String, String> m() { return xs; }\n}"
         )
         self.assertEqual(found(immutability_types.Imm005, body), [])
@@ -245,14 +299,16 @@ class TheImm005Rule(unittest.TestCase):
 
     def test_a_field_set_to_a_non_call_in_a_constructor_fails(self):
         body = UTIL.format("List") + (
-            "class A {\n  private List<String> xs;\n  A(List<String> p) { this.xs = p; }\n"
+            "class A {\n  private List<String> xs;\n  A(List<String> p) { this"
+            ".xs = p; }\n"
             "  List<String> m() { return xs; }\n}"
         )
         self.assertEqual(len(found(immutability_types.Imm005, body)), 1)
 
     def test_a_field_set_to_a_field_access_in_a_constructor_fails(self):
         body = UTIL.format("List") + (
-            "class A {\n  private List<String> xs;\n  A(B p) { this.xs = p.items; }\n"
+            "class A {\n  private List<String> xs;\n  A(B p) { this.xs = p.ite"
+            "ms; }\n"
             "  List<String> m() { return xs; }\n}"
         )
         self.assertEqual(len(found(immutability_types.Imm005, body)), 1)
@@ -284,7 +340,8 @@ class TheImm005Rule(unittest.TestCase):
     def test_a_lambda_return_is_not_counted(self):
         body = UTIL.format("List") + (
             "class A {\n  private List<String> xs;\n"
-            "  Object m() {\n    Object o = (java.util.function.Supplier<List<String>>) () -> {\n"
+            "  Object m() {\n    Object o = (java.util.function.Supplier<List<"
+            "String>>) () -> {\n"
             "      return xs;\n    };\n    return o;\n  }\n}"
         )
         self.assertEqual(found(immutability_types.Imm005, body), [])
@@ -292,9 +349,11 @@ class TheImm005Rule(unittest.TestCase):
     def test_a_for_each_or_catch_variable_hides_the_field(self):
         body = UTIL.format("List") + (
             "class A {\n  private List<String> xs;\n"
-            "  List<String> m() {\n    for (List<String> xs : all) {\n      return xs;\n    }\n"
+            "  List<String> m() {\n    for (List<String> xs : all) {\n      re"
+            "turn xs;\n    }\n"
             "    return null;\n  }\n"
-            "  List<String> k() {\n    try { f(); } catch (RuntimeException xs) { return xs; }\n"
+            "  List<String> k() {\n    try { f(); } catch (RuntimeException xs"
+            ") { return xs; }\n"
             "    return null;\n  }\n}"
         )
         self.assertEqual(found(immutability_types.Imm005, body), [])
@@ -302,14 +361,17 @@ class TheImm005Rule(unittest.TestCase):
     def test_a_pattern_variable_hides_the_field(self):
         body = UTIL.format("List") + (
             "class A {\n  private List<String> xs;\n"
-            "  List<String> m(Object o) {\n    if (o instanceof List<?> xs) { return null; }\n"
+            "  List<String> m(Object o) {\n    if (o instanceof List<?> xs) { "
+            "return null; }\n"
             "    return xs;\n  }\n}"
         )
         self.assertEqual(found(immutability_types.Imm005, body), [])
 
     def test_a_test_file_is_not_applicable(self):
         body = "class A {\n  void m() { }\n}"
-        self.assertFalse(run(immutability_types.Imm005, body, kind="test").applicable)
+        self.assertFalse(
+            run(immutability_types.Imm005, body, kind="test").applicable
+        )
 
 
 class TheImm006Rule(unittest.TestCase):
@@ -317,25 +379,34 @@ class TheImm006Rule(unittest.TestCase):
         self.assertIn(immutability_types.Imm006, immutability_types.RULES)
 
     def test_a_field_fails_at_the_type(self):
-        body = UTIL.format("Optional") + "class A {\n  private Optional<String> o;\n}"
+        body = (
+            UTIL.format("Optional")
+            + "class A {\n  private Optional<String> o;\n}"
+        )
         self.assertEqual(found(immutability_types.Imm006, body), [(6, 11)])
 
     def test_a_parameter_of_a_method_and_a_constructor_fail(self):
         body = UTIL.format("OptionalInt") + (
             "class A {\n  A(OptionalInt a) { }\n  void m(OptionalInt b) { }\n}"
         )
-        self.assertEqual(found(immutability_types.Imm006, body), [(6, 5), (7, 10)])
+        self.assertEqual(
+            found(immutability_types.Imm006, body), [(6, 5), (7, 10)]
+        )
 
     def test_a_record_component_fails(self):
         body = UTIL.format("OptionalLong") + "record A(OptionalLong a) { }"
         self.assertEqual(len(found(immutability_types.Imm006, body)), 1)
 
     def test_an_array_is_judged_by_its_element(self):
-        body = UTIL.format("Optional") + "class A {\n  Optional<String>[] a;\n}"
+        body = (
+            UTIL.format("Optional") + "class A {\n  Optional<String>[] a;\n}"
+        )
         self.assertEqual(len(found(immutability_types.Imm006, body)), 1)
 
     def test_a_declaration_of_two_names_is_one_finding(self):
-        body = UTIL.format("Optional") + "class A {\n  Optional<String> a, b;\n}"
+        body = (
+            UTIL.format("Optional") + "class A {\n  Optional<String> a, b;\n}"
+        )
         self.assertEqual(len(found(immutability_types.Imm006, body)), 1)
 
     def test_a_qualified_name_fails_at_its_first_part(self):
@@ -344,14 +415,16 @@ class TheImm006Rule(unittest.TestCase):
 
     def test_a_return_type_and_a_local_pass(self):
         body = UTIL.format("Optional") + (
-            "class A {\n  Optional<String> m() { Optional<String> x = null; return x; }\n}"
+            "class A {\n  Optional<String> m() { Optional<String> "
+            "x = null; return x; }\n}"
         )
         self.assertEqual(found(immutability_types.Imm006, body), [])
 
     def test_a_lambda_parameter_and_a_type_argument_pass(self):
         body = UTIL.format("Optional") + (
             "class A {\n  java.util.List<Optional<String>> a;\n"
-            "  Object f = (java.util.function.Consumer<Object>) (Optional<String> s) -> { };\n}"
+            "  Object f = (java.util.function.Consumer<Object>) (Optional<Stri"
+            "ng> s) -> { };\n}"
         )
         self.assertEqual(found(immutability_types.Imm006, body), [])
 
@@ -360,9 +433,8 @@ class TheImm006Rule(unittest.TestCase):
         self.assertEqual(found(immutability_types.Imm006, body), [])
 
     def test_a_declared_class_of_the_name_passes(self):
-        body = UTIL.format("Optional") + "class A {\n  Optional a;\n  class Optional { }\n}"
+        body = (
+            UTIL.format("Optional")
+            + "class A {\n  Optional a;\n  class Optional { }\n}"
+        )
         self.assertEqual(found(immutability_types.Imm006, body), [])
-
-
-if __name__ == "__main__":
-    unittest.main()

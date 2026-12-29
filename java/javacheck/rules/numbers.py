@@ -7,10 +7,7 @@ say whether it is in an initialiser, an annotation, a subscript, a case
 label, an operand of a bit operator or a constant of an enum.
 """
 
-__all__ = [
-    "Num001",
-    "RULES",
-]
+__all__ = ["Num001", "RULES"]
 
 from typing import override
 
@@ -21,7 +18,12 @@ from javacheck.sources import Source
 from javacheck.syntax import tree
 
 PLAIN_VALUES = frozenset({-1, 0, 1, 2})
-_BIT_CHAINS = (tree.BitAndChain, tree.BitOrChain, tree.BitXorChain, tree.ShiftChain)
+_BIT_CHAINS = (
+    tree.BitAndChain,
+    tree.BitOrChain,
+    tree.BitXorChain,
+    tree.ShiftChain,
+)
 _BIT_ASSIGNMENTS = frozenset({"&=", "|=", "^=", "<<=", ">>=", ">>>="})
 _MEMBERS = (
     tree.MethodDecl,
@@ -36,8 +38,8 @@ def _text_of(literal: tree.Literal, source: Source) -> str:
     return source.parsed.tokens[literal.first].text
 
 
-def _value(literal: tree.Literal, text: str, negative: bool) -> int | None:
-    """The whole value of a literal with its sign, or None."""
+def _value(literal: tree.Literal, text: str, *, negative: bool) -> int | None:
+    # The whole value of a literal with its sign, or None.
     found = (
         literals.integral_value(text)
         if literal.kind == "float"
@@ -56,10 +58,8 @@ def _holds(items: tuple[tree.Node, ...] | None, unit: tree.Node) -> bool:
     return any(item is unit for item in items or ())
 
 
-def _is_operand(
-    unit: tree.Node, parent: tree.Node, source: Source
-) -> bool:
-    """Say whether the unit is a direct operand of a bit operator."""
+def _is_operand(unit: tree.Node, parent: tree.Node, source: Source) -> bool:
+    # Say whether the unit is a direct operand of a bit operator.
     if isinstance(parent, _BIT_CHAINS):
         return _holds(parent.operands, unit)
     if isinstance(parent, tree.Assignment):
@@ -69,7 +69,7 @@ def _is_operand(
 
 
 def _is_whole(unit: tree.Node, parent: tree.Node) -> bool:
-    """Say whether the unit is the whole subscript, label or argument."""
+    # Say whether the unit is the whole subscript, label or argument.
     if isinstance(parent, tree.IndexLink):
         return parent.index is unit
     if isinstance(parent, tree.SwitchCase):
@@ -86,7 +86,7 @@ def _is_final(modifiers: tree.Modifiers | None, source: Source) -> bool:
 def _field_names_it(
     field: tree.FieldDecl, owner: tree.Node, source: Source
 ) -> bool:
-    """Say whether the initialiser of a field may hold a bare number."""
+    # Say whether the initialiser of a field may hold a bare number.
     if isinstance(owner, _INTERFACES):
         return True
     words = modifier_words(field.modifiers, source.parsed.tokens)
@@ -96,19 +96,19 @@ def _field_names_it(
 def _declaration_allows(
     index: int, above: tuple[tree.Node, ...], source: Source
 ) -> bool:
-    """Say whether the declarator at an index holds a bare number."""
+    # Say whether the declarator at an index holds a bare number.
     holder = above[index - 1]
     if isinstance(holder, tree.FieldDecl):
         return _field_names_it(holder, above[index - 2], source)
-    return isinstance(
-        holder, tree.LocalVariableStatement
-    ) and _is_final(holder.modifiers, source)
+    return isinstance(holder, tree.LocalVariableStatement) and _is_final(
+        holder.modifiers, source
+    )
 
 
 def _decide(
     above: tuple[tree.Node, ...], index: int, source: Source
 ) -> bool | None:
-    """What the node at an index says of a number inside it, if it does."""
+    # What the node at an index says of a number inside it, if it does.
     found = above[index]
     if isinstance(found, tree.Annotation):
         return True
@@ -120,16 +120,49 @@ def _decide(
 
 
 def _context_allows(above: tuple[tree.Node, ...], source: Source) -> bool:
-    """Walk outwards from a literal to the first thing that decides."""
+    # Walk outwards from a literal to the first thing that decides.
     decisions = (
-        _decide(above, index, source)
-        for index in reversed(range(len(above)))
+        _decide(above, index, source) for index in reversed(range(len(above)))
     )
     return next((found for found in decisions if found is not None), False)
 
 
+def _is_negated(
+    node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+) -> bool:
+    # Say whether a `-` stands directly before the literal.
+    parent = parents[-1]
+    return (
+        isinstance(parent, tree.PrefixExpression)
+        and parent.operand is node
+        and source.parsed.tokens[parent.operator].text == "-"
+    )
+
+
+def _is_allowed(
+    unit: tree.Node,
+    above: tuple[tree.Node, ...],
+    literal: tree.Literal,
+    text: str,
+    *,
+    negative: bool,
+    source: Source,
+) -> bool:
+    # Say whether the number may stand where it does.
+    if _is_hexadecimal_or_binary(text):
+        return True
+    if _value(literal, text, negative=negative) in PLAIN_VALUES:
+        return True
+    parent = above[-1]
+    return (
+        _is_whole(unit, parent)
+        or _is_operand(unit, parent, source)
+        or _context_allows(above + (unit,), source)
+    )
+
+
 class Num001(base.NodeRule):
-    """JAV-NUM-001: a number is named, plain or in a place that names it."""
+    """JAV-NUM-001: a number is named, plain or where it is named."""
 
     rule_id = "JAV-NUM-001"
     profiles = (base.APPLICATION, base.LIBRARY)
@@ -137,58 +170,22 @@ class Num001(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         if node.kind not in ("int", "float"):
             return base.Outcome()
         text = _text_of(node, source)
-        negative = self._is_negated(node, parents, source)
+        negative = _is_negated(node, parents, source)
         unit = parents[-1] if negative else node
         above = parents[:-1] if negative else parents
-        if self._is_allowed(unit, above, node, text, negative, source):
+        if _is_allowed(
+            unit, above, node, text, negative=negative, source=source
+        ):
             return base.report(())
         token = source.parsed.tokens[unit.first]
         return base.report(
             (base.at_token(source, token, "this number has no name"),)
         )
 
-    @staticmethod
-    def _is_negated(
-        node: tree.Node, parents: tuple[tree.Node, ...], source: Source
-    ) -> bool:
-        """Say whether a `-` stands directly before the literal."""
-        parent = parents[-1]
-        return (
-            isinstance(parent, tree.PrefixExpression)
-            and parent.operand is node
-            and source.parsed.tokens[parent.operator].text == "-"
-        )
 
-    @staticmethod
-    def _is_allowed(
-        unit: tree.Node,
-        above: tuple[tree.Node, ...],
-        literal: tree.Literal,
-        text: str,
-        negative: bool,
-        source: Source,
-    ) -> bool:
-        """Say whether the number may stand where it does."""
-        if _is_hexadecimal_or_binary(text):
-            return True
-        if _value(literal, text, negative) in PLAIN_VALUES:
-            return True
-        parent = above[-1]
-        return (
-            _is_whole(unit, parent)
-            or _is_operand(unit, parent, source)
-            or _context_allows(above + (unit,), source)
-        )
-
-
-RULES: tuple[type[base.Rule], ...] = (
-    Num001,
-)
+RULES: tuple[type[base.Rule], ...] = (Num001,)

@@ -47,20 +47,43 @@ class TheLoading(WithFolder):
         )
 
     def test_the_files_are_sorted_by_path_in_byte_order(self):
-        for name in ("b.java", "B.java", "a.java", "\u00e9.java", "z/a.java", "Z.java"):
+        for name in (
+            "b.java",
+            "B.java",
+            "a.java",
+            "\u00e9.java",
+            "z/a.java",
+            "Z.java",
+        ):
             self.write(name)
         self.assertEqual(
-            self.paths(["z/a.java", "\u00e9.java", "b.java", "a.java",
-                        "Z.java", "B.java"]),
-            ["B.java", "Z.java", "a.java", "b.java", "z/a.java",
-             "\u00e9.java"],
+            self.paths(
+                [
+                    "z/a.java",
+                    "\u00e9.java",
+                    "b.java",
+                    "a.java",
+                    "Z.java",
+                    "B.java",
+                ]
+            ),
+            [
+                "B.java",
+                "Z.java",
+                "a.java",
+                "b.java",
+                "z/a.java",
+                "\u00e9.java",
+            ],
         )
 
     def test_the_order_of_the_names_does_not_change_the_result(self):
         for name in ("a.java", "b.java", "c.java"):
             self.write(name)
-        self.assertEqual(self.paths(["c.java", "a.java", "b.java"]),
-                         self.paths(["b.java", "c.java", "a.java"]))
+        self.assertEqual(
+            self.paths(["c.java", "a.java", "b.java"]),
+            self.paths(["b.java", "c.java", "a.java"]),
+        )
 
     def test_a_file_named_twice_is_read_once(self):
         self.write("a.java")
@@ -96,16 +119,18 @@ class TheTimeLimit(WithFolder):
 
     def test_a_file_that_parses_in_time_is_read(self):
         self.write("a.java")
-        found = sources.load(self.root, ["a.java"],
-                             deadline.factory(lambda: 0))
+        found = sources.load(
+            self.root, ["a.java"], deadline.factory(lambda: 0)
+        )
         self.assertEqual(len(found), 1)
 
     def test_a_file_that_takes_too_long_to_parse_is_refused(self):
         self.write("a.java")
         ticks = iter([0, 5_000_000_001])
         with self.assertRaises(deadline.TimeLimitError):
-            sources.load(self.root, ["a.java"],
-                         deadline.factory(lambda: next(ticks)))
+            sources.load(
+                self.root, ["a.java"], deadline.factory(lambda: next(ticks))
+            )
 
     def test_the_parser_polls_the_deadline(self):
         body = b"class A {\n" + b"int a;\n" * 400 + b"}\n"
@@ -129,8 +154,9 @@ class TheTimeLimit(WithFolder):
             made.append(1)
             return 0
 
-        sources.load(self.root, ["a.java", "b.java", "a.java"],
-                     deadline.factory(clock))
+        sources.load(
+            self.root, ["a.java", "b.java", "a.java"], deadline.factory(clock)
+        )
         self.assertEqual(len(made), 4)
 
 
@@ -143,32 +169,37 @@ class TheInputErrors(WithFolder):
         return str(caught.exception)
 
     def test_a_missing_file(self):
-        self.assertEqual(self._refused("nope.java"),
-                         "nope.java is missing or is not a file")
+        self.assertEqual(
+            self._refused("nope.java"), "nope.java is missing or is not a file"
+        )
 
     def test_a_folder_is_not_a_file(self):
         (self.root / "dir").mkdir()
-        self.assertEqual(self._refused("dir"),
-                         "dir is missing or is not a file")
+        self.assertEqual(
+            self._refused("dir"), "dir is missing or is not a file"
+        )
         self.assertEqual(self._refused(""), " is missing or is not a file")
 
     def test_a_name_outside_the_root(self):
         with tempfile.TemporaryDirectory() as other:
             outside = Path(other) / "x.java"
             outside.write_bytes(OK)
-            self.assertEqual(self._refused(str(outside)),
-                             f"{outside} is outside the root")
+            self.assertEqual(
+                self._refused(str(outside)), f"{outside} is outside the root"
+            )
             parent = "../" + outside.parent.name
-            self.assertEqual(self._refused(parent),
-                             f"{parent} is outside the root")
+            self.assertEqual(
+                self._refused(parent), f"{parent} is outside the root"
+            )
 
     def test_a_link_that_leaves_the_root(self):
         with tempfile.TemporaryDirectory() as other:
             target = Path(other) / "x.java"
             target.write_bytes(OK)
             os.symlink(target, self.root / "link.java")
-            self.assertEqual(self._refused("link.java"),
-                             "link.java is outside the root")
+            self.assertEqual(
+                self._refused("link.java"), "link.java is outside the root"
+            )
 
     def test_a_link_inside_the_root_is_read_at_its_target(self):
         self.write("Real.java")
@@ -178,12 +209,12 @@ class TheInputErrors(WithFolder):
     def test_a_link_and_its_target_are_judged_once(self):
         self.write("Real.java")
         os.symlink(self.root / "Real.java", self.root / "link.java")
-        self.assertEqual(self.paths(["link.java", "Real.java"]),
-                         ["Real.java"])
+        self.assertEqual(self.paths(["link.java", "Real.java"]), ["Real.java"])
 
     def test_a_name_with_a_null_byte(self):
-        self.assertEqual(self._refused("a\x00.java"),
-                         "a\x00.java is outside the root")
+        self.assertEqual(
+            self._refused("a\x00.java"), "a\x00.java is outside the root"
+        )
 
     def test_a_name_that_is_too_long_for_the_system(self):
         name = "a" * 300 + ".java"
@@ -219,8 +250,10 @@ class TheSource(WithFolder):
         self.assertEqual(source.text, "a\r\nb\n")
 
     def test_the_form_feed_and_next_line_do_not_end_a_line(self):
-        self.assertEqual(self._lines("a\x0cb\u0085c\u2028d\n".encode()),
-                         ("a\x0cb\u0085c\u2028d",))
+        self.assertEqual(
+            self._lines("a\x0cb\u0085c\u2028d\n".encode()),
+            ("a\x0cb\u0085c\u2028d",),
+        )
 
     def test_a_last_line_without_an_ending_is_a_line(self):
         self.assertEqual(self._lines(b"a\nb"), ("a", "b"))

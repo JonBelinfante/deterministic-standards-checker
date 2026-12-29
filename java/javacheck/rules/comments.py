@@ -11,13 +11,7 @@ and CMT-003 is at the first character of the comment, a finding of
 CMT-002 at the word. The details name things and quote no value.
 """
 
-__all__ = [
-    "Cmt001",
-    "Cmt002",
-    "Cmt003",
-    "Cmt004",
-    "RULES",
-]
+__all__ = ["Cmt001", "Cmt002", "Cmt003", "Cmt004", "RULES"]
 
 from collections.abc import Callable, Iterator
 from typing import override
@@ -30,6 +24,8 @@ from javacheck.syntax import tree
 from javacheck.syntax.decode import decode
 from javacheck.syntax.snippet import reads_as_code
 from javacheck.syntax.tokens import Comment
+
+_NOWHERE = -2
 
 _BLANKS = " \t\f"
 _STAR_BLANKS = " \t\f*"
@@ -62,7 +58,7 @@ def _alone(source: Source, comment: Comment) -> bool:
     # True when nothing but white space comes before it on its line.
     decoded = source.parsed.decoded
     line, _ = decoded.lines.position(comment.start)
-    before = decoded.text[decoded.lines.starts[line - 1]:comment.start]
+    before = decoded.text[decoded.lines.starts[line - 1] : comment.start]
     return before.strip(_BLANKS) == ""
 
 
@@ -77,7 +73,8 @@ def _body_lines(body: str) -> list[str]:
     ]
     stops.append(len(decoded.text))
     return [
-        decoded.text[start:stop] for start, stop in zip(starts, stops)
+        decoded.text[start:stop]
+        for start, stop in zip(starts, stops, strict=False)
     ]
 
 
@@ -99,7 +96,7 @@ def _joined(group: list[Comment]) -> tuple[int, str]:
 def _line_runs(source: Source) -> Iterator[tuple[int, str]]:
     # The `//` comments alone on their lines, in runs of adjacent lines.
     group: list[Comment] = []
-    last = -2
+    last = _NOWHERE
     for comment in source.parsed.comments:
         if not (_is_line_comment(comment) and _alone(source, comment)):
             continue
@@ -155,15 +152,15 @@ def _upper_or_digit(char: str) -> bool:
 def _ticket_end(text: str, index: int) -> int:
     # The index after `(ABC-123):` that starts at index, or -1.
     first = index + 1
-    if text[index:first] != "(":
+    if not text.startswith("(", index):
         return -1
-    if not ascii_text.is_upper(text[first:first + 1]):
+    if not ascii_text.is_upper(text[first : first + 1]):
         return -1
     hyphen = _skip(text, first, _upper_or_digit)
-    if text[hyphen:hyphen + 1] != "-":
+    if not text.startswith("-", hyphen):
         return -1
     stop = _skip(text, hyphen + 1, ascii_text.is_digit)
-    if stop == hyphen + 1 or text[stop:stop + 2] != "):":
+    if stop == hyphen + 1 or not text.startswith("):", stop):
         return -1
     return stop + 2
 
@@ -175,7 +172,7 @@ def _words_in(text: str) -> Iterator[tuple[int, int]]:
         while index >= 0:
             end = index + len(word)
             if not _is_word_char(text, index - 1) and not _is_word_char(
-                text, end,
+                text, end
             ):
                 yield index, end
             index = text.find(word, index + 1)
@@ -190,14 +187,17 @@ class Cmt002(base.Rule):
     def check_source(self, source: Source) -> base.Outcome:
         found = [
             _at_offset(
-                source, comment.start + index,
+                source,
+                comment.start + index,
                 "A TODO, FIXME or XXX does not name a ticket.",
             )
             for comment in source.parsed.comments
             for index, end in sorted(_words_in(comment.text))
             if _ticket_end(comment.text, end) < 0
         ]
-        return base.report(sorted(found, key=lambda one: (one.line, one.column)))
+        return base.report(
+            sorted(found, key=lambda one: (one.line, one.column))
+        )
 
 
 class Cmt003(base.Rule):
@@ -208,13 +208,10 @@ class Cmt003(base.Rule):
     @override
     def check_source(self, source: Source) -> base.Outcome:
         return base.report(
-            _at_offset(
-                source, comment.start, "A comment silences a tool.",
-            )
+            _at_offset(source, comment.start, "A comment silences a tool.")
             for comment in source.parsed.comments
             if any(
-                marker in ascii_text.fold(comment.text)
-                for marker in _MARKERS
+                marker in ascii_text.fold(comment.text) for marker in _MARKERS
             )
         )
 
@@ -226,7 +223,7 @@ class Cmt004(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source,
+        self, unit: tree.CompilationUnit, source: Source
     ) -> base.Outcome:
         tokens = source.parsed.tokens
         return base.report(
@@ -237,9 +234,4 @@ class Cmt004(base.TreeRule):
         )
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Cmt001,
-    Cmt002,
-    Cmt003,
-    Cmt004,
-)
+RULES: tuple[type[base.Rule], ...] = (Cmt001, Cmt002, Cmt003, Cmt004)

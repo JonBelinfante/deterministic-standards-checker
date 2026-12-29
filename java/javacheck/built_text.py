@@ -4,9 +4,9 @@
 A text that is only string literals and constants is fixed. A text with
 any other operand, a name, a call, a number, is built from a value. A
 constant is a string literal, or a name or a qualified name
-(`Messages.GREETING`) whose last part is written in UPPER_SNAKE_CASE. The
-module judges nothing: API-011 and SEC-004 each say where the question
-is asked.
+(`Messages.GREETING`) whose last part is written in UPPER_SNAKE_CASE.
+The module judges nothing: API-011 and SEC-004 each say where the
+question is asked.
 """
 
 __all__ = ["has_value_operand", "is_concatenation", "is_constant"]
@@ -16,7 +16,7 @@ from collections.abc import Callable
 from javacheck import names
 from javacheck.syntax import tree
 
-Spelling = Callable[[int], str]
+type Spelling = Callable[[int], str]
 _STRING_KINDS = frozenset({"string", "textblock"})
 
 
@@ -41,7 +41,9 @@ def is_constant(operand: tree.Node, spelling: Spelling) -> bool:
     return False
 
 
-def _is_qualified_constant(chain: tree.MemberChain, spelling: Spelling) -> bool:
+def _is_qualified_constant(
+    chain: tree.MemberChain, spelling: Spelling
+) -> bool:
     if not isinstance(chain.root, tree.NameExpression):
         return False
     last = chain.links[-1]

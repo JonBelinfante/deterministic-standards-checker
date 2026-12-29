@@ -1,42 +1,68 @@
 # python-kind: test
-"""The six forms that are newer than Java 21, found by name (Java decision 005)."""
+"""The six forms newer than Java 21, found by name (decision 005)."""
 
 import unittest
 
 from javacheck.syntax.lexer import lex
-from javacheck.syntax.newer import (
-    as_java21,
-    find_all_in_tokens,
-    template_at,
-)
+from javacheck.syntax.newer import as_java21, find_all_in_tokens, template_at
 from javacheck.syntax.parse import parse
 
 
 def first_form(text):
-    """Give the raw offset of the first token or text form, or None."""
+    """Give the raw offset of the first token or text form, or None.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The result.
+    """
     tokens = lex(text).tokens
     found = find_all_in_tokens(tokens)
     return tokens[found[0]].start if found else None
 
 
 def states(text):
+    """Give the states.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The result.
+    """
     result = parse(text.encode("utf-8"))
     return result.state, result.newer_at
 
 
 class TheUnderscore(unittest.TestCase):
     def test_an_unnamed_variable_or_pattern(self):
-        for text in ("int _ = 1;", "catch (E _)", "o instanceof R(var _)", "_ -> 1", "case R(_)"):
+        for text in (
+            "int _ = 1;",
+            "catch (E _)",
+            "o instanceof R(var _)",
+            "_ -> 1",
+            "case R(_)",
+        ):
             with self.subTest(text=text):
                 self.assertEqual(first_form(text), text.index("_"))
 
     def test_an_underscore_inside_a_name_is_a_name(self):
-        for text in ("int a_b = 1;", "int _a = 1; int b_;", "int __ = 1;", "int $_ = 1;"):
+        for text in (
+            "int a_b = 1;",
+            "int _a = 1; int b_;",
+            "int __ = 1;",
+            "int $_ = 1;",
+        ):
             with self.subTest(text=text):
                 self.assertIsNone(first_form(text))
 
     def test_an_underscore_in_a_literal_or_comment_is_not_a_form(self):
-        self.assertIsNone(first_form('String s = "_"; char c = \'_\'; // _\n/* _ */ int x = 1_0;'))
+        self.assertIsNone(
+            first_form(
+                "String s = \"_\"; char c = '_'; // _\n/* _ */ int x = 1_0;"
+            )
+        )
 
 
 class ThePrimitivePatterns(unittest.TestCase):
@@ -53,9 +79,20 @@ class ThePrimitivePatterns(unittest.TestCase):
                 self.assertEqual(first_form(text), text.index(word))
 
     def test_every_primitive_word(self):
-        for word in ("boolean", "byte", "short", "char", "int", "long", "float", "double"):
+        for word in (
+            "boolean",
+            "byte",
+            "short",
+            "char",
+            "int",
+            "long",
+            "float",
+            "double",
+        ):
             with self.subTest(word=word):
-                self.assertEqual(first_form(f"x instanceof {word} v"), len("x instanceof "))
+                self.assertEqual(
+                    first_form(f"x instanceof {word} v"), len("x instanceof ")
+                )
 
     def test_what_stays_java_21(self):
         for text in (
@@ -84,12 +121,26 @@ class ThePrimitivePatterns(unittest.TestCase):
 
 class TheStringTemplate(unittest.TestCase):
     def test_a_template_in_a_string_or_a_text_block(self):
-        for text in ('"a \\{x}"', '"\\{x}"', '"""\n  a \\{x}\n  """', '"\\\\\\{x}"'):
+        for text in (
+            '"a \\{x}"',
+            '"\\{x}"',
+            '"""\n  a \\{x}\n  """',
+            '"\\\\\\{x}"',
+        ):
             with self.subTest(text=text):
                 self.assertTrue(template_at(text, 0))
 
     def test_what_is_not_a_template(self):
-        for text in ('"a \\\\{x}"', '"a {x}"', '"a"', '"""\n a\n """', '"a\n \\{x}"', '"a', "'a'", "x"):
+        for text in (
+            '"a \\\\{x}"',
+            '"a {x}"',
+            '"a"',
+            '"""\n a\n """',
+            '"a\n \\{x}"',
+            '"a',
+            "'a'",
+            "x",
+        ):
             with self.subTest(text=text):
                 self.assertFalse(template_at(text, 0))
 
@@ -106,7 +157,9 @@ class TheStringTemplate(unittest.TestCase):
         self.assertEqual(states(text), ("newer", text.index('"')))
 
     def test_a_template_in_a_comment_is_a_comment(self):
-        self.assertEqual(states('class A { /* "\\{x}" */ // "\\{x}"\n }')[0], "parsed")
+        self.assertEqual(
+            states('class A { /* "\\{x}" */ // "\\{x}"\n }')[0], "parsed"
+        )
 
 
 class TheWholeFile(unittest.TestCase):
@@ -117,8 +170,16 @@ class TheWholeFile(unittest.TestCase):
             ("void main() { }", "void"),
             ("import module java.base;\nclass A { }", "import"),
             ("class A { A() { f(); super(); } }", "f()"),
-            ("class A { boolean f(Object o) { return o instanceof int i; } }", "int i"),
-            ("class A { void f(Object o) { switch (o) { case int i -> { } } } }", "int i"),
+            (
+                "class A { boolean f(Object o) { return o "
+                "instanceof int i; } }",
+                "int i",
+            ),
+            (
+                "class A { void f(Object o) { switch (o) { case "
+                "int i -> { } } } }",
+                "int i",
+            ),
         ):
             offset = text.index(marker)
             with self.subTest(text=text):
@@ -132,27 +193,40 @@ class TheWholeFile(unittest.TestCase):
             'class A { String s = "\\\\{"; /* \\{ */ }',
             "class A { A() { super(); } A(int a) { this(a); } }",
             "class A { boolean f(Object o) { return o instanceof int[] a; } }",
-            "record R(int x) { }\nclass A { boolean f(Object o) { return o instanceof R(int x); } }",
+            "record R(int x) { }\nclass A { boolean f(Object o) { "
+            "return o instanceof R(int x); } }",
         ):
             with self.subTest(text=text):
                 self.assertEqual(states(text)[0], "parsed")
 
     def test_a_file_with_a_plain_error_and_no_form_is_not_newer(self):
-        for text in ("class A { int ; }", "class A { void f() { int = 1; } }", "class"):
+        for text in (
+            "class A { int ; }",
+            "class A { void f() { int = 1; } }",
+            "class",
+        ):
             with self.subTest(text=text):
                 self.assertEqual(states(text), ("not-parsed", None))
 
     def test_the_offset_counts_raw_characters_after_an_escape(self):
-        text = "class A { String s = \"\\u0041\"; int _ = 1; }"
+        text = 'class A { String s = "\\u0041"; int _ = 1; }'
         self.assertEqual(states(text), ("newer", text.index("_ =")))
 
 
 def reports(text):
+    """Give the reports.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The result.
+    """
     return parse(text.encode("utf-8")).newer_reports
 
 
 class TheReportedOffsets(unittest.TestCase):
-    """Where each fault is reported, which is not always the first token."""
+    """Where each fault is reported, not always the first token."""
 
     def test_each_form_is_reported_where_the_standard_says(self):
         for text, marker in (
@@ -162,7 +236,11 @@ class TheReportedOffsets(unittest.TestCase):
             ("public static int count = 1;", "count"),
             ("import module java.base;\nclass A { }", "import"),
             ("class A { A() { f(); super(); } }", "f()"),
-            ("class A { boolean f(Object o) { return o instanceof int i; } }", "int i"),
+            (
+                "class A { boolean f(Object o) { return o "
+                "instanceof int i; } }",
+                "int i",
+            ),
         ):
             with self.subTest(text=text):
                 self.assertEqual(reports(text), (text.index(marker),))
@@ -170,7 +248,9 @@ class TheReportedOffsets(unittest.TestCase):
     def test_every_fault_is_reported_in_order(self):
         text = "class A { int a = 1; int _ = 2; int _ = 3; }"
         self.assertEqual(reports(text)[0], text.index("_ ="))
-        self.assertEqual(len(reports("class A { int _ = 1; int _ = 2; int _ = 3; }")), 3)
+        self.assertEqual(
+            len(reports("class A { int _ = 1; int _ = 2; int _ = 3; }")), 3
+        )
         text = "class A { A() { f(); g(); super(); } }"
         self.assertEqual(reports(text), (text.index("f()"), text.index("g()")))
 
@@ -200,11 +280,16 @@ class TheNewerFormBesideAnotherError(unittest.TestCase):
                 self.assertEqual(states(text), ("not-parsed", None))
 
     def test_a_record_pattern_with_unnamed_components_is_newer(self):
-        text = "class A { boolean f(Object o) { return o instanceof R(_, var _); } }"
+        text = (
+            "class A { boolean f(Object o) { return o instanceof R(_, "
+            "var _); } }"
+        )
         self.assertEqual(reports(text), (text.index("_,"), text.index("_)")))
 
     def test_an_unnamed_call_argument_is_not_a_form_of_java_21(self):
-        self.assertEqual(states("class A { void f() { g(_); } }"), ("not-parsed", None))
+        self.assertEqual(
+            states("class A { void f() { g(_); } }"), ("not-parsed", None)
+        )
 
     def test_two_kinds_of_form_are_both_reported(self):
         text = "class A { int _ = 1; A() { f(); super(); } }"
@@ -218,20 +303,29 @@ class TheNewerFormBesideAnotherError(unittest.TestCase):
 class TheTokensOfTheForms(unittest.TestCase):
     def test_find_all_gives_every_index(self):
         tokens = lex("int _ = 1; o instanceof int i; case long n").tokens
-        self.assertEqual([tokens[i].text for i in find_all_in_tokens(tokens)], ["_", "int", "long"])
+        self.assertEqual(
+            [tokens[index].text for index in find_all_in_tokens(tokens)],
+            ["_", "int", "long"],
+        )
 
     def test_as_java21_turns_forms_into_names(self):
         tokens = lex("o instanceof int i; int _ = 1;").tokens
         found = find_all_in_tokens(tokens)
         names = as_java21(tokens, found)
         self.assertEqual(len(names), len(tokens))
-        self.assertTrue(all(names[i].kind == "ident" for i in found))
-        self.assertEqual([names[i].start for i in found], [tokens[i].start for i in found])
+        self.assertTrue(all(names[item].kind == "ident" for item in found))
+        self.assertEqual(
+            [names[item].start for item in found],
+            [tokens[item].start for item in found],
+        )
 
     def test_a_lone_underscore_in_a_pattern_gets_a_type_before_it(self):
         tokens = lex("o instanceof R(_, _)").tokens
         names = as_java21(tokens, find_all_in_tokens(tokens))
-        self.assertEqual([token.text for token in names][3:], ["(", "Object", "_", ",", "Object", "_", ")"])
+        self.assertEqual(
+            [token.text for token in names][3:],
+            ["(", "Object", "_", ",", "Object", "_", ")"],
+        )
 
     def test_an_underscore_in_a_lambda_list_stays_one_name(self):
         tokens = lex("x = (_, b) -> b").tokens
@@ -255,7 +349,3 @@ class TheTokensOfTheForms(unittest.TestCase):
                 tokens = lex(text).tokens
                 names = as_java21(tokens, find_all_in_tokens(tokens))
                 self.assertEqual(len(names) - len(tokens), expected)
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -63,7 +63,10 @@ TEST = "T"
 ALL_PROFILES = (APPLICATION, LIBRARY, TEST)
 LETTERS = {"application": APPLICATION, "library": LIBRARY, "test": TEST}
 MEMBER_TYPES = (
-    MethodDecl, ConstructorDecl, CompactConstructorDecl, Initializer,
+    MethodDecl,
+    ConstructorDecl,
+    CompactConstructorDecl,
+    Initializer,
 )
 
 
@@ -329,12 +332,13 @@ class TreeRule(Rule):
 def _matches(
     unit: CompilationUnit, kinds: tuple[type[Node], ...]
 ) -> Iterator[tuple[Node, tuple[Node, ...]]]:
-    """Keep the nodes of the kinds, with their parents, from the shared walk."""
+    # Keep the nodes of the kinds, with their parents, from the shared
+    # walk.
     return nodes.matching(unit, kinds)
 
 
 def _types_of(parents: tuple[Node, ...]) -> tuple[TypeDecl, ...]:
-    """The type declarations among the parents, outermost first."""
+    # The type declarations among the parents, outermost first.
     return tuple(item for item in parents if isinstance(item, TypeDecl))
 
 
@@ -343,7 +347,7 @@ def _judged(
     kinds: tuple[type[Node], ...],
     judge: Callable[[Node, tuple[Node, ...]], Outcome],
 ) -> Outcome:
-    """Give each matching node to the judge and combine what it says."""
+    # Give each matching node to the judge and combine what it says.
     return combine(
         judge(found, parents) for found, parents in _matches(unit, kinds)
     )
@@ -396,8 +400,9 @@ class NodeRule(TreeRule):
 class TypeRule(TreeRule):
     """A rule about each type declaration.
 
-    Write `check_type`. Every class, interface, enum, record and annotation
-    declaration in the tree is visited, nested and local ones included.
+    Write `check_type`. Every class, interface, enum, record and
+    annotation declaration in the tree is visited, nested and local ones
+    included.
     """
 
     @final
@@ -465,10 +470,7 @@ class MemberRule(TreeRule):
 
     @abstractmethod
     def check_member(
-        self,
-        member: Node,
-        enclosing: tuple[TypeDecl, ...],
-        source: Source,
+        self, member: Node, enclosing: tuple[TypeDecl, ...], source: Source
     ) -> Outcome:
         """Judge one method, constructor or initialiser.
 

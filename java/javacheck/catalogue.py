@@ -130,15 +130,20 @@ class Catalogue:
             rule: The rule.
         """
         if not rule.id.startswith(f"{ID_PREFIX}{rule.family}-"):
-            raise CatalogueError(f"rule {rule.id}: the ID does not match "
-                                 f"its family {rule.family!r}")
+            raise CatalogueError(
+                f"rule {rule.id}: the ID does not match "
+                f"its family {rule.family!r}"
+            )
         if rule.stage not in STAGES:
-            raise CatalogueError(f"rule {rule.id}: stage {rule.stage!r} "
-                                 f"is not one of {STAGES}")
+            raise CatalogueError(
+                f"rule {rule.id}: stage {rule.stage!r} "
+                f"is not one of {STAGES}"
+            )
         for principle in rule.principles:
             if principle not in self.principles:
-                raise CatalogueError(f"rule {rule.id} cites unknown "
-                                     f"principle {principle}")
+                raise CatalogueError(
+                    f"rule {rule.id} cites unknown " f"principle {principle}"
+                )
         self.check_profiles(rule)
         texts = (("text", rule.text), ("why", rule.why), ("fix", rule.fix))
         for name, value in texts:
@@ -155,8 +160,10 @@ class Catalogue:
             raise CatalogueError(f"rule {rule.id} has no profile")
         for letter in rule.profiles:
             if letter not in PROFILE_LETTERS:
-                raise CatalogueError(f"rule {rule.id}: profile {letter!r} "
-                                     f"is not one of {PROFILE_LETTERS}")
+                raise CatalogueError(
+                    f"rule {rule.id}: profile {letter!r} "
+                    f"is not one of {PROFILE_LETTERS}"
+                )
 
     @classmethod
     def load(cls, path: Path | None = None) -> Self:

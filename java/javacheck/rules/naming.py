@@ -36,8 +36,15 @@ _TEST = "test"
 _PACKAGE_OF = {
     **dict.fromkeys(
         (
-            "Boolean", "Byte", "Short", "Integer", "Long", "Character",
-            "Float", "Double", "String",
+            "Boolean",
+            "Byte",
+            "Short",
+            "Integer",
+            "Long",
+            "Character",
+            "Float",
+            "Double",
+            "String",
         ),
         "java.lang",
     ),
@@ -49,7 +56,7 @@ _PACKAGE_OF = {
     "Pattern": "java.util.regex",
     "Path": "java.nio.file",
 }
-_PACKAGE_PART = ascii_sets.LOWER | ascii_sets.DIGITS
+_PACKAGE_PART = ascii_sets.LOWER.union(ascii_sets.DIGITS)
 _ASCII_NAME = ascii_sets.LETTERS | ascii_sets.DIGITS | frozenset("_")
 _IDENT = "ident"
 _SHORT_VARIABLE = 2
@@ -59,12 +66,9 @@ _TEST_ENDINGS = ("Test", "Tests", "IT")
 
 
 def _judge_token(
-    source: Source,
-    index: int,
-    fits: Callable[[str], bool],
-    detail: str,
+    source: Source, index: int, fits: Callable[[str], bool], detail: str
 ) -> base.Outcome:
-    """Judge the name at a token and report it at that token."""
+    # Judge the name at a token and report it at that token.
     token = source.parsed.tokens[index]
     if fits(token.text):
         return base.report(())
@@ -74,7 +78,7 @@ def _judge_token(
 def _is_constant(
     field: tree.FieldDecl, parents: tuple[tree.Node, ...], source: Source
 ) -> bool:
-    """Say whether a field is static and final, written or implied."""
+    # Say whether a field is static and final, written or implied.
     if isinstance(parents[-1], (tree.InterfaceDecl, tree.AnnotationTypeDecl)):
         return True
     words = modifier_words(field.modifiers, source.parsed.tokens)
@@ -89,43 +93,43 @@ class Name001(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         return _judge_token(
-            source, node.name, names.is_upper_camel,
+            source,
+            node.name,
+            names.is_upper_camel,
             "a type name is not UpperCamelCase",
         )
 
 
 class Name002(base.NodeRule):
-    """JAV-NAME-002: method names are lowerCamelCase, with parts in a test."""
+    """JAV-NAME-002: method names are lowerCamelCase."""
 
     rule_id = "JAV-NAME-002"
     node_types = (tree.MethodDecl,)
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         if source.profile == _TEST:
             return _judge_token(
-                source, node.name, names.is_test_method_name,
+                source,
+                node.name,
+                names.is_test_method_name,
                 "a method name in a test is not lowerCamelCase parts",
             )
         return _judge_token(
-            source, node.name, names.is_lower_camel,
+            source,
+            node.name,
+            names.is_lower_camel,
             "a method name is not lowerCamelCase",
         )
 
 
 def _value_names(node: tree.Node) -> tuple[int, ...]:
-    """The name tokens a declaration of values introduces."""
+    # The name tokens a declaration of values introduces.
     if isinstance(node, (tree.FieldDecl, tree.LocalVariableStatement)):
         return tuple(declarator.name for declarator in node.declarators)
     if isinstance(node, tree.Resource):
@@ -138,7 +142,7 @@ def _is_lower_or_constant(name: str) -> bool:
 
 
 class Name003(base.NodeRule):
-    """JAV-NAME-003: values are lowerCamelCase; a constant may be capitals."""
+    """JAV-NAME-003: values are lowerCamelCase; constants, caps."""
 
     rule_id = "JAV-NAME-003"
     node_types = (
@@ -153,16 +157,17 @@ class Name003(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         fits = names.is_lower_camel
         detail = "a name of a value is not lowerCamelCase"
-        if isinstance(node, tree.FieldDecl) and _is_constant(node, parents, source):
+        if isinstance(node, tree.FieldDecl) and _is_constant(
+            node, parents, source
+        ):
             fits = _is_lower_or_constant
-            detail = "a constant is in neither lowerCamelCase nor UPPER_SNAKE_CASE"
+            detail = (
+                "a constant is in neither lowerCamelCase nor UPPER_SNAKE_CASE"
+            )
         return base.combine(
             _judge_token(source, index, fits, detail)
             for index in _value_names(node)
@@ -170,7 +175,7 @@ class Name003(base.NodeRule):
 
 
 def _is_listed(declared: tree.Node, unit: tree.Node, source: Source) -> bool:
-    """Say whether a type is a primitive or a listed JDK type."""
+    # Say whether a type is a primitive or a listed JDK type.
     if isinstance(declared, tree.PrimitiveType):
         return True
     if not isinstance(declared, tree.ClassType):
@@ -197,10 +202,7 @@ class Name004(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         if not _is_constant(node, parents, source):
             return base.Outcome()
@@ -208,7 +210,9 @@ class Name004(base.NodeRule):
             return base.Outcome()
         return base.combine(
             _judge_token(
-                source, declarator.name, _is_constant_name,
+                source,
+                declarator.name,
+                _is_constant_name,
                 "a constant of a listed type is not UPPER_SNAKE_CASE",
             )
             for declarator in node.declarators
@@ -224,44 +228,49 @@ class Name005(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         return _judge_token(
-            source, node.name, names.is_upper_snake,
+            source,
+            node.name,
+            names.is_upper_snake,
             "an enum constant is not UPPER_SNAKE_CASE",
         )
 
 
 def _is_package_part(part: str) -> bool:
-    return part[0] in ascii_sets.LOWER and all(char in _PACKAGE_PART for char in part)
+    return part[0] in ascii_sets.LOWER and all(
+        char in _PACKAGE_PART for char in part
+    )
 
 
 class Name006(base.NodeRule):
-    """JAV-NAME-006: a package name is lower-case ASCII, with no underscore."""
+    """JAV-NAME-006: a package name is lower-case ASCII."""
 
     rule_id = "JAV-NAME-006"
     node_types = (tree.PackageDecl,)
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         tokens = source.parsed.tokens
-        if all(_is_package_part(tokens[part].text) for part in node.name.parts):
+        if all(
+            _is_package_part(tokens[part].text) for part in node.name.parts
+        ):
             return base.report(())
         return base.report(
-            (base.at_node(source, node.name, "a package name is not lower case"),)
+            (
+                base.at_node(
+                    source, node.name, "a package name is not lower case"
+                ),
+            )
         )
 
 
 def _is_type_variable_name(name: str) -> bool:
-    """Say whether a name is a capital and a digit, or class-style ending in T."""
+    # Say whether a name is a capital and a digit, or class-style ending
+    # in T.
     if len(name) <= _SHORT_VARIABLE and name[0] in ascii_sets.UPPER:
         if len(name) == 1 or name[1] in ascii_sets.DIGITS:
             return True
@@ -269,21 +278,21 @@ def _is_type_variable_name(name: str) -> bool:
 
 
 class Name007(base.NodeRule):
-    """JAV-NAME-007: a type variable is a capital and a digit, or ends in T."""
+    """JAV-NAME-007: a type variable is a capital, a digit, or `T`."""
 
     rule_id = "JAV-NAME-007"
     node_types = (tree.TypeParameter,)
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         return _judge_token(
-            source, node.name, _is_type_variable_name,
-            "a type variable is neither a capital with a digit nor a name ending in T",
+            source,
+            node.name,
+            _is_type_variable_name,
+            "a type variable is neither a capital with a digit "
+            "nor a name ending in T",
         )
 
 
@@ -292,13 +301,16 @@ def _is_ascii_name(name: str) -> bool:
 
 
 class Name008(base.TokenRule):
-    """JAV-NAME-008: every identifier is ASCII letters, digits and underscores."""
+    """JAV-NAME-008: an identifier is ASCII letters, digits, `_`."""
 
     rule_id = "JAV-NAME-008"
 
     @override
     def check_tokens(self, found: Lexed, source: Source) -> base.Outcome:
-        detail = "an identifier is not made of ASCII letters, digits and underscores"
+        detail = (
+            "an identifier is not made of ASCII letters, digits and "
+            "underscores"
+        )
         return base.report(
             base.at_token(source, token, detail)
             for token in found.tokens
@@ -307,7 +319,7 @@ class Name008(base.TokenRule):
 
 
 def _declared_names(node: tree.Node) -> tuple[int, ...]:
-    """The name tokens a declaration introduces, a label included."""
+    # The name tokens a declaration introduces, a label included.
     if isinstance(node, tree.LabeledStatement):
         return (node.label,)
     return _value_names(node)
@@ -316,8 +328,10 @@ def _declared_names(node: tree.Node) -> tuple[int, ...]:
 def _exempt_letters(
     node: tree.Node, parents: tuple[tree.Node, ...]
 ) -> frozenset[str]:
-    """The single letters that a declaration may use."""
-    if isinstance(node, tree.Parameter) and isinstance(parents[-1], tree.Lambda):
+    # The single letters that a declaration may use.
+    if isinstance(node, tree.Parameter) and isinstance(
+        parents[-1], tree.Lambda
+    ):
         return ascii_sets.LETTERS
     if isinstance(node, tree.CatchClause):
         return _CATCH_LETTERS
@@ -329,7 +343,7 @@ def _exempt_letters(
 
 
 class Name009(base.NodeRule):
-    """JAV-NAME-009: no declared name is a single letter, with exceptions."""
+    """JAV-NAME-009: no declared name is a single letter."""
 
     rule_id = "JAV-NAME-009"
     node_types = (
@@ -348,10 +362,7 @@ class Name009(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         allowed = _exempt_letters(node, parents)
 
@@ -359,7 +370,9 @@ class Name009(base.NodeRule):
             return not names.is_single_letter(name) or name in allowed
 
         return base.combine(
-            _judge_token(source, index, fits, "a declared name is a single letter")
+            _judge_token(
+                source, index, fits, "a declared name is a single letter"
+            )
             for index in _declared_names(node)
         )
 
@@ -369,7 +382,7 @@ def _has_test_ending(name: str) -> bool:
 
 
 class Name010(base.TreeRule):
-    """JAV-NAME-010: the first top-level type of a test ends in a test word."""
+    """JAV-NAME-010: a test's first type ends in a test word."""
 
     rule_id = "JAV-NAME-010"
     profiles = (base.TEST,)
@@ -381,8 +394,11 @@ class Name010(base.TreeRule):
         if not unit.types:
             return base.Outcome()
         return _judge_token(
-            source, unit.types[0].name, _has_test_ending,
-            "the first top-level type of a test does not end in Test, Tests or IT",
+            source,
+            unit.types[0].name,
+            _has_test_ending,
+            "the first top-level type of a test does not end in "
+            "Test, Tests or IT",
         )
 
 

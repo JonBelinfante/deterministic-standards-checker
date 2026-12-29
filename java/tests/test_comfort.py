@@ -31,12 +31,13 @@ RULES = 135
 
 def _run(files: list[str], *options: str) -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
-    code = cli.main(["check", "--root", str(COMFORT), *options, *files],
-                    out=out, err=err)
+    code = cli.main(
+        ["check", "--root", str(COMFORT), *options, *files], out=out, err=err
+    )
     return code, out.getvalue(), err.getvalue()
 
 
-def _verdict(files: list[str]) -> dict:
+def _verdict(files: list[str]) -> dict[str, object]:
     code, out, err = _run(files, "--format", "json")
     assert code == 0, out + err
     return json.loads(out)
@@ -54,7 +55,8 @@ class TheComfortFiles(unittest.TestCase):
         for name, kind in PROFILES.items():
             text = (COMFORT / FOLDER / name).read_text(encoding="utf-8")
             self.assertEqual(
-                text.split("\n", 1)[0], f"// java-kind: {kind}", name)
+                text.split("\n", 1)[0], f"// java-kind: {kind}", name
+            )
 
     def test_every_file_passes_every_rule(self):
         code, out, err = _run(FILES, "--format", "json")
@@ -64,15 +66,19 @@ class TheComfortFiles(unittest.TestCase):
         self.assertEqual(verdict["header"]["rulesChecked"], RULES)
         self.assertEqual(verdict["header"]["rulesInStandard"], RULES)
         self.assertEqual(
-            [(one["path"], one["result"], one["findings"])
-             for one in verdict["files"]],
-            [(name, "conforms", []) for name in FILES])
+            [
+                (one["path"], one["result"], one["findings"])
+                for one in verdict["files"]
+            ],
+            [(name, "conforms", []) for name in FILES],
+        )
 
     def test_each_file_is_judged_as_the_kind_it_declares(self):
         verdict = _verdict(FILES)
         self.assertEqual(
             {one["path"]: one["profile"] for one in verdict["files"]},
-            {FOLDER + name: kind for name, kind in PROFILES.items()})
+            {FOLDER + name: kind for name, kind in PROFILES.items()},
+        )
 
     def test_every_rule_is_applied_or_not_applicable_to_each_file(self):
         for one in _verdict(FILES)["files"]:
@@ -85,7 +91,8 @@ class TheComfortFiles(unittest.TestCase):
         self.assertEqual(code, 0)
         for name in FILES:
             self.assertIn(
-                f"{name}: conforms to the Java standard, version 1", out)
+                f"{name}: conforms to the Java standard, version 1", out
+            )
 
     def test_each_file_conforms_when_it_is_checked_alone(self):
         for name in FILES:
@@ -93,9 +100,12 @@ class TheComfortFiles(unittest.TestCase):
             self.assertEqual((code, err), (0, ""), name + out)
 
     def test_the_same_run_gives_the_same_bytes(self):
-        self.assertEqual(_run(FILES, "--format", "json"),
-                         _run(FILES, "--format", "json"))
+        self.assertEqual(
+            _run(FILES, "--format", "json"), _run(FILES, "--format", "json")
+        )
 
     def test_the_order_of_the_arguments_does_not_change_the_bytes(self):
-        self.assertEqual(_run(FILES, "--format", "json"),
-                         _run(FILES[::-1], "--format", "json"))
+        self.assertEqual(
+            _run(FILES, "--format", "json"),
+            _run(FILES[::-1], "--format", "json"),
+        )

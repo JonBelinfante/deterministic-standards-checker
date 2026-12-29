@@ -35,7 +35,9 @@ class TheText(unittest.TestCase):
         self.assertEqual(result.text, "a\ufeff")
 
     def test_non_ascii_text_is_kept(self):
-        self.assertEqual(decode("\u00e9\U0001f600".encode()).text, "\u00e9\U0001f600")
+        self.assertEqual(
+            decode("\u00e9\U0001f600".encode()).text, "\u00e9\U0001f600"
+        )
 
 
 class TheLines(unittest.TestCase):
@@ -165,7 +167,9 @@ class TheBytesThatAreNotUtf8(unittest.TestCase):
                 self.assertEqual(result.valid, result.fault is None)
                 if not result.valid:
                     self.assertEqual(result.text, "")
-                self.assertEqual(len(result.lines.starts), len(result.lines.ends))
+                self.assertEqual(
+                    len(result.lines.starts), len(result.lines.ends)
+                )
 
     def test_random_valid_text_round_trips(self):
         rng = random.Random(7)
@@ -178,7 +182,3 @@ class TheBytesThatAreNotUtf8(unittest.TestCase):
                 self.assertEqual(result.text, expected)
                 self.assertEqual(result.lines.starts[0], 0)
                 self.assertEqual(result.cr is None, "\r" not in text)
-
-
-if __name__ == "__main__":
-    unittest.main()

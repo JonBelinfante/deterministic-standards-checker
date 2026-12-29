@@ -1,5 +1,5 @@
 # python-kind: library
-"""The rules that compare a file with its name, its folders and its length.
+"""The rules that compare a file with its name, folders and length.
 
 STRUCT-008 compares the name of the file with its first top-level type,
 STRUCT-009 compares the folders of the path with the package, and
@@ -7,12 +7,7 @@ STRUCT-010 limits the lines of a file. The path is `source.path`, the
 path relative to the root (Java decision 009).
 """
 
-__all__ = [
-    "RULES",
-    "Struct008",
-    "Struct009",
-    "Struct010",
-]
+__all__ = ["RULES", "Struct008", "Struct009", "Struct010"]
 
 from typing import override
 
@@ -26,13 +21,13 @@ SEPARATOR = "/"
 
 
 def _first_place(detail: str) -> base.Outcome:
-    """Make the outcome of one finding at line 1, column 1."""
+    # Make the outcome of one finding at line 1, column 1.
     return base.report([base.Finding(1, 1, detail)])
 
 
 def _ends_with(folders: list[str], parts: list[str]) -> bool:
-    """Say whether the folders end with the parts, name for name."""
-    return len(folders) >= len(parts) and folders[-len(parts):] == parts
+    # Say whether the folders end with the parts, name for name.
+    return len(folders) >= len(parts) and folders[-len(parts) :] == parts
 
 
 class Struct008(base.TreeRule):
@@ -116,8 +111,4 @@ class Struct010(base.Rule):
         return _first_place("the file has more lines than the limit")
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Struct008,
-    Struct009,
-    Struct010,
-)
+RULES: tuple[type[base.Rule], ...] = (Struct008, Struct009, Struct010)

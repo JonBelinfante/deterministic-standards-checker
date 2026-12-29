@@ -38,8 +38,13 @@ NO_KIND = b"package a;\n\nclass B {}\n"
 # A file that is not UTF-8: only LAY-001 and LAY-002 judge it.
 NOT_TEXT = b"// java-kind: library\nclass C {} // \xff\xfe\n"
 
-NAMES = ["a/Faulty.java", "b/Broken.java", "c/NoKind.java",
-         "d/NotText.java", CLEAN_NAME]
+NAMES = [
+    "a/Faulty.java",
+    "b/Broken.java",
+    "c/NoKind.java",
+    "d/NotText.java",
+    CLEAN_NAME,
+]
 
 _DATA = catalogue.Catalogue.load()
 
@@ -56,19 +61,20 @@ def rules() -> list[base.Rule]:
 def _spy(
     real: Callable[..., object], into: list[str]
 ) -> Callable[..., object]:
-    """Make a function that notes its path, then calls `real`.
+    # Make a function that notes its path, then calls `real`.
+    #
+    # Args:
+    #     real: The function to call.
+    #     into: The list that the paths are added to.
+    #
+    # Returns:
+    #     The function that notes the path and calls `real`.
 
-    Args:
-        real: The function to call.
-        into: The list that the paths are added to.
-
-    Returns:
-        The function that notes the path and calls `real`.
-    """
     def spy(path, *args, **kwargs):
         if isinstance(path, (str, bytes, os.PathLike)):
             into.append(os.fsdecode(path))
         return real(path, *args, **kwargs)
+
     return spy
 
 
@@ -102,12 +108,13 @@ class Touched:
         self._stack = contextlib.ExitStack()
 
     def __enter__(self) -> Self:
-        for table, into in ((self.OPENERS, self.opened),
-                            (self.LOOKERS, self.looked)):
+        for table, into in (
+            (self.OPENERS, self.opened),
+            (self.LOOKERS, self.looked),
+        ):
             for owner, name, real in table:
                 spy = _spy(real, into)
-                self._stack.enter_context(
-                    mock.patch.object(owner, name, spy))
+                self._stack.enter_context(mock.patch.object(owner, name, spy))
         return self
 
     def __exit__(self, *unused) -> None:
@@ -177,8 +184,15 @@ class WithFolder(unittest.TestCase):
             The exit code, the standard output and the standard error.
         """
         out, err = io.StringIO(), io.StringIO()
-        argv = ["check", "--root", str(root or self.root), "--format", form,
-                *extra, *names]
+        argv = [
+            "check",
+            "--root",
+            str(root or self.root),
+            "--format",
+            form,
+            *extra,
+            *names,
+        ]
         code = cli.main(argv, data=_DATA, rules=rules(), out=out, err=err)
         return code, out.getvalue(), err.getvalue()
 

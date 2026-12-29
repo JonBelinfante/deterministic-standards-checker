@@ -54,13 +54,12 @@ class Deadline:
                 limit has not.
         """
         if self.clock() - self.start > self.limit:
-            raise TimeLimitError(f"the time limit of 5 seconds was reached "
-                            f"at {where}")
+            raise TimeLimitError(
+                f"the time limit of 5 seconds was reached " f"at {where}"
+            )
 
 
-def factory(
-    clock: Callable[[], int] | None = None,
-) -> Callable[[], Deadline]:
+def factory(clock: Callable[[], int] | None = None) -> Callable[[], Deadline]:
     """Make a function that starts a new deadline for each file.
 
     Args:

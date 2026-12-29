@@ -2,15 +2,12 @@
 """The idiom rule about a `String` that grows in a loop: IDIOM-011.
 
 A `+=` statement in the body of a loop, on a name that is a `String`
-declared outside that loop, is a finding. The file is read as a whole for
-the type of a name (`declared_types`), and the tree round the statement
-says whether the name is declared inside the loop.
+declared outside that loop, is a finding. The file is read as a whole
+for the type of a name (`declared_types`), and the tree round the
+statement says whether the name is declared inside the loop.
 """
 
-__all__ = [
-    "Idiom011",
-    "RULES",
-]
+__all__ = ["Idiom011", "RULES"]
 
 from collections.abc import Sequence
 from functools import partial
@@ -31,12 +28,12 @@ _BOUNDARIES = (tree.Lambda, tree.TypeDecl, *base.MEMBER_TYPES)
 
 
 def _text(source: Source, index: int) -> str:
-    """The text of one token."""
+    # The text of one token.
     return source.parsed.tokens[index].text
 
 
 def _is_string(text: str, names: jdk.JdkNames) -> bool:
-    """Say whether a written type is the JDK `String`."""
+    # Say whether a written type is the JDK `String`.
     parts = text.split(".")
     if parts[-1] != "String":
         return False
@@ -45,10 +42,9 @@ def _is_string(text: str, names: jdk.JdkNames) -> bool:
     return jdk.is_qualified_jdk_name(parts, jdk.JAVA_LANG)
 
 
-def _only_strings(
-    source: Source, unit: tree.Node, name: str
-) -> bool:
-    """Say whether every declaration of the name in the file is a `String`."""
+def _only_strings(source: Source, unit: tree.Node, name: str) -> bool:
+    # Say whether every declaration of the name in the file is a
+    # `String`.
     spelling = partial(_text, source)
     types = declared_types.declared_types(unit, spelling)
     names = jdk.JdkNames(unit, [token.text for token in source.parsed.tokens])
@@ -57,10 +53,9 @@ def _only_strings(
 
 
 def _innermost_loop(parents: tuple[tree.Node, ...]) -> int | None:
-    """Give the place of the innermost loop round a statement, or None.
-
-    The search stops at a lambda or a class body, which is a boundary.
-    """
+    # Give the place of the innermost loop round a statement, or None.
+    #
+    # The search stops at a lambda or a class body, which is a boundary.
     for place in range(len(parents) - 1, -1, -1):
         if isinstance(parents[place], _LOOPS):
             return place
@@ -70,11 +65,10 @@ def _innermost_loop(parents: tuple[tree.Node, ...]) -> int | None:
 
 
 def _target(source: Source, node: tree.Node) -> tuple[str, bool] | None:
-    """Give the name and whether it is `this.name` for a `+=` statement.
-
-    Anything else gives None, among it `+=` as a part of a bigger
-    expression, another operator and a longer name.
-    """
+    # Give the name and whether it is `this.name` for a `+=` statement.
+    #
+    # Anything else gives None, among it `+=` as a part of a bigger
+    # expression, another operator and a longer name.
     found = node.expression
     if not isinstance(found, tree.Assignment):
         return None
@@ -90,16 +84,19 @@ def _target(source: Source, node: tree.Node) -> tuple[str, bool] | None:
 
 
 def _declares(source: Source, found: tree.Node, name: str) -> bool:
-    """Say whether a statement declares a variable of the name."""
+    # Say whether a statement declares a variable of the name.
     if not isinstance(found, tree.LocalVariableStatement):
         return False
     return any(_text(source, item.name) == name for item in found.declarators)
 
 
 def _in_front(
-    source: Source, statements: Sequence[tree.Node], before: tree.Node, name: str
+    source: Source,
+    statements: Sequence[tree.Node],
+    before: tree.Node,
+    name: str,
 ) -> bool:
-    """Say whether a statement before another declares the name."""
+    # Say whether a statement before another declares the name.
     return any(
         _declares(source, item, name)
         for item in statements
@@ -110,7 +107,7 @@ def _in_front(
 def _by_resource(
     source: Source, parent: tree.TryStatement, child: tree.Node, name: str
 ) -> bool:
-    """Say whether a resource of a `try` has the name, for its body only."""
+    # Say whether a resource of a `try` has the name, for its body only.
     return child is parent.body and any(
         item.name is not None and _text(source, item.name) == name
         for item in parent.resources
@@ -120,7 +117,7 @@ def _by_resource(
 def _holds(
     source: Source, parent: tree.Node, child: tree.Node, name: str
 ) -> bool:
-    """Say whether a parent declares the name for the child inside it."""
+    # Say whether a parent declares the name for the child inside it.
     if isinstance(parent, tree.Block):
         return _in_front(source, parent.statements, child, name)
     if isinstance(parent, tree.SwitchCase):
@@ -136,7 +133,8 @@ def _holds(
 def _bound_by_pattern(
     source: Source, loop: tree.Node, statement: tree.Node, name: str
 ) -> bool:
-    """Say whether a type pattern of the loop, before the statement, has the name."""
+    # Say whether a type pattern of the loop, before the statement, has
+    # the name.
     return any(
         isinstance(item, tree.TypePattern)
         and item.first < statement.first
@@ -148,11 +146,11 @@ def _bound_by_pattern(
 def _declared_in(
     source: Source, chain: Sequence[tree.Node], name: str
 ) -> bool:
-    """Say whether the name is declared in the loop that starts the chain.
-
-    The chain is the loop, the nodes between, and the statement.
-    """
-    pairs = zip(chain, chain[1:])
+    # Say whether the name is declared in the loop that starts the
+    # chain.
+    #
+    # The chain is the loop, the nodes between, and the statement.
+    pairs = zip(chain, chain[1:], strict=False)
     return any(
         _holds(source, parent, child, name) for parent, child in pairs
     ) or _bound_by_pattern(source, chain[0], chain[-1], name)
@@ -167,10 +165,7 @@ class Idiom011(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         target = _target(source, node)
         place = _innermost_loop(parents)
@@ -179,7 +174,9 @@ class Idiom011(base.NodeRule):
         name, is_field = target
         if not _only_strings(source, parents[0], name):
             return base.report(())
-        if not is_field and _declared_in(source, (*parents[place:], node), name):
+        if not is_field and _declared_in(
+            source, (*parents[place:], node), name
+        ):
             return base.report(())
         detail = (
             "this statement extends a String declared outside the loop "
@@ -188,6 +185,4 @@ class Idiom011(base.NodeRule):
         return base.report((base.at_node(source, node, detail),))
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Idiom011,
-)
+RULES: tuple[type[base.Rule], ...] = (Idiom011,)

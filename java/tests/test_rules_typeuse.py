@@ -11,13 +11,38 @@ UTIL = "import java.util.{};\n"
 
 
 def run(rule, body, kind="library"):
-    data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode("utf-8")
+    """Run the value.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        kind: The kind.
+
+    Returns:
+        The result.
+    """
+    data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode(
+        "utf-8"
+    )
     source = Source("A.java", data, parse.parse(data))
     return rule().check(source)
 
 
 def found(rule, body, **kwargs):
-    return [(f.line, f.column) for f in run(rule, body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in run(rule, body, **kwargs).findings
+    ]
 
 
 class TheType001Rule(unittest.TestCase):
@@ -28,7 +53,10 @@ class TheType001Rule(unittest.TestCase):
         self.assertFalse(run(typeuse.Type001, "").applicable)
 
     def test_an_imported_field_fails_at_the_type(self):
-        body = UTIL.format("ArrayList") + "class A {\n  private ArrayList<String> a;\n}"
+        body = (
+            UTIL.format("ArrayList")
+            + "class A {\n  private ArrayList<String> a;\n}"
+        )
         self.assertEqual(found(typeuse.Type001, body), [(6, 11)])
 
     def test_a_same_file_class_of_the_name_passes(self):
@@ -47,18 +75,30 @@ class TheType001Rule(unittest.TestCase):
         self.assertEqual(len(found(typeuse.Type001, body)), 1)
 
     def test_a_lambda_parameter_with_no_type_passes(self):
-        body = "class A {\n  Object f = (java.util.function.Consumer<Object>) s -> { };\n}"
+        body = (
+            "class A {\n  Object f = "
+            "(java.util.function.Consumer<Object>) s -> { };\n}"
+        )
         self.assertEqual(found(typeuse.Type001, body), [])
 
     def test_each_added_name_is_judged_in_each_place(self):
         places = {
             "field": ("class A {{\n  {0}<String> f;\n}}", 1),
             "parameter": ("class A {{\n  void m({0}<String> p) {{ }}\n}}", 1),
-            "return": ("class A {{\n  {0}<String> m() {{ return null; }}\n}}", 1),
+            "return": (
+                "class A {{\n  {0}<String> m() {{ return null; }}\n}}",
+                1,
+            ),
             "record": ("record A({0}<String> c) {{ }}", 1),
             "array": ("class A {{\n  {0}<String>[] f;\n}}", 1),
-            "same-file class": ("class A {{\n  {0} f;\n  class {0} {{ }}\n}}", 0),
-            "type argument": ("class A {{\n  java.util.List<{0}<String>> f;\n}}", 0),
+            "same-file class": (
+                "class A {{\n  {0} f;\n  class {0} {{ }}\n}}",
+                0,
+            ),
+            "type argument": (
+                "class A {{\n  java.util.List<{0}<String>> f;\n}}",
+                0,
+            ),
         }
         for name in ("ArrayDeque", "PriorityQueue"):
             for place, (shape, count) in places.items():
@@ -67,20 +107,28 @@ class TheType001Rule(unittest.TestCase):
                     self.assertEqual(len(found(typeuse.Type001, body)), count)
 
     def test_a_primitive_return_passes(self):
-        self.assertEqual(found(typeuse.Type001, "class A {\n  int m() { return 1; }\n}"), [])
+        self.assertEqual(
+            found(typeuse.Type001, "class A {\n  int m() { return 1; }\n}"), []
+        )
 
     def test_a_qualified_name_of_another_package_passes(self):
         body = "class A {\n  org.x.ArrayList a;\n}"
         self.assertEqual(found(typeuse.Type001, body), [])
 
     def test_the_detail_names_no_value(self):
-        body = UTIL.format("HashMap") + "class A {\n  HashMap<String, String> q9z7;\n}"
+        body = (
+            UTIL.format("HashMap")
+            + "class A {\n  HashMap<String, String> q9z7;\n}"
+        )
         detail = run(typeuse.Type001, body).findings[0].detail
         self.assertNotIn("q9z7", detail)
 
     def test_the_names_are_remembered_for_one_file_only(self):
         rule = typeuse.Type001()
-        first = b"// java-kind: library\nimport java.util.HashMap;\nclass A { HashMap m; }\n"
+        first = (
+            b"// java-kind: library\nimport java.util.HashMap;\nclass A { Hash"
+            b"Map m; }\n"
+        )
         second = b"// java-kind: library\nclass A { HashMap m; }\n"
         one = rule.check(Source("A.java", first, parse.parse(first)))
         two = rule.check(Source("A.java", second, parse.parse(second)))
@@ -103,18 +151,23 @@ class TheType002Rule(unittest.TestCase):
         self.assertEqual(len(found(typeuse.Type002, body)), 1)
 
     def test_a_raw_type_in_a_cast_with_arguments_inside_is_not_judged(self):
-        body = UTIL.format("List") + "class A {\n  Object a = (List<List>) null;\n}"
+        body = (
+            UTIL.format("List")
+            + "class A {\n  Object a = (List<List>) null;\n}"
+        )
         self.assertEqual(found(typeuse.Type002, body), [])
 
     def test_a_raw_type_in_a_type_pattern_is_not_judged(self):
         body = UTIL.format("List") + (
-            "class A {\n  boolean m(Object o) { return o instanceof List l; }\n}"
+            "class A {\n  boolean m(Object o) { return o "
+            "instanceof List l; }\n}"
         )
         self.assertEqual(found(typeuse.Type002, body), [])
 
     def test_a_method_reference_target_is_not_judged(self):
         body = UTIL.format("List") + (
-            "class A {\n  Object a = (java.util.function.Supplier<Object>) List::of;\n}"
+            "class A {\n  Object a = "
+            "(java.util.function.Supplier<Object>) List::of;\n}"
         )
         self.assertEqual(found(typeuse.Type002, body), [])
 
@@ -147,7 +200,9 @@ class TheType003Rule(unittest.TestCase):
         self.assertEqual(found(typeuse.Type003, body), [(5, 20)])
 
     def test_a_declared_array_has_no_type_arguments_to_repeat(self):
-        body = "class A {\n  List<String>[] a = null;\n  int[] b = new int[2];\n}"
+        body = (
+            "class A {\n  List<String>[] a = null;\n  int[] b = new int[2];\n}"
+        )
         self.assertEqual(found(typeuse.Type003, body), [])
 
     def test_a_resource_is_a_variable(self):
@@ -178,10 +233,14 @@ class TheType004Rule(unittest.TestCase):
         self.assertFalse(run(typeuse.Type004, "").applicable)
 
     def test_brackets_after_a_field_name_fail(self):
-        self.assertEqual(found(typeuse.Type004, "class A {\n  int a[];\n}"), [(5, 8)])
+        self.assertEqual(
+            found(typeuse.Type004, "class A {\n  int a[];\n}"), [(5, 8)]
+        )
 
     def test_the_first_of_several_pairs_is_the_place(self):
-        self.assertEqual(found(typeuse.Type004, "class A {\n  int a[][];\n}"), [(5, 8)])
+        self.assertEqual(
+            found(typeuse.Type004, "class A {\n  int a[][];\n}"), [(5, 8)]
+        )
 
     def test_brackets_before_an_initialiser_are_found(self):
         body = "class A {\n  int a[] = new int[2];\n}"
@@ -189,7 +248,8 @@ class TheType004Rule(unittest.TestCase):
 
     def test_each_declarator_is_a_finding(self):
         self.assertEqual(
-            found(typeuse.Type004, "class A {\n  int a[], b[];\n}"), [(5, 8), (5, 13)]
+            found(typeuse.Type004, "class A {\n  int a[], b[];\n}"),
+            [(5, 8), (5, 13)],
         )
 
     def test_a_parameter_fails(self):
@@ -213,11 +273,17 @@ class TheType004Rule(unittest.TestCase):
         self.assertEqual(found(typeuse.Type004, body), [])
 
     def test_a_for_each_variable_on_the_type_passes(self):
-        body = "class A {\n  void m(int[][] a) {\n    for (int[] r : a) { }\n  }\n}"
+        body = (
+            "class A {\n  void m(int[][] a) {\n    for (int[] r : a) "
+            "{ }\n  }\n}"
+        )
         self.assertEqual(found(typeuse.Type004, body), [])
 
     def test_a_for_each_variable_with_brackets_after_the_name_fails(self):
-        body = "class A {\n  void m(int[][] a) {\n    for (int r[] : a) { }\n  }\n}"
+        body = (
+            "class A {\n  void m(int[][] a) {\n    for (int r[] : a) "
+            "{ }\n  }\n}"
+        )
         self.assertEqual(found(typeuse.Type004, body), [(6, 15)])
 
     def test_a_local_with_an_index_in_the_initialiser_passes(self):

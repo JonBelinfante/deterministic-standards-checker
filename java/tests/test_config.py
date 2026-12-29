@@ -26,18 +26,20 @@ class TheDefaults(unittest.TestCase):
 class TheValues(unittest.TestCase):
     def test_one_value_changes_one_default(self):
         self.assertEqual(
-            parse("max_file_lines = 300\n"),
-            Thresholds(max_file_lines=300),
+            parse("max_file_lines = 300\n"), Thresholds(max_file_lines=300)
         )
 
     def test_all_three(self):
-        got = parse("max_class_fields=2\nmax_class_methods =3\n"
-                    "  max_file_lines= 4")
+        got = parse(
+            "max_class_fields=2\nmax_class_methods =3\n" "  max_file_lines= 4"
+        )
         self.assertEqual(got, Thresholds(2, 3, 4))
 
     def test_every_line_end(self):
-        got = parse("max_class_fields = 2\rmax_class_methods = 3\r\n"
-                    "max_file_lines = 4\n")
+        got = parse(
+            "max_class_fields = 2\rmax_class_methods = 3\r\n"
+            "max_file_lines = 4\n"
+        )
         self.assertEqual(got, Thresholds(2, 3, 4))
 
     def test_one_is_allowed(self):

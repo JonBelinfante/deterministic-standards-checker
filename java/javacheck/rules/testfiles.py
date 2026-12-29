@@ -2,18 +2,15 @@
 """The rules for files of kind test.
 
 TEST-001 is reported at the `@` of an annotation named `Disabled` or
-`Ignore` (judged by the last part of its name) that has no string literal
-with a character that is not white space as its one argument. TEST-002 is
-reported at the first token of a call of `Thread.sleep`, where `Thread` is
-the JDK type. Nothing is resolved beyond the Definitions of the standard.
-The details name the shape and never print a value of the file.
+`Ignore` (judged by the last part of its name) that has no string
+literal with a character that is not white space as its one argument.
+TEST-002 is reported at the first token of a call of `Thread.sleep`,
+where `Thread` is the JDK type. Nothing is resolved beyond the
+Definitions of the standard. The details name the shape and never print
+a value of the file.
 """
 
-__all__ = [
-    "RULES",
-    "Test001",
-    "Test002",
-]
+__all__ = ["RULES", "Test001", "Test002"]
 
 from collections.abc import Sequence
 from typing import cast
@@ -23,6 +20,8 @@ from javacheck import jdk
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import escapes, tree
+
+_SECOND_LAST = -2
 
 _SKIPPED = ("Disabled", "Ignore")
 _WHITE = " \t\f\n\r"
@@ -34,11 +33,11 @@ _SLEEP = "sleep"
 
 
 def _is_blank(raw: str) -> bool:
-    """Say whether the value of a literal's content is white space only.
-
-    A backslash with `t`, `n`, `r`, `f` or `s`, or with a line end, makes
-    white space; any other character, or any other escape, does not.
-    """
+    # Say whether the value of a literal's content is white space only.
+    #
+    # A backslash with `t`, `n`, `r`, `f` or `s`, or with a line end,
+    # makes white space; any other character, or any other escape, does
+    # not.
     index = 0
     while index < len(raw):
         char = raw[index]
@@ -53,17 +52,21 @@ def _is_blank(raw: str) -> bool:
 
 
 def _content(token_text: str, kind: str) -> str:
-    """Give the text between the quotes of a string or a text block."""
+    # Give the text between the quotes of a string or a text block.
     translated = escapes.translate(token_text).text
     if kind != "textblock":
         return translated[1:-1]
     body = translated[3:-3]
-    line_end = min((body.find(mark) for mark in _LINE_ENDS if mark in body), default=0)
+    line_end = min(
+        (body.find(mark) for mark in _LINE_ENDS if mark in body), default=0
+    )
     return body[line_end:]
 
 
-def _is_reason(argument: tree.AnnotationArgument, texts: Sequence[str]) -> bool:
-    """Say whether an argument is a string with a visible character."""
+def _is_reason(
+    argument: tree.AnnotationArgument, texts: Sequence[str]
+) -> bool:
+    # Say whether an argument is a string with a visible character.
     value = argument.value
     if not isinstance(value, tree.Literal) or value.kind not in _STRINGS:
         return False
@@ -71,8 +74,10 @@ def _is_reason(argument: tree.AnnotationArgument, texts: Sequence[str]) -> bool:
 
 
 def _has_reason(annotation: tree.Annotation, texts: Sequence[str]) -> bool:
-    """Say whether any argument is a string with a visible character."""
-    return any(_is_reason(argument, texts) for argument in annotation.arguments)
+    # Say whether any argument is a string with a visible character.
+    return any(
+        _is_reason(argument, texts) for argument in annotation.arguments
+    )
 
 
 class Test001(base.NodeRule):
@@ -84,12 +89,9 @@ class Test001(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        annotation = cast("tree.Annotation", node)
+        annotation = cast(tree.Annotation, node)
         texts = [token.text for token in source.parsed.tokens]
         if texts[annotation.name.parts[-1]] not in _SKIPPED:
             return base.report(())
@@ -100,7 +102,7 @@ class Test001(base.NodeRule):
 
 
 def _call_path(chain: tree.MemberChain, texts: Sequence[str]) -> list[str]:
-    """Give the names before the first call of a chain, then its name."""
+    # Give the names before the first call of a chain, then its name.
     root = chain.root
     if not isinstance(root, tree.NameExpression):
         return []
@@ -125,29 +127,29 @@ class Test002(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         texts = [token.text for token in source.parsed.tokens]
-        path = _call_path(cast("tree.MemberChain", node), texts)
-        if len(path) < 2 or path[-1] != _SLEEP or path[-2] != _THREAD:
+        path = _call_path(cast(tree.MemberChain, node), texts)
+        if (
+            len(path) < 2
+            or path[-1] != _SLEEP
+            or path[_SECOND_LAST] != _THREAD
+        ):
             return base.report(())
         unit = source.parsed.unit
-        assert unit is not None
+        unit = cast(tree.CompilationUnit, unit)
         owner = path[:-1]
         if len(owner) > 1:
             same = jdk.is_qualified_jdk_name(owner, jdk.JAVA_LANG)
         else:
-            same = jdk.JdkNames(unit, texts).is_jdk_name(_THREAD, jdk.JAVA_LANG)
+            same = jdk.JdkNames(unit, texts).is_jdk_name(
+                _THREAD, jdk.JAVA_LANG
+            )
         if not same:
             return base.report(())
         detail = "a test calls Thread.sleep"
         return base.report((base.at_node(source, node, detail),))
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Test001,
-    Test002,
-)
+RULES: tuple[type[base.Rule], ...] = (Test001, Test002)

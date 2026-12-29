@@ -15,6 +15,21 @@ Exit codes:
     1  the two builds differ, or the file does not run as it should.
 """
 
+__all__ = [
+    "ARCHIVE",
+    "COMFORT",
+    "CONFORMS",
+    "EXIT_OK",
+    "EXIT_PROBLEM",
+    "PREFIX",
+    "ROOT",
+    "RUN_SECONDS",
+    "SHOWN",
+    "fail",
+    "main",
+    "run_alone",
+]
+
 import hashlib
 from pathlib import Path
 import subprocess
@@ -59,10 +74,21 @@ def run_alone(archive: Path, folder: Path, names: list[str]) -> str:
         An empty string when it ran well, and the reason otherwise.
     """
     done = subprocess.run(
-        [sys.executable, "-I", str(archive), "check", "--root",
-         str(COMFORT), *names],
-        cwd=folder, capture_output=True, text=True, check=False,
-        timeout=RUN_SECONDS)
+        [
+            sys.executable,
+            "-I",
+            str(archive),
+            "check",
+            "--root",
+            str(COMFORT),
+            *names,
+        ],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=RUN_SECONDS,
+    )
     if done.returncode != 0:
         output = done.stdout + done.stderr
         return f"the file exited {done.returncode}:\n{output}"

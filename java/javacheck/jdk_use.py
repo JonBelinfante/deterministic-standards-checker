@@ -30,7 +30,9 @@ class JdkUse:
         texts: The text of each token, by token index.
     """
 
-    def __init__(self, unit: tree.CompilationUnit, texts: Sequence[str]) -> None:
+    def __init__(
+        self, unit: tree.CompilationUnit, texts: Sequence[str]
+    ) -> None:
         self.texts = texts
         self._names = jdk.JdkNames(unit, texts)
 
@@ -59,7 +61,7 @@ class JdkUse:
     def prefix(
         self, chain: tree.MemberChain, wanted: Collection[str], package: str
     ) -> int | None:
-        """Count the links that finish a JDK type written at a chain's start.
+        """Count the links that finish a JDK type from a chain start.
 
         Args:
             chain: The chain.
@@ -67,8 +69,9 @@ class JdkUse:
             package: The package of them.
 
         Returns:
-            0 for a simple name, the number of dots for a qualified name,
-            or None when the chain does not start with a wanted type.
+            0 for a simple name, the number of dots for a qualified
+            name, or None when the chain does not start with a wanted
+            type.
         """
         root = chain.root
         if not isinstance(root, tree.NameExpression):
@@ -92,7 +95,7 @@ class JdkUse:
             return None
         if not all(isinstance(link, tree.FieldLink) for link in links):
             return None
-        names = [self.texts[cast("tree.FieldLink", x).name] for x in links]
+        names = [self.texts[cast(tree.FieldLink, item).name] for item in links]
         if [first, *names[:-1]] == package_parts and names[-1] in wanted:
             return count
         return None
@@ -106,8 +109,8 @@ class JdkUseCache:
     def _use(self, parsed: Parsed) -> JdkUse:
         seen = self._seen
         if seen is None or seen[0] is not parsed:
-            assert parsed.unit is not None
+            unit = cast(tree.CompilationUnit, parsed.unit)
             texts = [token.text for token in parsed.tokens]
-            seen = (parsed, JdkUse(parsed.unit, texts))
+            seen = (parsed, JdkUse(unit, texts))
             self._seen = seen
         return seen[1]

@@ -1,5 +1,5 @@
 # python-kind: library
-"""What a type holds: methods, overload runs, fields, accessors, constants.
+"""What a type holds: methods, runs, fields, accessors, constants.
 
 Only the direct members of a type are read, never those of a type
 nested in it, of an anonymous class or of an enum constant's body. It
@@ -48,11 +48,13 @@ def methods(decl: TypeDecl) -> tuple[MethodDecl, ...]:
     Returns:
         Its direct methods. Constructors are not methods.
     """
-    return tuple(member for member in decl.members if isinstance(member, MethodDecl))
+    return tuple(
+        member for member in decl.members if isinstance(member, MethodDecl)
+    )
 
 
 def methods_by_name(
-    decl: TypeDecl, tokens: Sequence[Token],
+    decl: TypeDecl, tokens: Sequence[Token]
 ) -> dict[str, tuple[MethodDecl, ...]]:
     """Group the methods of a type by name.
 
@@ -72,7 +74,7 @@ def methods_by_name(
 
 
 def overload_runs(
-    decl: TypeDecl, tokens: Sequence[Token],
+    decl: TypeDecl, tokens: Sequence[Token]
 ) -> dict[str, tuple[tuple[MethodDecl, ...], ...]]:
     """Split the methods of each name into runs of neighbours.
 
@@ -100,10 +102,15 @@ def overload_runs(
         else:
             groups.append([member])
         previous = name
-    return {name: tuple(tuple(run) for run in groups) for name, groups in runs.items()}
+    return {
+        name: tuple(tuple(run) for run in groups)
+        for name, groups in runs.items()
+    }
 
 
-def declared_fields(decl: TypeDecl) -> tuple[tuple[FieldDecl, VariableDeclarator], ...]:
+def declared_fields(
+    decl: TypeDecl,
+) -> tuple[tuple[FieldDecl, VariableDeclarator], ...]:
     """Give each field a type declares, one entry per name.
 
     Args:
@@ -122,7 +129,7 @@ def declared_fields(decl: TypeDecl) -> tuple[tuple[FieldDecl, VariableDeclarator
 
 
 def instance_fields(
-    decl: TypeDecl, tokens: Sequence[Token],
+    decl: TypeDecl, tokens: Sequence[Token]
 ) -> tuple[tuple[FieldDecl, VariableDeclarator], ...]:
     """Give the instance fields of a type.
 
@@ -168,7 +175,9 @@ def record_components(decl: TypeDecl) -> tuple[Parameter, ...]:
     return decl.components if isinstance(decl, RecordDecl) else ()
 
 
-def accessors(decl: TypeDecl, tokens: Sequence[Token]) -> tuple[MethodDecl, ...]:
+def accessors(
+    decl: TypeDecl, tokens: Sequence[Token]
+) -> tuple[MethodDecl, ...]:
     """Give the methods that are named like a field or a component.
 
     Args:
@@ -180,7 +189,9 @@ def accessors(decl: TypeDecl, tokens: Sequence[Token]) -> tuple[MethodDecl, ...]
         field or a record component of the type, in order. Nothing says
         that the method returns it.
     """
-    held = {tokens[declarator.name].text for _, declarator in declared_fields(decl)}
+    held = {
+        tokens[declarator.name].text for _, declarator in declared_fields(decl)
+    }
     held |= {tokens[part.name].text for part in record_components(decl)}
     return tuple(
         method
@@ -205,7 +216,7 @@ def is_bean_accessor(method: MethodDecl, tokens: Sequence[Token]) -> bool:
     if method.body is None or len(method.body.statements) != 1:
         return False
     for prefix in _BEAN_PREFIXES:
-        rest = name[len(prefix):]
+        rest = name[len(prefix) :]
         if name.startswith(prefix) and rest:
             return rest[0] in ascii_sets.UPPER or rest[0] in ascii_sets.DIGITS
     return False

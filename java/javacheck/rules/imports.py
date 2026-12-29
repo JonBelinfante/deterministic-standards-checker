@@ -1,5 +1,5 @@
 # python-kind: library
-"""The rules about imports: wildcards, unused, redundant, order, internal.
+"""The rules on imports: wildcards, unused, redundant, order.
 
 IMP-001 bans wildcard imports, IMP-002 unused ones, IMP-003 redundant
 ones, IMP-004 wants two sorted blocks, and IMP-005 bans the internal
@@ -7,14 +7,7 @@ packages of the JDK. Each rule reads the facts of `javacheck/imports.py`
 and reports at the `import` keyword of the import it names.
 """
 
-__all__ = [
-    "Imp001",
-    "Imp002",
-    "Imp003",
-    "Imp004",
-    "Imp005",
-    "RULES",
-]
+__all__ = ["Imp001", "Imp002", "Imp003", "Imp004", "Imp005", "RULES"]
 
 from collections.abc import Callable
 from typing import override
@@ -39,16 +32,15 @@ def _judge(
     source: Source,
     detail: Callable[[facts.ImportFact], str | None],
 ) -> base.Outcome:
-    """Report each import for which `detail` gives a reason.
-
-    Args:
-        unit: The compilation unit.
-        source: The file being judged.
-        detail: Gives the finding's detail for an import, or None.
-
-    Returns:
-        The outcome, with a finding at each import named.
-    """
+    # Report each import for which `detail` gives a reason.
+    #
+    # Args:
+    #     unit: The compilation unit.
+    #     source: The file being judged.
+    #     detail: Gives the finding's detail for an import, or None.
+    #
+    # Returns:
+    #     The outcome, with a finding at each import named.
     found = []
     for fact in _read(unit, source):
         reason = detail(fact)
@@ -66,7 +58,7 @@ def _wildcard(fact: facts.ImportFact) -> str | None:
 
 
 def _unused(fact: facts.ImportFact) -> str | None:
-    if fact.used is False:
+    if fact.used is not None and not fact.used:
         return "An import whose name is not used."
     return None
 
@@ -198,10 +190,4 @@ class Imp005(base.TreeRule):
         return _judge(unit, source, _internal)
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Imp001,
-    Imp002,
-    Imp003,
-    Imp004,
-    Imp005,
-)
+RULES: tuple[type[base.Rule], ...] = (Imp001, Imp002, Imp003, Imp004, Imp005)

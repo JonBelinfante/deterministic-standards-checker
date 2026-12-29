@@ -18,12 +18,12 @@ __all__ = [
 from javacheck.syntax import ascii as ascii_sets
 
 UNDERSCORE = "_"
-_CAMEL = ascii_sets.LETTERS | ascii_sets.DIGITS
-_CAMEL_BREAK = ascii_sets.UPPER | ascii_sets.DIGITS
-_SNAKE = ascii_sets.UPPER | ascii_sets.DIGITS
+_CAMEL = ascii_sets.LETTERS.union(ascii_sets.DIGITS)
+_CAMEL_BREAK = ascii_sets.UPPER.union(ascii_sets.DIGITS)
+_SNAKE = ascii_sets.UPPER.union(ascii_sets.DIGITS)
 
 
-def _all_in(text: str, allowed: frozenset) -> bool:
+def _all_in(text: str, allowed: frozenset[str]) -> bool:
     return all(char in allowed for char in text)
 
 
@@ -63,7 +63,9 @@ def is_upper_snake(name: str) -> bool:
     """
     if not name or name[0] not in ascii_sets.UPPER:
         return False
-    return all(part and _all_in(part, _SNAKE) for part in name.split(UNDERSCORE))
+    return all(
+        part and _all_in(part, _SNAKE) for part in name.split(UNDERSCORE)
+    )
 
 
 def is_test_method_name(name: str) -> bool:
@@ -82,9 +84,7 @@ def is_test_method_name(name: str) -> bool:
     """
     if not name or name[0] == UNDERSCORE or name[-1] == UNDERSCORE:
         return False
-    return all(
-        is_lower_camel(part) for part in name.split(UNDERSCORE) if part
-    )
+    return all(is_lower_camel(part) for part in name.split(UNDERSCORE) if part)
 
 
 def first_word(name: str) -> str:

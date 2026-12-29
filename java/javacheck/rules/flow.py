@@ -30,24 +30,23 @@ _WHOLE = ("int", "char")
 
 
 def _inner(node: tree.Node) -> tree.Node:
-    """Look through the brackets round an expression."""
+    # Look through the brackets round an expression.
     while isinstance(node, tree.Parenthesized):
         node = node.expression
     return node
 
 
 def _is_literal(node: tree.Node | None, kinds: tuple[str, ...]) -> bool:
-    """Say whether a node is a literal of one of the kinds."""
+    # Say whether a node is a literal of one of the kinds.
     return isinstance(node, tree.Literal) and node.kind in kinds
 
 
 def _at(source: Source, node: tree.Node, detail: str) -> base.Finding:
-    """Make a finding at the first token of an expression or statement.
-
-    The tree leaves out the brackets round the first operand of an
-    expression, so the brackets that close inside the node and open
-    before it are found by counting.
-    """
+    # Make a finding at the first token of an expression or statement.
+    #
+    # The tree leaves out the brackets round the first operand of an
+    # expression, so the brackets that close inside the node and open
+    # before it are found by counting.
     tokens = source.parsed.tokens
     depth = 0
     outside = 0
@@ -62,14 +61,16 @@ def _at(source: Source, node: tree.Node, detail: str) -> base.Finding:
 
 
 def _single(statement: tree.Node) -> tree.Node | None:
-    """Give a statement, or the one statement of a block."""
+    # Give a statement, or the one statement of a block.
     if isinstance(statement, tree.Block):
-        return statement.statements[0] if len(statement.statements) == 1 else None
+        return (
+            statement.statements[0] if len(statement.statements) == 1 else None
+        )
     return statement
 
 
 def _bodies(node: tree.Node) -> tuple[tree.Node, ...]:
-    """Give the bodies a statement owns, the `else` last."""
+    # Give the bodies a statement owns, the `else` last.
     if isinstance(node, tree.IfChain):
         rest = () if node.otherwise is None else (node.otherwise,)
         return tuple(branch.body for branch in node.branches) + rest
@@ -90,10 +91,7 @@ class Flow001(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         return base.report(
             _at(source, body, "this body is not a block in braces")
@@ -103,27 +101,26 @@ class Flow001(base.NodeRule):
 
 
 class Flow002(base.NodeRule):
-    """JAV-FLOW-002: a conditional expression has no conditional operand."""
+    """JAV-FLOW-002: a `?:` has no `?:` operand."""
 
     rule_id = "JAV-FLOW-002"
     node_types = (tree.Conditional,)
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         operands = (node.condition, node.when_true, node.when_false)
-        if any(isinstance(_inner(item), tree.Conditional) for item in operands):
+        if any(
+            isinstance(_inner(item), tree.Conditional) for item in operands
+        ):
             detail = "this conditional expression has a conditional operand"
             return base.report((_at(source, node, detail),))
         return base.report(())
 
 
 def _boolean_return(statement: tree.Node | None) -> str | None:
-    """Give `true` or `false` for a `return` of that literal, else None."""
+    # Give `true` or `false` for a `return` of that literal, else None.
     if isinstance(statement, tree.ReturnStatement) and _is_literal(
         statement.value, _BOOLEANS
     ):
@@ -132,7 +129,7 @@ def _boolean_return(statement: tree.Node | None) -> str | None:
 
 
 def _repeats_condition(chain: tree.Node, following: tree.Node | None) -> bool:
-    """Say whether an `if` and its other way only return true and false."""
+    # Say whether an `if` and its other way only return true and false.
     if not isinstance(chain, tree.IfChain) or len(chain.branches) != 1:
         return False
     first = _boolean_return(_single(chain.branches[0].body))
@@ -153,10 +150,7 @@ class Flow003(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         if isinstance(node, tree.Block):
             statements = node.statements
@@ -166,26 +160,23 @@ class Flow003(base.NodeRule):
         detail = "this if only returns the truth value of its condition"
         return base.report(
             base.at_node(source, statement, detail)
-            for statement, following in zip(statements, padded)
+            for statement, following in zip(statements, padded, strict=False)
             if _repeats_condition(statement, following)
         )
 
 
 class Flow004(base.NodeRule):
-    """JAV-FLOW-004: a boolean is not compared with `true` or `false`."""
+    """JAV-FLOW-004: a boolean is not compared to `true` or `false`."""
 
     rule_id = "JAV-FLOW-004"
     node_types = (tree.EqualityChain,)
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         operands = [_inner(item) for item in node.operands]
-        pairs = zip(operands, operands[1:])
+        pairs = zip(operands, operands[1:], strict=False)
         detail = "a boolean is compared with a boolean literal"
         return base.report(
             _at(source, node, detail)
@@ -195,17 +186,14 @@ class Flow004(base.NodeRule):
 
 
 class Flow005(base.NodeRule):
-    """JAV-FLOW-005: `==` and `!=` have no string literal as an operand."""
+    """JAV-FLOW-005: `==` and `!=` take no string literal operand."""
 
     rule_id = "JAV-FLOW-005"
     node_types = (tree.EqualityChain,)
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         detail = "a string literal is compared by identity"
         return base.report(
@@ -215,8 +203,18 @@ class Flow005(base.NodeRule):
         )
 
 
+def _returns_nothing(node: tree.Node, source: Source) -> bool:
+    if not isinstance(node, tree.MethodDecl):
+        return True
+    kind = node.return_type
+    return (
+        isinstance(kind, tree.PrimitiveType)
+        and source.parsed.tokens[kind.name].text == "void"
+    )
+
+
 class Flow006(base.NodeRule):
-    """JAV-FLOW-006: a `void` method or a constructor has no last `return;`."""
+    """JAV-FLOW-006: no `return;` last in a `void` method."""
 
     rule_id = "JAV-FLOW-006"
     node_types = (
@@ -227,12 +225,9 @@ class Flow006(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        if node.body is None or not self._returns_nothing(node, source):
+        if node.body is None or not _returns_nothing(node, source):
             return base.report(())
         statements = node.body.statements
         last = statements[-1] if statements else None
@@ -241,19 +236,9 @@ class Flow006(base.NodeRule):
             return base.report((base.at_node(source, last, detail),))
         return base.report(())
 
-    @staticmethod
-    def _returns_nothing(node: tree.Node, source: Source) -> bool:
-        if not isinstance(node, tree.MethodDecl):
-            return True
-        kind = node.return_type
-        return (
-            isinstance(kind, tree.PrimitiveType)
-            and source.parsed.tokens[kind.name].text == "void"
-        )
-
 
 def _name_of(node: tree.Node, source: Source) -> str | None:
-    """Give the text of a simple name, or None for anything else."""
+    # Give the text of a simple name, or None for anything else.
     node = _inner(node)
     if isinstance(node, tree.NameExpression):
         return source.parsed.tokens[node.name].text
@@ -261,7 +246,7 @@ def _name_of(node: tree.Node, source: Source) -> str | None:
 
 
 def _is_equals_call(link: tree.Node, source: Source) -> bool:
-    """Say whether a link is a call of `equals` with one argument."""
+    # Say whether a link is a call of `equals` with one argument.
     return (
         isinstance(link, tree.CallLink)
         and len(link.arguments) == 1
@@ -271,7 +256,7 @@ def _is_equals_call(link: tree.Node, source: Source) -> bool:
 
 
 def _equals_name(call: tree.Node, source: Source) -> str | None:
-    """Give the name of `name.equals("text")` or `"text".equals(name)`."""
+    # Give the name of `name.equals("text")` or `"text".equals(name)`.
     if not isinstance(call, tree.MemberChain) or len(call.links) != 1:
         return None
     if not _is_equals_call(call.links[0], source):
@@ -284,17 +269,16 @@ def _equals_name(call: tree.Node, source: Source) -> str | None:
 
 
 def _is_whole(node: tree.Node, source: Source) -> bool:
-    """Say whether a node is a `char` or integer literal, `-1` included."""
+    # Say whether a node is a `char` or integer literal, `-1` included.
     if isinstance(node, tree.PrefixExpression):
-        return (
-            source.parsed.tokens[node.operator].text == "-"
-            and _is_literal(node.operand, ("int",))
+        return source.parsed.tokens[node.operator].text == "-" and _is_literal(
+            node.operand, ("int",)
         )
     return _is_literal(node, _WHOLE)
 
 
 def _double_equals_name(test: tree.Node, source: Source) -> str | None:
-    """Give the name of `name == 1`, `'a' == name` and the like."""
+    # Give the name of `name == 1`, `'a' == name` and the like.
     if not isinstance(test, tree.EqualityChain) or len(test.operators) != 1:
         return None
     if source.parsed.tokens[test.operators[0]].text != "==":
@@ -307,27 +291,28 @@ def _double_equals_name(test: tree.Node, source: Source) -> str | None:
 
 
 def _compared_name(condition: tree.Node, source: Source) -> str | None:
-    """Give the name a branch compares with a literal, or None."""
+    # Give the name a branch compares with a literal, or None.
     test = _inner(condition)
     return _double_equals_name(test, source) or _equals_name(test, source)
 
 
 class Flow007(base.NodeRule):
-    """JAV-FLOW-007: a long `else if` chain on one name is a `switch`."""
+    """JAV-FLOW-007: a long `else if` chain on a name is a `switch`."""
 
     rule_id = "JAV-FLOW-007"
     node_types = (tree.IfChain,)
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         branches = shapes.chain_branches(node)
         names = {_compared_name(item.condition, source) for item in branches}
-        if len(branches) >= MIN_BRANCHES and len(names) == 1 and None not in names:
+        if (
+            len(branches) >= MIN_BRANCHES
+            and len(names) == 1
+            and None not in names
+        ):
             detail = "this chain compares one name with literals: use a switch"
             return base.report((_at(source, node, detail),))
         return base.report(())

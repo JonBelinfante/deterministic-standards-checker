@@ -12,7 +12,7 @@ __all__ = ["reads_as_code"]
 
 from collections.abc import Callable
 
-from javacheck.syntax.cursor import Refusal
+from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.grammar_declarations import DeclarationGrammar
 from javacheck.syntax.lexer import lex
 from javacheck.syntax.tokens import Token
@@ -44,7 +44,7 @@ def _unit(tokens: tuple[Token, ...]) -> None:
 def _reads(read: _Read, tokens: tuple[Token, ...]) -> bool:
     try:
         read(tokens)
-    except (Refusal, RecursionError):
+    except (RefusalError, RecursionError):
         return False
     return True
 

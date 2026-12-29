@@ -126,14 +126,13 @@ class _Order:
 
 
 def _placed(root: Node) -> tuple[_Order, int]:
-    """Find the walk that holds a node, or make one.
-
-    Args:
-        root: The node.
-
-    Returns:
-        The walk and the position of the node in it.
-    """
+    # Find the walk that holds a node, or make one.
+    #
+    # Args:
+    #     root: The node.
+    #
+    # Returns:
+    #     The walk and the position of the node in it.
     placed = getattr(root, "_place", None)
     if placed is None:
         placed = (_Order(root), 0)
@@ -175,7 +174,7 @@ def matching(
     for kind, positions in order.kinds.items():
         if issubclass(kind, kinds):
             start = bisect_left(positions, first + 1)
-            found.extend(positions[start:bisect_left(positions, stop)])
+            found.extend(positions[start : bisect_left(positions, stop)])
     found.sort()
     return order.parents(iter(found), first)
 
@@ -190,4 +189,4 @@ def below(root: Node) -> Iterator[Node]:
         An iterator of each node below the root in document order.
     """
     order, first = _placed(root)
-    return iter(order.nodes[first + 1:order.end[first]])
+    return iter(order.nodes[first + 1 : order.end[first]])

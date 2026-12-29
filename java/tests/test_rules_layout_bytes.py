@@ -12,12 +12,28 @@ TAIL = b"}\n"
 
 
 def judge(rule_class, data: bytes):
-    """Judge bytes with one rule; give the outcome."""
+    """Judge bytes with one rule; give the outcome.
+
+    Args:
+        rule_class: The rule class.
+        data: The data.
+
+    Returns:
+        The result.
+    """
     return rule_class().check(Source("A.java", data, parse.parse(data)))
 
 
 def spots(rule_class, data: bytes) -> list[tuple[int, int]]:
-    """Give the (line, column) of each finding."""
+    """Give the (line, column) of each finding.
+
+    Args:
+        rule_class: The rule class.
+        data: The data.
+
+    Returns:
+        The result.
+    """
     outcome = judge(rule_class, data)
     return [(found.line, found.column) for found in outcome.findings]
 
@@ -96,7 +112,7 @@ class TheLay002Rule(unittest.TestCase):
 
 class TheLay006Rule(unittest.TestCase):
     def comment(self, middle: str) -> bytes:
-        return (HEAD + b"    // a" + middle.encode("utf-8") + b"b\n" + TAIL)
+        return HEAD + b"    // a" + middle.encode("utf-8") + b"b\n" + TAIL
 
     def test_it_is_one_of_the_rules_of_its_module(self):
         self.assertIn(layout_bytes.Lay006, layout_bytes.RULES)
@@ -130,14 +146,10 @@ class TheLay006Rule(unittest.TestCase):
 
     def test_two_faults_on_one_line_give_two_findings(self):
         data = self.comment("\x07\u202e")
-        self.assertEqual(
-            spots(layout_bytes.Lay006, data), [(2, 9), (2, 10)]
-        )
+        self.assertEqual(spots(layout_bytes.Lay006, data), [(2, 9), (2, 10)])
 
-    def test_a_control_character_in_a_file_that_does_not_parse_is_ignored(self):
+    def test_a_control_character_in_a_file_that_does_not_parse_is_ignored(
+        self,
+    ):
         outcome = judge(layout_bytes.Lay006, b"class {{{ \x07\n")
         self.assertFalse(outcome.applicable)
-
-
-if __name__ == "__main__":
-    unittest.main()

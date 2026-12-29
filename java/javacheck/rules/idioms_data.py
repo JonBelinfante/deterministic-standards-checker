@@ -1,5 +1,5 @@
 # python-kind: library
-"""The idiom rules about a whole class and about a filled list: IDIOM-008 and 009.
+"""The idiom rules for a whole class and a filled list (008, 009).
 
 A record instead of a plain data class (008) and a stream instead of a
 loop that only maps or filters (009). Each rule judges the shape the
@@ -7,11 +7,7 @@ text gives and nothing near it: where a form is only almost the shape,
 the file passes.
 """
 
-__all__ = [
-    "Idiom008",
-    "Idiom009",
-    "RULES",
-]
+__all__ = ["Idiom008", "Idiom009", "RULES"]
 
 import itertools
 from typing import override
@@ -22,12 +18,12 @@ from javacheck.syntax import tree
 
 
 def _text(source: Source, index: int) -> str:
-    """The text of one token."""
+    # The text of one token.
     return source.parsed.tokens[index].text
 
 
 def _texts(source: Source, node: tree.Node) -> tuple[str, ...]:
-    """The text of each token of a node."""
+    # The text of each token of a node.
     return tuple(
         token.text
         for token in source.parsed.tokens[node.first : node.last + 1]
@@ -35,7 +31,7 @@ def _texts(source: Source, node: tree.Node) -> tuple[str, ...]:
 
 
 def _name_of(source: Source, node: tree.Node | None) -> str | None:
-    """The text of a simple name, or None when the node is not one."""
+    # The text of a simple name, or None when the node is not one.
     if isinstance(node, tree.NameExpression):
         return _text(source, node.name)
     return None
@@ -44,14 +40,14 @@ def _name_of(source: Source, node: tree.Node | None) -> str | None:
 def _has_word(
     source: Source, modifiers: tree.Modifiers | None, word: str
 ) -> bool:
-    """Say whether a declaration has a modifier word."""
+    # Say whether a declaration has a modifier word.
     if modifiers is None:
         return False
     return any(_text(source, index) == word for index in modifiers.words)
 
 
 def _this_field(source: Source, node: tree.Node | None) -> str | None:
-    """The name of the field in `this.name`, or None."""
+    # The name of the field in `this.name`, or None.
     if not isinstance(node, tree.MemberChain):
         return None
     if not isinstance(node.root, tree.ThisExpression):
@@ -62,7 +58,7 @@ def _this_field(source: Source, node: tree.Node | None) -> str | None:
 
 
 def _one_call(node: tree.Node | None) -> tree.CallLink | None:
-    """The call of `name.call(...)`, a chain of exactly one call."""
+    # The call of `name.call(...)`, a chain of exactly one call.
     if not isinstance(node, tree.MemberChain) or len(node.links) != 1:
         return None
     link = node.links[0]
@@ -80,10 +76,7 @@ class Idiom008(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         if not _is_plain(node, source) or not _is_data_class(node, source):
             return base.report(())
@@ -96,7 +89,7 @@ class Idiom008(base.NodeRule):
 
 
 def _is_plain(node: tree.ClassDecl, source: Source) -> bool:
-    """Say whether a class is final with no annotation and no extends."""
+    # Say whether a class is final with no annotation and no extends.
     if node.extends is not None or node.modifiers is None:
         return False
     if node.modifiers.annotations:
@@ -105,7 +98,7 @@ def _is_plain(node: tree.ClassDecl, source: Source) -> bool:
 
 
 def _is_data_class(node: tree.ClassDecl, source: Source) -> bool:
-    """Say whether the members of a class are those of a record."""
+    # Say whether the members of a class are those of a record.
     members = [
         member for member in node.members if not _is_static(member, source)
     ]
@@ -116,33 +109,35 @@ def _is_data_class(node: tree.ClassDecl, source: Source) -> bool:
     if len(constructors) != 1:
         return False
     return _assigns_all(constructors[0], fields, source) and _only_accessors(
-        _of_kind(members, tree.MethodDecl), [name for name, _ in fields], source
+        _of_kind(members, tree.MethodDecl),
+        [name for name, _ in fields],
+        source,
     )
 
 
-def _of_kind(members: list[tree.Node], kind: type) -> list:
-    """The members that are of one kind of node."""
+def _of_kind(members: list[tree.Node], kind: type[object]) -> list[tree.Node]:
+    # The members that are of one kind of node.
     return [item for item in members if isinstance(item, kind)]
 
 
 def _fields_of(
     held: list[tree.FieldDecl], source: Source
-) -> list[tuple[str, tuple]]:
-    """The fields of the declarations, or none when one does not fit."""
+) -> list[tuple[str, tuple[object, ...]]]:
+    # The fields of the declarations, or none when one does not fit.
     if not all(_fits_field(item, source) for item in held):
         return []
     return [pair for item in held for pair in _declared(item, source)]
 
 
 def _is_static(member: tree.Node, source: Source) -> bool:
-    """Say whether a member is static: a static initialiser too."""
+    # Say whether a member is static: a static initialiser too.
     if isinstance(member, tree.Initializer):
         return member.is_static
     return _has_word(source, member.modifiers, "static")
 
 
 def _fits_field(member: tree.FieldDecl, source: Source) -> bool:
-    """Say whether an instance field is private, final and not set here."""
+    # Say whether an instance field is private, final and not set here.
     return (
         _has_word(source, member.modifiers, "private")
         and _has_word(source, member.modifiers, "final")
@@ -152,8 +147,8 @@ def _fits_field(member: tree.FieldDecl, source: Source) -> bool:
 
 def _declared(
     member: tree.FieldDecl, source: Source
-) -> list[tuple[str, tuple]]:
-    """The name and the type of each field a declaration makes."""
+) -> list[tuple[str, tuple[object, ...]]]:
+    # The name and the type of each field a declaration makes.
     kind = _texts(source, member.type)
     return [
         (_text(source, item.name), (kind, item.dimensions))
@@ -163,10 +158,10 @@ def _declared(
 
 def _assigns_all(
     constructor: tree.ConstructorDecl,
-    fields: list[tuple[str, tuple]],
+    fields: list[tuple[str, tuple[object, ...]]],
     source: Source,
 ) -> bool:
-    """Say whether a constructor does only `this.f = f` for each field."""
+    # Say whether a constructor does only `this.f = f` for each field.
     params = [
         (
             _text(source, item.name),
@@ -188,7 +183,7 @@ def _assigns_all(
 
 
 def _assigns(source: Source, statement: tree.Node, name: str) -> bool:
-    """Say whether a statement is `this.name = name;`."""
+    # Say whether a statement is `this.name = name;`.
     if not isinstance(statement, tree.ExpressionStatement):
         return False
     found = statement.expression
@@ -204,7 +199,7 @@ def _assigns(source: Source, statement: tree.Node, name: str) -> bool:
 def _only_accessors(
     methods: list[tree.MethodDecl], names: list[str], source: Source
 ) -> bool:
-    """Say whether each field has an accessor and nothing else is there."""
+    # Say whether each field has an accessor and nothing else is there.
     seen: set[str] = set()
     for method in methods:
         name = _text(source, method.name)
@@ -216,10 +211,8 @@ def _only_accessors(
     return seen == set(names)
 
 
-def _returns_field(
-    method: tree.MethodDecl, name: str, source: Source
-) -> bool:
-    """Say whether a method is `return name;` or `return this.name;`."""
+def _returns_field(method: tree.MethodDecl, name: str, source: Source) -> bool:
+    # Say whether a method is `return name;` or `return this.name;`.
     if method.parameters or method.body is None:
         return False
     statements = method.body.statements
@@ -232,7 +225,7 @@ def _returns_field(
 
 
 class Idiom009(base.NodeRule):
-    """JAV-IDIOM-009: a list filled by a loop that only maps or filters."""
+    """JAV-IDIOM-009: a list filled by a loop that maps or filters."""
 
     rule_id = "JAV-IDIOM-009"
     profiles = (base.APPLICATION, base.LIBRARY)
@@ -240,10 +233,7 @@ class Idiom009(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         statements = _statements(node)
         detail = (
@@ -260,7 +250,7 @@ class Idiom009(base.NodeRule):
 
 
 def _statements(node: tree.Node) -> tuple[tree.Node, ...]:
-    """The statements one after another in a block or a colon case."""
+    # The statements one after another in a block or a colon case.
     if isinstance(node, tree.Block):
         return node.statements
     return () if node.is_arrow else node.body
@@ -269,7 +259,7 @@ def _statements(node: tree.Node) -> tuple[tree.Node, ...]:
 def _fills(
     source: Source, declaration: tree.Node, loop: tree.ForEachStatement
 ) -> bool:
-    """Say whether a loop only fills the list that was just declared."""
+    # Say whether a loop only fills the list that was just declared.
     name = _new_list(source, declaration)
     if name is None:
         return False
@@ -282,7 +272,7 @@ def _fills(
 
 
 def _new_list(source: Source, node: tree.Node) -> str | None:
-    """The name a statement gives to a new empty list, or None."""
+    # The name a statement gives to a new empty list, or None.
     if not isinstance(node, tree.LocalVariableStatement):
         return None
     if len(node.declarators) != 1:
@@ -294,7 +284,7 @@ def _new_list(source: Source, node: tree.Node) -> str | None:
 
 
 def _is_empty_list(source: Source, made: tree.Node | None) -> bool:
-    """Say whether a value is `new ArrayList<...>()` or a linked list."""
+    # Say whether a value is `new ArrayList<...>()` or a linked list.
     if not isinstance(made, tree.ClassCreation):
         return False
     if made.arguments or made.body is not None:
@@ -310,14 +300,14 @@ def _is_empty_list(source: Source, made: tree.Node | None) -> bool:
 
 
 def _single(body: tree.Node | None) -> tree.Node | None:
-    """The one statement of a body, with braces or without."""
+    # The one statement of a body, with braces or without.
     if isinstance(body, tree.Block):
         return body.statements[0] if len(body.statements) == 1 else None
     return body
 
 
 def _is_add(source: Source, node: tree.Node | None, name: str) -> bool:
-    """Say whether a statement is `name.add(one argument);`."""
+    # Say whether a statement is `name.add(one argument);`.
     if not isinstance(node, tree.ExpressionStatement):
         return False
     chain = node.expression
@@ -329,7 +319,4 @@ def _is_add(source: Source, node: tree.Node | None, name: str) -> bool:
     )
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Idiom008,
-    Idiom009,
-)
+RULES: tuple[type[base.Rule], ...] = (Idiom008, Idiom009)

@@ -16,20 +16,34 @@ A_CLASS = "// java-kind: library\nclass A {}\n"
 
 def _entry(number: int, stage: int) -> dict[str, object]:
     return {
-        "id": f"JAV-FAKE-{number:03d}", "family": "FAKE", "stage": stage,
-        "principles": ["P1", "P2"], "text": f"Text {number}.",
-        "why": f"Why {number}.", "fix": f"Fix {number}.",
+        "id": f"JAV-FAKE-{number:03d}",
+        "family": "FAKE",
+        "stage": stage,
+        "principles": ["P1", "P2"],
+        "text": f"Text {number}.",
+        "why": f"Why {number}.",
+        "fix": f"Fix {number}.",
         "profiles": ["A", "L", "T"],
     }
 
 
-DATA = catalogue.Catalogue({
-    "standard": {"name": "Java standard", "version": 1},
-    "constitutionVersion": 1,
-    "principles": [{"id": "P1", "name": "One"}, {"id": "P2", "name": "Two"}],
-    "rules": [_entry(1, 3), _entry(2, 1), _entry(3, 4), _entry(4, 4),
-              _entry(5, 2)],
-})
+DATA = catalogue.Catalogue(
+    {
+        "standard": {"name": "Java standard", "version": 1},
+        "constitutionVersion": 1,
+        "principles": [
+            {"id": "P1", "name": "One"},
+            {"id": "P2", "name": "Two"},
+        ],
+        "rules": [
+            _entry(1, 3),
+            _entry(2, 1),
+            _entry(3, 4),
+            _entry(4, 4),
+            _entry(5, 2),
+        ],
+    }
+)
 
 
 def _fake(number: int, finds=(), applicable=True, raises=None, result=None):
@@ -41,9 +55,13 @@ def _fake(number: int, finds=(), applicable=True, raises=None, result=None):
                 raise raises
             if result is not None:
                 return result
-            return base.Outcome(applicable, tuple(
-                base.Finding(line, column, detail)
-                for line, column, detail in finds))
+            return base.Outcome(
+                applicable,
+                tuple(
+                    base.Finding(line, column, detail)
+                    for line, column, detail in finds
+                ),
+            )
 
     return Fake()
 
@@ -54,8 +72,13 @@ def _source(path: str = "A.java", text: str = A_CLASS) -> Source:
 
 
 def _five_rules():
-    return [_fake(1, [(1, 1, "a")]), _fake(2, [(1, 1, "b")]),
-            _fake(3, [(1, 1, "c")]), _fake(4), _fake(5)]
+    return [
+        _fake(1, [(1, 1, "a")]),
+        _fake(2, [(1, 1, "b")]),
+        _fake(3, [(1, 1, "c")]),
+        _fake(4),
+        _fake(5),
+    ]
 
 
 class _Clock:
@@ -76,20 +99,31 @@ class TheJoin(unittest.TestCase):
         (result,) = _run([_fake(1, [(3, 7, "detail")])], [_source()])
         self.assertEqual(
             result.reports,
-            (verdict.Report("JAV-FAKE-001", ("P1", "P2"), 3, 7, "detail",
-                            "Why 1.", "Fix 1."),),
+            (
+                verdict.Report(
+                    "JAV-FAKE-001",
+                    ("P1", "P2"),
+                    3,
+                    7,
+                    "detail",
+                    "Why 1.",
+                    "Fix 1.",
+                ),
+            ),
         )
 
     def test_the_file_carries_its_path_and_profile(self):
         (result,) = _run([_fake(1)], [_source("p/A.java")])
-        self.assertEqual((result.path, result.profile),
-                         ("p/A.java", "library"))
+        self.assertEqual(
+            (result.path, result.profile), ("p/A.java", "library")
+        )
         (result,) = _run([_fake(1)], [_source(text="class A {}\n")])
         self.assertIsNone(result.profile)
 
     def test_a_rule_that_applies_is_listed_and_one_that_does_not_is_not(self):
-        (result,) = _run([_fake(1), _fake(2, applicable=False), _fake(3)],
-                         [_source()])
+        (result,) = _run(
+            [_fake(1), _fake(2, applicable=False), _fake(3)], [_source()]
+        )
         self.assertEqual(result.applied, ("JAV-FAKE-001", "JAV-FAKE-003"))
         self.assertEqual(result.not_applicable, ("JAV-FAKE-002",))
         self.assertTrue(result.conforms)
@@ -118,9 +152,15 @@ class TheOrder(unittest.TestCase):
         (result,) = _run(rules, [_source()])
         self.assertEqual(
             [(raw.rule[-3:], raw.detail) for raw in result.reports],
-            [("002", "stage 1, late"), ("005", "stage 2"),
-             ("001", "stage 3"), ("003", "first column"), ("003", "a"),
-             ("003", "b"), ("004", "same place, later rule")],
+            [
+                ("002", "stage 1, late"),
+                ("005", "stage 2"),
+                ("001", "stage 3"),
+                ("003", "first column"),
+                ("003", "a"),
+                ("003", "b"),
+                ("004", "same place, later rule"),
+            ],
         )
 
     def test_the_order_of_the_rules_does_not_change_the_result(self):
@@ -131,10 +171,19 @@ class TheOrder(unittest.TestCase):
             self.assertEqual(_run(shuffled, [_source()]), expected)
 
     def test_files_are_in_byte_order_of_their_paths(self):
-        found = _run([_fake(1)], [_source("b.java"), _source("B.java"),
-                                  _source("é.java"), _source("a.java")])
-        self.assertEqual([raw.path for raw in found],
-                         ["B.java", "a.java", "b.java", "é.java"])
+        found = _run(
+            [_fake(1)],
+            [
+                _source("b.java"),
+                _source("B.java"),
+                _source("é.java"),
+                _source("a.java"),
+            ],
+        )
+        self.assertEqual(
+            [raw.path for raw in found],
+            ["B.java", "a.java", "b.java", "é.java"],
+        )
 
     def test_the_order_of_the_files_does_not_change_the_result(self):
         files = [_source("a.java"), _source("b.java"), _source("c.java")]
@@ -152,7 +201,8 @@ class TheFaults(unittest.TestCase):
     def test_a_rule_that_raises_stops_the_run(self):
         reason = self._refused([_fake(1, raises=KeyError("secret value"))])
         self.assertEqual(
-            reason, "rule JAV-FAKE-001 failed on A.java (KeyError)")
+            reason, "rule JAV-FAKE-001 failed on A.java (KeyError)"
+        )
 
     def test_what_a_rule_raised_is_never_printed(self):
         reason = self._refused(
@@ -167,20 +217,24 @@ class TheFaults(unittest.TestCase):
     def test_a_rule_that_returns_something_else_stops_the_run(self):
         reason = self._refused([_fake(1, result="pass")])
         self.assertEqual(
-            reason, "rule JAV-FAKE-001 did not return an outcome for A.java")
+            reason, "rule JAV-FAKE-001 did not return an outcome for A.java"
+        )
 
     def test_findings_on_a_rule_that_is_not_applicable_stop_the_run(self):
         outcome = base.Outcome(False, (base.Finding(1, 1, "x"),))
         reason = self._refused([_fake(1, result=outcome)])
         self.assertEqual(
-            reason, "rule JAV-FAKE-001 reported findings on A.java but is "
-                    "not applicable")
+            reason,
+            "rule JAV-FAKE-001 reported findings on A.java but is "
+            "not applicable",
+        )
 
     def test_a_later_raising_rule_gives_no_report_of_the_earlier_ones(self):
         rules = [_fake(1, [(1, 1, "a")]), _fake(2, raises=KeyError("k"))]
         self.assertEqual(
             self._refused(rules),
-            "rule JAV-FAKE-002 failed on A.java (KeyError)")
+            "rule JAV-FAKE-002 failed on A.java (KeyError)",
+        )
 
     def test_a_rule_that_stops_the_run_with_did_not_run_is_passed_on(self):
         reason = self._refused([_fake(1, raises=DidNotRunError("because"))])
@@ -208,21 +262,23 @@ class TheTimeLimit(unittest.TestCase):
 
     def test_a_rule_that_takes_exactly_five_seconds_is_allowed(self):
         clock = _Clock()
-        (result,) = _run([self.slow(clock, 5_000_000_000)], [_source()],
-                         clock)
+        (result,) = _run([self.slow(clock, 5_000_000_000)], [_source()], clock)
         self.assertTrue(result.conforms)
 
     def test_a_rule_that_takes_longer_stops_the_run(self):
         clock = _Clock()
         with self.assertRaises(DidNotRunError) as caught:
-            _run([self.slow(clock, 5_000_000_001)], [_source("A.java")],
-                 clock)
+            _run([self.slow(clock, 5_000_000_001)], [_source("A.java")], clock)
         self.assertEqual(
             caught.exception.reason,
-            "the time limit of 5 seconds was reached at A.java")
+            "the time limit of 5 seconds was reached at A.java",
+        )
 
     def test_each_file_has_its_own_five_seconds(self):
         clock = _Clock()
-        found = _run([self.slow(clock, 3_000_000_000)],
-                     [_source("a.java"), _source("b.java")], clock)
+        found = _run(
+            [self.slow(clock, 3_000_000_000)],
+            [_source("a.java"), _source("b.java")],
+            clock,
+        )
         self.assertEqual(len(found), 2)

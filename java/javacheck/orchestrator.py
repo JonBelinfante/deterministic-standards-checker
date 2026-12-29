@@ -99,7 +99,10 @@ class Orchestrator:
         staged.sort(key=report_order)
         reports = tuple(report for _, report in staged)
         return verdict.FileResult(
-            source.path, source.profile, reports, tuple(applied),
+            source.path,
+            source.profile,
+            reports,
+            tuple(applied),
             tuple(skipped),
         )
 
@@ -180,8 +183,13 @@ class Orchestrator:
             (
                 info.stage,
                 verdict.Report(
-                    rule.rule_id, info.principles, found.line, found.column,
-                    found.detail, info.why, info.fix,
+                    rule.rule_id,
+                    info.principles,
+                    found.line,
+                    found.column,
+                    found.detail,
+                    info.why,
+                    info.fix,
                 ),
             )
             for found in outcome.findings

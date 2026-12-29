@@ -1,5 +1,5 @@
 # python-kind: test
-"""The grammar matrix: every production has an accepted and a refused case.
+"""The grammar matrix: each production has a case in and a case out.
 
 `tests/data/jls-productions.txt` lists the productions by name. Each one
 has an accepted and a refused snippet in `tests/syntax_cases.py`; here
@@ -9,11 +9,11 @@ the file that does not exist fails.
 """
 
 import importlib
-import unittest
 from pathlib import Path
+import unittest
 
-from tests.syntax_cases import ROWS, WRAPS
 from javacheck.syntax.parse import parse
+from tests.syntax_cases import ROWS, WRAPS
 
 PRODUCTIONS = Path(__file__).parent / "data" / "jls-productions.txt"
 FLOOR = 200
@@ -21,7 +21,11 @@ BY_DESIGN = "ModuleDeclaration"
 
 
 def listed():
-    """The lines of the file: name and the test ids, comments and blanks left out."""
+    """The names and test ids of the file, no comments or blanks.
+
+    Returns:
+        The result.
+    """
     found = []
     for line in PRODUCTIONS.read_text(encoding="utf-8").split("\n"):
         if line and not line.startswith("#"):
@@ -31,24 +35,42 @@ def listed():
 
 
 def resolve(test_id):
-    """Find the test method an id names, or None."""
+    """Find the test method an id names, or None.
+
+    Args:
+        test_id: The test id.
+
+    Returns:
+        The result.
+    """
     module, owner, method = test_id.split(".")
     loaded = importlib.import_module(f"tests.test_syntax_{module}")
     return getattr(getattr(loaded, owner, None), method, None)
 
 
 class Matrix(unittest.TestCase):
-    """One accepted and one refused test for each row, made from the table."""
+    """One accepted and one refused test for each row of the table."""
 
 
 def make(name, wrap, ok, bad):
+    """Make the value.
+
+    Args:
+        name: The name.
+        wrap: The wrap.
+        ok: The ok.
+        bad: The bad.
+    """
+
     def accepted(self):
         result = parse(WRAPS[wrap].format(ok).encode("utf-8"))
         self.assertEqual((result.state, result.error), ("parsed", None), ok)
 
     def refused(self):
         result = parse(WRAPS[wrap].format(bad).encode("utf-8"))
-        self.assertEqual((result.state, result.error.kind), ("not-parsed", "syntax"), bad)
+        self.assertEqual(
+            (result.state, result.error.kind), ("not-parsed", "syntax"), bad
+        )
 
     setattr(Matrix, f"test_accepted_{name}", accepted)
     setattr(Matrix, f"test_refused_{name}", refused)
@@ -75,7 +97,9 @@ class TheFile(unittest.TestCase):
             with self.subTest(production=name):
                 self.assertIsNotNone(resolve(ids["refused"]))
 
-    def test_every_production_but_the_refused_by_design_names_an_accepted_test(self):
+    def test_every_production_but_the_refused_by_design_names_an_accepted_test(
+        self,
+    ):
         for name, ids in listed():
             with self.subTest(production=name):
                 if name == BY_DESIGN:
@@ -90,7 +114,3 @@ class TheFile(unittest.TestCase):
 
     def test_the_wraps_used_exist(self):
         self.assertLessEqual({row[1] for row in ROWS}, set(WRAPS))
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -10,6 +10,17 @@ from javacheck.syntax import parse
 
 
 def outcome(rule, body, kind="library", limits=None):
+    """Give the outcome.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        kind: The kind.
+        limits: The limits.
+
+    Returns:
+        The result.
+    """
     kind_line = "" if kind is None else f"// java-kind: {kind}\n"
     data = f"{kind_line}\npackage com.example;\n{body}\n".encode()
     source = Source("A.java", data, parse.parse(data))
@@ -17,15 +28,47 @@ def outcome(rule, body, kind="library", limits=None):
 
 
 def found(rule, body, **kwargs):
-    return [(f.line, f.column) for f in outcome(rule, body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in outcome(rule, body, **kwargs).findings
+    ]
 
 
 def small(**kwargs):
+    """Give the small.
+
+    Args:
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
     return config.Thresholds(**kwargs)
 
 
 def methods_of(*names, prefix=""):
-    return " ".join(f"{prefix}void {name}() {{ run(); run(); }}" for name in names)
+    """Give the methods of.
+
+    Args:
+        *names: The names.
+        prefix: The prefix.
+
+    Returns:
+        The result.
+    """
+    return " ".join(
+        f"{prefix}void {name}() {{ run(); run(); }}" for name in names
+    )
 
 
 class TheCls001Rule(unittest.TestCase):
@@ -44,14 +87,17 @@ class TheCls001Rule(unittest.TestCase):
         )
 
     def test_the_default_limit_is_fifteen(self):
-        names = [f"m{i}" for i in range(16)]
+        names = [f"m{index}" for index in range(16)]
         body = f"class A {{ {methods_of(*names)} }}"
         self.assertEqual(found(classes.Cls001, body), [(4, 7)])
         body = f"class A {{ {methods_of(*names[:15])} }}"
         self.assertEqual(found(classes.Cls001, body), [])
 
     def test_a_fully_qualified_override_is_not_counted(self):
-        body = f"class A {{ {methods_of('a', 'b', prefix='@java.lang.Override ')} }}"
+        body = (
+            "class A "
+            f"{{ {methods_of('a', 'b', prefix='@java.lang.Override ')} }}"
+        )
         self.assertEqual(
             found(classes.Cls001, body, limits=small(max_class_methods=0)), []
         )
@@ -95,7 +141,9 @@ class TheCls001Rule(unittest.TestCase):
         )
 
     def test_an_anonymous_class_is_not_judged(self):
-        body = "class A { Object o = new Object() { void a() { b(); c(); } }; }"
+        body = (
+            "class A { Object o = new Object() { void a() { b(); c(); } }; }"
+        )
         self.assertEqual(
             found(classes.Cls001, body, limits=small(max_class_methods=0)), []
         )
@@ -105,17 +153,30 @@ class TheCls001Rule(unittest.TestCase):
         limits = small(max_class_methods=0)
         for kind in ("test", None):
             self.assertFalse(
-                outcome(classes.Cls001, body, kind=kind, limits=limits).applicable
+                outcome(
+                    classes.Cls001, body, kind=kind, limits=limits
+                ).applicable
             )
 
     def test_the_detail_names_no_value(self):
         body = "class Q9z7 { void a() { b(); c(); } }"
-        result = outcome(classes.Cls001, body, limits=small(max_class_methods=0))
+        result = outcome(
+            classes.Cls001, body, limits=small(max_class_methods=0)
+        )
         self.assertNotIn("Q9z7", result.findings[0].detail)
 
 
 def fields_of(count, modifiers=""):
-    return " ".join(f"{modifiers} int f{i};" for i in range(count))
+    """Give the fields of.
+
+    Args:
+        count: The count.
+        modifiers: The modifiers.
+
+    Returns:
+        The result.
+    """
+    return " ".join(f"{modifiers} int f{index};" for index in range(count))
 
 
 class TheCls002Rule(unittest.TestCase):
@@ -123,7 +184,9 @@ class TheCls002Rule(unittest.TestCase):
         self.assertIn(classes.Cls002, classes.RULES)
 
     def test_the_default_limit_is_ten(self):
-        self.assertEqual(found(classes.Cls002, f"class A {{ {fields_of(10)} }}"), [])
+        self.assertEqual(
+            found(classes.Cls002, f"class A {{ {fields_of(10)} }}"), []
+        )
         self.assertEqual(
             found(classes.Cls002, f"class A {{ {fields_of(11)} }}"), [(4, 7)]
         )
@@ -131,13 +194,15 @@ class TheCls002Rule(unittest.TestCase):
     def test_the_limit_in_force_is_used(self):
         body = f"class A {{ {fields_of(3)} }}"
         self.assertEqual(
-            found(classes.Cls002, body, limits=small(max_class_fields=2)), [(4, 7)]
+            found(classes.Cls002, body, limits=small(max_class_fields=2)),
+            [(4, 7)],
         )
 
     def test_each_name_of_a_declaration_is_a_field(self):
         body = "class A { int a, b, c; }"
         self.assertEqual(
-            found(classes.Cls002, body, limits=small(max_class_fields=2)), [(4, 7)]
+            found(classes.Cls002, body, limits=small(max_class_fields=2)),
+            [(4, 7)],
         )
 
     def test_a_static_field_is_not_counted(self):
@@ -161,7 +226,9 @@ class TheCls002Rule(unittest.TestCase):
         body = f"class A {{ {fields_of(3)} }}"
         limits = small(max_class_fields=0)
         self.assertFalse(
-            outcome(classes.Cls002, body, kind="test", limits=limits).applicable
+            outcome(
+                classes.Cls002, body, kind="test", limits=limits
+            ).applicable
         )
 
 
@@ -171,11 +238,17 @@ class TheCls004Rule(unittest.TestCase):
 
     def test_each_listed_last_word_is_found(self):
         for word in ("Util", "Utils", "Helper", "Helpers", "Misc"):
-            self.assertEqual(found(classes.Cls004, f"class Order{word} {{ }}"), [(4, 7)])
+            self.assertEqual(
+                found(classes.Cls004, f"class Order{word} {{ }}"), [(4, 7)]
+            )
 
     def test_a_digit_or_an_underscore_ends_the_word(self):
-        self.assertEqual(found(classes.Cls004, "class OrderHelper2 { }"), [(4, 7)])
-        self.assertEqual(found(classes.Cls004, "class Order_Helper { }"), [(4, 7)])
+        self.assertEqual(
+            found(classes.Cls004, "class OrderHelper2 { }"), [(4, 7)]
+        )
+        self.assertEqual(
+            found(classes.Cls004, "class Order_Helper { }"), [(4, 7)]
+        )
 
     def test_a_name_with_no_capital_has_no_word(self):
         self.assertEqual(found(classes.Cls004, "class helper { }"), [])
@@ -193,11 +266,21 @@ class TheCls004Rule(unittest.TestCase):
 
     def test_a_test_file_is_not_applicable(self):
         self.assertFalse(
-            outcome(classes.Cls004, "class AHelper { }", kind="test").applicable
+            outcome(
+                classes.Cls004, "class AHelper { }", kind="test"
+            ).applicable
         )
 
 
 def pair(equals="boolean equals(Object o) { return true; }"):
+    """Give the pair.
+
+    Args:
+        equals: The equals.
+
+    Returns:
+        The result.
+    """
     return f"{equals} int hashCode() {{ return 1; }}"
 
 
@@ -211,12 +294,16 @@ class TheCls005Rule(unittest.TestCase):
         self.assertEqual(found(classes.Cls005, body), [(4, 19)])
 
     def test_a_qualified_object_counts(self):
-        body = "class A { boolean equals(java.lang.Object o) { return true; } }"
+        body = (
+            "class A { boolean equals(java.lang.Object o) { return true; } }"
+        )
         self.assertEqual(len(found(classes.Cls005, body)), 1)
 
     def test_an_object_with_type_arguments_or_brackets_is_not_equals(self):
         for parameter in ("Object[] o", "Object... o", "Object o[]", "int o"):
-            body = f"class A {{ boolean equals({parameter}) {{ return true; }} }}"
+            body = (
+                f"class A {{ boolean equals({parameter}) {{ return true; }} }}"
+            )
             self.assertEqual(found(classes.Cls005, body), [], parameter)
 
     def test_a_local_class_an_enum_and_a_record_are_judged(self):
@@ -247,7 +334,9 @@ class TheCls005Rule(unittest.TestCase):
             self.assertEqual(len(found(classes.Cls005, body, kind=kind)), 1)
 
     def test_the_detail_names_no_value(self):
-        result = outcome(classes.Cls005, "class Q9z7 { int hashCode() { return 1; } }")
+        result = outcome(
+            classes.Cls005, "class Q9z7 { int hashCode() { return 1; } }"
+        )
         self.assertNotIn("Q9z7", result.findings[0].detail)
 
 
@@ -261,11 +350,16 @@ class TheCls006Rule(unittest.TestCase):
             "int hashCode() { return 1; }\n"
             "String toString() { return x; } }"
         )
-        self.assertEqual(found(classes.Cls006, body), [(4, 19), (5, 5), (6, 8)])
+        self.assertEqual(
+            found(classes.Cls006, body), [(4, 19), (5, 5), (6, 8)]
+        )
 
     def test_override_by_either_name_passes(self):
         for mark in ("@Override", "@java.lang.Override"):
-            body = f"class A {{ {mark} public String toString() {{ return x; }} }}"
+            body = (
+                "class A "
+                f"{{ {mark} public String toString() {{ return x; }} }}"
+            )
             self.assertEqual(found(classes.Cls006, body), [], mark)
 
     def test_a_private_or_a_static_method_is_exempt(self):
@@ -281,7 +375,10 @@ class TheCls006Rule(unittest.TestCase):
         self.assertEqual(len(found(classes.Cls006, body)), 1)
 
     def test_a_private_method_of_the_supertype_is_not_overridden(self):
-        body = "class B { private void run() { } } class A extends B { void run() { } }"
+        body = (
+            "class B { private void run() { } } class A extends B { "
+            "void run() { } }"
+        )
         self.assertEqual(found(classes.Cls006, body), [])
 
     def test_a_cycle_of_supertypes_ends(self):
@@ -291,7 +388,8 @@ class TheCls006Rule(unittest.TestCase):
     def test_types_are_compared_by_simple_name_and_brackets(self):
         body = (
             "interface I { void run(java.util.List l, int[] a, String... s); }"
-            " class A implements I { public void run(List l, int[] a, String[] s) { } }"
+            " class A implements I { public void run(List l, int[] a, String[]"
+            " s) { } }"
         )
         self.assertEqual(len(found(classes.Cls006, body)), 1)
         body = (
@@ -303,9 +401,12 @@ class TheCls006Rule(unittest.TestCase):
     def test_an_enum_a_record_and_an_anonymous_class_are_judged(self):
         run = "public void run() { }"
         for body in (
-            f"interface I {{ void run(); }} enum E implements I {{ X; {run} }}",
-            f"interface I {{ void run(); }} record R() implements I {{ {run} }}",
-            f"interface I {{ void run(); }} class A {{ I i = new I() {{ {run} }}; }}",
+            f"interface I {{ void run(); }} enum E implements I "
+            f"{{ X; {run} }}",
+            f"interface I {{ void run(); }} record R() implements "
+            f"I {{ {run} }}",
+            f"interface I {{ void run(); }} class A "
+            f"{{ I i = new I() {{ {run} }}; }}",
         ):
             self.assertEqual(len(found(classes.Cls006, body)), 1, body)
 
@@ -319,5 +420,7 @@ class TheCls006Rule(unittest.TestCase):
             self.assertEqual(len(found(classes.Cls006, body, kind=kind)), 1)
 
     def test_the_detail_names_no_value(self):
-        result = outcome(classes.Cls006, "class Q9z7 { String toString() { return x; } }")
+        result = outcome(
+            classes.Cls006, "class Q9z7 { String toString() { return x; } }"
+        )
         self.assertNotIn("Q9z7", result.findings[0].detail)

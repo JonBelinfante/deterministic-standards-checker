@@ -1,9 +1,9 @@
 # python-kind: library
 """The named states of failure of the syntax module.
 
-Each kind has one fixed message, so that no message ever quotes the
-file (design, section 4.10). A file that does not parse is reported at
-line 1, column 1, and the detail names only the kind (Java decision 005).
+Each kind has one fixed message, so that no message ever quotes the file
+(design, section 4.10). A file that does not parse is reported at line
+1, column 1, and the detail names only the kind (Java decision 005).
 """
 
 __all__ = ["KINDS", "ParseError", "describe"]

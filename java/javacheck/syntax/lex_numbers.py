@@ -11,6 +11,14 @@ __all__ = ["number_end"]
 
 from javacheck.syntax.ascii import DIGITS, HEX_DIGITS, LETTERS
 
+_NON_ASCII = 0x80
+
+_INT_KIND = "int"
+_FLOAT_KIND = "float"
+_UNDERSCORE = "_"
+_LONG_LOWER = "l"
+_LONG_UPPER = "L"
+
 _BINARY = frozenset("01")
 _NAME_CHARS = LETTERS | DIGITS | frozenset("$_")
 
@@ -20,18 +28,22 @@ def _at(text: str, index: int) -> str:
 
 
 def _run(text: str, index: int, allowed: frozenset[str]) -> int | None:
-    """End of a run of digits and underscores; None if it starts or ends
-    with an underscore. An empty run gives its own start."""
+    # End of a run of digits and underscores; None if it starts or ends
+    # with an underscore. An empty run gives its own start.
     end = index
-    while _at(text, end) and (text[end] in allowed or text[end] == "_"):
+    while _at(text, end) and (
+        text[end] in allowed or text[end] == _UNDERSCORE
+    ):
         end += 1
-    if end > index and (text[index] == "_" or text[end - 1] == "_"):
+    if end > index and (
+        text[index] == _UNDERSCORE or text[end - 1] == _UNDERSCORE
+    ):
         return None
     return end
 
 
 def _exponent(text: str, index: int) -> int | None:
-    """End of the exponent whose mark is at index, or None if malformed."""
+    # End of the exponent whose mark is at index, or None if malformed.
     end = index + 1
     if _at(text, end) in ("+", "-"):
         end += 1
@@ -44,11 +56,11 @@ def _suffix(text: str, end: int, marks: tuple[str, ...]) -> int:
 
 
 def _closed(text: str, end: int | None) -> int | None:
-    """A literal may not run into a name character."""
+    # A literal may not run into a name character.
     if end is None:
         return None
     follow = _at(text, end)
-    if follow and (follow in _NAME_CHARS or ord(follow) >= 0x80):
+    if follow and (follow in _NAME_CHARS or ord(follow) >= _NON_ASCII):
         return None
     return end
 
@@ -57,26 +69,30 @@ def _fraction(text: str, end: int, kind: str) -> tuple[int, str] | None:
     if _at(text, end) != ".":
         return end, kind
     stop = _run(text, end + 1, DIGITS)
-    return None if stop is None else (stop, "float")
+    return None if stop is None else (stop, _FLOAT_KIND)
 
 
 def _decimal_tail(text: str, end: int, kind: str) -> tuple[int, str] | None:
-    """The exponent and the suffix of a decimal literal."""
+    # The exponent and the suffix of a decimal literal.
     if _at(text, end) in ("e", "E"):
         stop = _exponent(text, end)
         if stop is None:
             return None
-        end, kind = stop, "float"
+        end, kind = stop, _FLOAT_KIND
     if _at(text, end) in ("f", "F", "d", "D"):
-        return end + 1, "float"
-    return (_suffix(text, end, ("l", "L")) if kind == "int" else end), kind
+        return end + 1, _FLOAT_KIND
+    return (
+        _suffix(text, end, (_LONG_LOWER, _LONG_UPPER))
+        if kind == _INT_KIND
+        else end
+    ), kind
 
 
 def _decimal(text: str, index: int) -> tuple[int, str] | None:
     whole = _run(text, index, DIGITS)
     if whole is None:
         return None
-    part = _fraction(text, whole, "int")
+    part = _fraction(text, whole, _INT_KIND)
     found = None if part is None else _decimal_tail(text, part[0], part[1])
     if found is None:
         return None
@@ -86,17 +102,17 @@ def _decimal(text: str, index: int) -> tuple[int, str] | None:
 def _octal_ok(
     text: str, index: int, whole: int, end: int, kind: str
 ) -> tuple[int, str] | None:
-    """A leading 0 makes an integer octal, so it holds no 8 or 9."""
+    # A leading 0 makes an integer octal, so it holds no 8 or 9.
     digits = text[index:whole]
-    if kind == "int" and len(digits) > 1 and digits[0] == "0":
+    if kind == _INT_KIND and len(digits) > 1 and digits[0] == "0":
         if "8" in digits or "9" in digits:
             return None
     return end, kind
 
 
 def _hex_mantissa(text: str, start: int) -> tuple[int, bool] | None:
-    """End of the digits of a hexadecimal literal and whether it has a
-    point; None when there is no digit or an underscore is misplaced."""
+    # End of the digits of a hexadecimal literal and whether it has a
+    # point; None when there is no digit or an underscore is misplaced.
     whole = _run(text, start, HEX_DIGITS)
     if whole is None:
         return None
@@ -114,18 +130,22 @@ def _hex(text: str, index: int) -> tuple[int, str] | None:
         return None
     end, point = mantissa
     if _at(text, end) not in ("p", "P"):
-        return None if point else (_suffix(text, end, ("l", "L")), "int")
+        return (
+            None
+            if point
+            else (_suffix(text, end, (_LONG_LOWER, _LONG_UPPER)), _INT_KIND)
+        )
     stop = _exponent(text, end)
     if stop is None:
         return None
-    return _suffix(text, stop, ("f", "F", "d", "D")), "float"
+    return _suffix(text, stop, ("f", "F", "d", "D")), _FLOAT_KIND
 
 
 def _binary(text: str, index: int) -> tuple[int, str] | None:
     end = _run(text, index + 2, _BINARY)
     if end is None or end == index + 2:
         return None
-    return _suffix(text, end, ("l", "L")), "int"
+    return _suffix(text, end, (_LONG_LOWER, _LONG_UPPER)), _INT_KIND
 
 
 def number_end(text: str, index: int) -> tuple[int, str] | None:
@@ -140,7 +160,7 @@ def number_end(text: str, index: int) -> tuple[int, str] | None:
         literal is malformed (an underscore at an edge, a missing digit
         or exponent, a name character right after it).
     """
-    pair = text[index:index + 2]
+    pair = text[index : index + 2]
     if pair in ("0x", "0X"):
         found = _hex(text, index)
     elif pair in ("0b", "0B"):

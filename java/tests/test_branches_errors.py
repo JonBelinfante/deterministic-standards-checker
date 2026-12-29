@@ -26,20 +26,24 @@ class TheTypeThatIsNotAClassType(unittest.TestCase):
     def test_each_lookup_says_no(self):
         source = source_of("class A { int x; }")
         primitive = first_of(source, tree.PrimitiveType)
-        for rule in (errors.Err004(), errors_flow.Err005(),
-                     errors_resources.Err006()):
+        for rule in (
+            errors.Err004(),
+            errors_flow.Err005(),
+            errors_resources.Err006(),
+        ):
             with self.subTest(rule=type(rule).__name__):
-                self.assertFalse(
-                    rule._named(primitive, _any_package, source))
+                self.assertFalse(rule._named(primitive, _any_package, source))
 
     def test_a_class_type_is_found_by_the_same_call(self):
         source = source_of("class A { Exception x; }")
         declared = first_of(source, tree.ClassType)
-        for rule in (errors.Err004(), errors_flow.Err005(),
-                     errors_resources.Err006()):
+        for rule in (
+            errors.Err004(),
+            errors_flow.Err005(),
+            errors_resources.Err006(),
+        ):
             with self.subTest(rule=type(rule).__name__):
-                self.assertTrue(
-                    rule._named(declared, _any_package, source))
+                self.assertTrue(rule._named(declared, _any_package, source))
 
 
 class TheCatchAroundAThrow(unittest.TestCase):
@@ -69,8 +73,10 @@ class TheMainOfTheTopLevelType(unittest.TestCase):
 
 class TheBracketsRoundTheRootOfAChain(unittest.TestCase):
     def test_a_chain_at_the_start_of_the_tokens_has_no_brackets(self):
-        tokens = [SimpleNamespace(text=text)
-                  for text in ("(", "e", ")", ".", "f", "(", ")")]
+        tokens = [
+            SimpleNamespace(text=text)
+            for text in ("(", "e", ")", ".", "f", "(", ")")
+        ]
         chain = SimpleNamespace(root=SimpleNamespace(first=0, last=1))
         source = SimpleNamespace(parsed=SimpleNamespace(tokens=tokens))
         self.assertEqual(errors._bracket_start(chain, source), 0)

@@ -11,18 +11,40 @@ LIBRARY = b"// java-kind: library\n"
 
 
 def places(body, kind=LIBRARY):
-    """The lines and columns where IDIOM-011 finds fault with a class body."""
+    """The lines and columns where IDIOM-011 faults a class.
+
+    Args:
+        body: The body.
+        kind: The kind.
+
+    Returns:
+        The result.
+    """
     data = kind + b"class A {\n" + body.encode("utf-8") + "\n}\n".encode()
     source = Source("A.java", data, parse.parse(data))
     outcome = idioms_strings.Idiom011().check(source)
-    return [(f.line, f.column) for f in outcome.findings]
+    return [(finding.line, finding.column) for finding in outcome.findings]
 
 
-def looping(statements, header="String text = \"\";", loop="for (;;)"):
-    """A method with a String local, then a loop over the statements."""
+def looping(statements, header='String text = "";', loop="for (;;)"):
+    """A method with a String local, then a loop over the statements.
+
+    Args:
+        statements: The statements.
+        header: The header.
+        loop: The loop.
+
+    Returns:
+        The result.
+    """
     return (
-        "    void m(String part) {\n        " + header + "\n        "
-        + loop + " {\n" + statements + "\n        }\n    }"
+        "    void m(String part) {\n        "
+        + header
+        + "\n        "
+        + loop
+        + " {\n"
+        + statements
+        + "\n        }\n    }"
     )
 
 
@@ -54,28 +76,32 @@ class TheIdiom011Rule(unittest.TestCase):
         self.assertEqual(places(looping("part.length();")), [])
 
     def test_a_variable_declared_after_the_statement_does_not_count(self):
-        body = looping("text += part;\n            String text = \"\";")
+        body = looping('text += part;\n            String text = "";')
         self.assertEqual(places(body), [(6, 1)])
 
-    def test_a_variable_of_a_block_before_the_statement_is_declared_inside(self):
-        body = looping("{ String text = \"\"; text += part; }")
+    def test_a_variable_of_a_block_before_the_statement_is_declared_inside(
+        self,
+    ):
+        body = looping('{ String text = ""; text += part; }')
         self.assertEqual(places(body), [])
 
     def test_a_variable_of_a_sibling_block_is_not_in_scope(self):
-        body = looping("{ String text = \"\"; }\n text += part;")
+        body = looping('{ String text = ""; }\n text += part;')
         self.assertEqual(places(body), [(7, 2)])
 
     def test_a_variable_declared_in_the_start_of_a_for_is_inside(self):
-        body = looping("text += part;", loop="for (String text = \"\";;)")
+        body = looping("text += part;", loop='for (String text = "";;)')
         self.assertEqual(places(body), [])
 
     def test_a_variable_of_an_enhanced_for_is_inside(self):
-        body = looping("text += part;", loop="for (String text : new String[0])")
+        body = looping(
+            "text += part;", loop="for (String text : new String[0])"
+        )
         self.assertEqual(places(body), [])
 
     def test_a_variable_declared_in_a_colon_case_is_inside(self):
         body = looping(
-            "switch (part) { case \"a\": String text = \"\"; text += part; "
+            'switch (part) { case "a": String text = ""; text += part; '
             "break; default: break; }"
         )
         self.assertEqual(places(body), [])
@@ -83,7 +109,7 @@ class TheIdiom011Rule(unittest.TestCase):
     def test_a_catch_parameter_of_the_name_is_inside(self):
         body = looping(
             "try { part.length(); } catch (IllegalStateException text) "
-            "{ text += part; }",
+            "{ text += part; }"
         )
         self.assertEqual(places(body), [])
 
@@ -95,15 +121,11 @@ class TheIdiom011Rule(unittest.TestCase):
         self.assertEqual(places(body), [(7, 41)])
 
     def test_a_pattern_variable_of_the_loop_is_inside(self):
-        body = looping(
-            "if (part instanceof String text) { text += part; }"
-        )
+        body = looping("if (part instanceof String text) { text += part; }")
         self.assertEqual(places(body), [])
 
     def test_a_pattern_variable_after_the_statement_does_not_count(self):
-        body = looping(
-            "text += part;\n if (part instanceof String text) { }"
-        )
+        body = looping("text += part;\n if (part instanceof String text) { }")
         self.assertEqual(places(body), [(6, 1)])
 
     def test_a_statement_in_an_initialiser_in_a_loop_is_a_boundary(self):
@@ -112,13 +134,13 @@ class TheIdiom011Rule(unittest.TestCase):
 
     def test_a_loop_in_an_initialiser_is_judged(self):
         body = (
-            "    String text = \"\";\n    {\n        for (;;) { text += \"x\"; }\n"
+            '    String text = "";\n    {\n        for (;;) { text += "x"; }\n'
             "    }"
         )
         self.assertEqual(places(body), [(5, 20)])
 
     def test_a_string_written_in_full_is_a_string(self):
-        body = looping("text += part;", header="java.lang.String text = \"\";")
+        body = looping("text += part;", header='java.lang.String text = "";')
         self.assertEqual(places(body), [(6, 1)])
 
     def test_a_qualified_name_of_another_package_is_not_a_string(self):
@@ -134,5 +156,7 @@ class TheIdiom011Rule(unittest.TestCase):
         self.assertEqual(places(body), [(6, 1)])
 
     def test_an_arrow_case_in_a_loop_is_a_finding(self):
-        body = looping("switch (part) { case \"a\" -> text += part; default -> { } }")
+        body = looping(
+            'switch (part) { case "a" -> text += part; default -> { } }'
+        )
         self.assertEqual(places(body), [(6, 29)])

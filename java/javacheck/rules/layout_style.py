@@ -1,19 +1,12 @@
 # python-kind: library
-"""The layout rules about escapes, statements, declarations and modifiers.
+"""The layout rules on escapes, statements, declarations, modifiers.
 
 JAV-LAY-007 to JAV-LAY-011. Each judges the raw text of a token where it
 matters (Java decision 013): an escape is found in the raw text, a
 literal suffix is read from the raw token.
 """
 
-__all__ = [
-    "Lay007",
-    "Lay008",
-    "Lay009",
-    "Lay010",
-    "Lay011",
-    "RULES",
-]
+__all__ = ["Lay007", "Lay008", "Lay009", "Lay010", "Lay011", "RULES"]
 
 from collections.abc import Iterator
 from typing import override
@@ -33,15 +26,26 @@ BODIES = (
 )
 SWITCHES = (tree.SwitchStatement, tree.SwitchExpression)
 MODIFIER_ORDER = (
-    "public", "protected", "private", "abstract", "default", "static",
-    "sealed", "non-sealed", "final", "transient", "volatile",
-    "synchronized", "native", "strictfp",
+    "public",
+    "protected",
+    "private",
+    "abstract",
+    "default",
+    "static",
+    "sealed",
+    "non-sealed",
+    "final",
+    "transient",
+    "volatile",
+    "synchronized",
+    "native",
+    "strictfp",
 )
 RANK = {word: place for place, word in enumerate(MODIFIER_ORDER)}
 
 
 def _escape_spans(text: str) -> Iterator[tuple[int, int]]:
-    """Give the raw start and end of each Unicode escape of a text."""
+    # Give the raw start and end of each Unicode escape of a text.
     found = escapes.translate(text)
     offsets = found.offsets
     for index in range(len(offsets) - 1):
@@ -52,7 +56,7 @@ def _escape_spans(text: str) -> Iterator[tuple[int, int]]:
 def _within(
     literals: list[tuple[int, int]], position: int, span: tuple[int, int]
 ) -> bool:
-    """Say whether a span is strictly inside the literal at a position."""
+    # Say whether a span is strictly inside the literal at a position.
     if position >= len(literals):
         return False
     return literals[position][0] < span[0] and span[1] < literals[position][1]
@@ -61,8 +65,8 @@ def _within(
 def _outside_literals(
     spans: Iterator[tuple[int, int]], source: Source
 ) -> Iterator[int]:
-    """Give the raw start of each escape that is not strictly inside a
-    string, character or text-block literal."""
+    # Give the raw start of each escape that is not strictly inside a
+    # string, character or text-block literal.
     literals = [
         (token.start, token.end)
         for token in source.parsed.tokens
@@ -89,17 +93,19 @@ class Lay007(base.Rule):
         found = []
         for offset in _outside_literals(spans, source):
             line, column = lines.position(offset)
-            found.append(base.Finding(
-                line,
-                column,
-                "a Unicode escape stands outside a string, character "
-                "or text-block literal",
-            ))
+            found.append(
+                base.Finding(
+                    line,
+                    column,
+                    "a Unicode escape stands outside a string, character "
+                    "or text-block literal",
+                )
+            )
         return base.report(found)
 
 
 def _switch_open(node: tree.Node, source: Source) -> int:
-    """Give the index of the `{` token of a switch."""
+    # Give the index of the `{` token of a switch.
     tokens = source.parsed.tokens
     index = node.selector.last + 1
     while tokens[index].text != "{" or tokens[index].kind != "sep":
@@ -110,7 +116,7 @@ def _switch_open(node: tree.Node, source: Source) -> int:
 def _groups(
     body: tree.Node, source: Source
 ) -> Iterator[tuple[int, tuple[tree.Node, ...]]]:
-    """Give each run of statements below a body, with its opening `{`."""
+    # Give each run of statements below a body, with its opening `{`.
     for found in nodes.below(body):
         if isinstance(found, tree.Block):
             yield found.first, found.statements
@@ -128,7 +134,7 @@ def _groups(
 def _offenders(
     opening: int, statements: tuple[tree.Node, ...], source: Source
 ) -> Iterator[int]:
-    """Give the raw offset of each statement that shares a line."""
+    # Give the raw offset of each statement that shares a line.
     tokens = source.parsed.tokens
     lines = source.parsed.decoded.lines
     previous = tokens[opening].start
@@ -147,10 +153,7 @@ class Lay008(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         if any(isinstance(parent, BODIES) for parent in parents):
             return base.Outcome()
@@ -163,12 +166,15 @@ class Lay008(base.NodeRule):
         found: dict[int, base.Finding] = {}
         for offset in offsets:
             line, column = lines.position(offset)
-            found.setdefault(line, base.Finding(
+            found.setdefault(
                 line,
-                column,
-                "a statement begins on the line where another statement "
-                "or a brace ends",
-            ))
+                base.Finding(
+                    line,
+                    column,
+                    "a statement begins on the line where another statement "
+                    "or a brace ends",
+                ),
+            )
         return base.report(found.values())
 
 
@@ -180,21 +186,23 @@ class Lay009(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        header = (
-            isinstance(parents[-1], tree.ForStatement)
-            and any(node is item for item in parents[-1].init)
+        header = isinstance(parents[-1], tree.ForStatement) and any(
+            node is item for item in parents[-1].init
         )
         if header or len(node.declarators) < 2:
             return base.report(())
         second = source.parsed.tokens[node.declarators[1].name]
-        return base.report((base.at_token(
-            source, second, "a declaration declares more than one variable"
-        ),))
+        return base.report(
+            (
+                base.at_token(
+                    source,
+                    second,
+                    "a declaration declares more than one variable",
+                ),
+            )
+        )
 
 
 class Lay010(base.NodeRule):
@@ -205,22 +213,23 @@ class Lay010(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         token = source.parsed.tokens[node.first]
-        raw = source.text[token.start:token.end]
+        raw = source.text[token.start : token.end]
         if node.kind == "int" and raw.endswith("l"):
-            return base.report((base.at_token(
-                source, token, "a long literal ends in a lower-case l"
-            ),))
+            return base.report(
+                (
+                    base.at_token(
+                        source, token, "a long literal ends in a lower-case l"
+                    ),
+                )
+            )
         return base.report(())
 
 
 def _word(source: Source, index: int) -> str:
-    """Give the modifier a word token stands for."""
+    # Give the modifier a word token stands for.
     text = source.parsed.tokens[index].text
     return "non-sealed" if text == "non" else text
 
@@ -228,7 +237,7 @@ def _word(source: Source, index: int) -> str:
 def _first_out_of_order(
     modifiers: tree.Modifiers, source: Source
 ) -> int | None:
-    """Give the token of the first modifier written after a later one."""
+    # Give the token of the first modifier written after a later one.
     highest = -1
     for index in modifiers.words:
         place = RANK[_word(source, index)]
@@ -252,27 +261,22 @@ class Lay011(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         if node.modifiers is None:
             return base.report(())
         index = _first_out_of_order(node.modifiers, source)
         if index is None:
             return base.report(())
-        return base.report((base.at_token(
-            source,
-            source.parsed.tokens[index],
-            "a modifier stands after one that belongs after it",
-        ),))
+        return base.report(
+            (
+                base.at_token(
+                    source,
+                    source.parsed.tokens[index],
+                    "a modifier stands after one that belongs after it",
+                ),
+            )
+        )
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Lay007,
-    Lay008,
-    Lay009,
-    Lay010,
-    Lay011,
-)
+RULES: tuple[type[base.Rule], ...] = (Lay007, Lay008, Lay009, Lay010, Lay011)

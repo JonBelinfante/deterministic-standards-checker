@@ -1,18 +1,14 @@
 # python-kind: library
-"""The idiom rules about a pattern, a text block and a loop: IDIOM-004, 005 and 010.
+"""The idiom rules for a pattern, a text block and a loop.
 
 A pattern instead of an `instanceof` and a cast (004), a text block
 instead of a concatenation of lines (005) and an enhanced `for` instead
-of an index that only fetches (010). Each rule judges the shape the text gives and nothing near it: where a
-form is only almost the shape, the file passes.
+of an index that only fetches (010). Each rule judges the shape the text
+gives and nothing near it: where a form is only almost the shape, the
+file passes.
 """
 
-__all__ = [
-    "Idiom004",
-    "Idiom005",
-    "Idiom010",
-    "RULES",
-]
+__all__ = ["Idiom004", "Idiom005", "Idiom010", "RULES"]
 
 from collections.abc import Iterable
 from typing import override
@@ -22,14 +18,16 @@ from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree
 
+_MOST_OPERANDS = 3
+
 
 def _text(source: Source, index: int) -> str:
-    """The text of one token."""
+    # The text of one token.
     return source.parsed.tokens[index].text
 
 
 def _texts(source: Source, node: tree.Node) -> tuple[str, ...]:
-    """The text of each token of a node."""
+    # The text of each token of a node.
     return tuple(
         token.text
         for token in source.parsed.tokens[node.first : node.last + 1]
@@ -37,53 +35,51 @@ def _texts(source: Source, node: tree.Node) -> tuple[str, ...]:
 
 
 def _name_of(source: Source, node: tree.Node | None) -> str | None:
-    """The text of a simple name, or None when the node is not one."""
+    # The text of a simple name, or None when the node is not one.
     if isinstance(node, tree.NameExpression):
         return _text(source, node.name)
     return None
 
 
 def _descendants(roots: Iterable[tree.Node]) -> Iterable[tree.Node]:
-    """Each root and every node below it."""
+    # Each root and every node below it.
     for root in roots:
         yield root
         yield from nodes.below(root)
 
+
+def _tests(
+    node: tree.Node,
+) -> list[tuple[tree.InstanceOf, tuple[tree.Node, ...]]]:
+    # Each plain test with the parts of its true branch.
+    if isinstance(node, tree.IfBranch):
+        test = node.condition
+        if isinstance(test, tree.InstanceOf):
+            return [(test, (node.body,))]
+        return []
+    return [
+        (test, node.operands[position + 1 :])
+        for position, test in enumerate(node.operands)
+        if isinstance(test, tree.InstanceOf)
+    ]
+
+
 class Idiom004(base.NodeRule):
-    """JAV-IDIOM-004: a test and a cast of the same name to the same type."""
+    """JAV-IDIOM-004: a test and a cast of one name to one type."""
 
     rule_id = "JAV-IDIOM-004"
     node_types = (tree.IfBranch, tree.AndChain)
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         found = [
             base.at_node(source, test.operand, _DETAIL_004)
-            for test, scopes in self._tests(node)
+            for test, scopes in _tests(node)
             if _has_cast(source, test, scopes)
         ]
         return base.report(found)
-
-    @staticmethod
-    def _tests(
-        node: tree.Node,
-    ) -> list[tuple[tree.InstanceOf, tuple[tree.Node, ...]]]:
-        """Each plain test with the parts of its true branch."""
-        if isinstance(node, tree.IfBranch):
-            test = node.condition
-            if isinstance(test, tree.InstanceOf):
-                return [(test, (node.body,))]
-            return []
-        return [
-            (test, node.operands[position + 1 :])
-            for position, test in enumerate(node.operands)
-            if isinstance(test, tree.InstanceOf)
-        ]
 
 
 _DETAIL_004 = (
@@ -93,11 +89,10 @@ _DETAIL_004 = (
 
 
 def _has_cast(
-    source: Source,
-    test: tree.InstanceOf,
-    scopes: tuple[tree.Node, ...],
+    source: Source, test: tree.InstanceOf, scopes: tuple[tree.Node, ...]
 ) -> bool:
-    """Say whether a plain test is followed by the cast it makes needless."""
+    # Say whether a plain test is followed by the cast it makes
+    # needless.
     if isinstance(test.test, (tree.TypePattern, tree.RecordPattern)):
         return False
     name = _name_of(source, test.operand)
@@ -113,7 +108,7 @@ def _has_cast(
 def _is_cast_of(
     source: Source, found: tree.Node, name: str, wanted: tuple[str, ...]
 ) -> bool:
-    """Say whether a node casts the name to the type."""
+    # Say whether a node casts the name to the type.
     if not isinstance(found, tree.Cast) or len(found.types) != 1:
         return False
     if _texts(source, found.types[0]) != wanted:
@@ -121,20 +116,32 @@ def _is_cast_of(
     return _name_of(source, found.operand) == name
 
 
+def _is_lines(node: tree.AdditiveChain, source: Source) -> bool:
+    # Say whether a chain is literals only, with two ending a line.
+    if len(node.operands) < _MOST_OPERANDS:
+        return False
+    if any(_text(source, index) != "+" for index in node.operators):
+        return False
+    if not all(
+        isinstance(item, tree.Literal) and item.kind == "string"
+        for item in node.operands
+    ):
+        return False
+    ends = [_ends_line(_text(source, item.first)) for item in node.operands]
+    return sum(ends) >= 2
+
+
 class Idiom005(base.NodeRule):
-    """JAV-IDIOM-005: three or more string literals joined by plus signs."""
+    """JAV-IDIOM-005: three or more string literals joined by `+`."""
 
     rule_id = "JAV-IDIOM-005"
     node_types = (tree.AdditiveChain,)
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        if not self._is_lines(node, source):
+        if not _is_lines(node, source):
             return base.report(())
         detail = (
             "three or more string literals are joined by plus signs, and "
@@ -142,29 +149,15 @@ class Idiom005(base.NodeRule):
         )
         return base.report((base.at_node(source, node.operands[0], detail),))
 
-    @staticmethod
-    def _is_lines(node: tree.AdditiveChain, source: Source) -> bool:
-        """Say whether a chain is literals only, with two ending a line."""
-        if len(node.operands) < 3:
-            return False
-        if any(_text(source, index) != "+" for index in node.operators):
-            return False
-        if not all(
-            isinstance(item, tree.Literal) and item.kind == "string"
-            for item in node.operands
-        ):
-            return False
-        ends = [_ends_line(_text(source, item.first)) for item in node.operands]
-        return sum(ends) >= 2
-
 
 def _ends_line(literal: str) -> bool:
-    """Say whether a string literal ends with an escaped newline."""
+    # Say whether a string literal ends with an escaped newline.
     body = literal[:-1]
     if not body.endswith("n"):
         return False
     before = body[:-1]
     return (len(before) - len(before.rstrip("\\"))) % 2 == 1
+
 
 class Idiom010(base.NodeRule):
     """JAV-IDIOM-010: an index that only fetches each element."""
@@ -174,13 +167,12 @@ class Idiom010(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         shape = _counting(source, node)
-        if shape is None or not _only_fetches(source, node.body, *shape):
+        if shape is None or not _only_fetches(
+            source, node.body, shape[0], shape[1], is_list=shape[2]
+        ):
             return base.report(())
         detail = (
             "the loop counts an index that only fetches each element of "
@@ -192,7 +184,7 @@ class Idiom010(base.NodeRule):
 def _counting(
     source: Source, loop: tree.ForStatement
 ) -> tuple[str, str, bool] | None:
-    """The index, the array or list and True for a list, or None."""
+    # The index, the array or list and True for a list, or None.
     index = _index_of(source, loop)
     if index is None or len(loop.update) != 1:
         return None
@@ -207,7 +199,7 @@ def _counting(
 
 
 def _index_of(source: Source, loop: tree.ForStatement) -> str | None:
-    """The name of the index when the loop starts at 0, or None."""
+    # The name of the index when the loop starts at 0, or None.
     item = _declared_int(source, loop)
     if item is None:
         return None
@@ -222,7 +214,7 @@ def _index_of(source: Source, loop: tree.ForStatement) -> str | None:
 def _declared_int(
     source: Source, loop: tree.ForStatement
 ) -> tree.VariableDeclarator | None:
-    """The one `int` declared by the init of a loop, or None."""
+    # The one `int` declared by the init of a loop, or None.
     if len(loop.init) != 1:
         return None
     start = loop.init[0]
@@ -236,7 +228,7 @@ def _declared_int(
 def _bound_of(
     source: Source, condition: tree.Node | None, index: str
 ) -> tuple[str, str, bool] | None:
-    """The array or list that `index < a.length` or `< l.size()` names."""
+    # The array or list that `index < a.length` or `< l.size()` names.
     right = _limit(source, condition, index)
     if right is None or len(right.links) != 1:
         return None
@@ -250,7 +242,7 @@ def _bound_of(
 def _limit(
     source: Source, condition: tree.Node | None, index: str
 ) -> tree.MemberChain | None:
-    """The right side of `index < limit`, when that is the condition."""
+    # The right side of `index < limit`, when that is the condition.
     if not isinstance(condition, tree.RelationalChain):
         return None
     if len(condition.operands) != 2:
@@ -264,7 +256,7 @@ def _limit(
 
 
 def _limit_kind(source: Source, right: tree.MemberChain) -> str | None:
-    """Say "array" for `.length` and "list" for `.size()`, else None."""
+    # Say "array" for `.length` and "list" for `.size()`, else None.
     link = right.links[0]
     if isinstance(link, tree.FieldLink):
         return "array" if _text(source, link.name) == "length" else None
@@ -274,7 +266,7 @@ def _limit_kind(source: Source, right: tree.MemberChain) -> str | None:
 
 
 def _is_plain_size(source: Source, link: tree.CallLink) -> bool:
-    """Say whether a call is `.size()` with no type arguments."""
+    # Say whether a call is `.size()` with no type arguments.
     return (
         link.type_arguments is None
         and not link.arguments
@@ -287,15 +279,16 @@ def _only_fetches(
     body: tree.Node,
     index: str,
     container: str,
+    *,
     is_list: bool,
 ) -> bool:
-    """Say whether the index and the container are used only to fetch."""
+    # Say whether the index and the container are used only to fetch.
     below = list(nodes.below(body))
     written = _written(source, below)
     fetches = sum(
         1
         for found in below
-        if _fetches(source, found, index, container, is_list)
+        if _fetches(source, found, index, container, is_list=is_list)
         and id(found) not in written
     )
     used = [_name_of(source, found) for found in below]
@@ -307,7 +300,7 @@ def _only_fetches(
 
 
 def _written(source: Source, found: list[tree.Node]) -> set[int]:
-    """The identity of each expression that is assigned or stepped."""
+    # The identity of each expression that is assigned or stepped.
     targets: set[int] = set()
     for item in found:
         if isinstance(item, tree.Assignment):
@@ -320,7 +313,7 @@ def _written(source: Source, found: list[tree.Node]) -> set[int]:
 
 
 def _steps(source: Source, item: tree.Node) -> bool:
-    """Say whether an increment or decrement operator is used."""
+    # Say whether an increment or decrement operator is used.
     return _text(source, item.operator) in ("++", "--")
 
 
@@ -329,9 +322,11 @@ def _fetches(
     found: tree.Node,
     index: str,
     container: str,
+    *,
     is_list: bool,
 ) -> bool:
-    """Say whether a node is `container[index]` or `container.get(index)`."""
+    # Say whether a node is `container[index]` or
+    # `container.get(index)`.
     if not isinstance(found, tree.MemberChain):
         return False
     if _name_of(source, found.root) != container:
@@ -345,7 +340,7 @@ def _fetches(
 
 
 def _is_get(source: Source, link: tree.Node, index: str) -> bool:
-    """Say whether a link is `.get(index)`."""
+    # Say whether a link is `.get(index)`.
     return (
         isinstance(link, tree.CallLink)
         and link.type_arguments is None
@@ -355,8 +350,4 @@ def _is_get(source: Source, link: tree.Node, index: str) -> bool:
     )
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Idiom004,
-    Idiom005,
-    Idiom010,
-)
+RULES: tuple[type[base.Rule], ...] = (Idiom004, Idiom005, Idiom010)

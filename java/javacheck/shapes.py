@@ -1,5 +1,5 @@
 # python-kind: library
-"""Facts about three shapes of statements: chains, switch arms and loops.
+"""Facts about chains of `if`, switch arms and loops.
 
 An answer says what is there and judges nothing. A rule applies its own
 threshold and its own reading to it. A name in the tree is the index of
@@ -42,7 +42,7 @@ from javacheck.syntax.tree import (
     ThrowStatement,
 )
 
-Spelling = Callable[[int], str]
+type Spelling = Callable[[int], str]
 ADD = "add"
 
 
@@ -116,7 +116,8 @@ def is_else_if_chain(statement: Node) -> bool:
 
     Returns:
         True for an `if` followed by one `else if` or more, and False
-        for a lone `if`, an `if` with only an `else`, and any other node.
+        for a lone `if`, an `if` with only an `else`, and any other
+        node.
     """
     return len(chain_branches(statement)) >= 2
 
@@ -165,7 +166,9 @@ def target_of(expression: Node, spelling: Spelling) -> str | None:
         head = spelling(expression.root.name)
     else:
         return None
-    return ".".join([head] + [spelling(link.name) for link in expression.links])
+    return ".".join(
+        [head] + [spelling(link.name) for link in expression.links]
+    )
 
 
 def _written(statement: Node, spelling: Spelling) -> str | None:
@@ -188,25 +191,32 @@ def _is_throw(arm: Arm) -> bool:
 
 def _has_default(cases: tuple[SwitchCase, ...]) -> bool:
     return any(
-        case.is_default or any(isinstance(label, DefaultLabel) for label in case.labels)
+        case.is_default
+        or any(isinstance(label, DefaultLabel) for label in case.labels)
         for case in cases
     )
 
 
-def _arm_target(arm: Arm, case: SwitchCase, last: bool, spelling: Spelling) -> str | None:
+def _arm_target(
+    arm: Arm, case: SwitchCase, *, last: bool, spelling: Spelling
+) -> str | None:
     if not case.is_arrow and not (arm.breaks or last):
         return None
     return _written(arm.statement, spelling) if arm.statement else None
 
 
-def _assigned(arms: list[Arm], cases: tuple[SwitchCase, ...], spelling: Spelling):
-    """Give the common target of the assigning arms, or None."""
+def _assigned(
+    arms: list[Arm], cases: tuple[SwitchCase, ...], spelling: Spelling
+):
+    # Give the common target of the assigning arms, or None.
     targets = set()
     for position, arm in enumerate(arms):
         if _is_throw(arm):
             continue
         last = position == len(arms) - 1
-        target = _arm_target(arm, cases[position], last, spelling)
+        target = _arm_target(
+            arm, cases[position], last=last, spelling=spelling
+        )
         if target is None:
             return None
         targets.add(target)
@@ -220,7 +230,7 @@ def _returned(arms: list[Arm]) -> bool:
 
 
 def switch_arms(statement: Node, spelling: Spelling) -> SwitchArms | None:
-    """Say whether the arms of a switch are all returns or all assignments.
+    """Say whether the arms of a switch all return or all assign.
 
     A colon arm that assigns must end with `break;`, unless it is the
     last arm. An arm with no statement, such as the first of
@@ -262,7 +272,9 @@ def _add_target(statement: Node, spelling: Spelling) -> str | None:
     if not isinstance(statement, ExpressionStatement):
         return None
     call = statement.expression
-    if not (isinstance(call, MemberChain) and isinstance(call.root, NameExpression)):
+    if not (
+        isinstance(call, MemberChain) and isinstance(call.root, NameExpression)
+    ):
         return None
     if len(call.links) != 1 or not _is_add(call.links[0], spelling):
         return None
@@ -271,7 +283,9 @@ def _add_target(statement: Node, spelling: Spelling) -> str | None:
 
 def _only(statement: Node) -> Node | None:
     if isinstance(statement, Block):
-        return statement.statements[0] if len(statement.statements) == 1 else None
+        return (
+            statement.statements[0] if len(statement.statements) == 1 else None
+        )
     return statement
 
 

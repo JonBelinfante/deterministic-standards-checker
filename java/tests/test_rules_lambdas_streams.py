@@ -11,20 +11,60 @@ IMPORTS = "import java.util.Arrays;\nimport java.util.stream.Stream;\n"
 
 
 def tail(count):
-    return "".join(f".map(f{i})" for i in range(count))
+    """Give the tail.
+
+    Args:
+        count: The count.
+
+    Returns:
+        The result.
+    """
+    return "".join(f".map(f{index})" for index in range(count))
 
 
 def outcome(body, kind="library", imports=IMPORTS):
-    data = f"// java-kind: {kind}\n\npackage com.example;\n{imports}{body}\n".encode()
+    """Give the outcome.
+
+    Args:
+        body: The body.
+        kind: The kind.
+        imports: The imports.
+
+    Returns:
+        The result.
+    """
+    data = (
+        f"// java-kind: {kind}\n\npackage " f"com.example;\n{imports}{body}\n"
+    ).encode()
     source = Source("A.java", data, parse.parse(data))
     return lambdas_streams.Lambda005().check(source)
 
 
 def found(body, **kwargs):
-    return [(f.line, f.column) for f in outcome(body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in outcome(body, **kwargs).findings
+    ]
 
 
 def method(expression):
+    """Give the method.
+
+    Args:
+        expression: The expression.
+
+    Returns:
+        The result.
+    """
     return f"class A {{\nObject m() {{\nreturn {expression};\n}}\n}}"
 
 
@@ -40,14 +80,18 @@ class TheLambda005Rule(unittest.TestCase):
         self.assertEqual(found(method(f"v.stream(){tail(7)}")), [(8, 8)])
 
     def test_parallel_stream_is_a_source(self):
-        self.assertEqual(found(method(f"v.parallelStream(){tail(7)}")), [(8, 8)])
+        self.assertEqual(
+            found(method(f"v.parallelStream(){tail(7)}")), [(8, 8)]
+        )
 
     def test_a_source_with_an_argument_is_not_a_source(self):
         self.assertEqual(found(method(f"v.stream(1){tail(9)}")), [])
 
     def test_stream_of_and_arrays_stream_are_sources(self):
         self.assertEqual(found(method(f"Stream.of(1){tail(7)}")), [(8, 8)])
-        self.assertEqual(found(method(f"Arrays.stream(v, 0, 1){tail(7)}")), [(8, 8)])
+        self.assertEqual(
+            found(method(f"Arrays.stream(v, 0, 1){tail(7)}")), [(8, 8)]
+        )
 
     def test_an_unqualified_stream_call_is_a_source(self):
         self.assertEqual(found(method(f"stream(){tail(7)}")), [(8, 8)])
@@ -83,9 +127,13 @@ class TheLambda005Rule(unittest.TestCase):
         self.assertEqual(found(method(f"(v.stream(){tail(6)}).x")), [])
 
     def test_the_first_source_decides(self):
-        self.assertEqual(found(method(f"v.stream(){tail(3)}.stream(){tail(3)}")), [(8, 8)])
+        self.assertEqual(
+            found(method(f"v.stream(){tail(3)}.stream(){tail(3)}")), [(8, 8)]
+        )
 
-    def test_a_source_after_a_receiver_that_is_not_a_name_is_not_stream_of(self):
+    def test_a_source_after_a_receiver_that_is_not_a_name_is_not_stream_of(
+        self,
+    ):
         self.assertEqual(found(method(f"f().of(1){tail(9)}")), [])
         self.assertEqual(found(method(f"(v).of(1){tail(9)}")), [])
 
@@ -93,9 +141,13 @@ class TheLambda005Rule(unittest.TestCase):
         self.assertEqual(found(method(f"a.b().Stream.of(1){tail(9)}")), [])
 
     def test_a_stream_that_is_not_a_jdk_name_is_not_a_source(self):
-        self.assertEqual(found(method(f"Stream.of(1){tail(9)}"), imports=""), [])
+        self.assertEqual(
+            found(method(f"Stream.of(1){tail(9)}"), imports=""), []
+        )
         other = "import com.example.util.Stream;\n"
-        self.assertEqual(found(method(f"Stream.of(1){tail(9)}"), imports=other), [])
+        self.assertEqual(
+            found(method(f"Stream.of(1){tail(9)}"), imports=other), []
+        )
 
     def test_a_fully_qualified_stream_is_a_jdk_name(self):
         text = f"java.util.stream.Stream.of(1){tail(7)}"
@@ -107,14 +159,19 @@ class TheLambda005Rule(unittest.TestCase):
         self.assertEqual(found(method(f"Stream.concat(1){tail(9)}")), [])
 
     def test_a_test_file_is_not_applicable(self):
-        self.assertFalse(outcome(method(f"v.stream(){tail(7)}"), kind="test").applicable)
+        self.assertFalse(
+            outcome(method(f"v.stream(){tail(7)}"), kind="test").applicable
+        )
 
     def test_an_application_file_is_judged(self):
         text = method(f"v.stream(){tail(7)}")
         self.assertEqual(found(text, kind="application"), [(8, 8)])
 
     def test_two_chains_are_two_findings(self):
-        text = f"class A {{\nvoid m() {{\nx(v.stream(){tail(7)}, w.stream(){tail(7)});\n}}\n}}"
+        text = (
+            "class A "
+            f"{{\nvoid m() {{\nx(v.stream(){tail(7)}, w.stream(){tail(7)});\n}}\n}}"
+        )
         self.assertEqual(len(found(text)), 2)
 
     def test_a_lambda_chain_is_judged_on_its_own(self):
@@ -135,7 +192,3 @@ class TheLambda005Rule(unittest.TestCase):
     def test_the_detail_names_no_value_of_the_file(self):
         [finding] = outcome(method(f"secret.stream(){tail(7)}")).findings
         self.assertNotIn("secret", finding.detail)
-
-
-if __name__ == "__main__":
-    unittest.main()

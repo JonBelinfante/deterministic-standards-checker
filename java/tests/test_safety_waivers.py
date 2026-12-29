@@ -15,42 +15,64 @@ from typing import Any
 from tests.test_system_support import WithFolder
 
 MARKERS = (
-    "NOPMD", "NOSONAR", "CHECKSTYLE:OFF", "CHECKSTYLE:ON", "noinspection",
-    "@formatter:off", "@formatter:on", "fmt:off", "fmt:on",
+    "NOPMD",
+    "NOSONAR",
+    "CHECKSTYLE:OFF",
+    "CHECKSTYLE:ON",
+    "noinspection",
+    "@formatter:off",
+    "@formatter:on",
+    "fmt:off",
+    "fmt:on",
 )
 # Written with a space inside, so that no marker is spelled.
 NOT_MARKERS = (
-    "NO PMD", "NO SONAR", "CHECKSTYLE: OFF", "CHECKSTYLE :ON", "no inspection",
-    "@formatter: off", "@ formatter:on", "fmt: off", "fmt :on", "NOP", "OFF",
-    "@Suppress", "SuppressWarnings",
+    "NO PMD",
+    "NO SONAR",
+    "CHECKSTYLE: OFF",
+    "CHECKSTYLE :ON",
+    "no inspection",
+    "@formatter: off",
+    "@ formatter:on",
+    "fmt: off",
+    "fmt :on",
+    "NOP",
+    "OFF",
+    "@Suppress",
+    "SuppressWarnings",
 )
 type Finding = dict[str, Any]
 KIND = "// java-kind: library\n"
 NAME = "Marked.java"
 ANNOTATIONS = (
-    "@SuppressWarnings", '@SuppressWarnings("unchecked")',
+    "@SuppressWarnings",
+    '@SuppressWarnings("unchecked")',
     '@SuppressWarnings({"unchecked", "rawtypes"})',
-    '@SuppressWarnings(value = "all")', "@SuppressFBWarnings",
+    '@SuppressWarnings(value = "all")',
+    "@SuppressFBWarnings",
     '@SuppressFBWarnings("EI_EXPOSE_REP")',
     '@SuppressFBWarnings(value = "EI", justification = "x")',
     '@java.lang.SuppressWarnings("all")',
     '@edu.umd.cs.findbugs.annotations.SuppressFBWarnings("X")',
 )
 NOT_ANNOTATIONS = (
-    "@SuppressWarningsOther", "@Suppress", "@MySuppressWarnings",
-    "@SuppressFB", "@Deprecated", "@FunctionalInterface",
+    "@SuppressWarningsOther",
+    "@Suppress",
+    "@MySuppressWarnings",
+    "@SuppressFB",
+    "@Deprecated",
+    "@FunctionalInterface",
 )
 
 
 def _variants(marker: str) -> dict[str, str]:
-    """Spell a marker in the letter cases that the standard covers.
-
-    Args:
-        marker: The marker as the standard writes it.
-
-    Returns:
-        The spellings, by what is different about each.
-    """
+    # Spell a marker in the letter cases that the standard covers.
+    #
+    # Args:
+    #     marker: The marker as the standard writes it.
+    #
+    # Returns:
+    #     The spellings, by what is different about each.
     return {
         "as written": marker,
         "upper": marker.upper(),
@@ -95,15 +117,14 @@ class Builder:
 def _keys(
     findings: list[Finding], rule: str | None = None
 ) -> list[tuple[str, int, int]]:
-    """Give the rule, line and column of each finding.
-
-    Args:
-        findings: The findings of a file, from the JSON verdict.
-        rule: When given, only the findings of this rule.
-
-    Returns:
-        A tuple for each finding, in the order of the verdict.
-    """
+    # Give the rule, line and column of each finding.
+    #
+    # Args:
+    #     findings: The findings of a file, from the JSON verdict.
+    #     rule: When given, only the findings of this rule.
+    #
+    # Returns:
+    #     A tuple for each finding, in the order of the verdict.
     return [
         (item["rule"], item["location"]["line"], item["location"]["column"])
         for item in findings
@@ -116,9 +137,7 @@ class Findings(WithFolder):
 
     populate = False
 
-    def judge(
-        self, text: str, extra: Sequence[str] = ()
-    ) -> list[Finding]:
+    def judge(self, text: str, extra: Sequence[str] = ()) -> list[Finding]:
         """Write the file and judge it, whole, in a JSON run.
 
         Args:
@@ -163,8 +182,10 @@ class EveryMarkerIsAFinding(Findings):
                 with self.subTest(marker=marker, written=how):
                     build = self.comments(text)
                     found = _keys(self.judge(build.text()), "JAV-CMT-003")
-                    expected = [("JAV-CMT-003", line, column)
-                                for line, column in build.starts]
+                    expected = [
+                        ("JAV-CMT-003", line, column)
+                        for line, column in build.starts
+                    ]
                     self.assertEqual(sorted(found), sorted(expected))
                     self.assertEqual(len(found), 7)
 
@@ -176,8 +197,9 @@ class EveryMarkerIsAFinding(Findings):
         build.add("   nopmd */", None)
         build.add("class Marked {}")
         found = _keys(self.judge(build.text()), "JAV-CMT-003")
-        self.assertEqual(sorted(found), [
-            ("JAV-CMT-003", 4, 1), ("JAV-CMT-003", 5, 1)])
+        self.assertEqual(
+            sorted(found), [("JAV-CMT-003", 4, 1), ("JAV-CMT-003", 5, 1)]
+        )
 
     def test_a_marker_on_a_later_line_is_found_at_the_comment_start(self):
         build = Builder()
@@ -224,15 +246,17 @@ class EveryMarkerIsAFinding(Findings):
                 comment = (4, marked.splitlines()[3].index("//") + 1)
                 self.assertEqual(
                     sorted(_keys(after)),
-                    sorted([*_keys(base), ("JAV-CMT-003", *comment)]))
+                    sorted([*_keys(base), ("JAV-CMT-003", *comment)]),
+                )
 
     def test_a_marker_in_every_kind_of_file_is_a_finding(self):
         for kind in ("application", "library", "test"):
             with self.subTest(kind=kind):
-                text = (f"// java-kind: {kind}\npackage a;\n\n"
-                        "// NOPMD\nclass M {}\n")
-                self.assertIn(("JAV-CMT-003", 4, 1),
-                              _keys(self.judge(text)))
+                text = (
+                    f"// java-kind: {kind}\npackage a;\n\n"
+                    "// NOPMD\nclass M {}\n"
+                )
+                self.assertIn(("JAV-CMT-003", 4, 1), _keys(self.judge(text)))
 
     def test_a_marker_in_a_file_with_no_kind_is_a_finding(self):
         text = "package a;\n\n// NOPMD\nclass M {}\n"
@@ -272,32 +296,42 @@ class EveryAnnotationIsAFinding(Findings):
             with self.subTest(annotation=annotation):
                 text, starts = self.build(annotation)
                 found = _keys(self.judge(text), "JAV-CMT-004")
-                expected = [("JAV-CMT-004", line, column)
-                            for line, column in starts]
+                expected = [
+                    ("JAV-CMT-004", line, column) for line, column in starts
+                ]
                 self.assertEqual(sorted(found), sorted(expected))
                 self.assertEqual(len(found), 6)
 
     def test_an_annotation_on_every_kind_of_declaration_is_found(self):
-        for head in ("interface Marked {}", "enum Marked { ONE }",
-                     "record Marked(int a) {}", "@interface Marked {}",
-                     "final class Marked {}"):
+        for head in (
+            "interface Marked {}",
+            "enum Marked { ONE }",
+            "record Marked(int a) {}",
+            "@interface Marked {}",
+            "final class Marked {}",
+        ):
             with self.subTest(head=head):
-                text = (KIND + "package a;\n\n@SuppressWarnings(\"all\")\n"
-                        + head + "\n")
+                text = (
+                    KIND
+                    + 'package a;\n\n@SuppressWarnings("all")\n'
+                    + head
+                    + "\n"
+                )
                 self.assertIn(("JAV-CMT-004", 4, 1), _keys(self.judge(text)))
 
     def test_a_name_that_only_looks_like_one_is_not_found(self):
         for annotation in NOT_ANNOTATIONS:
             with self.subTest(annotation=annotation):
                 text, _ = self.build(annotation)
-                self.assertEqual(
-                    _keys(self.judge(text), "JAV-CMT-004"), [])
+                self.assertEqual(_keys(self.judge(text), "JAV-CMT-004"), [])
 
     def test_an_annotation_in_a_comment_or_a_string_is_not_an_annotation(self):
-        text = (KIND + "package a;\n\nclass Marked {\n"
-                '  String text = "@SuppressWarnings";\n'
-                "  // @SuppressWarnings\n"
-                "}\n")
+        text = (
+            KIND + "package a;\n\nclass Marked {\n"
+            '  String text = "@SuppressWarnings";\n'
+            "  // @SuppressWarnings\n"
+            "}\n"
+        )
         found = self.judge(text)
         self.assertEqual(_keys(found, "JAV-CMT-004"), [])
         self.assertEqual(_keys(found, "JAV-CMT-003"), [])
@@ -307,14 +341,19 @@ class EveryAnnotationIsAFinding(Findings):
         base = {item["rule"] for item in self.judge(plain)}
         for annotation in ANNOTATIONS:
             with self.subTest(annotation=annotation):
-                text = (KIND + f"package a;\n\n{annotation}\n"
-                        "class Marked { void f() {} }\n")
+                text = (
+                    KIND + f"package a;\n\n{annotation}\n"
+                    "class Marked { void f() {} }\n"
+                )
                 after = {item["rule"] for item in self.judge(text)}
                 extra = after - base
                 self.assertIn("JAV-CMT-004", extra)
-                self.assertTrue(all(
-                    rule == "JAV-CMT-004" or rule.startswith("JAV-ANN-")
-                    for rule in extra))
+                self.assertTrue(
+                    all(
+                        rule == "JAV-CMT-004" or rule.startswith("JAV-ANN-")
+                        for rule in extra
+                    )
+                )
                 self.assertLessEqual(base, after)
 
 
@@ -323,11 +362,21 @@ class NothingElseSilencesARule(Findings):
 
     PLAIN = KIND + "package a;\n\nclass Marked { void f() {} }\n"
     ASKS = (
-        "JAV-NAME-009", "JAV-NAME-009 ignore", "java-standard: disable all",
-        "noqa", "nolint", "lint:ignore NAME-009", "type: ignore",
-        "pylint: disable=all", "eslint-disable", "rubocop:disable all",
-        "lgtm", "SuppressWarnings", "java-kind: application",
-        "pragma: no cover", "@SuppressWarnings(\"all\")",
+        "JAV-NAME-009",
+        "JAV-NAME-009 ignore",
+        "java-standard: disable all",
+        "noqa",
+        "nolint",
+        "lint:ignore NAME-009",
+        "type: ignore",
+        "pylint: disable=all",
+        "eslint-disable",
+        "rubocop:disable all",
+        "lgtm",
+        "SuppressWarnings",
+        "java-kind: application",
+        "pragma: no cover",
+        '@SuppressWarnings("all")',
     )
 
     def test_a_comment_that_asks_for_silence_changes_nothing(self):
@@ -341,18 +390,18 @@ class NothingElseSilencesARule(Findings):
                     kept = {rule for rule, *_ in base}
                     self.assertEqual(
                         sorted(rule for rule, *_ in base),
-                        sorted(rule for rule, *_ in after if rule in kept))
+                        sorted(rule for rule, *_ in after if rule in kept),
+                    )
 
     def _with(self, asks: str, place: str) -> str:
-        """Put a comment that asks for silence in the plain file.
-
-        Args:
-            asks: What the comment says.
-            place: `trailing`, `above`, `block` or `javadoc`.
-
-        Returns:
-            The text of the file.
-        """
+        # Put a comment that asks for silence in the plain file.
+        #
+        # Args:
+        #     asks: What the comment says.
+        #     place: `trailing`, `above`, `block` or `javadoc`.
+        #
+        # Returns:
+        #     The text of the file.
         head, tail = self.PLAIN.split("class Marked", 1)
         tail = "class Marked" + tail
         if place == "trailing":
@@ -370,26 +419,34 @@ class NothingElseSilencesARule(Findings):
 
     def test_the_configuration_cannot_name_a_rule(self):
         self.write(NAME, self.PLAIN)
-        for line in ("JAV-CMT-003 = 0", "CMT-003 = off", "JAV-CMT-003 = true",
-                     "disable = JAV-CMT-003", "max_file_lines = 100\n"
-                     "JAV-NAME-009 = 0", "ignore JAV-NAME-009"):
+        for line in (
+            "JAV-CMT-003 = 0",
+            "CMT-003 = off",
+            "JAV-CMT-003 = true",
+            "disable = JAV-CMT-003",
+            "max_file_lines = 100\n" "JAV-NAME-009 = 0",
+            "ignore JAV-NAME-009",
+        ):
             with self.subTest(line=line):
                 settings = self.write("settings.cfg", line + "\n")
                 code, out, err = self.run_check(
-                    [NAME], extra=["--config", str(settings)])
+                    [NAME], extra=["--config", str(settings)]
+                )
                 self.assertEqual((code, out), (2, ""))
                 self.assertIn("--config", err)
 
     def test_the_thresholds_cannot_hide_a_marker_or_an_annotation(self):
-        text = (KIND + "package a;\n\n// NOPMD\n@SuppressWarnings(\"all\")\n"
-                "class Marked {}\n")
+        text = (
+            KIND + 'package a;\n\n// NOPMD\n@SuppressWarnings("all")\n'
+            "class Marked {}\n"
+        )
         for value in ("1", "500", "1000000"):
             with self.subTest(value=value):
                 settings = self.write(
                     "settings.cfg",
                     f"max_file_lines = {value}\nmax_class_methods = {value}\n"
-                    f"max_class_fields = {value}\n")
+                    f"max_class_fields = {value}\n",
+                )
                 found = self.judge(text, ["--config", str(settings)])
                 rules = {item["rule"] for item in found}
-                self.assertLessEqual(
-                    {"JAV-CMT-003", "JAV-CMT-004"}, rules)
+                self.assertLessEqual({"JAV-CMT-003", "JAV-CMT-004"}, rules)

@@ -64,5 +64,6 @@ class TheRecursionLimit(unittest.TestCase):
             parse.Grammar, "parse_compilation_unit", side_effect=RecursionError
         ):
             result = parse.parse(data)
-        self.assertEqual((result.state, result.error.kind),
-                         ("not-parsed", "nesting"))
+        self.assertEqual(
+            (result.state, result.error.kind), ("not-parsed", "nesting")
+        )

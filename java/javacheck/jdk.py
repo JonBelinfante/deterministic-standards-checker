@@ -1,13 +1,13 @@
 # python-kind: library
-"""Whether a simple name is a JDK name, by the Definitions of the standard.
+"""Whether a simple name is a JDK name, by the standard.
 
-A simple name refers to a JDK type when the file has a single-type import
-of it, or writes it fully qualified, or the type is in `java.lang` and the
-file neither declares nor imports another type with that simple name. A
-name from any other package that is not imported by name is never a JDK
-name. The module judges nothing: a rule says which package it expects.
-It does not know which names a package holds; the caller names the
-package its own pinned list belongs to.
+A simple name refers to a JDK type when the file has a single-type
+import of it, or writes it fully qualified, or the type is in
+`java.lang` and the file neither declares nor imports another type with
+that simple name. A name from any other package that is not imported by
+name is never a JDK name. The module judges nothing: a rule says which
+package it expects. It does not know which names a package holds; the
+caller names the package its own pinned list belongs to.
 """
 
 __all__ = ["JAVA_LANG", "JdkNames", "is_qualified_jdk_name"]
@@ -15,7 +15,12 @@ __all__ = ["JAVA_LANG", "JdkNames", "is_qualified_jdk_name"]
 from collections.abc import Sequence
 
 from javacheck import nodes
-from javacheck.syntax.tree import CompilationUnit, ImportDecl, TypeDecl, TypeParameter
+from javacheck.syntax.tree import (
+    CompilationUnit,
+    ImportDecl,
+    TypeDecl,
+    TypeParameter,
+)
 
 JAVA_LANG = "java.lang"
 
@@ -33,7 +38,8 @@ def is_qualified_jdk_name(parts: Sequence[str], package: str) -> bool:
         package: The dotted package the caller expects (`java.util`).
 
     Returns:
-        True when the name is the package followed by one more identifier.
+        True when the name is the package followed by one more
+        identifier.
     """
     return len(parts) >= 2 and ".".join(parts[:-1]) == package
 
@@ -70,7 +76,14 @@ class JdkNames:
         return imported == f"{package}.{name}"
 
     def is_declared(self, name: str) -> bool:
-        """Say whether the file declares a type or type parameter of a name."""
+        """Say whether the file declares a type or a type parameter.
+
+        Args:
+            name: The name.
+
+        Returns:
+            The result.
+        """
         return name in self._declared
 
 
@@ -86,7 +99,9 @@ def _single_type_imports(
     return found
 
 
-def _declared_names(unit: CompilationUnit, texts: Sequence[str]) -> frozenset[str]:
+def _declared_names(
+    unit: CompilationUnit, texts: Sequence[str]
+) -> frozenset[str]:
     names = set()
     for found in nodes.below(unit):
         if isinstance(found, (TypeDecl, TypeParameter)):

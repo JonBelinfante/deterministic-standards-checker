@@ -10,25 +10,54 @@ its row to both tables.
 PACKAGE = "javacheck"
 
 SYNTAX = ("syntax",)
-FACTS = ("nodes", "names", "jdk", "jdktypes", "publicity", "members", "complexity",
-         "literals", "imports", "javadoc", "shapes", "switch_labels",
-         "declared_types", "built_text", "jdk_use")
+FACTS = (
+    "nodes",
+    "names",
+    "jdk",
+    "jdktypes",
+    "publicity",
+    "members",
+    "complexity",
+    "literals",
+    "imports",
+    "javadoc",
+    "shapes",
+    "switch_labels",
+    "declared_types",
+    "built_text",
+    "jdk_use",
+)
 FOUNDATION = ("syntax", "standard", "exits", "version")
 INPUT = ("sources", "catalogue", "deadline", "config")
 
 # A rule module imports the base, the input it reads, the standard, the
 # parser and the facts, never another rule module or what runs a check.
 FAMILY_CHECKER = ("rules.base", "sources") + FOUNDATION + FACTS
-FAMILY_STDLIB = frozenset({
-    "abc", "collections", "collections.abc", "dataclasses", "enum",
-    "functools", "itertools", "typing"})
+FAMILY_STDLIB = frozenset(
+    {
+        "abc",
+        "collections",
+        "collections.abc",
+        "dataclasses",
+        "enum",
+        "functools",
+        "itertools",
+        "typing",
+    }
+)
 BASE_NAMES = ("__init__.py", "base.py", "registry.py")
 
 STDLIB = {
     "__init__.py": (),
     "__main__.py": ("sys",),
-    "catalogue.py": ("dataclasses", "hashlib", "json", "pathlib", "pkgutil",
-                     "typing"),
+    "catalogue.py": (
+        "dataclasses",
+        "hashlib",
+        "json",
+        "pathlib",
+        "pkgutil",
+        "typing",
+    ),
     "cli.py": ("argparse", "collections.abc", "pathlib", "sys", "typing"),
     "complexity.py": ("collections.abc",),
     "config.py": ("dataclasses",),
@@ -89,8 +118,7 @@ CHECKER = {
     "__init__.py": (),
     "__main__.py": ("cli",),
     "catalogue.py": (),
-    "cli.py": ("exits", "orchestrator", "rules", "verdict", "version")
-    + INPUT,
+    "cli.py": ("exits", "orchestrator", "rules", "verdict", "version") + INPUT,
     "config.py": SYNTAX,
     "deadline.py": (),
     "exits.py": (),
@@ -106,29 +134,96 @@ CHECKER = {
     **{name: SYNTAX for name in STDLIB if name.startswith("syntax/")},
 }
 
-BANNED_CALLS = frozenset({
-    "eval", "exec", "compile", "__import__", "float", "globals", "locals",
-    "vars", "breakpoint", "input"})
-BANNED_ATTRIBUTES = frozenset({
-    "system", "popen", "environ", "getenv", "gethostname",
-    "setrecursionlimit"})
-BANNED_IMPORTS = frozenset({
-    "subprocess", "socket", "importlib", "runpy", "urllib", "http", "ast",
-    "tokenize", "symtable", "unicodedata", "locale"})
+BANNED_CALLS = frozenset(
+    {
+        "eval",
+        "exec",
+        "compile",
+        "__import__",
+        "float",
+        "globals",
+        "locals",
+        "vars",
+        "breakpoint",
+        "input",
+    }
+)
+BANNED_ATTRIBUTES = frozenset(
+    {
+        "system",
+        "popen",
+        "environ",
+        "getenv",
+        "gethostname",
+        "setrecursionlimit",
+    }
+)
+BANNED_IMPORTS = frozenset(
+    {
+        "subprocess",
+        "socket",
+        "importlib",
+        "runpy",
+        "urllib",
+        "http",
+        "ast",
+        "tokenize",
+        "symtable",
+        "unicodedata",
+        "locale",
+    }
+)
 CLOCK_IMPORTS = frozenset({"time", "datetime", "sched"})
-CLOCK_ATTRIBUTES = frozenset({
-    "monotonic", "monotonic_ns", "perf_counter", "perf_counter_ns",
-    "process_time", "time_ns", "now", "utcnow", "today", "sleep"})
+CLOCK_ATTRIBUTES = frozenset(
+    {
+        "monotonic",
+        "monotonic_ns",
+        "perf_counter",
+        "perf_counter_ns",
+        "process_time",
+        "time_ns",
+        "now",
+        "utcnow",
+        "today",
+        "sleep",
+    }
+)
 FILE_NAMES = frozenset({"open"})
-FILE_ATTRIBUTES = frozenset({
-    "open", "read_bytes", "read_text", "write_bytes", "write_text"})
-UNICODE_METHODS = frozenset({
-    "splitlines", "casefold", "lower", "upper", "isspace", "isalpha",
-    "isalnum", "isdigit", "isdecimal", "isnumeric", "isidentifier",
-    "isprintable", "title", "swapcase", "capitalize"})
+FILE_ATTRIBUTES = frozenset(
+    {"open", "read_bytes", "read_text", "write_bytes", "write_text"}
+)
+UNICODE_METHODS = frozenset(
+    {
+        "splitlines",
+        "casefold",
+        "lower",
+        "upper",
+        "isspace",
+        "isalpha",
+        "isalnum",
+        "isdigit",
+        "isdecimal",
+        "isnumeric",
+        "isidentifier",
+        "isprintable",
+        "title",
+        "swapcase",
+        "capitalize",
+    }
+)
 BARE_METHODS = frozenset({"split", "strip", "lstrip", "rstrip"})
-REGEX_FUNCTIONS = frozenset({
-    "compile", "match", "search", "fullmatch", "sub", "subn", "split",
-    "findall", "finditer"})
+REGEX_FUNCTIONS = frozenset(
+    {
+        "compile",
+        "match",
+        "search",
+        "fullmatch",
+        "sub",
+        "subn",
+        "split",
+        "findall",
+        "finditer",
+    }
+)
 FILE_MODULES = ("sources.py", "catalogue.py")
 TEXT_MODULES = ("sources.py", "standard.py")

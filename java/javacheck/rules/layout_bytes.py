@@ -7,12 +7,7 @@ byte may also be a syntax error. LAY-002 also judges a file that is not
 UTF-8 (Java decisions 005 and 013, Q70 and Q117).
 """
 
-__all__ = [
-    "Lay001",
-    "Lay002",
-    "Lay006",
-    "RULES",
-]
+__all__ = ["Lay001", "Lay002", "Lay006", "RULES"]
 
 from typing import override
 
@@ -61,17 +56,21 @@ class Lay002(base.Rule):
         found = []
         for index, end in enumerate(lines.ends):
             if end in _CR_ENDS:
-                width = lines.starts[index + 1] - lines.starts[index] - len(end)
+                width = (
+                    lines.starts[index + 1] - lines.starts[index] - len(end)
+                )
                 found.append(
                     base.Finding(
-                        index + 1, width + 1, "a line ends with a carriage return"
+                        index + 1,
+                        width + 1,
+                        "a line ends with a carriage return",
                     )
                 )
         return base.report(found)
 
 
 def _fault(code: int) -> str | None:
-    """Name the fault of a character, or None when it is allowed."""
+    # Name the fault of a character, or None when it is allowed.
     if code in _BIDI:
         return "a bidirectional-override character"
     if code in _ALLOWED_CONTROL:
@@ -82,7 +81,7 @@ def _fault(code: int) -> str | None:
 
 
 class Lay006(base.Rule):
-    """JAV-LAY-006: no bidirectional override and no control character."""
+    """JAV-LAY-006: no bidirectional override, no control character."""
 
     rule_id = "JAV-LAY-006"
 
@@ -100,8 +99,4 @@ class Lay006(base.Rule):
         return base.report(found)
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Lay001,
-    Lay002,
-    Lay006,
-)
+RULES: tuple[type[base.Rule], ...] = (Lay001, Lay002, Lay006)

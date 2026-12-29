@@ -2,25 +2,19 @@
 """The rules about threads and locks.
 
 CONC-001 is reported at the first name of the `Thread` type, after `new`
-or after `extends`, once for each use (Java decision Q188). A thread that
-is the argument of `Runtime.getRuntime().addShutdownHook`, and a class of
-the file that such a call creates with `new`, are not judged, and nor is a
-creation in a method named `newThread`. CONC-002 is reported at the name
-of a method that has the modifiers `public` and `synchronized` (Java
-decision Q189). The details name the shape and never print a value of the
-file.
+or after `extends`, once for each use (Java decision Q188). A thread
+that is the argument of `Runtime.getRuntime().addShutdownHook`, and a
+class of the file that such a call creates with `new`, are not judged,
+and nor is a creation in a method named `newThread`. CONC-002 is
+reported at the name of a method that has the modifiers `public` and
+`synchronized` (Java decision Q189). The details name the shape and
+never print a value of the file.
 """
 
-__all__ = [
-    "Conc001",
-    "Conc002",
-    "Conc003",
-    "Conc004",
-    "RULES",
-]
+__all__ = ["Conc001", "Conc002", "Conc003", "Conc004", "RULES"]
 
-import itertools
 from collections.abc import Sequence
+import itertools
 from typing import cast
 from typing import override
 
@@ -29,6 +23,8 @@ from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree
 from javacheck.syntax.tokens import Token
+
+_SECOND_LAST = -2
 
 _THREAD = "Thread"
 _HOOK = "addShutdownHook"
@@ -44,7 +40,7 @@ _METHODS = (
 def _is_thread(
     declared: tree.Node | None, texts: Sequence[str], names: jdk.JdkNames
 ) -> bool:
-    """Say whether a type is the JDK class `java.lang.Thread`."""
+    # Say whether a type is the JDK class `java.lang.Thread`.
     if not isinstance(declared, tree.ClassType):
         return False
     parts = [texts[segment.name] for segment in declared.segments]
@@ -58,12 +54,13 @@ def _is_thread(
 def _is_runtime_hook(
     chain: tree.MemberChain, texts: Sequence[str], names: jdk.JdkNames
 ) -> bool:
-    """Say whether a chain is `Runtime.getRuntime().addShutdownHook(...)`."""
+    # Say whether a chain is
+    # `Runtime.getRuntime().addShutdownHook(...)`.
     links = chain.links
     last = links[-1]
     if len(links) < 2 or not isinstance(last, tree.CallLink):
         return False
-    middle = links[-2]
+    middle = links[_SECOND_LAST]
     if texts[last.name] != _HOOK or not isinstance(middle, tree.CallLink):
         return False
     if texts[middle.name] != "getRuntime" or middle.arguments:
@@ -77,13 +74,13 @@ def _is_runtime(
     texts: Sequence[str],
     names: jdk.JdkNames,
 ) -> bool:
-    """Say whether a name and its dots are the JDK class `Runtime`."""
+    # Say whether a name and its dots are the JDK class `Runtime`.
     if not isinstance(root, tree.NameExpression):
         return False
     if not all(isinstance(link, tree.FieldLink) for link in links):
         return False
     parts = [texts[root.name]]
-    parts.extend(texts[cast("tree.FieldLink", link).name] for link in links)
+    parts.extend(texts[cast(tree.FieldLink, link).name] for link in links)
     if parts[-1] != "Runtime":
         return False
     if len(parts) > 1:
@@ -92,7 +89,8 @@ def _is_runtime(
 
 
 def _is_boundary(scope: tree.Node, creation: tree.Node) -> bool:
-    """Say whether a node holds a method or a class body round a creation."""
+    # Say whether a node holds a method or a class body round a
+    # creation.
     if isinstance(scope, (*_METHODS, tree.TypeDecl)):
         return True
     if not isinstance(scope, tree.ClassCreation) or not scope.body:
@@ -103,10 +101,13 @@ def _is_boundary(scope: tree.Node, creation: tree.Node) -> bool:
 def _in_factory(
     creation: tree.Node, parents: tuple[tree.Node, ...], texts: Sequence[str]
 ) -> bool:
-    """Say whether the nearest method round a creation is `newThread`."""
+    # Say whether the nearest method round a creation is `newThread`.
     for scope in reversed(parents):
         if _is_boundary(scope, creation):
-            return isinstance(scope, tree.MethodDecl) and texts[scope.name] == _FACTORY
+            return (
+                isinstance(scope, tree.MethodDecl)
+                and texts[scope.name] == _FACTORY
+            )
     return False
 
 
@@ -115,7 +116,7 @@ class _Facts:
 
     def __init__(self, source: Source) -> None:
         unit = source.parsed.unit
-        assert unit is not None
+        unit = cast(tree.CompilationUnit, unit)
         self.texts = [token.text for token in source.parsed.tokens]
         self.names = jdk.JdkNames(unit, self.texts)
         self.exempt: set[int] = set()
@@ -124,16 +125,19 @@ class _Facts:
             if isinstance(found, tree.MemberChain) and _is_runtime_hook(
                 found, self.texts, self.names
             ):
-                self._note(cast("tree.CallLink", found.links[-1]))
+                self._note(cast(tree.CallLink, found.links[-1]))
 
     def _note(self, call: tree.CallLink) -> None:
-        """Remember what a shutdown hook call passes."""
+        # Remember what a shutdown hook call passes.
         for argument in call.arguments:
             if not isinstance(argument, tree.ClassCreation):
                 continue
             if _is_thread(argument.type, self.texts, self.names):
                 self.exempt.add(argument.first)
-            elif isinstance(argument.type, tree.ClassType) and argument.body is None:
+            elif (
+                isinstance(argument.type, tree.ClassType)
+                and argument.body is None
+            ):
                 segments = argument.type.segments
                 if len(segments) == 1:
                     self.hook_classes.add(self.texts[segments[0].name])
@@ -150,7 +154,7 @@ _SCOPES = (*_METHODS, tree.TypeDecl, tree.Lambda)
 def _is_format(
     declared: tree.Node | None, texts: Sequence[str], names: jdk.JdkNames
 ) -> bool:
-    """Say whether a type is the JDK class `java.text.SimpleDateFormat`."""
+    # Say whether a type is the JDK class `java.text.SimpleDateFormat`.
     if not isinstance(declared, tree.ClassType):
         return False
     parts = [texts[segment.name] for segment in declared.segments]
@@ -164,7 +168,7 @@ def _is_format(
 def _creates_format(
     initial: tree.Node | None, texts: Sequence[str], names: jdk.JdkNames
 ) -> bool:
-    """Say whether an initialiser is a plain `new SimpleDateFormat` call."""
+    # Say whether an initialiser is a plain `new SimpleDateFormat` call.
     return (
         isinstance(initial, tree.ClassCreation)
         and initial.body is None
@@ -176,7 +180,8 @@ def _creates_format(
 def _is_static_field(
     field: tree.FieldDecl, owner: tree.Node, tokens: Sequence[Token]
 ) -> bool:
-    """Say whether a field is static, by its modifier or by its interface."""
+    # Say whether a field is static, by its modifier or by its
+    # interface.
     if isinstance(owner, (tree.InterfaceDecl, tree.AnnotationTypeDecl)):
         return True
     if field.modifiers is None:
@@ -185,11 +190,11 @@ def _is_static_field(
 
 
 def _wait_calls(node: tree.Node, texts: Sequence[str]) -> int:
-    """Count the calls named `wait` with up to two arguments in a node."""
+    # Count the calls named `wait` with up to two arguments in a node.
     if isinstance(node, tree.UnqualifiedCall):
         calls: Sequence[tree.Node] = (node,)
     else:
-        calls = cast("tree.MemberChain", node).links
+        calls = cast(tree.MemberChain, node).links
     return sum(
         1
         for call in calls
@@ -200,35 +205,38 @@ def _wait_calls(node: tree.Node, texts: Sequence[str]) -> int:
 
 
 def _holds(scope: tree.Node, node: tree.Node) -> bool:
-    """Say whether a node is in the body of a loop or of a class creation."""
+    # Say whether a node is in the body of a loop or of a class
+    # creation.
     if isinstance(scope, (tree.WhileStatement, tree.DoStatement)):
         return scope.body.first <= node.first <= scope.body.last
-    body = cast("tree.ClassCreation", scope).body
+    body = cast(tree.ClassCreation, scope).body
     return bool(body) and node.first >= body[0].first
 
 
 def _in_loop(node: tree.Node, parents: tuple[tree.Node, ...]) -> bool:
-    """Say whether a node is in a loop body inside its nearest method."""
+    # Say whether a node is in a loop body inside its nearest method.
     inside = itertools.takewhile(
         lambda scope: not _stops(scope, node), reversed(parents)
     )
-    return any(isinstance(scope, _LOOPS) and _holds(scope, node) for scope in inside)
+    return any(
+        isinstance(scope, _LOOPS) and _holds(scope, node) for scope in inside
+    )
 
 
 def _stops(scope: tree.Node, node: tree.Node) -> bool:
-    """Say whether a scope cuts a node off from the loops round it."""
+    # Say whether a scope cuts a node off from the loops round it.
     if isinstance(scope, _SCOPES):
         return True
     return isinstance(scope, tree.ClassCreation) and _holds(scope, node)
 
 
 def _first_name(declared: tree.Node) -> int:
-    """Give the token of the first name of a class type."""
-    return cast("tree.ClassType", declared).segments[0].name
+    # Give the token of the first name of a class type.
+    return cast(tree.ClassType, declared).segments[0].name
 
 
 class Conc001(base.TreeRule):
-    """JAV-CONC-001: no `new Thread(...)` and no class that extends `Thread`."""
+    """JAV-CONC-001: no `new Thread(...)`, no `extends Thread`."""
 
     rule_id = "JAV-CONC-001"
     profiles = (base.APPLICATION, base.LIBRARY)
@@ -254,12 +262,14 @@ class Conc001(base.TreeRule):
         facts: _Facts,
         source: Source,
     ) -> list[base.Finding]:
-        """Judge one creation."""
+        # Judge one creation.
         if isinstance(parents[-1], tree.NewLink):
             return []
         if not _is_thread(node.type, facts.texts, facts.names):
             return []
-        if node.first in facts.exempt or _in_factory(node, parents, facts.texts):
+        if node.first in facts.exempt or _in_factory(
+            node, parents, facts.texts
+        ):
             return []
         token = source.parsed.tokens[_first_name(node.type)]
         return [base.at_token(source, token, "a thread is created with new")]
@@ -267,12 +277,14 @@ class Conc001(base.TreeRule):
     def _extends(
         self, node: tree.ClassDecl, facts: _Facts, source: Source
     ) -> list[base.Finding]:
-        """Judge the superclass of one class."""
+        # Judge the superclass of one class.
         if not _is_thread(node.extends, facts.texts, facts.names):
             return []
         if facts.texts[node.name] in facts.hook_classes:
             return []
-        token = source.parsed.tokens[_first_name(cast("tree.Node", node.extends))]
+        token = source.parsed.tokens[
+            _first_name(cast(tree.Node, node.extends))
+        ]
         return [base.at_token(source, token, "a class extends Thread")]
 
 
@@ -285,12 +297,9 @@ class Conc002(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        method = cast("tree.MethodDecl", node)
+        method = cast(tree.MethodDecl, node)
         tokens = source.parsed.tokens
         words = (
             set()
@@ -300,7 +309,9 @@ class Conc002(base.NodeRule):
         if "public" not in words or "synchronized" not in words:
             return base.report(())
         detail = "a public method is declared synchronized"
-        return base.report((base.at_token(source, tokens[method.name], detail),))
+        return base.report(
+            (base.at_token(source, tokens[method.name], detail),)
+        )
 
 
 class Conc003(base.NodeRule):
@@ -312,17 +323,14 @@ class Conc003(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        field = cast("tree.FieldDecl", node)
+        field = cast(tree.FieldDecl, node)
         tokens = source.parsed.tokens
         if not _is_static_field(field, parents[-1], tokens):
             return base.report(())
         unit = source.parsed.unit
-        assert unit is not None
+        unit = cast(tree.CompilationUnit, unit)
         texts = [token.text for token in tokens]
         names = jdk.JdkNames(unit, texts)
         typed = _is_format(field.type, texts, names)
@@ -343,10 +351,7 @@ class Conc004(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         texts = [token.text for token in source.parsed.tokens]
         count = _wait_calls(node, texts)
@@ -357,9 +362,4 @@ class Conc004(base.NodeRule):
         return base.report([base.at_token(source, token, detail)] * count)
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Conc001,
-    Conc002,
-    Conc003,
-    Conc004,
-)
+RULES: tuple[type[base.Rule], ...] = (Conc001, Conc002, Conc003, Conc004)

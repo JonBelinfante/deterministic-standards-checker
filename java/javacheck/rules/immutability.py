@@ -1,5 +1,5 @@
 # python-kind: library
-"""The rules of how fields are declared: final, public, static and shared.
+"""The rules on how fields are declared: final, public, static.
 
 IMM-001 to IMM-004 judge the fields of a type and report at the name
 token of each field. Implicit modifiers count (Java decision Q178): a
@@ -7,24 +7,21 @@ field of an interface or an annotation type is `static final`, and
 `public` too.
 """
 
-__all__ = [
-    "Imm001",
-    "Imm002",
-    "Imm003",
-    "Imm004",
-    "RULES",
-]
+__all__ = ["Imm001", "Imm002", "Imm003", "Imm004", "RULES"]
 
 from collections.abc import Iterator, Sequence
 from typing import cast, override
 
 from javacheck import members, nodes
-from javacheck.jdktypes import JdkLookup
+from javacheck.jdktypes import JdkLookupMixin
 from javacheck.publicity import modifier_words
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree
 from javacheck.syntax.tokens import Token
+
+_STATIC = "static"
+_FINAL = "final"
 
 _CONSTANTS = (tree.InterfaceDecl, tree.AnnotationTypeDecl)
 _STEPS = frozenset(("++", "--"))
@@ -36,24 +33,31 @@ _STARTS = (
 )
 _COLLECTIONS = frozenset(
     (
-        "ArrayList", "LinkedList", "HashMap", "LinkedHashMap", "TreeMap",
-        "HashSet", "LinkedHashSet", "TreeSet", "ArrayDeque",
+        "ArrayList",
+        "LinkedList",
+        "HashMap",
+        "LinkedHashMap",
+        "TreeMap",
+        "HashSet",
+        "LinkedHashSet",
+        "TreeSet",
+        "ArrayDeque",
     )
 )
 
 
 def _declared(
-    node: tree.Node,
-    source: Source,
+    node: tree.Node, source: Source
 ) -> Iterator[tuple[tree.FieldDecl, tree.VariableDeclarator, frozenset[str]]]:
-    """Each field of a type with the modifier words it has by the language."""
-    decl = cast("tree.TypeDecl", node)
+    # Each field of a type with the modifier words it has by the
+    # language.
+    decl = cast(tree.TypeDecl, node)
     tokens = source.parsed.tokens
     held = isinstance(decl, _CONSTANTS)
     for field, declarator in members.declared_fields(decl):
         words = modifier_words(field.modifiers, tokens)
         if held:
-            words = words | {"public", "static", "final"}
+            words = words | {"public", _STATIC, _FINAL}
         yield field, declarator, words
 
 
@@ -68,7 +72,7 @@ def _at_name(
 
 
 def _target_name(target: tree.Node) -> int | None:
-    """The token of the name that an assignment or a step changes."""
+    # The token of the name that an assignment or a step changes.
     if isinstance(target, tree.NameExpression):
         return target.name
     if isinstance(target, tree.MemberChain):
@@ -78,7 +82,7 @@ def _target_name(target: tree.Node) -> int | None:
 
 
 def _changed(node: tree.Node, tokens: Sequence[Token]) -> int | None:
-    """The token of the name that a node assigns or steps, if it does."""
+    # The token of the name that a node assigns or steps, if it does.
     if isinstance(node, tree.Assignment):
         return _target_name(node.target)
     if isinstance(node, tree.PostfixExpression):
@@ -90,7 +94,7 @@ def _changed(node: tree.Node, tokens: Sequence[Token]) -> int | None:
 
 
 def _context(parents: tuple[tree.Node, ...]) -> tuple[bool, int]:
-    """Say whether a node is in construction, and which type owns it."""
+    # Say whether a node is in construction, and which type owns it.
     construction = None
     owner = 0
     for parent in reversed(parents):
@@ -105,17 +109,16 @@ def _context(parents: tuple[tree.Node, ...]) -> tuple[bool, int]:
     return bool(construction), owner
 
 
-_Changes = tuple[frozenset[str], dict[int, set[str]]]
+type _Changes = tuple[frozenset[str], dict[int, set[str]]]
 
 
 def _changes(source: Source) -> _Changes:
-    """The names changed outside construction, and those changed inside.
-
-    The second is by owning type.
-    """
+    # The names changed outside construction, and those changed inside.
+    #
+    # The second is by owning type.
     unit = source.parsed.unit
     tokens = source.parsed.tokens
-    assert unit is not None
+    unit = cast(tree.CompilationUnit, unit)
     elsewhere: set[str] = set()
     inside: dict[int, set[str]] = {}
     for node, parents in nodes.walk(unit):
@@ -131,7 +134,7 @@ def _changes(source: Source) -> _Changes:
 
 
 class Imm001(base.NodeRule):
-    """JAV-IMM-001: a private field set only in construction is `final`."""
+    """JAV-IMM-001: a private field set only when built is `final`."""
 
     rule_id = "JAV-IMM-001"
     profiles = (base.APPLICATION, base.LIBRARY)
@@ -147,19 +150,19 @@ class Imm001(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         tokens = source.parsed.tokens
         elsewhere, inside = self._changes(source)
         set_here = inside.get(id(node), set())
-        detail = "a private field that never changes after construction is not final"
+        detail = (
+            "a private field that never changes after construction is "
+            "not final"
+        )
         found = []
         for field, declarator, words in _declared(node, source):
             name = tokens[declarator.name].text
-            if not words.issuperset({"private"}) or words & {"static", "final"}:
+            if not words.issuperset({"private"}) or words & {_STATIC, _FINAL}:
                 continue
             if _has_annotation(field) or name in elsewhere:
                 continue
@@ -177,16 +180,15 @@ class Imm002(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         detail = "a public field is not final"
         return base.report(
             _at_name(source, declarator, detail)
             for field, declarator, words in _declared(node, source)
-            if "public" in words and "final" not in words and not _has_annotation(field)
+            if "public" in words
+            and _FINAL not in words
+            and not _has_annotation(field)
         )
 
 
@@ -199,27 +201,26 @@ class Imm003(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         detail = "a static field is not final"
         return base.report(
             _at_name(source, declarator, detail)
             for _, declarator, words in _declared(node, source)
-            if "static" in words and "final" not in words
+            if _STATIC in words and _FINAL not in words
         )
 
 
-class Imm004(JdkLookup, base.NodeRule):
+class Imm004(JdkLookupMixin, base.NodeRule):
     """JAV-IMM-004: a static final field is not a new JDK collection."""
 
     rule_id = "JAV-IMM-004"
     profiles = (base.APPLICATION, base.LIBRARY)
     node_types = (tree.TypeDecl,)
 
-    def _is_new_collection(self, value: tree.Node | None, source: Source) -> bool:
+    def _is_new_collection(
+        self, value: tree.Node | None, source: Source
+    ) -> bool:
         if not isinstance(value, tree.ClassCreation):
             return False
         if not isinstance(value.type, tree.ClassType):
@@ -228,23 +229,15 @@ class Imm004(JdkLookup, base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         detail = "a static final field starts as a new JDK collection"
         return base.report(
             _at_name(source, declarator, detail)
             for _, declarator, words in _declared(node, source)
-            if words >= {"static", "final"}
+            if words >= {_STATIC, _FINAL}
             and self._is_new_collection(declarator.initializer, source)
         )
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Imm001,
-    Imm002,
-    Imm003,
-    Imm004,
-)
+RULES: tuple[type[base.Rule], ...] = (Imm001, Imm002, Imm003, Imm004)

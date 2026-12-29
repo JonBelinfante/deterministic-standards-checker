@@ -14,8 +14,12 @@ class TheCodes(unittest.TestCase):
         self.assertEqual(exits.EXIT_DID_NOT_RUN, 3)
 
     def test_the_codes_are_the_same_as_the_other_checkers(self):
-        codes = [exits.EXIT_CONFORMS, exits.EXIT_DOES_NOT_CONFORM,
-                 exits.EXIT_INPUT_ERROR, exits.EXIT_DID_NOT_RUN]
+        codes = [
+            exits.EXIT_CONFORMS,
+            exits.EXIT_DOES_NOT_CONFORM,
+            exits.EXIT_INPUT_ERROR,
+            exits.EXIT_DID_NOT_RUN,
+        ]
         self.assertEqual(codes, [0, 1, 2, 3])
 
     def test_did_not_run_keeps_its_reason(self):

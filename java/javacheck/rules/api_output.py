@@ -20,16 +20,28 @@ from javacheck.sources import Source
 from javacheck.syntax import tree
 
 _STREAMS = ("out", "err")
-_PRINTING = frozenset({"print", "println", "printf", "format", "write", "append"})
+_PRINTING = frozenset(
+    {"print", "println", "printf", "format", "write", "append"}
+)
 _STACK_TRACE = "printStackTrace"
 _BOXES = dict.fromkeys(
-    ("Integer", "Long", "Short", "Byte", "Character", "Boolean", "Float", "Double"),
+    (
+        "Integer",
+        "Long",
+        "Short",
+        "Byte",
+        "Character",
+        "Boolean",
+        "Float",
+        "Double",
+    ),
     jdk.JAVA_LANG,
 )
 
 
 def _stream_length(chain: tree.MemberChain, use: JdkUse) -> int | None:
-    """Count the links that finish `System.out` or `System.err` at a start."""
+    # Count the links that finish `System.out` or `System.err` at a
+    # start.
     index = use.prefix(chain, ("System",), jdk.JAVA_LANG)
     if index is None or index >= len(chain.links):
         return None
@@ -40,19 +52,20 @@ def _stream_length(chain: tree.MemberChain, use: JdkUse) -> int | None:
 
 
 def _is_stream(expression: tree.Node, use: JdkUse) -> bool:
-    """Say whether an expression is exactly `System.out` or `System.err`."""
+    # Say whether an expression is exactly `System.out` or `System.err`.
     if not isinstance(expression, tree.MemberChain):
         return False
     return _stream_length(expression, use) == len(expression.links)
 
 
 def _prints_trace(arguments: Sequence[tree.Node], use: JdkUse) -> bool:
-    """Say whether the arguments of `printStackTrace` are exactly a stream."""
+    # Say whether the arguments of `printStackTrace` are exactly a
+    # stream.
     return len(arguments) == 1 and _is_stream(arguments[0], use)
 
 
 def _calls(chain: tree.MemberChain, use: JdkUse) -> int:
-    """Count the calls in a chain that print to a standard stream."""
+    # Count the calls in a chain that print to a standard stream.
     start = _stream_length(chain, use)
     count = 0
     for index, link in enumerate(chain.links):
@@ -67,7 +80,7 @@ def _calls(chain: tree.MemberChain, use: JdkUse) -> int:
 
 
 class Api007(JdkUseCache, base.NodeRule):
-    """JAV-API-007: a library does not print to `System.out` or `System.err`."""
+    """JAV-API-007: a library does not print to the console."""
 
     rule_id = "JAV-API-007"
     profiles = (base.LIBRARY,)
@@ -75,17 +88,14 @@ class Api007(JdkUseCache, base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         use = self._use(source.parsed)
         if isinstance(node, tree.UnqualifiedCall):
             named = use.texts[node.name] == _STACK_TRACE
             count = int(named and _prints_trace(node.arguments, use))
         else:
-            count = _calls(cast("tree.MemberChain", node), use)
+            count = _calls(cast(tree.MemberChain, node), use)
         detail = "a library prints to a standard stream"
         return base.report([base.at_node(source, node, detail)] * count)
 
@@ -98,12 +108,9 @@ class Api008(JdkUseCache, base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        declared = cast("tree.ClassCreation", node).type
+        declared = cast(tree.ClassCreation, node).type
         use = self._use(source.parsed)
         judged = isinstance(declared, tree.ClassType) and use.is_jdk_type(
             declared, _BOXES
@@ -114,7 +121,4 @@ class Api008(JdkUseCache, base.NodeRule):
         return base.report((base.at_node(source, declared, detail),))
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Api007,
-    Api008,
-)
+RULES: tuple[type[base.Rule], ...] = (Api007, Api008)

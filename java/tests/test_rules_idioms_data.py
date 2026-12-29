@@ -11,17 +11,55 @@ KIND = b"// java-kind: library\n"
 
 
 def places(rule, text, kind=KIND):
+    """Give the places.
+
+    Args:
+        rule: The rule.
+        text: The text.
+        kind: The kind.
+
+    Returns:
+        The result.
+    """
     data = kind + text.encode("utf-8")
     outcome = rule().check(Source("A.java", data, parse.parse(data)))
-    return [(f.line, f.column) for f in outcome.findings]
+    return [(finding.line, finding.column) for finding in outcome.findings]
 
 
-def holder(fields="private final String name;\n", ctor="this.name = name;",
-           params="String name", methods="String name() { return name; }",
-           head="final class A", extra=""):
+def holder(
+    fields="private final String name;\n",
+    ctor="this.name = name;",
+    params="String name",
+    methods="String name() { return name; }",
+    head="final class A",
+    extra="",
+):
+    """Give the holder.
+
+    Args:
+        fields: The fields.
+        ctor: The ctor.
+        params: The params.
+        methods: The methods.
+        head: The head.
+        extra: The extra.
+
+    Returns:
+        The result.
+    """
     return (
-        head + " {\n" + fields + "A(" + params + ") { " + ctor + " }\n"
-        + methods + "\n" + extra + "}\n"
+        head
+        + " {\n"
+        + fields
+        + "A("
+        + params
+        + ") { "
+        + ctor
+        + " }\n"
+        + methods
+        + "\n"
+        + extra
+        + "}\n"
     )
 
 
@@ -38,8 +76,10 @@ class TheIdiom008Rule(unittest.TestCase):
 
     def test_a_declaration_of_two_fields_is_two_fields(self):
         text = holder(
-            "private final int a, b;\n", "this.a = a; this.b = b;",
-            "int a, int b", "int a() { return a; } int b() { return this.b; }",
+            "private final int a, b;\n",
+            "this.a = a; this.b = b;",
+            "int a, int b",
+            "int a() { return a; } int b() { return this.b; }",
         )
         self.assertEqual(len(test008(text)), 1)
 
@@ -64,54 +104,111 @@ class TheIdiom008Rule(unittest.TestCase):
         self.assertEqual(test008(holder(ctor="this.name = name.trim();")), [])
 
     def test_a_field_with_an_initialiser_passes(self):
-        self.assertEqual(test008(holder("private final String name = \"\";\n")), [])
+        self.assertEqual(
+            test008(holder('private final String name = "";\n')), []
+        )
 
-    def test_an_instance_initialiser_passes_and_a_static_one_does_not_matter(self):
+    def test_an_instance_initialiser_passes_and_a_static_one_does_not_matter(
+        self,
+    ):
         self.assertEqual(test008(holder(extra="{ }\n")), [])
         self.assertEqual(len(test008(holder(extra="static { }\n"))), 1)
 
     def test_an_accessor_with_a_parameter_or_without_a_body_passes(self):
-        self.assertEqual(test008(holder(methods="String name(int n) { return name; }")), [])
+        self.assertEqual(
+            test008(holder(methods="String name(int n) { return name; }")), []
+        )
 
     def test_an_accessor_that_does_more_passes(self):
-        self.assertEqual(test008(holder(methods="String name() { log(); return name; }")), [])
+        self.assertEqual(
+            test008(holder(methods="String name() { log(); return name; }")),
+            [],
+        )
         self.assertEqual(test008(holder(methods="void name() { log(); }")), [])
         self.assertEqual(test008(holder(methods="String name() { }")), [])
-        self.assertEqual(test008(holder(methods="String name() { return name; return name; }")), [])
-        self.assertEqual(test008(holder(methods="String name() { return; }")), [])
+        self.assertEqual(
+            test008(
+                holder(methods="String name() { return name; return name; }")
+            ),
+            [],
+        )
+        self.assertEqual(
+            test008(holder(methods="String name() { return; }")), []
+        )
 
     def test_an_accessor_of_another_object_passes(self):
-        self.assertEqual(test008(holder(methods="String name() { return other.name; }")), [])
+        self.assertEqual(
+            test008(holder(methods="String name() { return other.name; }")), []
+        )
 
     def test_a_class_with_an_annotation_on_a_method_is_judged(self):
-        self.assertEqual(len(test008(holder(methods="@Override public String name() { return name; }"))), 1)
+        self.assertEqual(
+            len(
+                test008(
+                    holder(
+                        methods="@Override public String name() { return "
+                        "name; }"
+                    )
+                )
+            ),
+            1,
+        )
 
     def test_a_class_with_a_generic_parameter_is_judged(self):
         self.assertEqual(len(test008(holder(head="final class A<T>"))), 1)
 
-    def test_a_class_with_a_nested_class_is_judged_and_so_is_the_nested_one(self):
-        text = holder(extra="static final class B { private final int c; B(int c) { this.c = c; } int c() { return c; } }\n")
+    def test_a_class_with_a_nested_class_is_judged_and_so_is_the_nested_one(
+        self,
+    ):
+        text = holder(
+            extra="static final class B { private final int c; B(int c) "
+            "{ this.c = c; } int c() { return c; } }\n"
+        )
         self.assertEqual(test008(text), [(2, 13), (6, 20)])
 
     def test_an_interface_an_enum_and_a_record_are_not_judged(self):
         self.assertEqual(test008("interface A { String name(); }\n"), [])
-        self.assertEqual(test008("enum A { X; private final int n = 1; }\n"), [])
+        self.assertEqual(
+            test008("enum A { X; private final int n = 1; }\n"), []
+        )
         self.assertEqual(test008("record A(String name) { }\n"), [])
 
     def test_a_class_that_has_no_modifier_passes(self):
         self.assertEqual(test008(holder(head="class A")), [])
 
     def test_the_applicable_kinds_are_application_and_library(self):
-        self.assertEqual(len(test008(holder(), b"// java-kind: application\n")), 1)
+        self.assertEqual(
+            len(test008(holder(), b"// java-kind: application\n")), 1
+        )
         self.assertEqual(test008(holder(), b"// java-kind: test\n"), [])
         self.assertEqual(test008(holder(), b""), [])
 
 
-def loop(declaration="List<String> names = new ArrayList<>();", header="for (String s : items)",
-         body="names.add(s);", between=""):
+def loop(
+    declaration="List<String> names = new ArrayList<>();",
+    header="for (String s : items)",
+    body="names.add(s);",
+    between="",
+):
+    """Give the loop.
+
+    Args:
+        declaration: The declaration.
+        header: The header.
+        body: The body.
+        between: The between.
+
+    Returns:
+        The result.
+    """
     return (
         "class A {\n  List<String> f(List<String> items) {\n"
-        + declaration + "\n" + between + header + " " + body
+        + declaration
+        + "\n"
+        + between
+        + header
+        + " "
+        + body
         + "\nreturn names;\n  }\n}\n"
     )
 
@@ -128,17 +225,32 @@ class TheIdiom009Rule(unittest.TestCase):
         self.assertEqual(test009(loop()), [(5, 1)])
 
     def test_a_declaration_with_var_is_judged(self):
-        self.assertEqual(len(test009(loop("var names = new ArrayList<String>();"))), 1)
+        self.assertEqual(
+            len(test009(loop("var names = new ArrayList<String>();"))), 1
+        )
 
     def test_a_raw_creation_passes(self):
         self.assertEqual(test009(loop("List names = new ArrayList();")), [])
 
     def test_a_qualified_class_or_a_class_with_a_body_passes(self):
-        self.assertEqual(test009(loop("List<String> names = new java.util.ArrayList<>();")), [])
-        self.assertEqual(test009(loop("List<String> names = new ArrayList<>() { };")), [])
+        self.assertEqual(
+            test009(loop("List<String> names = new java.util.ArrayList<>();")),
+            [],
+        )
+        self.assertEqual(
+            test009(loop("List<String> names = new ArrayList<>() { };")), []
+        )
 
     def test_two_declarations_in_one_statement_pass(self):
-        self.assertEqual(test009(loop("List<String> names = new ArrayList<>(), other = new ArrayList<>();")), [])
+        self.assertEqual(
+            test009(
+                loop(
+                    "List<String> names = new ArrayList<>(), "
+                    "other = new ArrayList<>();"
+                )
+            ),
+            [],
+        )
 
     def test_a_declaration_without_a_value_passes(self):
         self.assertEqual(test009(loop("List<String> names;")), [])
@@ -151,10 +263,15 @@ class TheIdiom009Rule(unittest.TestCase):
         self.assertEqual(test009(loop(body="{ { names.add(s); } }")), [])
 
     def test_a_braced_body_and_a_braced_if_are_judged(self):
-        self.assertEqual(len(test009(loop(body="{ if (s.isEmpty()) { names.add(s); } }"))), 1)
+        self.assertEqual(
+            len(test009(loop(body="{ if (s.isEmpty()) { names.add(s); } }"))),
+            1,
+        )
 
     def test_an_else_if_chain_passes(self):
-        text = loop(body="{ if (a) { names.add(s); } else if (b) { names.add(s); } }")
+        text = loop(
+            body="{ if (a) { names.add(s); } else if (b) { names.add(s); } }"
+        )
         self.assertEqual(test009(text), [])
 
     def test_an_add_that_is_not_a_call_of_the_name_passes(self):
@@ -169,7 +286,8 @@ class TheIdiom009Rule(unittest.TestCase):
 
     def test_a_loop_in_a_colon_case_is_judged(self):
         text = (
-            "class A { void f(int k, List<String> items) { switch (k) { case 1:\n"
+            "class A { void f(int k, List<String> items) { switch (k) { case 1"
+            ":\n"
             "List<String> names = new ArrayList<>();\n"
             "for (String s : items) names.add(s);\n"
             "break; default: break; } } }\n"
@@ -178,7 +296,8 @@ class TheIdiom009Rule(unittest.TestCase):
 
     def test_a_loop_in_an_arrow_case_block_is_judged(self):
         text = (
-            "class A { void f(int k, List<String> items) { switch (k) { case 1 -> {\n"
+            "class A { void f(int k, List<String> items) { switch (k) { case 1"
+            " -> {\n"
             "List<String> names = new ArrayList<>();\n"
             "for (String s : items) names.add(s);\n"
             "} default -> { } } } }\n"
@@ -186,13 +305,20 @@ class TheIdiom009Rule(unittest.TestCase):
         self.assertEqual(test009(text), [(4, 1)])
 
     def test_a_loop_in_an_arrow_case_with_no_block_is_not_a_sequence(self):
-        text = "class A { void f(int k) { switch (k) { case 1 -> log(); default -> log(); } } }\n"
+        text = (
+            "class A { void f(int k) { switch (k) { case 1 -> log(); "
+            "default -> log(); } } }\n"
+        )
         self.assertEqual(test009(text), [])
 
     def test_a_labelled_loop_passes(self):
-        self.assertEqual(test009(loop(header="outer: for (String s : items)")), [])
+        self.assertEqual(
+            test009(loop(header="outer: for (String s : items)")), []
+        )
 
     def test_the_kinds(self):
-        self.assertEqual(len(test009(loop(), b"// java-kind: application\n")), 1)
+        self.assertEqual(
+            len(test009(loop(), b"// java-kind: application\n")), 1
+        )
         self.assertEqual(test009(loop(), b"// java-kind: test\n"), [])
         self.assertEqual(test009(loop(), b""), [])

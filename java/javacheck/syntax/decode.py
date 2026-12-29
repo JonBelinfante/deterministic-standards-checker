@@ -4,7 +4,8 @@
 Lines end at CR, LF and CR LF, as in the Java Language Specification
 (Java decision 013). Columns count code points of the raw line, from 1,
 and a byte order mark is not counted. The text keeps its CR characters,
-so that a raw offset stays a raw offset. Nothing here reads Unicode data.
+so that a raw offset stays a raw offset. Nothing here reads Unicode
+data.
 """
 
 __all__ = ["Decoded", "Lines", "decode"]
@@ -14,9 +15,11 @@ import codecs
 from dataclasses import dataclass
 import re
 
+_UTF_8 = "utf-8"
+
 _END = re.compile(r"\r\n|\r|\n", re.ASCII)
 # C0 controls except tab, LF and CR, then DEL and the C1 controls.
-_CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", re.ASCII)
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", re.ASCII)
 
 
 @dataclass(frozen=True)
@@ -26,8 +29,8 @@ class Lines:
     Attributes:
         starts: The offset of the first character of each line. There
             is always a first line, and a line after the last end.
-        ends: The end of each line: "\\n", "\\r", "\\r\\n", or "" for the
-            last line when the text does not end with a line end.
+        ends: The end of each line: "\\n", "\\r", "\\r\\n", or "" for
+            the last line when the text does not end with a line end.
     """
 
     starts: tuple[int, ...]
@@ -94,7 +97,9 @@ def _first_control(lines: Lines, text: str) -> tuple[int, int] | None:
 
 
 def decode(data: bytes) -> Decoded:
-    """Decode the bytes of a file. Invalid UTF-8 never raises.
+    """Decode the bytes of a file, whatever they are.
+
+    Invalid UTF-8 never raises.
 
     Args:
         data: The bytes of the file.
@@ -103,15 +108,15 @@ def decode(data: bytes) -> Decoded:
         The text, the table of lines and the faults of the bytes.
     """
     bom = data.startswith(codecs.BOM_UTF8)
-    body = data[len(codecs.BOM_UTF8):] if bom else data
+    body = data[len(codecs.BOM_UTF8) :] if bom else data
     valid = True
     fault = None
     try:
-        text = body.decode("utf-8")
+        text = body.decode(_UTF_8)
     except UnicodeDecodeError as error:
         valid = False
-        text = body.decode("utf-8", "replace")
-        fault = len(body[:error.start].decode("utf-8", "replace"))
+        text = body.decode(_UTF_8, "replace")
+        fault = len(body[: error.start].decode(_UTF_8, "replace"))
     lines = _lines(text)
     return Decoded(
         text if valid else "",

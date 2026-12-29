@@ -1,5 +1,5 @@
 # python-kind: test
-"""Tests of the rules in rules/errors.py, errors_flow.py and errors_resources.py."""
+"""Tests of the rules in the three `errors` modules."""
 
 import unittest
 
@@ -9,6 +9,16 @@ from javacheck.syntax import parse
 
 
 def run(rule, body, kind="library"):
+    """Run the value.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        kind: The kind.
+
+    Returns:
+        The result.
+    """
     head = "" if kind is None else f"// java-kind: {kind}\n\n"
     data = f"{head}package com.example;\n{body}\n".encode("utf-8")
     source = Source("A.java", data, parse.parse(data))
@@ -16,10 +26,32 @@ def run(rule, body, kind="library"):
 
 
 def found(rule, body, **kwargs):
-    return [(f.line, f.column) for f in run(rule, body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in run(rule, body, **kwargs).findings
+    ]
 
 
 def method(inner, head="void m()"):
+    """Give the method.
+
+    Args:
+        inner: The inner.
+        head: The head.
+
+    Returns:
+        The result.
+    """
     return f"class A {{\n  {head} {{\n{inner}\n  }}\n}}"
 
 
@@ -34,7 +66,11 @@ class TheModules(unittest.TestCase):
                 self.assertIn(getattr(module, name), module.RULES)
 
     def test_a_file_with_no_declaration_is_not_applicable(self):
-        for rule in (errors.Err001, errors_flow.Err007, errors_resources.Err006):
+        for rule in (
+            errors.Err001,
+            errors_flow.Err007,
+            errors_resources.Err006,
+        ):
             self.assertFalse(run(rule, "").applicable)
 
     def test_the_details_name_no_value(self):
@@ -115,12 +151,15 @@ class TheErr002Rule(unittest.TestCase):
         inner = "    try { f(); } catch (Exception e) { g(); }"
         head = "public void main(String[] args)"
         self.assertEqual(
-            len(found(errors.Err002, method(inner, head), kind="application")), 1
+            len(found(errors.Err002, method(inner, head), kind="application")),
+            1,
         )
 
     def test_a_varargs_main_is_exempt(self):
         inner = "    try { f(); } catch (Exception e) { g(); }"
-        head = "public static void main(String-dots args)".replace("-dots", chr(46) * 3)
+        head = "public static void main(String-dots args)".replace(
+            "-dots", chr(46) * 3
+        )
         self.assertEqual(
             found(errors.Err002, method(inner, head), kind="application"), []
         )
@@ -129,39 +168,49 @@ class TheErr002Rule(unittest.TestCase):
         inner = "    try { f(); } catch (Exception e) { g(); }"
         head = "static void main(String[] args)"
         self.assertEqual(
-            len(found(errors.Err002, method(inner, head), kind="application")), 1
+            len(found(errors.Err002, method(inner, head), kind="application")),
+            1,
         )
 
     def test_main_with_two_parameters_is_judged(self):
         inner = "    try { f(); } catch (Exception e) { g(); }"
         head = "public static void main(String[] a, int b)"
         self.assertEqual(
-            len(found(errors.Err002, method(inner, head), kind="application")), 1
+            len(found(errors.Err002, method(inner, head), kind="application")),
+            1,
         )
 
     def test_main_that_returns_a_value_is_judged(self):
         inner = "    try { f(); } catch (Exception e) { g(); }"
         head = "public static int main(String[] args)"
         self.assertEqual(
-            len(found(errors.Err002, method(inner, head), kind="application")), 1
+            len(found(errors.Err002, method(inner, head), kind="application")),
+            1,
         )
 
     def test_main_of_a_constructor_is_not_a_method(self):
-        body = "class A {\n  A() {\n    try { f(); } catch (Exception e) { g(); }\n  }\n}"
-        self.assertEqual(len(found(errors.Err002, body, kind="application")), 1)
+        body = (
+            "class A {\n  A() {\n    try { f(); } catch (Exception e) "
+            "{ g(); }\n  }\n}"
+        )
+        self.assertEqual(
+            len(found(errors.Err002, body, kind="application")), 1
+        )
 
     def test_main_with_a_two_dimensional_array_is_judged(self):
         inner = "    try { f(); } catch (Exception e) { g(); }"
         head = "public static void main(String[][] args)"
         self.assertEqual(
-            len(found(errors.Err002, method(inner, head), kind="application")), 1
+            len(found(errors.Err002, method(inner, head), kind="application")),
+            1,
         )
 
     def test_main_with_an_int_array_is_judged(self):
         inner = "    try { f(); } catch (Exception e) { g(); }"
         head = "public static void main(int[] args)"
         self.assertEqual(
-            len(found(errors.Err002, method(inner, head), kind="application")), 1
+            len(found(errors.Err002, method(inner, head), kind="application")),
+            1,
         )
 
     def test_a_qualified_name_of_the_wrong_package_passes(self):
@@ -187,7 +236,9 @@ class TheErr003Rule(unittest.TestCase):
         self.assertEqual(found(errors.Err003, body), [(6, 7)])
 
     def test_a_call_with_an_argument_passes(self):
-        self.assertEqual(found(errors.Err003, method("    e.printStackTrace(out);")), [])
+        self.assertEqual(
+            found(errors.Err003, method("    e.printStackTrace(out);")), []
+        )
 
     def test_a_chain_with_two_calls_is_two_findings(self):
         body = method("    e.printStackTrace().printStackTrace();")
@@ -204,31 +255,45 @@ class TheErr004Rule(unittest.TestCase):
         self.assertEqual(found(errors.Err004, body), [(5, 3)])
 
     def test_override_by_its_full_name_exempts(self):
-        body = "class A {\n  @java.lang.Override\n  void m() throws Exception { }\n}"
+        body = (
+            "class A {\n  @java.lang.Override\n  void m() throws "
+            "Exception { }\n}"
+        )
         self.assertEqual(found(errors.Err004, body), [])
 
     def test_a_method_with_no_modifier_and_no_throws_passes(self):
-        self.assertEqual(found(errors.Err004, "class A {\n  void m() { }\n}"), [])
+        self.assertEqual(
+            found(errors.Err004, "class A {\n  void m() { }\n}"), []
+        )
 
     def test_an_application_is_judged_and_a_test_is_not(self):
         body = "class A {\n  void m() throws Exception { }\n}"
-        self.assertEqual(len(found(errors.Err004, body, kind="application")), 1)
+        self.assertEqual(
+            len(found(errors.Err004, body, kind="application")), 1
+        )
         self.assertFalse(run(errors.Err004, body, kind="test").applicable)
 
 
 class TheErr005Rule(unittest.TestCase):
     def test_a_throw_without_the_cause_fails(self):
-        inner = '    try { f(); } catch (Exception e) { throw new RuntimeException("m"); }'
+        inner = (
+            "    try { f(); } catch (Exception e) { throw new "
+            'RuntimeException("m"); }'
+        )
         self.assertEqual(found(errors_flow.Err005, method(inner)), [(6, 40)])
 
     def test_the_cause_in_any_position_passes(self):
-        inner = '    try { f(); } catch (Exception e) { throw new RuntimeException(e, "m"); }'
+        inner = (
+            "    try { f(); } catch (Exception e) { throw new "
+            'RuntimeException(e, "m"); }'
+        )
         self.assertEqual(found(errors_flow.Err005, method(inner)), [])
 
     def test_a_throw_in_a_lambda_is_not_judged(self):
         inner = (
             "    try { f(); } catch (Exception e) {\n"
-            "      Runnable r = () -> { throw new RuntimeException(); };\n    }"
+            "      Runnable r = () -> { throw new RuntimeException(); };\n    "
+            "}"
         )
         self.assertEqual(found(errors_flow.Err005, method(inner)), [])
 
@@ -238,7 +303,10 @@ class TheErr005Rule(unittest.TestCase):
 
     def test_a_throw_outside_a_catch_is_not_judged(self):
         self.assertEqual(
-            found(errors_flow.Err005, method("    throw new RuntimeException();")), []
+            found(
+                errors_flow.Err005, method("    throw new RuntimeException();")
+            ),
+            [],
         )
 
 
@@ -250,7 +318,10 @@ class TheErr006Rule(unittest.TestCase):
             "    FileReader r = new FileReader(p);\n"
             "    try { r.read(); } finally { r.close(); }"
         )
-        self.assertEqual(found(errors_resources.Err006, self.OPEN + method(inner)), [(7, 16)])
+        self.assertEqual(
+            found(errors_resources.Err006, self.OPEN + method(inner)),
+            [(7, 16)],
+        )
 
     def test_a_closed_reader_in_a_loop_variable_scope_is_judged(self):
         inner = (
@@ -280,7 +351,9 @@ class TheErr006Rule(unittest.TestCase):
             "    class L {\n      void n(FileReader r) throws Exception {\n"
             "        try { r.read(); } finally { r.close(); }\n      }\n    }"
         )
-        self.assertEqual(found(errors_resources.Err006, self.OPEN + method(inner)), [])
+        self.assertEqual(
+            found(errors_resources.Err006, self.OPEN + method(inner)), []
+        )
 
     def test_a_catch_variable_of_the_name_is_not_a_local(self):
         inner = (
@@ -288,43 +361,62 @@ class TheErr006Rule(unittest.TestCase):
             "      r = new FileReader(p);\n"
             "      try { f(); } finally { r.close(); }\n    }"
         )
-        self.assertEqual(found(errors_resources.Err006, self.OPEN + method(inner)), [])
+        self.assertEqual(
+            found(errors_resources.Err006, self.OPEN + method(inner)), []
+        )
 
     def test_a_resource_variable_is_not_a_local(self):
         inner = (
             "    try (FileReader r = new FileReader(p)) {\n"
             "      try { f(); } finally { r.close(); }\n    }"
         )
-        self.assertEqual(found(errors_resources.Err006, self.OPEN + method(inner)), [])
+        self.assertEqual(
+            found(errors_resources.Err006, self.OPEN + method(inner)), []
+        )
 
     def test_a_loop_variable_is_not_a_local_declaration(self):
         inner = (
             "    for (FileReader r : list) {\n"
             "      try { f(); } finally { r.close(); }\n    }"
         )
-        self.assertEqual(found(errors_resources.Err006, self.OPEN + method(inner)), [])
+        self.assertEqual(
+            found(errors_resources.Err006, self.OPEN + method(inner)), []
+        )
 
     def test_a_close_with_an_argument_is_not_a_close(self):
         inner = (
             "    FileReader r = new FileReader(p);\n"
             "    try { f(); } finally { r.close(1); }"
         )
-        self.assertEqual(found(errors_resources.Err006, self.OPEN + method(inner)), [])
+        self.assertEqual(
+            found(errors_resources.Err006, self.OPEN + method(inner)), []
+        )
 
     def test_a_close_of_a_field_chain_is_not_judged(self):
         inner = (
             "    FileReader r = new FileReader(p);\n"
             "    try { f(); } finally { this.r.close(); }"
         )
-        self.assertEqual(found(errors_resources.Err006, self.OPEN + method(inner)), [])
+        self.assertEqual(
+            found(errors_resources.Err006, self.OPEN + method(inner)), []
+        )
 
     def test_a_variable_that_is_never_opened_passes(self):
-        inner = "    FileReader r = null;\n    try { f(); } finally { r.close(); }"
-        self.assertEqual(found(errors_resources.Err006, self.OPEN + method(inner)), [])
+        inner = (
+            "    FileReader r = null;\n    try { f(); } finally { r.close(); }"
+        )
+        self.assertEqual(
+            found(errors_resources.Err006, self.OPEN + method(inner)), []
+        )
 
     def test_an_assignment_to_a_field_is_not_a_local(self):
-        inner = "    r = new FileReader(p);\n    try { f(); } finally { r.close(); }"
-        self.assertEqual(found(errors_resources.Err006, self.OPEN + method(inner)), [])
+        inner = (
+            "    r = new FileReader(p);\n    try { f(); } finally { "
+            "r.close(); }"
+        )
+        self.assertEqual(
+            found(errors_resources.Err006, self.OPEN + method(inner)), []
+        )
 
     def test_a_method_with_no_body_is_not_judged(self):
         body = "abstract class A {\n  abstract void m();\n}"
@@ -349,7 +441,10 @@ class TheErr007Rule(unittest.TestCase):
         self.assertEqual(found(errors_flow.Err007, method(inner)), [])
 
     def test_a_continue_in_a_switch_in_the_finally_leaves_it(self):
-        inner = "    while (x) { try { f(); } finally { switch (k) { default: continue; } } }"
+        inner = (
+            "    while (x) { try { f(); } finally { switch (k) { "
+            "default: continue; } } }"
+        )
         self.assertEqual(len(found(errors_flow.Err007, method(inner))), 1)
 
     def test_a_labelled_continue_with_its_label_inside_passes(self):
@@ -365,11 +460,17 @@ class TheErr007Rule(unittest.TestCase):
         self.assertEqual(found(errors_flow.Err007, method(inner)), [])
 
     def test_a_throw_in_the_try_block_of_a_try_with_a_catch_passes(self):
-        inner = "    try { f(); } finally { try { throw new E(); } catch (E e) { } }"
+        inner = (
+            "    try { f(); } finally { try { throw new E(); } catch "
+            "(E e) { } }"
+        )
         self.assertEqual(found(errors_flow.Err007, method(inner)), [])
 
     def test_a_throw_in_a_try_with_only_resources_and_catch_passes(self):
-        inner = "    try { f(); } finally { try (A a = b()) { throw new E(); } catch (E e) { } }"
+        inner = (
+            "    try { f(); } finally { try (A a = b()) { throw new "
+            "E(); } catch (E e) { } }"
+        )
         self.assertEqual(found(errors_flow.Err007, method(inner)), [])
 
     def test_a_jump_after_the_finally_passes(self):
@@ -381,7 +482,9 @@ class TheErr007Rule(unittest.TestCase):
         self.assertEqual(len(found(errors_flow.Err007, method(inner))), 1)
 
     def test_a_jump_in_a_constructor_finally_fails(self):
-        body = "class A {\n  A() {\n    try { f(); } finally { return; }\n  }\n}"
+        body = (
+            "class A {\n  A() {\n    try { f(); } finally { return; }\n  }\n}"
+        )
         self.assertEqual(len(found(errors_flow.Err007, body)), 1)
 
     def test_a_return_in_an_anonymous_class_in_a_finally_passes(self):
@@ -390,7 +493,3 @@ class TheErr007Rule(unittest.TestCase):
             "      Object o = new Object() { int n() { return 1; } };\n    }"
         )
         self.assertEqual(found(errors_flow.Err007, method(inner)), [])
-
-
-if __name__ == "__main__":
-    unittest.main()

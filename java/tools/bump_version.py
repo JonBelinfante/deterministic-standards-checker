@@ -20,6 +20,45 @@ Exit codes:
     2  a usage error.
 """
 
+__all__ = [
+    "CHANGELOG",
+    "DECISIONS",
+    "EXIT_OK",
+    "EXIT_PROBLEM",
+    "GOLDEN",
+    "IN_PACKAGE",
+    "IN_PLUGIN",
+    "IN_SNAPSHOT",
+    "PLACES",
+    "RELEASES",
+    "RULES_FILE",
+    "STORE",
+    "TAG_PREFIX",
+    "THIS",
+    "THREE_NUMBERS",
+    "VERSION_FILE",
+    "as_tuple",
+    "check",
+    "clause_count",
+    "clean_tree",
+    "count_tests",
+    "current_version",
+    "decisions_since",
+    "facts",
+    "main",
+    "parse",
+    "place_problems",
+    "plan",
+    "planned_changes",
+    "previous_tag",
+    "replacements",
+    "report_check",
+    "rewrite",
+    "validate",
+    "validate_order",
+    "write_all",
+]
+
 import argparse
 import datetime
 import json
@@ -30,7 +69,12 @@ import unittest
 
 from tools import release_text
 from tools.release_common import (
-    ENCODING, NEWLINE, ROOT, ReleaseError, git, read,
+    ENCODING,
+    NEWLINE,
+    ROOT,
+    ReleaseError,
+    git,
+    read,
 )
 
 STORE = "store_true"
@@ -46,21 +90,30 @@ TAG_PREFIX = "java-v"
 CHANGELOG = release_text.CHANGELOG
 THREE_NUMBERS = re.compile(r"\d+\.\d+\.\d+")
 
-IN_PACKAGE = re.compile(r"""
+IN_PACKAGE = re.compile(
+    r"""
     (?P<head>__version__\ =\ ")
     (?P<version>\d+\.\d+\.\d+)
     (?P<tail>")
-""", re.VERBOSE)
-IN_PLUGIN = re.compile(r"""
+""",
+    re.VERBOSE,
+)
+IN_PLUGIN = re.compile(
+    r"""
     (?P<head>"version":\ ")
     (?P<version>\d+\.\d+\.\d+)
     (?P<tail>")
-""", re.VERBOSE)
-IN_SNAPSHOT = re.compile(r"""
+""",
+    re.VERBOSE,
+)
+IN_SNAPSHOT = re.compile(
+    r"""
     (?P<head>"checkerVersion":\ ")
     (?P<version>\d+\.\d+\.\d+)
     (?P<tail>")
-""", re.VERBOSE)
+""",
+    re.VERBOSE,
+)
 
 # Every place that states the current version: the file, a pattern whose
 # group `version` is the version, and how many matches there must be.
@@ -82,8 +135,7 @@ def rewrite(text: str, pattern: re.Pattern[str], new: str) -> str:
     Returns:
         The new text.
     """
-    return pattern.sub(
-        lambda found: found["head"] + new + found["tail"], text)
+    return pattern.sub(lambda found: found["head"] + new + found["tail"], text)
 
 
 def as_tuple(version: str) -> tuple[int, ...]:
@@ -129,13 +181,19 @@ def place_problems(root: Path, current: str) -> list[str]:
     """
     problems: list[str] = []
     for relative, pattern, count in PLACES:
-        found = [item["version"]
-                 for item in pattern.finditer(read(root, relative))]
+        found = [
+            item["version"] for item in pattern.finditer(read(root, relative))
+        ]
         if len(found) != count:
-            problems.append(f"{relative}: expected {count} match(es), "
-                            f"found {len(found)}")
-        problems.extend(f"{relative}: says {version}, not {current}"
-                        for version in found if version != current)
+            problems.append(
+                f"{relative}: expected {count} match(es), "
+                f"found {len(found)}"
+            )
+        problems.extend(
+            f"{relative}: says {version}, not {current}"
+            for version in found
+            if version != current
+        )
     return problems
 
 
@@ -168,13 +226,21 @@ def decisions_since(root: Path, tag: str) -> list[tuple[str, str]]:
     """
     if not tag:
         return []
-    added = git(root, "diff", "--name-only", "--diff-filter=A",
-                f"{tag}..HEAD", "--", str(root / DECISIONS)).stdout.split()
+    added = git(
+        root,
+        "diff",
+        "--name-only",
+        "--diff-filter=A",
+        f"{tag}..HEAD",
+        "--",
+        str(root / DECISIONS),
+    ).stdout.split()
     top = Path(git(root, "rev-parse", "--show-toplevel").stdout.strip())
     found = []
     for relative in sorted(added):
-        first = (top / relative).read_text(encoding=ENCODING).split(
-            NEWLINE, 1)[0]
+        first = (
+            (top / relative).read_text(encoding=ENCODING).split(NEWLINE, 1)[0]
+        )
         found.append((Path(relative).name, first.lstrip("# ").strip()))
     return found
 
@@ -205,9 +271,12 @@ def facts(root: Path) -> dict[str, int]:
     data = json.loads(read(root, RULES_FILE))
     manifests = (root / GOLDEN).glob("*/clauses.txt")
     clauses = sum(clause_count(path) for path in manifests)
-    return {"standard": data["standard"]["version"],
-            "constitution": data["constitutionVersion"],
-            "rules": len(data["rules"]), "clauses": clauses}
+    return {
+        "standard": data["standard"]["version"],
+        "constitution": data["constitutionVersion"],
+        "rules": len(data["rules"]),
+        "clauses": clauses,
+    }
 
 
 def count_tests(root: Path) -> int:
@@ -233,13 +302,13 @@ def previous_tag(root: Path) -> str:
     Returns:
         The tag, or an empty string when there is none.
     """
-    done = git(root, "describe", "--tags", "--abbrev=0", "--match",
-               TAG_PREFIX + "*")
+    done = git(
+        root, "describe", "--tags", "--abbrev=0", "--match", TAG_PREFIX + "*"
+    )
     return done.stdout.strip() if done.returncode == 0 else ""
 
 
-def validate_order(new: str, current: str, tag: str, *,
-                   first: bool) -> None:
+def validate_order(new: str, current: str, tag: str, *, first: bool) -> None:
     """Refuse a version that is not in the right order.
 
     Args:
@@ -252,9 +321,11 @@ def validate_order(new: str, current: str, tag: str, *,
         ReleaseError: The order is wrong.
     """
     if first and (new != current or tag):
-        message = (f"--first is for the first release: the version must "
-                   f"be the current {current}, and no earlier release "
-                   f"may exist (found {tag or 'none'})")
+        message = (
+            f"--first is for the first release: the version must "
+            f"be the current {current}, and no earlier release "
+            f"may exist (found {tag or 'none'})"
+        )
         raise ReleaseError(message)
     if not first and as_tuple(new) <= as_tuple(current):
         message = f"{new} is not higher than the current version {current}"
@@ -286,8 +357,9 @@ def validate(root: Path, new: str, tag: str, *, first: bool) -> None:
         raise ReleaseError(message)
 
 
-def replacements(root: Path, new: str, iso: str, *,
-                 first: bool) -> tuple[dict[str, str], str]:
+def replacements(
+    root: Path, new: str, iso: str, *, first: bool
+) -> tuple[dict[str, str], str]:
     """Work out the new text of every file that the bump changes.
 
     Args:
@@ -311,8 +383,15 @@ def replacements(root: Path, new: str, iso: str, *,
     return changes, body
 
 
-def plan(root: Path, new: str, iso: str, tests: int, tag: str, *,
-         first: bool = False) -> dict[str, str]:
+def plan(
+    root: Path,
+    new: str,
+    iso: str,
+    tests: int,
+    tag: str,
+    *,
+    first: bool = False,
+) -> dict[str, str]:
     """Work out every change, and refuse if anything is not as expected.
 
     Args:
@@ -336,8 +415,9 @@ def plan(root: Path, new: str, iso: str, tests: int, tag: str, *,
         message = f"{path} already exists"
         raise ReleaseError(message)
     numbers = {**facts(root), "tests": tests}
-    stated = release_text.Release(new, iso, tag, body, numbers,
-                                  decisions_since(root, tag))
+    stated = release_text.Release(
+        new, iso, tag, body, numbers, decisions_since(root, tag)
+    )
     changes[path] = release_text.record(stated)
     return changes
 
@@ -394,13 +474,17 @@ def report_check(root: Path) -> int:
         The exit code.
     """
     problems = check(root)
-    print(NEWLINE.join(problems) if problems
-          else f"every place states {current_version(root)}")
+    print(
+        NEWLINE.join(problems)
+        if problems
+        else f"every place states {current_version(root)}"
+    )
     return EXIT_PROBLEM if problems else EXIT_OK
 
 
-def planned_changes(arguments: argparse.Namespace,
-                    root: Path) -> dict[str, str]:
+def planned_changes(
+    arguments: argparse.Namespace, root: Path
+) -> dict[str, str]:
     """Work out the changes that the arguments ask for.
 
     Args:
@@ -419,8 +503,14 @@ def planned_changes(arguments: argparse.Namespace,
     if not arguments.dry_run and not clean_tree(root):
         message = "the working tree is not clean: commit or stash first"
         raise ReleaseError(message)
-    return plan(root, arguments.version, arguments.date,
-                count_tests(root), previous_tag(root), first=arguments.first)
+    return plan(
+        root,
+        arguments.version,
+        arguments.date,
+        count_tests(root),
+        previous_tag(root),
+        first=arguments.first,
+    )
 
 
 def parse(argv: list[str]) -> argparse.Namespace:

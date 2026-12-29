@@ -9,13 +9,35 @@ from javacheck.syntax import parse
 
 
 def places(body, kind="library"):
-    data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode("utf-8")
+    """Give the places.
+
+    Args:
+        body: The body.
+        kind: The kind.
+
+    Returns:
+        The result.
+    """
+    data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode(
+        "utf-8"
+    )
     source = Source("A.java", data, parse.parse(data))
     outcome = naming_members.Name011().check(source)
-    return outcome.applicable, [(f.line, f.column) for f in outcome.findings]
+    return outcome.applicable, [
+        (finding.line, finding.column) for finding in outcome.findings
+    ]
 
 
 def found(body, **kwargs):
+    """Give the found.
+
+    Args:
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
     return places(body, **kwargs)[1]
 
 
@@ -36,7 +58,9 @@ class TheName011Rule(unittest.TestCase):
     def test_the_first_word_is_cut_at_a_capital_a_digit_or_an_underscore(self):
         for name in ("addItem", "add2", "add_item"):
             with self.subTest(name=name):
-                self.assertEqual(found(f"class A {{ void {name}(int a) {{ }} }}"), [])
+                self.assertEqual(
+                    found(f"class A {{ void {name}(int a) {{ }} }}"), []
+                )
 
     def test_a_name_with_no_first_word_fails(self):
         for name in ("Add", "_add", "a1", "ADD"):
@@ -49,7 +73,9 @@ class TheName011Rule(unittest.TestCase):
         self.assertEqual(found("class A { void issue(int a) { } }"), [(4, 16)])
 
     def test_an_override_is_not_judged_even_when_qualified(self):
-        self.assertEqual(found("class A { @Override void item(int a) { } }"), [])
+        self.assertEqual(
+            found("class A { @Override void item(int a) { } }"), []
+        )
         self.assertEqual(
             found("class A { @java.lang.Override void item(int a) { } }"), []
         )
@@ -60,22 +86,34 @@ class TheName011Rule(unittest.TestCase):
     def test_the_object_methods_are_not_judged(self):
         body = (
             "class A { boolean equals(Object o) { return true; } "
-            "int hashCode() { return 1; } String toString() { return \"\"; } }"
+            'int hashCode() { return 1; } String toString() { return ""; } }'
         )
         self.assertEqual(found(body), [])
         self.assertEqual(
-            found("class A { boolean equals(java.lang.Object o) { return true; } }"), []
+            found(
+                "class A { boolean equals(java.lang.Object o) { "
+                "return true; } }"
+            ),
+            [],
         )
 
     def test_the_object_methods_with_other_shapes_are_judged(self):
-        self.assertEqual(found("class A { void equals(String o) { } }"), [(4, 16)])
-        self.assertEqual(found("class A { void equals(int[] o) { } }"), [(4, 16)])
-        self.assertEqual(found("class A { void equals(int o) { } }"), [(4, 16)])
+        self.assertEqual(
+            found("class A { void equals(String o) { } }"), [(4, 16)]
+        )
+        self.assertEqual(
+            found("class A { void equals(int[] o) { } }"), [(4, 16)]
+        )
+        self.assertEqual(
+            found("class A { void equals(int o) { } }"), [(4, 16)]
+        )
         self.assertEqual(found("class A { void equals() { } }"), [(4, 16)])
 
     def test_main_and_builder_are_not_judged(self):
         self.assertEqual(found("class A { void main(String[] a) { } }"), [])
-        self.assertEqual(found("class A { void builder(int a, int b) { } }"), [])
+        self.assertEqual(
+            found("class A { void builder(int a, int b) { } }"), []
+        )
 
     def test_a_method_whose_first_word_is_on_or_new_is_not_judged(self):
         body = "class A { void onClick(int a) { } void newItem(int a) { } }"
@@ -84,7 +122,9 @@ class TheName011Rule(unittest.TestCase):
     def test_a_method_with_no_parameters_and_a_result_is_not_judged(self):
         self.assertEqual(found("class A { int total() { return 1; } }"), [])
         self.assertEqual(found("class A { void total() { } }"), [(4, 16)])
-        self.assertEqual(found("class A { int total(int a) { return 1; } }"), [(4, 15)])
+        self.assertEqual(
+            found("class A { int total(int a) { return 1; } }"), [(4, 15)]
+        )
 
     def test_a_method_with_no_parameters_named_for_a_field_is_not_judged(self):
         self.assertEqual(found("class A { int total; void total() { } }"), [])
@@ -100,7 +140,9 @@ class TheName011Rule(unittest.TestCase):
         self.assertEqual(found("record A(int total) { void total() { } }"), [])
 
     def test_a_method_of_an_annotation_type_is_not_judged(self):
-        self.assertEqual(found("@interface A { String[] value(); int count(); }"), [])
+        self.assertEqual(
+            found("@interface A { String[] value(); int count(); }"), []
+        )
 
     def test_a_void_element_of_an_annotation_type_is_not_judged(self):
         self.assertEqual(places("@interface A { void total(); }"), (True, []))
@@ -109,12 +151,23 @@ class TheName011Rule(unittest.TestCase):
         self.assertEqual(found("interface A { void item(int a); }"), [(4, 20)])
 
     def test_a_method_of_a_builder_type_is_not_judged(self):
-        self.assertEqual(found("class WidgetBuilder { void size(int a) { } }"), [])
-        self.assertEqual(found("class A { class Builder { void size(int a) { } } }"), [])
-        self.assertEqual(found("class BuilderA { void size(int a) { } }"), [(4, 23)])
+        self.assertEqual(
+            found("class WidgetBuilder { void size(int a) { } }"), []
+        )
+        self.assertEqual(
+            found("class A { class Builder { void size(int a) { } } }"), []
+        )
+        self.assertEqual(
+            found("class BuilderA { void size(int a) { } }"), [(4, 23)]
+        )
 
-    def test_a_method_of_an_anonymous_class_is_judged_without_an_exemption(self):
-        body = "class A { int total; Object o = new Object() { void total() { } }; }"
+    def test_a_method_of_an_anonymous_class_is_judged_without_an_exemption(
+        self,
+    ):
+        body = (
+            "class A { int total; Object o = new Object() { void "
+            "total() { } }; }"
+        )
         self.assertEqual(found(body), [(4, 53)])
 
     def test_a_constructor_is_not_judged(self):
@@ -122,7 +175,8 @@ class TheName011Rule(unittest.TestCase):
 
     def test_a_test_is_not_judged(self):
         self.assertEqual(
-            places("class A { void item(int a) { } }", kind="test"), (False, [])
+            places("class A { void item(int a) { } }", kind="test"),
+            (False, []),
         )
 
     def test_the_detail_names_no_value(self):

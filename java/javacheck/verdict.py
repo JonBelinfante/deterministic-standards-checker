@@ -57,7 +57,7 @@ class FileResult:
 
     Attributes:
         path: The path relative to the root.
-        profile: `application`, `library` or `test`, or None when the file
+        profile: `application`, `library` or `test`, or None when the
             has no valid declaration.
         reports: The findings, in report order.
         applied: The rules that were judged on the file.

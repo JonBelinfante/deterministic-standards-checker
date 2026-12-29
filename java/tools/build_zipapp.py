@@ -14,6 +14,29 @@ Exit codes:
     0  the file and its checksum were written.
 """
 
+__all__ = [
+    "ARCHIVE",
+    "CACHE",
+    "CHECKSUM",
+    "ENCODING",
+    "EPOCH",
+    "EXIT_OK",
+    "FILE_MODE",
+    "KEEP",
+    "MAIN",
+    "MODE_SHIFT",
+    "PACKAGE",
+    "PROGRAM_MODE",
+    "ROOT",
+    "SHEBANG",
+    "UNIX",
+    "build",
+    "entries",
+    "main",
+    "package_files",
+    "write_archive",
+]
+
 import hashlib
 from pathlib import Path
 import stat

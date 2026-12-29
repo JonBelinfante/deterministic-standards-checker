@@ -9,14 +9,40 @@ from javacheck.syntax import parse
 
 
 def outcome(rule, body, kind="library"):
+    """Give the outcome.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        kind: The kind.
+
+    Returns:
+        The result.
+    """
     kind_line = "" if kind is None else f"// java-kind: {kind}\n"
-    data = f"{kind_line}\npackage com.example;\nimport java.io.Serializable;\n{body}\n".encode()
+    data = (
+        f"{kind_line}\npackage com.example;\nimport "
+        f"java.io.Serializable;\n{body}\n"
+    ).encode()
     source = Source("A.java", data, parse.parse(data))
     return rule().check(source)
 
 
 def found(rule, body, **kwargs):
-    return [(f.line, f.column) for f in outcome(rule, body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in outcome(rule, body, **kwargs).findings
+    ]
 
 
 class TheCls007Rule(unittest.TestCase):
@@ -27,7 +53,9 @@ class TheCls007Rule(unittest.TestCase):
         self.assertIn(classes_extra.Cls007, classes_extra.RULES)
 
     def test_an_unused_field_is_reported_at_its_name(self):
-        self.assertEqual(self.check("class A { private int count; }"), [(5, 23)])
+        self.assertEqual(
+            self.check("class A { private int count; }"), [(5, 23)]
+        )
 
     def test_a_used_field_is_not_reported(self):
         body = "class A { private int count; int get() { return count; } }"
@@ -46,7 +74,10 @@ class TheCls007Rule(unittest.TestCase):
         self.assertEqual(self.check(body), [(5, 24)])
 
     def test_a_call_of_one_overload_uses_them_all(self):
-        body = "class A { private void f() {} private void f(int x) {} void g() { f(); } }"
+        body = (
+            "class A { private void f() {} private void f(int x) {} "
+            "void g() { f(); } }"
+        )
         self.assertEqual(self.check(body), [])
 
     def test_a_non_private_overload_is_not_a_use(self):
@@ -74,7 +105,10 @@ class TheCls007Rule(unittest.TestCase):
         self.assertEqual(self.check(body), [(5, 23)])
 
     def test_an_annotation_exempts_only_its_own_overload(self):
-        body = "class A { @Deprecated private void f() {} private void f(int x) {} }"
+        body = (
+            "class A { @Deprecated private void f() {} private void "
+            "f(int x) {} }"
+        )
         self.assertEqual(self.check(body), [(5, 56)])
 
     def test_a_javadoc_link_is_not_a_use(self):
@@ -112,24 +146,34 @@ class TheCls007Rule(unittest.TestCase):
         )
 
     def test_an_annotated_member_is_not_judged(self):
-        body = "class A { @Deprecated private int x; @Deprecated private void y() {} }"
+        body = (
+            "class A { @Deprecated private int x; @Deprecated private "
+            "void y() {} }"
+        )
         self.assertEqual(self.check(body), [])
 
     def test_a_constructor_is_not_judged(self):
         self.assertEqual(self.check("class A { private A() {} }"), [])
 
     def test_a_non_private_member_is_not_judged(self):
-        self.assertEqual(self.check("class A { int x; protected void y() {} }"), [])
+        self.assertEqual(
+            self.check("class A { int x; protected void y() {} }"), []
+        )
 
     def test_a_private_type_is_not_judged(self):
-        self.assertEqual(self.check("class A { private static class B {} }"), [])
+        self.assertEqual(
+            self.check("class A { private static class B {} }"), []
+        )
 
     def test_a_name_in_a_comment_or_string_is_not_a_use(self):
         body = 'class A { private int x; String s = "x"; /* x */ }'
         self.assertEqual(self.check(body), [(5, 23)])
 
     def test_findings_are_in_document_order_across_types(self):
-        body = "class A { private int a; class B { private int b; } private int c; }"
+        body = (
+            "class A { private int a; class B { private int b; } "
+            "private int c; }"
+        )
         self.assertEqual(self.check(body), [(5, 23), (5, 48), (5, 65)])
 
     def test_every_kind_is_judged(self):
@@ -142,9 +186,11 @@ class TheCls007Rule(unittest.TestCase):
         self.assertEqual(self.check("class A { private int x"), [])
 
     def test_the_detail_names_no_value(self):
-        detail = outcome(
-            classes_extra.Cls007, "class A { private int secret; }"
-        ).findings[0].detail
+        detail = (
+            outcome(classes_extra.Cls007, "class A { private int secret; }")
+            .findings[0]
+            .detail
+        )
         self.assertNotIn("secret", detail)
 
 
@@ -161,7 +207,10 @@ class TheCls008Rule(unittest.TestCase):
         )
 
     def test_the_field_of_any_visibility_passes(self):
-        body = "class A implements Serializable { static final long serialVersionUID = 1L; }"
+        body = (
+            "class A implements Serializable { static final long "
+            "serialVersionUID = 1L; }"
+        )
         self.assertEqual(self.check(body), [])
 
     def test_the_qualified_name_is_judged(self):
@@ -184,7 +233,9 @@ class TheCls008Rule(unittest.TestCase):
 
     def test_a_serializable_that_is_not_the_jdk_name_is_not_judged(self):
         self.assertEqual(
-            self.check("class Serializable {} class A implements Serializable {}"),
+            self.check(
+                "class Serializable {} class A implements Serializable {}"
+            ),
             [],
         )
 
@@ -227,7 +278,11 @@ class TheCls008Rule(unittest.TestCase):
         self.assertEqual(self.check(body, kind=None), [(4, 7)])
 
     def test_the_detail_names_no_value(self):
-        detail = outcome(
-            classes_extra.Cls008, "class Secret implements Serializable {}"
-        ).findings[0].detail
+        detail = (
+            outcome(
+                classes_extra.Cls008, "class Secret implements Serializable {}"
+            )
+            .findings[0]
+            .detail
+        )
         self.assertNotIn("Secret", detail)

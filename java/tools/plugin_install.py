@@ -17,6 +17,29 @@ Exit codes:
     1  a step failed.
 """
 
+__all__ = [
+    "CLAUDE_SECONDS",
+    "EXIT_OK",
+    "EXIT_PROBLEM",
+    "InstallError",
+    "JSON",
+    "LIST",
+    "MARKET",
+    "MARKETPLACE_NAME",
+    "PLUGIN",
+    "PLUGIN_ID",
+    "ROOT",
+    "SAMPLE_FILE",
+    "SAMPLE_ROOT",
+    "add_marketplace",
+    "claude",
+    "entry_of_plugin",
+    "install",
+    "main",
+    "marketplace_dir",
+    "run_installed_check",
+]
+
 import json
 import os
 from pathlib import Path
@@ -65,11 +88,18 @@ def claude(*arguments: str) -> str:
     Raises:
         InstallError: The command failed.
     """
-    done = subprocess.run(["claude", *arguments], capture_output=True,
-                          text=True, check=False, timeout=CLAUDE_SECONDS)
+    done = subprocess.run(
+        ["claude", *arguments],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=CLAUDE_SECONDS,
+    )
     if done.returncode != 0:
-        message = (f"claude {' '.join(arguments)} failed:\n"
-                   f"{done.stdout}{done.stderr}")
+        message = (
+            f"claude {' '.join(arguments)} failed:\n"
+            f"{done.stdout}{done.stderr}"
+        )
         raise InstallError(message)
     return done.stdout
 
@@ -103,13 +133,26 @@ def run_installed_check(install_path: str) -> str:
     """
     wrapper = Path(install_path) / "bin" / "check.py"
     done = subprocess.run(
-        [sys.executable, "-B", str(wrapper), "--plan", "--root",
-         SAMPLE_ROOT, SAMPLE_FILE],
-        cwd=ROOT, capture_output=True, text=True, check=False,
-        timeout=CLAUDE_SECONDS)
+        [
+            sys.executable,
+            "-B",
+            str(wrapper),
+            "--plan",
+            "--root",
+            SAMPLE_ROOT,
+            SAMPLE_FILE,
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=CLAUDE_SECONDS,
+    )
     if done.returncode != 0 or "Result: conforms" not in done.stdout:
-        message = (f"the installed check.py did not accept {SAMPLE_FILE}:\n"
-                   f"{done.stdout}{done.stderr}")
+        message = (
+            f"the installed check.py did not accept {SAMPLE_FILE}:\n"
+            f"{done.stdout}{done.stderr}"
+        )
         raise InstallError(message)
     return done.stdout.strip()
 
@@ -151,8 +194,10 @@ def install() -> None:
         message = f"{PLUGIN_ID} is listed but not enabled"
         raise InstallError(message)
     print(f"claude plugin list: {PLUGIN_ID} is installed and enabled")
-    print("Done. Run /reload-plugins in any Claude Code session that is "
-          "already open.")
+    print(
+        "Done. Run /reload-plugins in any Claude Code session that is "
+        "already open."
+    )
 
 
 def main() -> int:

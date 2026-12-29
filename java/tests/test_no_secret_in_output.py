@@ -6,9 +6,9 @@ identifier, the text of a string, a comment, a call, a line that does
 not parse. The whole checker is run on each file, in both formats, and
 the marker must not come out in standard output or standard error. A
 rule task adds a file to `testdata/secret/` for each rule that sees a
-value; such a file ends in `.txt`, because no `.java` file is kept there.
-A name is not a value: the name of a type may be reported, and the text
-of what a string holds may not.
+value; such a file ends in `.txt`, because no `.java` file is kept
+there. A name is not a value: the name of a type may be reported, and
+the text of what a string holds may not.
 """
 
 import io
@@ -32,7 +32,7 @@ SNIPPETS = {
     "a method name": f"class A {{ void {NAME}() {{}} }}\n",
     "a string": f'class A {{ String s = "{MARKER}"; }}\n',
     "a string with escapes": (
-        f'class A {{ String s = "\\u0041{MARKER}\\n"; char c = \'x\'; }}\n'
+        f"class A {{ String s = \"\\u0041{MARKER}\\n\"; char c = 'x'; }}\n"
     ),
     "a text block": f'class A {{ String s = """\n    {MARKER}\n    """; }}\n',
     "a line comment": f"class A {{}} // {MARKER}\n// {MARKER}\n",
@@ -73,9 +73,19 @@ def leaks(data: bytes, rules, catalogue_data) -> list[object]:
             (Path(folder) / "A.java").write_bytes(data)
             out, err = io.StringIO(), io.StringIO()
             code = cli.main(
-                ["check", "--root", folder, "--format", output_format,
-                 "A.java"],
-                data=catalogue_data, rules=rules, out=out, err=err)
+                [
+                    "check",
+                    "--root",
+                    folder,
+                    "--format",
+                    output_format,
+                    "A.java",
+                ],
+                data=catalogue_data,
+                rules=rules,
+                out=out,
+                err=err,
+            )
         shown = (("output", out.getvalue()), ("error", err.getvalue()))
         found.extend(
             f"{output_format} {name}, exit {code}"
@@ -86,14 +96,25 @@ def leaks(data: bytes, rules, catalogue_data) -> list[object]:
 
 
 def _fake_catalogue() -> catalogue.Catalogue:
-    return catalogue.Catalogue({
-        "standard": {"name": "Java standard", "version": 1},
-        "constitutionVersion": 1,
-        "principles": [{"id": "P1", "name": "One"}],
-        "rules": [{"id": "JAV-FAKE-001", "family": "FAKE", "stage": 3,
-                   "principles": ["P1"], "text": "t", "why": "w",
-                   "fix": "f", "profiles": ["A", "L", "T"]}],
-    })
+    return catalogue.Catalogue(
+        {
+            "standard": {"name": "Java standard", "version": 1},
+            "constitutionVersion": 1,
+            "principles": [{"id": "P1", "name": "One"}],
+            "rules": [
+                {
+                    "id": "JAV-FAKE-001",
+                    "family": "FAKE",
+                    "stage": 3,
+                    "principles": ["P1"],
+                    "text": "t",
+                    "why": "w",
+                    "fix": "f",
+                    "profiles": ["A", "L", "T"],
+                }
+            ],
+        }
+    )
 
 
 class NothingIsPrintedBack(unittest.TestCase):
@@ -105,8 +126,9 @@ class NothingIsPrintedBack(unittest.TestCase):
         for name, snippet in SNIPPETS.items():
             for profile in PROFILES:
                 with self.subTest(snippet=name, profile=profile):
-                    found = leaks(_written(snippet, profile), self.rules,
-                                  self.data)
+                    found = leaks(
+                        _written(snippet, profile), self.rules, self.data
+                    )
                     self.assertEqual(found, [])
 
     def test_a_file_with_no_declaration_does_not_leak(self):
@@ -145,7 +167,8 @@ class TheFrameworkFindsALeak(unittest.TestCase):
 
         found = leaks(
             _written(SNIPPETS["a string"], "application"),
-            [Quotes()], _fake_catalogue(),
+            [Quotes()],
+            _fake_catalogue(),
         )
         self.assertEqual(found, ["text output, exit 1", "json output, exit 1"])
 
@@ -158,7 +181,8 @@ class TheFrameworkFindsALeak(unittest.TestCase):
 
         found = leaks(
             _written(SNIPPETS["a string"], "application"),
-            [Raises()], _fake_catalogue(),
+            [Raises()],
+            _fake_catalogue(),
         )
         self.assertEqual(found, [])
 

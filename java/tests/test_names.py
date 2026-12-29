@@ -107,8 +107,14 @@ class TheCaseStyles(unittest.TestCase):
     def test_the_table_holds_at_least_forty_names(self):
         self.assertGreaterEqual(len(STYLES), 40)
         self.assertTrue(any("$" in row[0] for row in STYLES))
-        self.assertTrue(any(any(c in string.digits for c in row[0]) for row in STYLES))
-        self.assertTrue(any(ord(c) >= 0x80 for row in STYLES for c in row[0]))
+        self.assertTrue(
+            any(
+                any(char in string.digits for char in row[0]) for row in STYLES
+            )
+        )
+        self.assertTrue(
+            any(ord(char) >= 0x80 for row in STYLES for char in row[0])
+        )
 
     def test_each_name_has_the_styles_in_its_row(self):
         checks = (
@@ -118,7 +124,7 @@ class TheCaseStyles(unittest.TestCase):
             names.is_test_method_name,
         )
         for name, *expected in STYLES:
-            for check, want in zip(checks, expected):
+            for check, want in zip(checks, expected, strict=False):
                 with self.subTest(name=name, check=check.__name__):
                     self.assertIs(check(name), bool(want))
 

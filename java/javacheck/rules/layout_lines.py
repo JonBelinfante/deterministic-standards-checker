@@ -5,12 +5,7 @@ Lines end at CR, LF and CR LF and are split by `syntax/decode.py`; a
 column counts code points (Java decision 013).
 """
 
-__all__ = [
-    "Lay003",
-    "Lay004",
-    "Lay005",
-    "RULES",
-]
+__all__ = ["Lay003", "Lay004", "Lay005", "RULES"]
 
 from typing import override
 
@@ -18,6 +13,8 @@ from javacheck import literals
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax.ascii import DIGITS, LETTERS, fold
+
+_SECOND_LAST = -2
 
 _BLANKS = " \t\f"
 _LONGEST = 100
@@ -45,7 +42,7 @@ class Lay003(base.Rule):
 
 
 def _ending_faults(source: Source) -> list[base.Finding]:
-    """The missing or doubled final newline, if any."""
+    # The missing or doubled final newline, if any.
     decoded = source.parsed.decoded
     table = decoded.lines
     last = len(table.starts)
@@ -53,9 +50,14 @@ def _ending_faults(source: Source) -> list[base.Finding]:
     if start < len(decoded.text):
         width = len(decoded.text) - start
         return [
-            base.Finding(last, width + 1, "the file does not end with a newline")
+            base.Finding(
+                last, width + 1, "the file does not end with a newline"
+            )
         ]
-    if last >= _DOUBLED_AT and table.starts[-2] + len(table.ends[-2]) == start:
+    if (
+        last >= _DOUBLED_AT
+        and table.starts[_SECOND_LAST] + len(table.ends[_SECOND_LAST]) == start
+    ):
         return [
             base.Finding(
                 last - 1, 1, "the file ends with more than one newline"
@@ -65,7 +67,7 @@ def _ending_faults(source: Source) -> list[base.Finding]:
 
 
 class Lay004(base.Rule):
-    """JAV-LAY-004: no trailing white space, and exactly one final newline."""
+    """JAV-LAY-004: no trailing white space; one final newline."""
 
     rule_id = "JAV-LAY-004"
 
@@ -76,13 +78,15 @@ class Lay004(base.Rule):
             kept = len(line.rstrip(_BLANKS))
             if kept < len(line):
                 found.append(
-                    base.Finding(number, kept + 1, "the line ends with white space")
+                    base.Finding(
+                        number, kept + 1, "the line ends with white space"
+                    )
                 )
         return base.report(found + _ending_faults(source))
 
 
 def _is_web_url_line(line: str) -> bool:
-    """Say whether a line is a marker and one http or https URL."""
+    # Say whether a line is a marker and one http or https URL.
     if not literals.is_only_url(line):
         return False
     head = line.partition("://")[0]
@@ -93,7 +97,7 @@ def _is_web_url_line(line: str) -> bool:
 
 
 def _exempt_lines(source: Source) -> set[int]:
-    """The lines of `package` and `import` and inside text blocks."""
+    # The lines of `package` and `import` and inside text blocks.
     parsed = source.parsed
     where = parsed.decoded.lines.position
     exempt: set[int] = set()
@@ -132,8 +136,4 @@ class Lay005(base.Rule):
         return base.report(found)
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Lay003,
-    Lay004,
-    Lay005,
-)
+RULES: tuple[type[base.Rule], ...] = (Lay003, Lay004, Lay005)

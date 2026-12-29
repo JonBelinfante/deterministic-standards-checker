@@ -25,6 +25,11 @@ from javacheck.syntax.tree import (
     Wildcard,
 )
 
+_AT = "@"
+_COMMA = ","
+_LESS_THAN = "<"
+_GREATER_THAN = ">"
+
 PRIMITIVES = frozenset(
     ("boolean", "byte", "short", "int", "long", "char", "float", "double")
 )
@@ -53,7 +58,7 @@ class TypeGrammar(Cursor):
             The annotations. `@interface` is not one.
         """
         found = []
-        while self.at("@") and self.at_name(None, 1):
+        while self.at(_AT) and self.at_name(None, 1):
             found.append(self.parse_annotation())
         return tuple(found)
 
@@ -63,7 +68,7 @@ class TypeGrammar(Cursor):
         Returns:
             The annotation.
         """
-        first = self.expect("@")
+        first = self.expect(_AT)
         name = self.parse_qualified_name()
         if not self.at("("):
             return Annotation(first, name.last, name, (), False)
@@ -76,7 +81,7 @@ class TypeGrammar(Cursor):
         if self.at(")"):
             return ()
         found = [self._annotation_argument()]
-        while self.accept(","):
+        while self.accept(_COMMA):
             found.append(self._annotation_argument())
         return tuple(found)
 
@@ -95,24 +100,24 @@ class TypeGrammar(Cursor):
         Returns:
             An annotation, an ElementArray or a conditional expression.
         """
-        if self.at("@"):
+        if self.at(_AT):
             return self.parse_annotation()
         if self.at("{"):
             return self.nested(self._element_array)
-        return self.parse_conditional()  # type: ignore[attr-defined, no-any-return]
+        return self.parse_conditional()
 
     def _element_array(self) -> ElementArray:
         first = self.expect("{")
         values = []
-        if not self.accept(","):
+        if not self.accept(_COMMA):
             while not self.at("}"):
                 values.append(self.parse_element_value())
-                if not self.accept(","):
+                if not self.accept(_COMMA):
                     break
         last = self.expect("}")
         return ElementArray(first, last, tuple(values))
 
-    def parse_type(self, allow_diamond: bool = False) -> Node:
+    def parse_type(self, *, allow_diamond: bool = False) -> Node:
         """Read a primitive or reference type, with its array brackets.
 
         Args:
@@ -122,9 +127,11 @@ class TypeGrammar(Cursor):
             A PrimitiveType, ClassType or ArrayType.
         """
         start = self.pos
-        return self._finish_type(start, self.parse_annotations(), allow_diamond)
+        return self._finish_type(
+            start, self.parse_annotations(), diamond=allow_diamond
+        )
 
-    def parse_reference_type(self, allow_diamond: bool = False) -> Node:
+    def parse_reference_type(self, *, allow_diamond: bool = False) -> Node:
         """Read a class type or an array type; a bare primitive refuses.
 
         Args:
@@ -134,9 +141,9 @@ class TypeGrammar(Cursor):
             A ClassType or an ArrayType.
 
         Raises:
-            Refusal: A primitive type with no brackets is next.
+            RefusalError: A primitive type with no brackets is next.
         """
-        found = self.parse_type(allow_diamond)
+        found = self.parse_type(allow_diamond=allow_diamond)
         if isinstance(found, PrimitiveType):
             raise self.fail()
         return found
@@ -152,7 +159,7 @@ class TypeGrammar(Cursor):
         if self.at("void"):
             index = self.advance()
             return PrimitiveType(start, index, annotations, index)
-        return self._finish_type(start, annotations, False)
+        return self._finish_type(start, annotations, diamond=False)
 
     def parse_class_type(self) -> ClassType:
         """Read a class type with no array brackets, as in `extends`.
@@ -161,7 +168,7 @@ class TypeGrammar(Cursor):
             The class type.
         """
         start = self.pos
-        return self._class_type(start, self.parse_annotations(), False)
+        return self._class_type(start, self.parse_annotations(), diamond=False)
 
     def parse_class_type_list(self) -> tuple[ClassType, ...]:
         """Read class types separated by commas, as after `implements`.
@@ -170,7 +177,7 @@ class TypeGrammar(Cursor):
             At least one class type.
         """
         found = [self.parse_class_type()]
-        while self.accept(","):
+        while self.accept(_COMMA):
             found.append(self.parse_class_type())
         return tuple(found)
 
@@ -184,7 +191,7 @@ class TypeGrammar(Cursor):
             index before the cursor when there are none).
         """
         count = 0
-        while self.at("[") or self.at("@"):
+        while self.at("[") or self.at(_AT):
             if self.speculate("dimension", self._dimension) is None:
                 break
             count += 1
@@ -196,39 +203,45 @@ class TypeGrammar(Cursor):
         return self.expect("]")
 
     def _finish_type(
-        self, start: int, annotations: tuple[Annotation, ...], diamond: bool
+        self, start: int, annotations: tuple[Annotation, ...], *, diamond: bool
     ) -> Node:
         token = self.peek()
         if token.kind == "keyword" and token.text in PRIMITIVES:
             index = self.advance()
             element: Node = PrimitiveType(start, index, annotations, index)
         else:
-            element = self._class_type(start, annotations, diamond)
+            element = self._class_type(start, annotations, diamond=diamond)
         count, last = self.parse_dimensions()
         if count == 0:
             return element
         return ArrayType(start, last, element, count)
 
     def _class_type(
-        self, start: int, annotations: tuple[Annotation, ...], diamond: bool
+        self, start: int, annotations: tuple[Annotation, ...], *, diamond: bool
     ) -> ClassType:
-        segments = [self._segment(start, annotations, diamond)]
-        while self.at(".") and (self.at_name(None, 1) or self.at("@", 1)):
+        segments = [self._segment(start, annotations, diamond=diamond)]
+        while self.at(".") and (self.at_name(None, 1) or self.at(_AT, 1)):
             self.advance()
             begin = self.pos
             segments.append(
-                self._segment(begin, self.parse_annotations(), diamond)
+                self._segment(begin, self.parse_annotations(), diamond=diamond)
             )
         return ClassType(start, segments[-1].last, tuple(segments))
 
     def _segment(
-        self, start: int, annotations: tuple[Annotation, ...], diamond: bool
+        self, start: int, annotations: tuple[Annotation, ...], *, diamond: bool
     ) -> TypeSegment:
         name = self.expect_name()
-        arguments = self.parse_type_arguments(diamond) if self.at("<") else None
+        arguments = (
+            self.parse_type_arguments(allow_diamond=diamond)
+            if self.at(_LESS_THAN)
+            else None
+        )
         return TypeSegment(start, self.pos - 1, annotations, name, arguments)
 
-    def parse_type_arguments(self, allow_diamond: bool = False) -> tuple[Node, ...]:
+    def parse_type_arguments(
+        self, *, allow_diamond: bool = False
+    ) -> tuple[Node, ...]:
         """Read `<` type arguments `>`; a `>` ends one list only.
 
         Args:
@@ -237,17 +250,19 @@ class TypeGrammar(Cursor):
         Returns:
             The arguments: types and wildcards. Empty for the diamond.
         """
-        self.expect("<")
-        return self.nested(lambda: self._arguments(allow_diamond))
+        self.expect(_LESS_THAN)
+        return self.nested(
+            lambda: self._arguments(allow_diamond=allow_diamond)
+        )
 
-    def _arguments(self, allow_diamond: bool) -> tuple[Node, ...]:
-        if self.at(">") and allow_diamond:
+    def _arguments(self, *, allow_diamond: bool) -> tuple[Node, ...]:
+        if self.at(_GREATER_THAN) and allow_diamond:
             self.advance()
             return ()
         found = [self._argument()]
-        while self.accept(","):
+        while self.accept(_COMMA):
             found.append(self._argument())
-        self.expect(">")
+        self.expect(_GREATER_THAN)
         return tuple(found)
 
     def _argument(self) -> Node:
@@ -255,12 +270,14 @@ class TypeGrammar(Cursor):
         annotations = self.parse_annotations()
         if self.at("?"):
             return self._wildcard(start, annotations)
-        found = self._finish_type(start, annotations, False)
+        found = self._finish_type(start, annotations, diamond=False)
         if isinstance(found, PrimitiveType):
             raise self.fail()
         return found
 
-    def _wildcard(self, start: int, annotations: tuple[Annotation, ...]) -> Wildcard:
+    def _wildcard(
+        self, start: int, annotations: tuple[Annotation, ...]
+    ) -> Wildcard:
         self.advance()
         if self.at("extends") or self.at("super"):
             word = self.peek().text
@@ -275,14 +292,14 @@ class TypeGrammar(Cursor):
         Returns:
             At least one type parameter.
         """
-        self.expect("<")
+        self.expect(_LESS_THAN)
         return self.nested(self._type_parameters)
 
     def _type_parameters(self) -> tuple[TypeParameter, ...]:
         found = [self._type_parameter()]
-        while self.accept(","):
+        while self.accept(_COMMA):
             found.append(self._type_parameter())
-        self.expect(">")
+        self.expect(_GREATER_THAN)
         return tuple(found)
 
     def _type_parameter(self) -> TypeParameter:
@@ -294,4 +311,6 @@ class TypeGrammar(Cursor):
             bounds.append(self.parse_class_type())
             while self.accept("&"):
                 bounds.append(self.parse_class_type())
-        return TypeParameter(start, self.pos - 1, annotations, name, tuple(bounds))
+        return TypeParameter(
+            start, self.pos - 1, annotations, name, tuple(bounds)
+        )

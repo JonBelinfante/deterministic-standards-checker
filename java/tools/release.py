@@ -17,6 +17,29 @@ Exit codes:
     1  a step failed, and nothing was tagged after it.
 """
 
+__all__ = [
+    "BRANCH",
+    "CHECKER",
+    "DIST",
+    "EXIT_OK",
+    "EXIT_PROBLEM",
+    "GIT",
+    "LICENCE_FILES",
+    "REMOTE",
+    "REV_PARSE",
+    "STEP_SECONDS",
+    "TAG_PATTERN",
+    "archive_plugin",
+    "check_git_state",
+    "check_versions",
+    "main",
+    "publish",
+    "release",
+    "run",
+    "tag_exists",
+    "version_of",
+]
+
 import argparse
 import os
 from pathlib import Path
@@ -41,8 +64,7 @@ REV_PARSE = "rev-parse"
 LICENCE_FILES = ("LICENSE", "NOTICE")
 
 
-def run(command: list[str], *, capture: bool = False,
-        cwd: Path = ROOT) -> str:
+def run(command: list[str], *, capture: bool = False, cwd: Path = ROOT) -> str:
     """Run a command, and refuse if it fails.
 
     Args:
@@ -57,8 +79,14 @@ def run(command: list[str], *, capture: bool = False,
     Raises:
         ReleaseError: The command failed.
     """
-    done = subprocess.run(command, cwd=cwd, capture_output=capture,
-                          text=True, check=False, timeout=STEP_SECONDS)
+    done = subprocess.run(
+        command,
+        cwd=cwd,
+        capture_output=capture,
+        text=True,
+        check=False,
+        timeout=STEP_SECONDS,
+    )
     if done.returncode != 0:
         detail = f":\n{done.stdout}{done.stderr}" if capture else ""
         message = f"{' '.join(command)} failed{detail}"
@@ -80,8 +108,10 @@ def version_of(tag: str) -> str:
     """
     match = TAG_PATTERN.match(tag)
     if match is None:
-        message = ("the tag must be java-v and a version such as "
-                   f"java-v0.2.0, got: {tag}")
+        message = (
+            "the tag must be java-v and a version such as "
+            f"java-v0.2.0, got: {tag}"
+        )
         raise ReleaseError(message)
     return match.group(1)
 
@@ -120,7 +150,11 @@ def tag_exists(tag: str) -> bool:
     """
     done = subprocess.run(
         [GIT, REV_PARSE, "--quiet", "--verify", f"refs/tags/{tag}"],
-        cwd=ROOT, capture_output=True, check=False, timeout=STEP_SECONDS)
+        cwd=ROOT,
+        capture_output=True,
+        check=False,
+        timeout=STEP_SECONDS,
+    )
     return done.returncode == 0
 
 
@@ -171,8 +205,9 @@ def archive_plugin(version: str, out: str = DIST) -> Path:
     with tarfile.open(path, "w:gz") as archive:
         for member in sorted(source.rglob("*")):
             if member.is_file():
-                archive.add(member, arcname=member.relative_to(source),
-                            recursive=False)
+                archive.add(
+                    member, arcname=member.relative_to(source), recursive=False
+                )
         for name in LICENCE_FILES:
             archive.add(ROOT.parent / name, arcname=name)
     return path
@@ -186,18 +221,35 @@ def publish(tag: str, version: str, archive: Path) -> None:
         version: The version.
         archive: The plugin archive.
     """
-    checksum = (ROOT / DIST / release_pack.CHECKSUM).read_text(
-        encoding=ENCODING).split()[0]
+    checksum = (
+        (ROOT / DIST / release_pack.CHECKSUM)
+        .read_text(encoding=ENCODING)
+        .split()[0]
+    )
     print(f"tagging {tag} ({CHECKER} SHA-256 {checksum})")
     run([GIT, "tag", "-a", tag, "-m", f"Java checker {version}"])
     run([GIT, "push", REMOTE, tag])
-    files = [f"{DIST}/{CHECKER}", f"{DIST}/{release_pack.CHECKSUM}",
-             str(archive), f"{DIST}/release-pack-{version}.md",
-             f"{DIST}/comfort-trail-{version}.json",
-             *(f"../{name}" for name in LICENCE_FILES)]
-    run(["gh", "release", "create", tag, "--title",
-         f"Java checker {version}", "--notes",
-         f"{CHECKER} SHA-256: {checksum}", *files])
+    files = [
+        f"{DIST}/{CHECKER}",
+        f"{DIST}/{release_pack.CHECKSUM}",
+        str(archive),
+        f"{DIST}/release-pack-{version}.md",
+        f"{DIST}/comfort-trail-{version}.json",
+        *(f"../{name}" for name in LICENCE_FILES),
+    ]
+    run(
+        [
+            "gh",
+            "release",
+            "create",
+            tag,
+            "--title",
+            f"Java checker {version}",
+            "--notes",
+            f"{CHECKER} SHA-256: {checksum}",
+            *files,
+        ]
+    )
 
 
 def release(tag: str, *, dry_run: bool) -> None:

@@ -12,7 +12,7 @@ keyword of the statement for ERR-007.
 __all__ = ["Err005", "Err007", "RULES"]
 
 from collections.abc import Callable, Iterator
-from typing import override
+from typing import cast, override
 
 from javacheck import jdk
 from javacheck.rules import base
@@ -28,7 +28,7 @@ _LOOPS = (
     tree.ForEachStatement,
 )
 
-_Names = Callable[[str], str | None]
+type _Names = Callable[[str], str | None]
 
 
 def _lang_runtime(name: str) -> str | None:
@@ -39,7 +39,7 @@ def _text(source: Source, index: int) -> str:
     return source.parsed.tokens[index].text
 
 
-class _Lookup:
+class _LookupMixin:
     """Remember the JDK names of the file a rule judged last."""
 
     _seen: tuple[Source, jdk.JdkNames, list[str]] | None = None
@@ -49,13 +49,16 @@ class _Lookup:
         if seen is None or seen[0] is not source:
             unit = source.parsed.unit
             texts = [token.text for token in source.parsed.tokens]
-            assert unit is not None
+            unit = cast(tree.CompilationUnit, unit)
             seen = (source, jdk.JdkNames(unit, texts), texts)
             self._seen = seen
         return seen[1], seen[2]
 
-    def _named(self, declared: tree.Node, wanted: _Names, source: Source) -> bool:
-        """Say whether a type is a JDK type that `wanted` gives a package."""
+    def _named(
+        self, declared: tree.Node, wanted: _Names, source: Source
+    ) -> bool:
+        # Say whether a type is a JDK type that `wanted` gives a
+        # package.
         if not isinstance(declared, tree.ClassType):
             return False
         names, texts = self._facts(source)
@@ -79,7 +82,7 @@ def _has_argument(
 
 
 def _nearest_catch(parents: tuple[tree.Node, ...]) -> tree.CatchClause | None:
-    """The `catch` around a node, unless a lambda or a method is between."""
+    # The `catch` around a node, unless a lambda or a method is between.
     for one in reversed(parents):
         if isinstance(one, tree.CatchClause):
             return one
@@ -88,7 +91,7 @@ def _nearest_catch(parents: tuple[tree.Node, ...]) -> tree.CatchClause | None:
     return None
 
 
-class Err005(_Lookup, base.NodeRule):
+class Err005(_LookupMixin, base.NodeRule):
     """JAV-ERR-005: a `RuntimeException` in a `catch` has the cause."""
 
     rule_id = "JAV-ERR-005"
@@ -96,12 +99,9 @@ class Err005(_Lookup, base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        assert isinstance(node, tree.ThrowStatement)
+        node = cast(tree.ThrowStatement, node)
         clause = _nearest_catch(parents)
         thrown = node.value
         if clause is None or not isinstance(thrown, tree.ClassCreation):
@@ -130,10 +130,7 @@ class Err007(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         leaves = any(
             _leaves(node, between, source)
@@ -141,31 +138,32 @@ class Err007(base.NodeRule):
         )
         if not leaves:
             return base.report(())
-        detail = "a finally block is left by a return, break, continue or throw"
+        detail = (
+            "a finally block is left by a return, break, continue or throw"
+        )
         return base.report((base.at_node(source, node, detail),))
 
 
 def _inside_finally(
     parents: tuple[tree.Node, ...],
 ) -> Iterator[tuple[tree.Node, ...]]:
-    """Give, for each `finally` around a jump, the nodes inside it.
-
-    The search stops at a lambda, a method or a type, which a jump
-    cannot leave.
-    """
+    # Give, for each `finally` around a jump, the nodes inside it.
+    #
+    # The search stops at a lambda, a method or a type, which a jump
+    # cannot leave.
     for position in range(len(parents) - 1, -1, -1):
         one = parents[position]
         if isinstance(one, _BOUNDARY):
             return
         after = parents[position + 1] if position + 1 < len(parents) else None
         if isinstance(one, tree.TryStatement) and one.finally_block is after:
-            yield parents[position + 2:]
+            yield parents[position + 2 :]
 
 
 def _leaves(
     node: tree.Node, between: tuple[tree.Node, ...], source: Source
 ) -> bool:
-    """Say whether a jump leaves the `finally` that holds `between`."""
+    # Say whether a jump leaves the `finally` that holds `between`.
     if isinstance(node, tree.ReturnStatement):
         return True
     if isinstance(node, tree.ThrowStatement):
@@ -183,11 +181,14 @@ def _leaves(
 
 
 def _caught(node: tree.Node, between: tuple[tree.Node, ...]) -> bool:
-    """Say whether the try block of a `try` with a `catch` holds a throw."""
+    # Say whether the try block of a `try` with a `catch` holds a throw.
     path = between + (node,)
     return any(
-        isinstance(one, tree.TryStatement) and one.catches and one.body is after
+        isinstance(one, tree.TryStatement)
+        and one.catches
+        and one.body is after
         for one, after in zip(path, path[1:], strict=False)
     )
+
 
 RULES: tuple[type[base.Rule], ...] = (Err005, Err007)

@@ -39,6 +39,12 @@ from javacheck.syntax.tree import (
     TypeDecl,
 )
 
+_ASCII_MAX = 127
+
+_INLINE_TAG = "{@"
+_NEWLINE = "\n"
+_SPACE = " "
+
 _BLANKS = " \t\f\r\n"
 _MARGIN = " \t\f"
 _WITH_ARGUMENT = frozenset(("param", "throws", "exception"))
@@ -95,7 +101,12 @@ class BlockTag:
             True for a `param` tag whose argument is `<name>`.
         """
         arg = self.argument
-        return self.name == "param" and len(arg) > 2 and arg[0] == "<" and arg[-1] == ">"
+        return (
+            self.name == "param"
+            and len(arg) > 2
+            and arg[0] == "<"
+            and arg[-1] == ">"
+        )
 
 
 @dataclass(frozen=True)
@@ -103,7 +114,7 @@ class Reference:
     """A name a comment points to, from a link, `@see` or `@throws`.
 
     Attributes:
-        tag: The tag: "link", "linkplain", "see", "throws" or "exception".
+        tag: One of "link", "linkplain", "see", "throws", "exception".
         target: The first word of the tag's text, with parentheses and
             angle brackets kept whole, as `Foo#bar(int, Baz)`.
         qualifier: The target before the first `#`; empty for `#member`.
@@ -181,7 +192,7 @@ def _squeeze(text: str) -> str:
             pending = bool(out)
             continue
         if pending:
-            out.append(" ")
+            out.append(_SPACE)
             pending = False
         out.append(char)
     return "".join(out)
@@ -191,8 +202,13 @@ def _lines(text: str) -> list[str]:
     lines = decode(text.encode("utf-8", "replace")).lines
     starts = lines.starts
     return [
-        text[start:(starts[index + 1] - len(lines.ends[index]) if index + 1 < len(starts)
-                    else len(text))]
+        text[
+            start : (
+                starts[index + 1] - len(lines.ends[index])
+                if index + 1 < len(starts)
+                else len(text)
+            )
+        ]
         for index, start in enumerate(starts)
     ]
 
@@ -201,20 +217,22 @@ def _body(comment: Comment) -> str:
     text = comment.text[3:]
     if text.endswith("*/"):
         text = text[:-2]
-    margin = (line.lstrip(_MARGIN).lstrip("*").strip(_MARGIN) for line in _lines(text))
-    return "\n".join(margin)
+    margin = (
+        line.lstrip(_MARGIN).lstrip("*").strip(_MARGIN)
+        for line in _lines(text)
+    )
+    return _NEWLINE.join(margin)
 
 
 def _close(text: str, start: int) -> int:
-    """Find the brace that closes the one before a position.
-
-    Args:
-        text: The text.
-        start: The index just after an opening brace.
-
-    Returns:
-        The index after the closing brace, or -1.
-    """
+    # Find the brace that closes the one before a position.
+    #
+    # Args:
+    #     text: The text.
+    #     start: The index just after an opening brace.
+    #
+    # Returns:
+    #     The index after the closing brace, or -1.
     depth = 1
     for index in range(start, len(text)):
         depth += (text[index] == "{") - (text[index] == "}")
@@ -225,21 +243,29 @@ def _close(text: str, start: int) -> int:
 
 def _inline_spans(text: str) -> list[tuple[int, int, InlineTag]]:
     found = []
-    at = text.find("{@")
+    at = text.find(_INLINE_TAG)
     while at >= 0:
         end = at + 2
         while end < len(text) and text[end] not in _BLANKS + "}":
             end += 1
         close = _close(text, end) if end > at + 2 else -1
         if close < 0:
-            at = text.find("{@", at + 2)
+            at = text.find(_INLINE_TAG, at + 2)
             continue
-        found.append((at, close, InlineTag(text[at + 2:end], _squeeze(text[end:close - 1]))))
-        at = text.find("{@", close)
+        found.append(
+            (
+                at,
+                close,
+                InlineTag(text[at + 2 : end], _squeeze(text[end : close - 1])),
+            )
+        )
+        at = text.find(_INLINE_TAG, close)
     return found
 
 
-def _is_block_start(text: str, at: int, spans: list[tuple[int, int, InlineTag]]) -> bool:
+def _is_block_start(
+    text: str, at: int, spans: list[tuple[int, int, InlineTag]]
+) -> bool:
     return (
         text[at] == "@"
         and at + 1 < len(text)
@@ -248,13 +274,19 @@ def _is_block_start(text: str, at: int, spans: list[tuple[int, int, InlineTag]])
     )
 
 
-def _block_starts(text: str, spans: list[tuple[int, int, InlineTag]]) -> list[int]:
+def _block_starts(
+    text: str, spans: list[tuple[int, int, InlineTag]]
+) -> list[int]:
     starts = [0] if text else []
-    at = text.find("\n")
+    at = text.find(_NEWLINE)
     while at >= 0:
         starts.append(at + 1)
-        at = text.find("\n", at + 1)
-    return [at for at in starts if at < len(text) and _is_block_start(text, at, spans)]
+        at = text.find(_NEWLINE, at + 1)
+    return [
+        at
+        for at in starts
+        if at < len(text) and _is_block_start(text, at, spans)
+    ]
 
 
 def _block_tag(segment: str) -> BlockTag:
@@ -264,7 +296,7 @@ def _block_tag(segment: str) -> BlockTag:
     name, text = segment[:end], _squeeze(segment[end:])
     if name not in _WITH_ARGUMENT:
         return BlockTag(name, text, "", text)
-    argument, _, description = text.partition(" ")
+    argument, _, description = text.partition(_SPACE)
     return BlockTag(name, text, argument, description)
 
 
@@ -273,10 +305,12 @@ def _first_sentence(main: str, spans: list[tuple[int, int, InlineTag]]) -> str:
     for start, end, _ in spans:
         inside[start:end] = b"\x01" * (end - start)
     for index, char in enumerate(main):
-        if char == "." and not inside[index] and (
-            index + 1 == len(main) or main[index + 1] in _BLANKS
+        if (
+            char == "."
+            and not inside[index]
+            and (index + 1 == len(main) or main[index + 1] in _BLANKS)
         ):
-            return _squeeze(main[:index + 1])
+            return _squeeze(main[: index + 1])
     return _squeeze(main)
 
 
@@ -284,7 +318,7 @@ def _target(text: str) -> str:
     depth = 0
     for index, char in enumerate(text):
         depth += _OPENING.get(char, 0)
-        if char == " " and depth <= 0:
+        if char == _SPACE and depth <= 0:
             return text[:index]
     return text
 
@@ -292,8 +326,13 @@ def _target(text: str) -> str:
 def _identifiers(text: str) -> tuple[str, ...]:
     runs: list[str] = []
     current = ""
-    for char in text + " ":
-        if ascii_sets.is_letter(char) or ascii_sets.is_digit(char) or char in "_$" or ord(char) > 127:
+    for char in text + _SPACE:
+        if (
+            ascii_sets.is_letter(char)
+            or ascii_sets.is_digit(char)
+            or char in "_$"
+            or ord(char) > _ASCII_MAX
+        ):
             current += char
             continue
         if current and not ascii_sets.is_digit(current[0]):
@@ -306,7 +345,9 @@ def _reference(tag: str, text: str) -> Reference | None:
     if not text or text[0] in '"<':
         return None
     target = _target(text)
-    return Reference(tag, target, target.partition("#")[0], _identifiers(target))
+    return Reference(
+        tag, target, target.partition("#")[0], _identifiers(target)
+    )
 
 
 def _references(
@@ -316,15 +357,32 @@ def _references(
     tags: tuple[BlockTag, ...],
 ) -> tuple[Reference, ...]:
     found: list[tuple[int, Reference | None]] = [
-        (start, _reference(tag.name, tag.argument or tag.text) if tag.name in _BLOCK_REFERENCES
-         else None)
+        (
+            start,
+            (
+                _reference(tag.name, tag.argument or tag.text)
+                if tag.name in _BLOCK_REFERENCES
+                else None
+            ),
+        )
         for start, tag in zip(starts, tags, strict=True)
     ]
     found += [
-        (start, _reference(tag.name, tag.text) if tag.name in _INLINE_REFERENCES else None)
+        (
+            start,
+            (
+                _reference(tag.name, tag.text)
+                if tag.name in _INLINE_REFERENCES
+                else None
+            ),
+        )
         for start, _, tag in spans
     ]
-    return tuple(ref for _, ref in sorted(found, key=lambda pair: pair[0]) if ref is not None)
+    return tuple(
+        ref
+        for _, ref in sorted(found, key=lambda pair: pair[0])
+        if ref is not None
+    )
 
 
 def read(comment: Comment) -> Javadoc:
@@ -346,9 +404,12 @@ def read(comment: Comment) -> Javadoc:
     body = _body(comment)
     spans = _inline_spans(body)
     starts = _block_starts(body, spans)
-    ends = [*starts[1:], len(body)][:len(starts)]
-    tags = tuple(_block_tag(body[start + 1:end]) for start, end in zip(starts, ends, strict=True))
-    main = body[:starts[0]] if starts else body
+    ends = [*starts[1:], len(body)][: len(starts)]
+    tags = tuple(
+        _block_tag(body[start + 1 : end])
+        for start, end in zip(starts, ends, strict=True)
+    )
+    main = body[: starts[0]] if starts else body
     return Javadoc(
         _first_sentence(main, spans),
         _squeeze(main),
@@ -361,20 +422,26 @@ def read(comment: Comment) -> Javadoc:
 def _anchors(declaration: Node) -> set[int]:
     # The tokens a comment may stand before to document a declaration.
     modifiers = getattr(declaration, "modifiers", None)
-    return {declaration.first, *(modifiers.order if modifiers is not None else ())}
+    return {
+        declaration.first,
+        *(modifiers.order if modifiers is not None else ()),
+    }
 
 
 def _anchored(
-    unit: CompilationUnit, last: dict[int, Comment],
+    unit: CompilationUnit, last: dict[int, Comment]
 ) -> Iterator[tuple[Node, list[int]]]:
-    # Each declaration, with the tokens of it that a comment stands before.
+    # Each declaration, with the tokens of it that a comment stands
+    # before.
     for found in below(unit):
         if isinstance(found, _DECLARATIONS):
-            yield found, sorted(index for index in _anchors(found) if index in last)
+            yield found, sorted(
+                index for index in _anchors(found) if index in last
+            )
 
 
 def _last_before_each_token(
-    refs: Sequence[CommentRef], comments: Sequence[Comment],
+    refs: Sequence[CommentRef], comments: Sequence[Comment]
 ) -> tuple[dict[int, Comment], list[Comment]]:
     last: dict[int, Comment] = {}
     displaced: list[Comment] = []
@@ -396,9 +463,9 @@ def attach(unit: CompilationUnit, comments: Sequence[Comment]) -> Attachment:
     modifier words, is the token that follows the comment. Ordinary
     comments between the two do not matter. Of several Javadoc comments
     before one token, or before the tokens of one declaration, the last
-    belongs to it and the others are dangling. A declaration is a package, a type
-    (also a local one), a method, a constructor, a field or an enum
-    constant.
+    belongs to it and the others are dangling. A declaration is a
+    package, a type (also a local one), a method, a constructor, a field
+    or an enum constant.
 
     Args:
         unit: The compilation unit.
@@ -416,4 +483,6 @@ def attach(unit: CompilationUnit, comments: Sequence[Comment]) -> Attachment:
             used.update(anchors)
             dangling += [last[index] for index in anchors[:-1]]
     dangling += [item for index, item in last.items() if index not in used]
-    return Attachment(attached, tuple(sorted(dangling, key=lambda item: item.start)))
+    return Attachment(
+        attached, tuple(sorted(dangling, key=lambda item: item.start))
+    )

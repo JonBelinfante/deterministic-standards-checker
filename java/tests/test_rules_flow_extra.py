@@ -9,20 +9,61 @@ from javacheck.syntax import parse, tree
 
 
 def outcome(rule, body, kind="library", header="package com.example;\n"):
+    """Give the outcome.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        kind: The kind.
+        header: The header.
+
+    Returns:
+        The result.
+    """
     data = f"// java-kind: {kind}\n\n{header}{body}\n".encode()
     source = Source("A.java", data, parse.parse(data))
     return rule().check(source)
 
 
 def found(rule, body, **kwargs):
-    return [(f.line, f.column) for f in outcome(rule, body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in outcome(rule, body, **kwargs).findings
+    ]
 
 
 def brackets(node):
+    """Give the brackets.
+
+    Args:
+        node: The node.
+
+    Returns:
+        The result.
+    """
     return tree.Parenthesized(0, 0, tree.Parenthesized(0, 0, node))
 
 
 def in_void(statements, parameters="int n, String s"):
+    """Give the in void.
+
+    Args:
+        statements: The statements.
+        parameters: The parameters.
+
+    Returns:
+        The result.
+    """
     return f"class A {{\nvoid m({parameters}) {{\n{statements}\n}}\n}}"
 
 
@@ -57,7 +98,9 @@ class TheFlow008Rule(unittest.TestCase):
         self.assertTrue(result.applicable)
         self.assertEqual(result.findings, ())
 
-    def test_an_empty_statement_after_a_statement_is_at_the_second_semicolon(self):
+    def test_an_empty_statement_after_a_statement_is_at_the_second_semicolon(
+        self,
+    ):
         self.assertEqual(found(self.rule, in_void("n = 1;;")), [(6, 7)])
 
     def test_each_stray_semicolon_of_a_run_is_one_finding(self):
@@ -80,7 +123,10 @@ class TheFlow008Rule(unittest.TestCase):
         self.assertEqual(found(self.rule, in_void("{ n = 1; };")), [(6, 11)])
 
     def test_the_body_of_a_loop_or_a_branch_is_not_judged(self):
-        statements = "if (n > 0) ; else ;\nwhile (n > 0) ;\nfor (;;) ;\ndo ; while (n > 0);"
+        statements = (
+            "if (n > 0) ; else ;\nwhile (n > 0) ;\nfor (;;) ;\ndo ; "
+            "while (n > 0);"
+        )
         self.assertEqual(found(self.rule, in_void(statements)), [])
 
     def test_a_semicolon_between_the_members_of_a_class_is_reported(self):
@@ -115,17 +161,22 @@ class TheFlow008Rule(unittest.TestCase):
         body = "enum E { A { ; }, B }"
         self.assertEqual(found(self.rule, body), [(4, 14)])
 
-    def test_the_semicolon_that_ends_the_constants_of_an_enum_is_not_judged(self):
-        body = "enum E { A, B; }\nenum F { ; void m() { } }\nenum G { A, B; int x; }"
+    def test_the_semicolon_that_ends_the_constants_of_an_enum_is_not_judged(
+        self,
+    ):
+        body = (
+            "enum E { A, B; }\nenum F { ; void m() { } }\nenum G { A, "
+            "B; int x; }"
+        )
         self.assertEqual(found(self.rule, body), [])
 
-    def test_a_second_semicolon_after_the_constants_of_an_enum_is_reported(self):
+    def test_a_second_semicolon_after_the_constants_of_an_enum_is_reported(
+        self,
+    ):
         self.assertEqual(found(self.rule, "enum E { A, B;; }"), [(4, 15)])
 
     def test_a_semicolon_after_a_member_of_an_enum_is_reported(self):
-        self.assertEqual(
-            found(self.rule, "enum E { A; int x;; }"), [(4, 19)]
-        )
+        self.assertEqual(found(self.rule, "enum E { A; int x;; }"), [(4, 19)])
 
     def test_the_semicolons_of_try_resources_are_not_judged(self):
         statements = "try (Res a = open(); Res b = open();) { n = 1; }"
@@ -148,20 +199,27 @@ class TheFlow008Rule(unittest.TestCase):
         self.assertEqual(found(self.rule, body), [(5, 22)])
 
     def test_a_semicolon_after_a_top_level_type_is_reported(self):
-        self.assertEqual(found(self.rule, "class A { };\nclass B { };"),
-                         [(4, 12), (5, 12)])
+        self.assertEqual(
+            found(self.rule, "class A { };\nclass B { };"), [(4, 12), (5, 12)]
+        )
 
     def test_a_semicolon_after_the_package_declaration_is_not_judged(self):
         self.assertEqual(
-            found(self.rule, "class A { }", header="package com.example;;\n"), []
+            found(self.rule, "class A { }", header="package com.example;;\n"),
+            [],
         )
 
     def test_a_semicolon_before_the_package_is_not_judged(self):
         self.assertEqual(
-            found(self.rule, "class A { }", header=";\npackage com.example;\n"), []
+            found(
+                self.rule, "class A { }", header=";\npackage com.example;\n"
+            ),
+            [],
         )
 
-    def test_a_semicolon_after_the_package_before_an_import_is_not_judged(self):
+    def test_a_semicolon_after_the_package_before_an_import_is_not_judged(
+        self,
+    ):
         body = "import java.util.List;\nclass A { }"
         self.assertEqual(
             found(self.rule, body, header="package com.example;;\n"), []
@@ -169,10 +227,9 @@ class TheFlow008Rule(unittest.TestCase):
 
     def test_the_details_name_the_place_and_no_value(self):
         details = {
-            f.detail
-            for f in outcome(
-                self.rule,
-                "import a.B;;\nclass A { ; void m() { ;; } };",
+            finding.detail
+            for finding in outcome(
+                self.rule, "import a.B;;\nclass A { ; void m() { ;; } };"
             ).findings
         }
         self.assertEqual(
@@ -186,7 +243,7 @@ class TheFlow008Rule(unittest.TestCase):
         )
 
     def test_a_semicolon_in_a_string_a_character_or_a_comment_is_not_one(self):
-        body = 'class A { String s = ";"; char c = \';\'; /* ; */ // ;\n}'
+        body = "class A { String s = \";\"; char c = ';'; /* ; */ // ;\n}"
         self.assertEqual(found(self.rule, body), [])
 
     def test_the_semicolons_the_syntax_needs_are_not_judged(self):
@@ -196,7 +253,8 @@ class TheFlow008Rule(unittest.TestCase):
             "Runnable r = () -> { };\n"
             "Object o = new Object() { };\n"
             "abstract void f();\n"
-            "int g(int k) { do { k++; } while (k < 3); return switch (k) { default -> 1; }; }\n"
+            "int g(int k) { do { k++; } while (k < 3); return switch (k) { def"
+            "ault -> 1; }; }\n"
             "}"
         )
         self.assertEqual(found(self.rule, body), [])
@@ -224,7 +282,7 @@ class TheFlow009Rule(unittest.TestCase):
         self.assertFalse(outcome(self.rule, "class A { }").applicable)
 
     def test_a_switch_expression_alone_is_not_applicable(self):
-        body = in_void("int x = switch (s) { case \"a\" -> 1; default -> 2; };")
+        body = in_void('int x = switch (s) { case "a" -> 1; default -> 2; };')
         self.assertFalse(outcome(self.rule, body).applicable)
 
     def test_a_string_switch_with_no_default_is_at_the_keyword(self):
@@ -240,24 +298,34 @@ class TheFlow009Rule(unittest.TestCase):
         self.assertEqual(found(self.rule, body), [])
 
     def test_a_colon_default_in_the_middle_counts(self):
-        body = in_void('switch (s) { case "a": break; default: break; case "b": break; }')
+        body = in_void(
+            'switch (s) { case "a": break; default: break; case "b": break; }'
+        )
         self.assertEqual(found(self.rule, body), [])
 
     def test_case_null_default_counts(self):
-        body = in_void('switch (s) { case "a" -> n++; case null, default -> n--; }')
+        body = in_void(
+            'switch (s) { case "a" -> n++; case null, default -> n--; }'
+        )
         self.assertEqual(found(self.rule, body), [])
 
     def test_an_enum_switch_that_leaves_a_constant_out_is_reported(self):
-        body = self.enum + in_void("switch (c) { case RED -> n++; case GREEN -> n--; }", "int n, Color c")
+        body = self.enum + in_void(
+            "switch (c) { case RED -> n++; case GREEN -> n--; }",
+            "int n, Color c",
+        )
         self.assertEqual(found(self.rule, body), [(7, 1)])
 
     def test_a_qualified_and_a_grouped_label_name_constants(self):
-        body = self.enum + in_void("switch (c) { case Color.RED, GREEN -> n++; }", "int n, Color c")
+        body = self.enum + in_void(
+            "switch (c) { case Color.RED, GREEN -> n++; }", "int n, Color c"
+        )
         self.assertEqual(found(self.rule, body), [(7, 1)])
 
     def test_an_enum_switch_that_names_every_constant_passes(self):
         body = self.enum + in_void(
-            "switch (c) { case RED -> n++; case GREEN, BLUE -> n--; }", "int n, Color c"
+            "switch (c) { case RED -> n++; case GREEN, BLUE -> n--; }",
+            "int n, Color c",
         )
         self.assertEqual(found(self.rule, body), [])
 
@@ -270,13 +338,18 @@ class TheFlow009Rule(unittest.TestCase):
 
     def test_the_default_of_an_inner_switch_is_not_the_outer_ones(self):
         statements = (
-            'switch (s) { case "a" -> { switch (s) { case "b" -> n++; default -> n--; } } }'
+            'switch (s) { case "a" -> { switch (s) { case "b" -> n++; '
+            "default -> n--; } } }"
         )
         self.assertEqual(found(self.rule, in_void(statements)), [(6, 1)])
 
     def test_two_switches_are_two_findings(self):
-        statements = 'switch (s) { case "a" -> n++; }\nswitch (s) { case "b" -> n++; }'
-        self.assertEqual(found(self.rule, in_void(statements)), [(6, 1), (7, 1)])
+        statements = (
+            'switch (s) { case "a" -> n++; }\nswitch (s) { case "b" -> n++; }'
+        )
+        self.assertEqual(
+            found(self.rule, in_void(statements)), [(6, 1), (7, 1)]
+        )
 
     def test_case_null_is_ignored_when_reading_the_labels(self):
         body = self.enum + in_void(
@@ -303,20 +376,20 @@ class TheFlow009Rule(unittest.TestCase):
         self.assertEqual(found(self.rule, in_void(statements)), [])
 
     def test_a_label_qualified_by_another_type_is_not_judged(self):
-        body = self.enum + in_void("switch (c) { case Other.RED -> n++; }", "int n, Color c")
+        body = self.enum + in_void(
+            "switch (c) { case Other.RED -> n++; }", "int n, Color c"
+        )
         self.assertEqual(found(self.rule, body), [])
 
     def test_two_enums_with_the_same_constants_pass_when_one_is_covered(self):
-        body = (
-            "enum P { A, B }\nenum Q { A, B, C }\n"
-            + in_void("switch (p) { case A -> n++; case B -> n--; }", "int n, P p")
+        body = "enum P { A, B }\nenum Q { A, B, C }\n" + in_void(
+            "switch (p) { case A -> n++; case B -> n--; }", "int n, P p"
         )
         self.assertEqual(found(self.rule, body), [])
 
     def test_two_enums_with_the_same_constants_fail_when_none_is_covered(self):
-        body = (
-            "enum P { A, B, C }\nenum Q { A, B, D }\n"
-            + in_void("switch (p) { case A -> n++; case B -> n--; }", "int n, P p")
+        body = "enum P { A, B, C }\nenum Q { A, B, D }\n" + in_void(
+            "switch (p) { case A -> n++; case B -> n--; }", "int n, P p"
         )
         self.assertEqual(found(self.rule, body), [(8, 1)])
 
@@ -354,17 +427,26 @@ class TheFlow010Rule(unittest.TestCase):
         )
 
     def test_the_condition_of_an_else_if_is_judged(self):
-        body = in_void("if (a) { } else if (a = b) { }", "boolean a, boolean b")
+        body = in_void(
+            "if (a) { } else if (a = b) { }", "boolean a, boolean b"
+        )
         self.assertEqual(found(self.rule, body), [(6, 21)])
 
     def test_every_compound_assignment_is_one(self):
-        statements = "if ((n += 1) > 0) { }\nif ((n >>>= 1) > 0) { }\nif ((n |= 1) > 0) { }"
+        statements = (
+            "if ((n += 1) > 0) { }\nif ((n >>>= 1) > 0) { }\nif ((n "
+            "|= 1) > 0) { }"
+        )
         self.assertEqual(
             found(self.rule, in_void(statements)), [(6, 6), (7, 6), (8, 6)]
         )
 
-    def test_an_assignment_under_not_and_the_logical_operators_is_reported(self):
-        statements = "if (!(a = b)) { }\nif (a && (a = b)) { }\nif (a || (a = b)) { }"
+    def test_an_assignment_under_not_and_the_logical_operators_is_reported(
+        self,
+    ):
+        statements = (
+            "if (!(a = b)) { }\nif (a && (a = b)) { }\nif (a || (a = b)) { }"
+        )
         body = in_void(statements, "boolean a, boolean b")
         self.assertEqual(found(self.rule, body), [(6, 7), (7, 11), (8, 11)])
 
@@ -387,18 +469,26 @@ class TheFlow010Rule(unittest.TestCase):
         self.assertEqual(found(self.rule, body), [(6, 6), (6, 17)])
 
     def test_the_inner_assignment_of_a_nested_one_is_reported_in_an_if(self):
-        body = in_void("if ((a = (b = c)) != null) { }", "String a, String b, String c")
+        body = in_void(
+            "if ((a = (b = c)) != null) { }", "String a, String b, String c"
+        )
         self.assertEqual(found(self.rule, body), [(6, 6), (6, 11)])
 
     def test_the_inner_assignment_of_a_nested_one_is_reported_in_a_while(self):
-        body = in_void("while ((a = (b = c)) != null) { }", "String a, String b, String c")
+        body = in_void(
+            "while ((a = (b = c)) != null) { }", "String a, String b, String c"
+        )
         self.assertEqual(found(self.rule, body), [(6, 9), (6, 14)])
 
     def test_increment_and_decrement_are_not_assignments(self):
-        statements = "if (n++ < 3) { }\nwhile (--n > 0) { }\ndo { } while (n-- != 0);"
+        statements = (
+            "if (n++ < 3) { }\nwhile (--n > 0) { }\ndo { } while (n-- != 0);"
+        )
         self.assertEqual(found(self.rule, in_void(statements)), [])
 
-    def test_an_assignment_in_a_lambda_or_a_class_body_is_not_in_the_condition(self):
+    def test_an_assignment_in_a_lambda_or_a_class_body_is_not_in_the_condition(
+        self,
+    ):
         statements = (
             "if (any(x -> (n = 1) > 0)) { }\n"
             "if (any(x -> { n = 1; return true; })) { }\n"
@@ -406,12 +496,17 @@ class TheFlow010Rule(unittest.TestCase):
         )
         self.assertEqual(found(self.rule, in_void(statements)), [])
 
-    def test_an_assignment_in_the_argument_of_an_anonymous_class_is_reported(self):
+    def test_an_assignment_in_the_argument_of_an_anonymous_class_is_reported(
+        self,
+    ):
         body = in_void("if (any(new Object(n = 1) { })) { }")
         self.assertEqual(found(self.rule, body), [(6, 20)])
 
     def test_the_if_inside_a_lambda_in_a_condition_is_judged_on_its_own(self):
-        body = in_void("if (any(x -> { if (a = b) { } return true; })) { }", "boolean a, boolean b")
+        body = in_void(
+            "if (any(x -> { if (a = b) { } return true; })) { }",
+            "boolean a, boolean b",
+        )
         self.assertEqual(found(self.rule, body), [(6, 20)])
 
     def test_assignments_that_are_not_in_a_condition_pass(self):
@@ -425,7 +520,8 @@ class TheFlow010Rule(unittest.TestCase):
 
     def test_the_read_idiom_of_a_while_passes_with_every_comparison(self):
         statements = "\n".join(
-            f"while ((n = size()) {op} 3) {{ }}" for op in ("==", "!=", "<", "<=", ">", ">=")
+            f"while ((n = size()) {op} 3) {{ }}"
+            for op in ("==", "!=", "<", "<=", ">", ">=")
         )
         self.assertEqual(found(self.rule, in_void(statements)), [])
 
@@ -443,11 +539,15 @@ class TheFlow010Rule(unittest.TestCase):
         self.assertEqual(found(self.rule, body), [])
 
     def test_a_minus_literal_beside_the_idiom_passes(self):
-        statements = "while ((n = size()) != -1) { }\nwhile (-1 != (n = size())) { }"
+        statements = (
+            "while ((n = size()) != -1) { }\nwhile (-1 != (n = size())) { }"
+        )
         self.assertEqual(found(self.rule, in_void(statements)), [])
 
     def test_comparisons_joined_by_and_pass(self):
-        statements = "while ((s = next()) != null && (n = size()) > 0 && n < 5) { }"
+        statements = (
+            "while ((s = next()) != null && (n = size()) > 0 && n < 5) { }"
+        )
         self.assertEqual(found(self.rule, in_void(statements)), [])
 
     def test_the_read_idiom_in_an_if_a_conditional_or_a_for_is_reported(self):
@@ -460,7 +560,9 @@ class TheFlow010Rule(unittest.TestCase):
             found(self.rule, in_void(statements)), [(6, 6), (7, 7), (8, 9)]
         )
 
-    def test_an_assignment_in_its_own_brackets_that_is_no_operand_is_reported(self):
+    def test_an_assignment_in_its_own_brackets_that_is_no_operand_is_reported(
+        self,
+    ):
         body = in_void("while ((a = b)) { }", "boolean a, boolean b")
         self.assertEqual(found(self.rule, body), [(6, 9)])
 
@@ -493,8 +595,13 @@ class TheFlow011Rule(unittest.TestCase):
     def test_a_file_with_no_equality_is_not_applicable(self):
         self.assertFalse(outcome(self.rule, "class A { }").applicable)
 
-    def comparison(self, expression, parameters="Integer a, Integer b", header=""):
-        body = f"class A {{\nboolean m({parameters}) {{\nreturn {expression};\n}}\n}}"
+    def comparison(
+        self, expression, parameters="Integer a, Integer b", header=""
+    ):
+        body = (
+            "class A "
+            f"{{\nboolean m({parameters}) {{\nreturn {expression};\n}}\n}}"
+        )
         return found(self.rule, body, header=header + "package com.example;\n")
 
     def test_two_boxed_names_are_at_the_first_token(self):
@@ -502,7 +609,16 @@ class TheFlow011Rule(unittest.TestCase):
         self.assertEqual(self.comparison("a != b"), [(6, 8)])
 
     def test_each_boxed_type_counts(self):
-        for kind in ("Integer", "Long", "Short", "Byte", "Character", "Boolean", "Float", "Double"):
+        for kind in (
+            "Integer",
+            "Long",
+            "Short",
+            "Byte",
+            "Character",
+            "Boolean",
+            "Float",
+            "Double",
+        ):
             with self.subTest(kind=kind):
                 self.assertEqual(
                     self.comparison("a == b", f"{kind} a, {kind} b"), [(6, 8)]
@@ -510,26 +626,39 @@ class TheFlow011Rule(unittest.TestCase):
 
     def test_the_qualified_jdk_name_counts(self):
         self.assertEqual(
-            self.comparison("a == b", "java.lang.Integer a, java.lang.Integer b"),
+            self.comparison(
+                "a == b", "java.lang.Integer a, java.lang.Integer b"
+            ),
             [(6, 8)],
         )
 
     def test_a_qualified_name_of_another_package_does_not_count(self):
         self.assertEqual(
-            self.comparison("a == b", "com.other.Integer a, com.other.Integer b"), []
+            self.comparison(
+                "a == b", "com.other.Integer a, com.other.Integer b"
+            ),
+            [],
         )
 
     def test_this_name_is_a_simple_name(self):
-        body = "class A {\nInteger p;\nboolean m(Integer q) {\nreturn this.p == q;\n}\n}"
+        body = (
+            "class A {\nInteger p;\nboolean m(Integer q) {\nreturn "
+            "this.p == q;\n}\n}"
+        )
         self.assertEqual(found(self.rule, body), [(7, 8)])
 
     def test_another_qualified_operand_is_not_judged(self):
-        body = "class A {\nInteger p;\nboolean m(A o) {\nreturn o.p == p || this.p.x == p;\n}\n}"
+        body = (
+            "class A {\nInteger p;\nboolean m(A o) {\nreturn o.p == p "
+            "|| this.p.x == p;\n}\n}"
+        )
         self.assertEqual(found(self.rule, body), [])
 
     def test_the_position_follows_other_operands_and_brackets(self):
         self.assertEqual(
-            self.comparison("ready && a == b", "boolean ready, Integer a, Integer b"),
+            self.comparison(
+                "ready && a == b", "boolean ready, Integer a, Integer b"
+            ),
             [(6, 17)],
         )
         self.assertEqual(self.comparison("!(a == b)"), [(6, 10)])
@@ -570,8 +699,12 @@ class TheFlow011Rule(unittest.TestCase):
         self.assertEqual(found(self.rule, body), [])
 
     def test_arrays_calls_literals_null_and_primitives_are_not_judged(self):
-        self.assertEqual(self.comparison("a == b", "Integer[] a, Integer[] b"), [])
-        self.assertEqual(self.comparison("a == b", "Integer... a, Integer b"), [])
+        self.assertEqual(
+            self.comparison("a == b", "Integer[] a, Integer[] b"), []
+        )
+        self.assertEqual(
+            self.comparison("a == b", "Integer... a, Integer b"), []
+        )
         self.assertEqual(self.comparison("a == b()"), [])
         self.assertEqual(self.comparison("a == 1000"), [])
         self.assertEqual(self.comparison("a == null"), [])
@@ -579,34 +712,54 @@ class TheFlow011Rule(unittest.TestCase):
 
     def test_other_types_and_other_operators_are_not_judged(self):
         self.assertEqual(self.comparison("a == b", "String a, String b"), [])
-        self.assertEqual(self.comparison("a == b", "java.util.List<Integer> a, java.util.List<Integer> b"), [])
+        self.assertEqual(
+            self.comparison(
+                "a == b",
+                "java.util.List<Integer> a, java.util.List<Integer> b",
+            ),
+            [],
+        )
         self.assertEqual(self.comparison("a < b"), [])
         self.assertEqual(self.comparison("a >= b"), [])
 
     def test_a_type_variable_named_integer_is_not_the_jdk_type(self):
-        body = "class A<Integer> {\nboolean m(Integer a, Integer b) { return a == b; }\n}"
+        body = (
+            "class A<Integer> {\nboolean m(Integer a, Integer b) { "
+            "return a == b; }\n}"
+        )
         self.assertEqual(found(self.rule, body), [])
 
     def test_a_declared_or_imported_integer_is_not_the_jdk_type(self):
-        declared = "class A {\nstatic class Integer { }\nboolean m(Integer a, Integer b) { return a == b; }\n}"
+        declared = (
+            "class A {\nstatic class Integer { }\nboolean m(Integer "
+            "a, Integer b) { return a == b; }\n}"
+        )
         self.assertEqual(found(self.rule, declared), [])
-        imported = "import com.other.Integer;\nclass A {\nboolean m(Integer a, Integer b) { return a == b; }\n}"
+        imported = (
+            "import com.other.Integer;\nclass A {\nboolean m(Integer "
+            "a, Integer b) { return a == b; }\n}"
+        )
         self.assertEqual(found(self.rule, imported), [])
 
     def test_a_catch_parameter_with_a_union_type_is_not_boxed(self):
-        body = "class A {\nboolean m(Integer a) { try { } catch (E | F a) { } return a == a; }\n}"
+        body = (
+            "class A {\nboolean m(Integer a) { try { } catch (E | F "
+            "a) { } return a == a; }\n}"
+        )
         self.assertEqual(found(self.rule, body), [])
 
     def test_every_kind_of_file_is_judged(self):
         for kind in ("application", "test", "library"):
             with self.subTest(kind=kind):
-                body = "class A {\nboolean m(Integer a, Integer b) { return a == b; }\n}"
+                body = (
+                    "class A {\nboolean m(Integer a, Integer b) { "
+                    "return a == b; }\n}"
+                )
                 self.assertEqual(found(self.rule, body, kind=kind), [(5, 42)])
 
     def test_a_file_that_does_not_parse_is_not_judged(self):
-        body = "class A {\nboolean m(Integer a, Integer b) { return a == b; }\n} int ="
+        body = (
+            "class A {\nboolean m(Integer a, Integer b) { return a == "
+            "b; }\n} int ="
+        )
         self.assertFalse(outcome(self.rule, body).applicable)
-
-
-if __name__ == "__main__":
-    unittest.main()

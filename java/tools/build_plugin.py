@@ -16,6 +16,35 @@ Exit codes:
     1  the wrapper has no single digest placeholder.
 """
 
+__all__ = [
+    "BIN",
+    "BuildError",
+    "ENCODING",
+    "EXIT_BROKEN",
+    "EXIT_OK",
+    "FIELD_NAME",
+    "INDENT",
+    "MARKETPLACE",
+    "NAME",
+    "NEWLINE",
+    "PLACEHOLDER",
+    "PROGRAM_MODE",
+    "READ_MODE",
+    "ROOT",
+    "SKILL",
+    "SOURCE",
+    "build",
+    "copy_file",
+    "copy_references",
+    "copy_source",
+    "main",
+    "marketplace",
+    "pin_digest",
+    "stage_table",
+    "version",
+    "write_json",
+]
+
 import json
 from pathlib import Path
 import shutil
@@ -118,13 +147,17 @@ def marketplace() -> dict[str, object]:
     return {
         FIELD_NAME: MARKETPLACE,
         "owner": {FIELD_NAME: "Jon Belinfante"},
-        "plugins": [{
-            FIELD_NAME: NAME,
-            "source": f"./{NAME}",
-            "description": ("Write Java to the house standard and check "
-                            "it with a deterministic checker."),
-            "version": version(),
-        }],
+        "plugins": [
+            {
+                FIELD_NAME: NAME,
+                "source": f"./{NAME}",
+                "description": (
+                    "Write Java to the house standard and check "
+                    "it with a deterministic checker."
+                ),
+                "version": version(),
+            }
+        ],
     }
 
 
@@ -147,8 +180,7 @@ def copy_references(plugin: Path) -> None:
         plugin: The plugin folder.
     """
     references = plugin / SKILL / "references"
-    copy_file(ROOT / "docs" / "java-standard.md",
-              references / "standard.md")
+    copy_file(ROOT / "docs" / "java-standard.md", references / "standard.md")
     for path in sorted((ROOT / "testdata" / "comfort").glob("*.py")):
         copy_file(path, references / "examples" / path.name)
 
@@ -169,8 +201,7 @@ def build(out_dir: Path) -> str:
     copy_references(plugin)
     pin_digest(plugin / BIN / "check.py", digest)
     write_json(plugin / "data" / "stages.json", stage_table())
-    write_json(out_dir / ".claude-plugin" / "marketplace.json",
-               marketplace())
+    write_json(out_dir / ".claude-plugin" / "marketplace.json", marketplace())
     return digest
 
 

@@ -16,6 +16,20 @@ Exit codes:
     1  a case names a sample that does not exist. Nothing was written.
 """
 
+__all__ = [
+    "CLAUSES_DIR",
+    "EXIT_MISSING",
+    "EXIT_OK",
+    "GOLDEN",
+    "PREFIX",
+    "ROOT",
+    "SUFFIX",
+    "load_clauses",
+    "main",
+    "manifest",
+    "missing",
+]
+
 from collections import defaultdict
 import importlib.util
 from pathlib import Path

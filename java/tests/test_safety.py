@@ -123,16 +123,16 @@ class WithDecoys(WithFolder):
             The names, with `/` separators.
         """
         top = self.top.resolve()
-        return [path.relative_to(top).as_posix()
-                for path in self.resolved(paths)]
+        return [
+            path.relative_to(top).as_posix() for path in self.resolved(paths)
+        ]
 
 
 def _allow_writing(paths: list[Path]) -> None:
-    """Give the owner back the right to write to each path.
-
-    Args:
-        paths: The folders and files.
-    """
+    # Give the owner back the right to write to each path.
+    #
+    # Args:
+    #     paths: The folders and files.
     for path in paths:
         path.chmod(stat.S_IRWXU)
 
@@ -172,15 +172,17 @@ class TheInputIsInert(WithDecoys):
         self.run_check([TARGET])
         with Touched() as touched:
             self.run_check([TARGET])
-        self.assertEqual(self.as_names(touched.opened),
-                         ["root/a/Hostile.java"])
+        self.assertEqual(
+            self.as_names(touched.opened), ["root/a/Hostile.java"]
+        )
 
     def test_a_file_named_twice_is_opened_once(self):
         self.run_check([TARGET])
         with Touched() as touched:
             self.run_check([TARGET, "./" + TARGET, TARGET])
-        self.assertEqual(self.as_names(touched.opened),
-                         ["root/a/Hostile.java"])
+        self.assertEqual(
+            self.as_names(touched.opened), ["root/a/Hostile.java"]
+        )
 
     def test_nothing_else_is_looked_at(self):
         self.run_check([TARGET])
@@ -228,8 +230,13 @@ class TheInputIsInert(WithDecoys):
         with Touched() as touched:
             self.run_check([TARGET])
         names = self.as_names(touched.opened + touched.looked)
-        self.assertFalse([name for name in names if "data.txt" in name
-                          or "outside.txt" in name])
+        self.assertFalse(
+            [
+                name
+                for name in names
+                if "data.txt" in name or "outside.txt" in name
+            ]
+        )
         for path in touched.opened + touched.looked:
             self.assertNotIn("passwd", path)
 
@@ -252,8 +259,9 @@ class TheInputIsInert(WithDecoys):
             What was written to standard output and standard error.
         """
         out, err = io.StringIO(), io.StringIO()
-        cli.main(argv, data=catalogue.Catalogue.load(), rules=[],
-                 out=out, err=err)
+        cli.main(
+            argv, data=catalogue.Catalogue.load(), rules=[], out=out, err=err
+        )
         return out.getvalue(), err.getvalue()
 
 
@@ -266,8 +274,10 @@ class OnlyTheNamedFilesAreRead(WithDecoys):
         with Touched() as touched:
             code = self.run_check([TARGET], extra=["--config", str(settings)])
         self.assertEqual(code[0], 1)
-        self.assertEqual(sorted(self.as_names(touched.opened)),
-                         ["root/a/Hostile.java", "root/settings.cfg"])
+        self.assertEqual(
+            sorted(self.as_names(touched.opened)),
+            ["root/a/Hostile.java", "root/settings.cfg"],
+        )
 
     def test_a_file_that_is_not_named_is_not_judged(self):
         out = self.run_check([TARGET])[1]
@@ -280,8 +290,14 @@ class OnlyTheNamedFilesAreRead(WithDecoys):
             code, _, err = self.run_check(["a"])
         self.assertEqual(code, 2)
         self.assertIn("a is missing or is not a file", err)
-        self.assertEqual([path for path in touched.looked
-                          if path.endswith(("Base.java", "Helper.java"))], [])
+        self.assertEqual(
+            [
+                path
+                for path in touched.looked
+                if path.endswith(("Base.java", "Helper.java"))
+            ],
+            [],
+        )
 
 
 class ThereIsNoNetwork(WithDecoys):
@@ -290,10 +306,16 @@ class ThereIsNoNetwork(WithDecoys):
     def test_there_is_no_network(self):
         refuse = AssertionError("network")
         with contextlib.ExitStack() as stack:
-            for name in ("socket", "create_connection", "getaddrinfo",
-                         "gethostbyname", "gethostname"):
+            for name in (
+                "socket",
+                "create_connection",
+                "getaddrinfo",
+                "gethostbyname",
+                "gethostname",
+            ):
                 stack.enter_context(
-                    mock.patch.object(socket, name, side_effect=refuse))
+                    mock.patch.object(socket, name, side_effect=refuse)
+                )
             code = self.run_check([TARGET])[0]
         self.assertEqual(code, 1)
 
@@ -304,12 +326,18 @@ class NoProgramIsStarted(WithDecoys):
     def test_no_program_is_started_in_the_process(self):
         refuse = AssertionError("a program was started")
         with contextlib.ExitStack() as stack:
-            for owner, name in ((subprocess, "Popen"), (os, "system"),
-                                (os, "popen"), (os, "fork"),
-                                (os, "execv"), (os, "posix_spawn"),
-                                (os, "spawnv")):
+            for owner, name in (
+                (subprocess, "Popen"),
+                (os, "system"),
+                (os, "popen"),
+                (os, "fork"),
+                (os, "execv"),
+                (os, "posix_spawn"),
+                (os, "spawnv"),
+            ):
                 stack.enter_context(
-                    mock.patch.object(owner, name, side_effect=refuse))
+                    mock.patch.object(owner, name, side_effect=refuse)
+                )
             code = self.run_check([TARGET])[0]
         self.assertEqual(code, 1)
 
@@ -319,15 +347,33 @@ class NoProgramIsStarted(WithDecoys):
         mark = self.top / "tool-was-run"
         for name in ("java", "javac", "jshell", "jar", "touch"):
             script = tools / name
-            script.write_text(f"#!/bin/sh\necho {name} >> '{mark}'\n",
-                              encoding="utf-8")
+            script.write_text(
+                f"#!/bin/sh\necho {name} >> '{mark}'\n", encoding="utf-8"
+            )
             script.chmod(stat.S_IRWXU)
         done = subprocess.run(
-            [sys.executable, "-B", "-m", "javacheck", "check", "--root",
-             str(self.root), "--format", "json", TARGET],
-            capture_output=True, check=False, timeout=120, cwd=self.root,
-            env={"PATH": str(tools), "PYTHONPATH": str(JAVA_FOLDER),
-                 "JAVA_HOME": str(self.top)})
+            [
+                sys.executable,
+                "-B",
+                "-m",
+                "javacheck",
+                "check",
+                "--root",
+                str(self.root),
+                "--format",
+                "json",
+                TARGET,
+            ],
+            capture_output=True,
+            check=False,
+            timeout=120,
+            cwd=self.root,
+            env={
+                "PATH": str(tools),
+                "PYTHONPATH": str(JAVA_FOLDER),
+                "JAVA_HOME": str(self.top),
+            },
+        )
         self.assertEqual(done.returncode, 1)
         self.assertFalse(mark.exists())
         self.assertFalse((self.root / TRAP).exists())
@@ -350,5 +396,4 @@ class TheSpyCatchesWhatItWatches(WithDecoys):
     def test_a_file_that_a_rule_would_read_is_seen(self):
         with Touched() as touched:
             (self.root / "a" / "Helper.java").write_text("x", encoding="utf-8")
-        self.assertEqual(self.as_names(touched.opened),
-                         ["root/a/Helper.java"])
+        self.assertEqual(self.as_names(touched.opened), ["root/a/Helper.java"])

@@ -30,21 +30,21 @@ def _families() -> list[str]:
 def _run(
     target: Path, *names: str
 ) -> tuple[int, str, list[dict[str, object]]]:
-    """Import into a copy of the shipped file.
-
-    Args:
-        target: The copy; made from the shipped file if it is missing.
-        *names: The names to import.
-
-    Returns:
-        The exit code, the message and the rules now in the copy.
-    """
+    # Import into a copy of the shipped file.
+    #
+    # Args:
+    #     target: The copy; made from the shipped file if it is missing.
+    #     *names: The names to import.
+    #
+    # Returns:
+    #     The exit code, the message and the rules now in the copy.
     if not target.exists():
         # The copy starts with no rules, whatever families are shipped.
         shipped = json.loads(SHIPPED.read_text(encoding=ENCODING))
         shipped["rules"] = []
-        target.write_text(json.dumps(shipped, indent=2) + "\n",
-                          encoding=ENCODING)
+        target.write_text(
+            json.dumps(shipped, indent=2) + "\n", encoding=ENCODING
+        )
     error = io.StringIO()
     with contextlib.ExitStack() as stack:
         stack.enter_context(mock.patch.object(import_family, "RULES", target))
@@ -88,8 +88,9 @@ class TheFamilies(Base):
 
     def test_the_stages_are_the_approved_ones(self):
         rules = _run(self.target, *_families())[2]
-        stage = {rule["id"].removeprefix("JAV-"): rule["stage"]
-                 for rule in rules}
+        stage = {
+            rule["id"].removeprefix("JAV-"): rule["stage"] for rule in rules
+        }
         for short, expected in STAGES.items():
             self.assertEqual(stage[short], expected)
         for rule in rules:
@@ -126,8 +127,11 @@ class OneRule(Base):
     def test_a_missing_file_is_refused(self):
         error = io.StringIO()
         with contextlib.ExitStack() as stack:
-            stack.enter_context(mock.patch.object(
-                import_family, "APPROVED", self.target.parent / "none.json"))
+            stack.enter_context(
+                mock.patch.object(
+                    import_family, "APPROVED", self.target.parent / "none.json"
+                )
+            )
             stack.enter_context(mock.patch("sys.argv", ["x", "DOC"]))
             stack.enter_context(contextlib.redirect_stderr(error))
             self.assertEqual(import_family.main(), 2)

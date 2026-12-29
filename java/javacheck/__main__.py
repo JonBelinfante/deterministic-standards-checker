@@ -15,6 +15,8 @@ Exit codes:
     3  the checker did not run.
 """
 
+__all__ = ["main"]
+
 import sys
 
 from javacheck import cli

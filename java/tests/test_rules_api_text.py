@@ -11,6 +11,16 @@ IO = "import java.io.{};\n"
 
 
 def run(rule, body, kind="library"):
+    """Run the value.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        kind: The kind.
+
+    Returns:
+        The result.
+    """
     head = "" if kind is None else f"// java-kind: {kind}\n\n"
     data = f"{head}package com.example;\n{body}\n".encode("utf-8")
     source = Source("A.java", data, parse.parse(data))
@@ -18,16 +28,53 @@ def run(rule, body, kind="library"):
 
 
 def found(rule, body, **kwargs):
-    return [(f.line, f.column) for f in run(rule, body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in run(rule, body, **kwargs).findings
+    ]
 
 
 def cls(members, imports=""):
+    """Give the cls.
+
+    Args:
+        members: The members.
+        imports: The imports.
+
+    Returns:
+        The result.
+    """
     return imports + "class A {\n" + members + "\n}"
 
 
 def expr(text, imports="", fields=""):
-    return cls(fields + "  Object m(String s, byte[] b) {\n    return " + text + ";\n  }",
-               imports)
+    """Give the expr.
+
+    Args:
+        text: The text.
+        imports: The imports.
+        fields: The fields.
+
+    Returns:
+        The result.
+    """
+    return cls(
+        fields
+        + "  Object m(String s, byte[] b) {\n    return "
+        + text
+        + ";\n  }",
+        imports,
+    )
 
 
 class TheApi009Rule(unittest.TestCase):
@@ -35,13 +82,17 @@ class TheApi009Rule(unittest.TestCase):
         self.assertIn(api_text.Api009, api_text.RULES)
 
     def test_a_call_with_no_argument_is_a_finding(self):
-        self.assertEqual(found(api_text.Api009, expr("s.toLowerCase()")), [(6, 12)])
+        self.assertEqual(
+            found(api_text.Api009, expr("s.toLowerCase()")), [(6, 12)]
+        )
 
     def test_a_call_with_an_argument_is_not(self):
         self.assertEqual(found(api_text.Api009, expr("s.toUpperCase(l)")), [])
 
     def test_a_call_with_no_receiver_is_a_finding_at_its_name(self):
-        self.assertEqual(found(api_text.Api009, expr("toUpperCase()")), [(6, 12)])
+        self.assertEqual(
+            found(api_text.Api009, expr("toUpperCase()")), [(6, 12)]
+        )
 
     def test_a_call_with_no_receiver_and_an_argument_is_not(self):
         self.assertEqual(found(api_text.Api009, expr("toUpperCase(l)")), [])
@@ -63,7 +114,9 @@ class TheApi010Rule(unittest.TestCase):
         self.assertIn(api_text.Api010, api_text.RULES)
 
     def test_a_literal_receiver_is_a_finding(self):
-        self.assertEqual(found(api_text.Api010, expr('"a".getBytes()')), [(6, 12)])
+        self.assertEqual(
+            found(api_text.Api010, expr('"a".getBytes()')), [(6, 12)]
+        )
 
     def test_a_text_block_receiver_is_a_finding(self):
         body = expr('"""\n      a\n      """.getBytes()')
@@ -73,7 +126,9 @@ class TheApi010Rule(unittest.TestCase):
         self.assertEqual(found(api_text.Api010, expr("(1).getBytes()")), [])
 
     def test_a_string_parameter_is_a_finding(self):
-        self.assertEqual(found(api_text.Api010, expr("s.getBytes()")), [(6, 12)])
+        self.assertEqual(
+            found(api_text.Api010, expr("s.getBytes()")), [(6, 12)]
+        )
 
     def test_a_byte_array_name_is_not_a_string(self):
         self.assertEqual(found(api_text.Api010, expr("b.getBytes()")), [])
@@ -99,7 +154,9 @@ class TheApi010Rule(unittest.TestCase):
         self.assertEqual(found(api_text.Api010, expr("s.getBytes")), [])
 
     def test_a_chain_on_a_call_is_not_judged(self):
-        self.assertEqual(found(api_text.Api010, expr("s.trim().getBytes()")), [])
+        self.assertEqual(
+            found(api_text.Api010, expr("s.trim().getBytes()")), []
+        )
 
     def test_a_receiver_that_is_a_call_is_not_judged(self):
         self.assertEqual(found(api_text.Api010, expr("f().getBytes()")), [])
@@ -124,7 +181,9 @@ class TheApi010Rule(unittest.TestCase):
         self.assertEqual(found(api_text.Api010, expr("new FileReader(s)")), [])
 
     def test_a_string_of_a_byte_array_is_a_finding(self):
-        self.assertEqual(found(api_text.Api010, expr("new String(b)")), [(6, 16)])
+        self.assertEqual(
+            found(api_text.Api010, expr("new String(b)")), [(6, 16)]
+        )
 
     def test_a_string_of_two_arguments_is_not(self):
         self.assertEqual(found(api_text.Api010, expr("new String(b, c)")), [])
@@ -160,7 +219,9 @@ class TheApi011Rule(unittest.TestCase):
         self.assertEqual(found(api_text.Api011, body), [(6, 26)])
 
     def test_a_constant_format_is_not(self):
-        self.assertEqual(found(api_text.Api011, expr('String.format("a" + B)')), [])
+        self.assertEqual(
+            found(api_text.Api011, expr('String.format("a" + B)')), []
+        )
 
     def test_a_format_that_is_not_a_concatenation_is_not(self):
         self.assertEqual(found(api_text.Api011, expr("String.format(s)")), [])
@@ -173,12 +234,18 @@ class TheApi011Rule(unittest.TestCase):
         self.assertEqual(len(found(api_text.Api011, body)), 1)
 
     def test_a_locale_call_is_skipped(self):
-        for form in ("Locale.of(s)", "Locale.forLanguageTag(s)", "new Locale(s)"):
+        for form in (
+            "Locale.of(s)",
+            "Locale.forLanguageTag(s)",
+            "new Locale(s)",
+        ):
             body = expr(f'String.format({form}, "a" + s)')
             self.assertEqual(len(found(api_text.Api011, body)), 1, form)
 
     def test_a_locale_alone_has_no_format(self):
-        self.assertEqual(found(api_text.Api011, expr("String.format(Locale.ROOT)")), [])
+        self.assertEqual(
+            found(api_text.Api011, expr("String.format(Locale.ROOT)")), []
+        )
 
     def test_a_lower_case_field_of_locale_is_a_format(self):
         body = expr('String.format(Locale.root, "a" + s)')
@@ -209,13 +276,17 @@ class TheApi011Rule(unittest.TestCase):
         self.assertEqual(len(found(api_text.Api011, body)), 1)
 
     def test_a_declared_string_is_not_judged(self):
-        body = cls('  static class String {\n    static Object format(Object p) {'
-                   ' return p; }\n  }\n  Object m(Object s) {\n'
-                   '    return String.format("a" + s);\n  }')
+        body = cls(
+            "  static class String {\n    static Object format(Object p) {"
+            " return p; }\n  }\n  Object m(Object s) {\n"
+            '    return String.format("a" + s);\n  }'
+        )
         self.assertEqual(found(api_text.Api011, body), [])
 
     def test_another_method_of_string_is_not_judged(self):
-        self.assertEqual(found(api_text.Api011, expr('String.join("a" + s)')), [])
+        self.assertEqual(
+            found(api_text.Api011, expr('String.join("a" + s)')), []
+        )
 
     def test_a_field_link_is_not_a_call(self):
         self.assertEqual(found(api_text.Api011, expr("String.format")), [])
@@ -248,7 +319,3 @@ class TheApi011Rule(unittest.TestCase):
     def test_a_receiver_that_is_a_chain_is_not_followed(self):
         body = expr('("a" + s).trim().formatted(1)')
         self.assertEqual(found(api_text.Api011, body), [])
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -23,24 +23,22 @@ NOT_UTF_8 = "en_US.ISO8859-1"
 
 
 def _stream() -> io.TextIOWrapper:
-    """Make a text stream that a Latin-1 locale would give.
-
-    Returns:
-        A stream over bytes that is not UTF-8, as under
-        `en_US.ISO8859-1`.
-    """
+    # Make a text stream that a Latin-1 locale would give.
+    #
+    # Returns:
+    #     A stream over bytes that is not UTF-8, as under
+    #     `en_US.ISO8859-1`.
     return io.TextIOWrapper(io.BytesIO(), encoding="latin-1")
 
 
 def _speak(argv: list[str]) -> int:
-    """Write a lone surrogate and a Chinese character, as `cli.main`.
-
-    Args:
-        argv: The arguments, not used.
-
-    Returns:
-        The exit code 1.
-    """
+    # Write a lone surrogate and a Chinese character, as `cli.main`.
+    #
+    # Args:
+    #     argv: The arguments, not used.
+    #
+    # Returns:
+    #     The exit code 1.
     print("a\ud800b \u4e2d", file=sys.stdout)
     print("c\ud800d", file=sys.stderr)
     return 1 + 0 * len(argv)
@@ -62,8 +60,11 @@ class TheModuleAsAScript(unittest.TestCase):
             runpy.run_module("javacheck", run_name="__main__")
         out.flush()
         err.flush()
-        return (caught.exception.code, out.buffer.getvalue(),
-                err.buffer.getvalue())
+        return (
+            caught.exception.code,
+            out.buffer.getvalue(),
+            err.buffer.getvalue(),
+        )
 
     def test_the_module_runs_as_a_script(self):
         code, out, err = self._run("version")
@@ -77,7 +78,8 @@ class TheModuleAsAScript(unittest.TestCase):
             stack.enter_context(mock.patch("sys.stdout", out))
             stack.enter_context(mock.patch("sys.stderr", err))
             stack.enter_context(
-                mock.patch("javacheck.cli.main", return_value=0))
+                mock.patch("javacheck.cli.main", return_value=0)
+            )
             self.assertEqual(entry.main(), 0)
         self.assertEqual((out.encoding, err.encoding), ("utf-8", "utf-8"))
         self.assertEqual((out.errors, err.errors), ("backslashreplace",) * 2)
@@ -109,10 +111,24 @@ class TheOutputUnderAnotherLocale(WithFolder):
             "LANG": NOT_UTF_8,
         }
         done = subprocess.run(
-            [sys.executable, "-B", "-m", "javacheck", "check", "--root",
-             str(self.root), "--format", form, name],
-            capture_output=True, env=environment, cwd=str(self.root),
-            check=False, timeout=120)
+            [
+                sys.executable,
+                "-B",
+                "-m",
+                "javacheck",
+                "check",
+                "--root",
+                str(self.root),
+                "--format",
+                form,
+                name,
+            ],
+            capture_output=True,
+            env=environment,
+            cwd=str(self.root),
+            check=False,
+            timeout=120,
+        )
         return done.returncode, done.stdout, done.stderr
 
     def test_a_name_that_is_not_ascii_is_written_as_utf_8(self):

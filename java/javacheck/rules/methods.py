@@ -51,14 +51,16 @@ class _LineOfToken:
         return self._source.parsed.decoded.lines.position(offset)[0]
 
 
-def _at_name(source: Source, method: tree.MethodDecl, detail: str) -> base.Outcome:
-    """Report a method at its name."""
+def _at_name(
+    source: Source, method: tree.MethodDecl, detail: str
+) -> base.Outcome:
+    # Report a method at its name.
     token = source.parsed.tokens[method.name]
     return base.report((base.at_token(source, token, detail),))
 
 
 def _finding(source: Source, member: tree.Node, detail: str) -> base.Outcome:
-    """Report a member at its name, or at the brace of an initialiser."""
+    # Report a member at its name, or at the brace of an initialiser.
     if isinstance(member, _NAMED):
         token = source.parsed.tokens[member.name]
     else:
@@ -67,15 +69,15 @@ def _finding(source: Source, member: tree.Node, detail: str) -> base.Outcome:
 
 
 def _texts(source: Source, node: tree.Node) -> tuple[str, ...]:
-    """The text of each token of a node."""
+    # The text of each token of a node.
     return tuple(
         token.text
         for token in source.parsed.tokens[node.first : node.last + 1]
     )
 
 
-def _shape(source: Source, parameter: tree.Parameter) -> tuple:
-    """What a parameter declares: its type, its name and its brackets."""
+def _shape(source: Source, parameter: tree.Parameter) -> tuple[object, ...]:
+    # What a parameter declares: its type, its name and its brackets.
     return (
         _texts(source, parameter.type),
         parameter.is_varargs,
@@ -89,7 +91,7 @@ def _is_canonical(
     enclosing: tuple[tree.TypeDecl, ...],
     source: Source,
 ) -> bool:
-    """Say whether a constructor repeats the components of its record."""
+    # Say whether a constructor repeats the components of its record.
     if not enclosing or not isinstance(enclosing[-1], tree.RecordDecl):
         return False
     declared = [_shape(source, item) for item in constructor.parameters]
@@ -201,7 +203,7 @@ class Func005(base.MemberRule):
 
 
 def _is_flag(source: Source, parameter: tree.Parameter) -> bool:
-    """Say whether a parameter is a single primitive `boolean`."""
+    # Say whether a parameter is a single primitive `boolean`.
     kind = parameter.type
     return (
         isinstance(kind, tree.PrimitiveType)
@@ -212,10 +214,9 @@ def _is_flag(source: Source, parameter: tree.Parameter) -> bool:
 
 
 def _bare(source: Source, expression: tree.Node) -> str | None:
-    """The name an expression is, with `!` taken off.
-
-    The tree keeps no brackets, so they are transparent.
-    """
+    # The name an expression is, with `!` taken off.
+    #
+    # The tree keeps no brackets, so they are transparent.
     tokens = source.parsed.tokens
     while (
         isinstance(expression, tree.PrefixExpression)
@@ -228,7 +229,7 @@ def _bare(source: Source, expression: tree.Node) -> str | None:
 
 
 def _tested_names(source: Source, body: tree.Node) -> set[str]:
-    """The names used on their own as a condition anywhere in a body."""
+    # The names used on their own as a condition anywhere in a body.
     names: set[str] = set()
     for found in nodes.below(body):
         condition = getattr(found, "condition", None)
@@ -240,7 +241,7 @@ def _tested_names(source: Source, body: tree.Node) -> set[str]:
 
 
 def _is_overriding(member: tree.Node, source: Source) -> bool:
-    """Say whether a method carries `@Override`."""
+    # Say whether a method carries `@Override`.
     tokens = source.parsed.tokens
     return any(
         has_annotation(member.modifiers, tokens, name)

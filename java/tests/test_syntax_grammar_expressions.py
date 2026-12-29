@@ -10,13 +10,20 @@ from tests.expressions import Grammar, grammar, read, refused, shape
 class Literals(unittest.TestCase):
     def test_every_kind(self):
         for text, kind in (
-            ("1", "int"), ("1.5", "float"), ("'c'", "char"), ('"s"', "string"),
-            ('"""\n x\n """', "textblock"), ("true", "true"),
-            ("false", "false"), ("null", "null"),
+            ("1", "int"),
+            ("1.5", "float"),
+            ("'c'", "char"),
+            ('"s"', "string"),
+            ('"""\n x\n """', "textblock"),
+            ("true", "true"),
+            ("false", "false"),
+            ("null", "null"),
         ):
             with self.subTest(text=text):
                 found = read(text)
-                self.assertEqual((found.kind, found.first, found.last), (kind, 0, 0))
+                self.assertEqual(
+                    (found.kind, found.first, found.last), (kind, 0, 0)
+                )
 
     def test_a_signed_number_is_a_prefix(self):
         found = read("-1")
@@ -70,7 +77,10 @@ class Names(unittest.TestCase):
     def test_explicit_constructor_calls(self):
         found = read("this(1, 2)")
         self.assertIsInstance(found, tree.ConstructorCall)
-        self.assertEqual((found.keyword, found.qualifier, len(found.arguments)), (0, None, 2))
+        self.assertEqual(
+            (found.keyword, found.qualifier, len(found.arguments)),
+            (0, None, 2),
+        )
         found = read("super()")
         self.assertEqual((found.keyword, found.first, found.last), (0, 0, 2))
         found = read("outer.super(x)")
@@ -87,7 +97,9 @@ class Calls(unittest.TestCase):
     def test_an_unqualified_call(self):
         found = read("f(a, b)")
         self.assertIsInstance(found, tree.UnqualifiedCall)
-        self.assertEqual((found.name, len(found.arguments), found.last), (0, 2, 5))
+        self.assertEqual(
+            (found.name, len(found.arguments), found.last), (0, 2, 5)
+        )
         self.assertEqual(read("f()").arguments, ())
 
     def test_a_member_chain(self):
@@ -97,14 +109,16 @@ class Calls(unittest.TestCase):
 
     def test_link_spans(self):
         found = read("a.b(c)[d].e")
-        spans = [(k.first, k.last) for k in found.links]
+        spans = [(link.first, link.last) for link in found.links]
         self.assertEqual(spans, [(1, 5), (6, 8), (9, 10)])
 
     def test_explicit_type_arguments(self):
         found = read("a.<T, U>m(x)")
         link = found.links[0]
         self.assertEqual(len(link.type_arguments), 2)
-        self.assertEqual((link.first, link.last, link.arguments[0].first), (1, 10, 9))
+        self.assertEqual(
+            (link.first, link.last, link.arguments[0].first), (1, 10, 9)
+        )
         found = read("super.<T>m()")
         self.assertEqual(len(found.links[0].type_arguments), 1)
         refused(self, "<T>m()")
@@ -113,23 +127,35 @@ class Calls(unittest.TestCase):
 
     def test_a_call_on_a_call(self):
         found = read("f(1).g(2).h()")
-        self.assertEqual([type(k) for k in found.links], [tree.CallLink] * 2)
+        self.assertEqual(
+            [type(link) for link in found.links], [tree.CallLink] * 2
+        )
         self.assertIsInstance(found.root, tree.UnqualifiedCall)
 
     def test_arguments_are_expressions(self):
         found = read("f(a = 1, b ? c : d, x -> y, (int) z)")
-        self.assertEqual([type(a) for a in found.arguments], [
-            tree.Assignment, tree.Conditional, tree.Lambda, tree.Cast])
+        self.assertEqual(
+            [type(argument) for argument in found.arguments],
+            [tree.Assignment, tree.Conditional, tree.Lambda, tree.Cast],
+        )
 
     def test_arguments_refuse(self):
-        for text in ("f(", "f(,)", "f(a,)", "f(a b)", "f(a", "a.b(", "f(a,,b)"):
+        for text in (
+            "f(",
+            "f(,)",
+            "f(a,)",
+            "f(a b)",
+            "f(a",
+            "a.b(",
+            "f(a,,b)",
+        ):
             with self.subTest(text=text):
                 refused(self, text)
 
     def test_parse_arguments_alone(self):
-        g = grammar("(a, 1)")
-        found = g.parse_arguments()
-        self.assertEqual((len(found), g.pos), (2, 5))
+        parser = grammar("(a, 1)")
+        found = parser.parse_arguments()
+        self.assertEqual((len(found), parser.pos), (2, 5))
 
     def test_an_index(self):
         found = read("a[0][b + 1]")
@@ -164,7 +190,9 @@ class Brackets(unittest.TestCase):
         found = read("(a)")
         self.assertIsInstance(found, tree.Parenthesized)
         self.assertEqual((found.first, found.last), (0, 2))
-        self.assertEqual(shape(read("((a))")), "(Parenthesized (Parenthesized N2))")
+        self.assertEqual(
+            shape(read("((a))")), "(Parenthesized (Parenthesized N2))"
+        )
         refused(self, "()")
         refused(self, "(a")
         refused(self, "(a b)")
@@ -177,7 +205,9 @@ class Brackets(unittest.TestCase):
     def test_a_cast_to_a_name(self):
         found = read("(Foo) x")
         self.assertIsInstance(found, tree.Cast)
-        self.assertEqual((found.first, found.last, len(found.types)), (0, 3, 1))
+        self.assertEqual(
+            (found.first, found.last, len(found.types)), (0, 3, 1)
+        )
         self.assertIsInstance(found.types[0], tree.ClassType)
 
     def test_a_cast_against_a_parenthesised_name(self):
@@ -190,14 +220,20 @@ class Brackets(unittest.TestCase):
         self.assertIsInstance(read("(Foo) ~x"), tree.Cast)
         self.assertIsInstance(read("(Foo) (x)"), tree.Cast)
         self.assertIsInstance(read("(Foo) 1"), tree.Cast)
-        self.assertIsInstance(read("(Foo) \"s\""), tree.Cast)
+        self.assertIsInstance(read('(Foo) "s"'), tree.Cast)
         self.assertIsInstance(read("(Foo) this"), tree.Cast)
         self.assertIsInstance(read("(Foo) new A()"), tree.Cast)
         self.assertIsInstance(read("(Foo) int.class"), tree.Cast)
         self.assertIsInstance(read("(Foo) switch (a) {}"), tree.Cast)
 
     def test_a_cast_to_a_primitive_takes_a_sign(self):
-        for text in ("(int) -x", "(int) +x", "(int) ++x", "(int) --x", "(long) ~x"):
+        for text in (
+            "(int) -x",
+            "(int) +x",
+            "(int) ++x",
+            "(int) --x",
+            "(long) ~x",
+        ):
             with self.subTest(text=text):
                 found = read(text)
                 self.assertIsInstance(found, tree.Cast)
@@ -225,7 +261,9 @@ class Brackets(unittest.TestCase):
 
     def test_casts_nest_without_recursion(self):
         found = read("(A) (B) (int) - x")
-        self.assertEqual(shape(found), "(Cast (Cast (Cast (PrefixExpression N10))))")
+        self.assertEqual(
+            shape(found), "(Cast (Cast (Cast (PrefixExpression N10))))"
+        )
         self.assertEqual((found.first, found.last), (0, 10))
 
     def test_a_cast_of_a_lambda(self):
@@ -267,22 +305,34 @@ class Operators(unittest.TestCase):
     def test_prefix_operators_nest_without_recursion(self):
         found = read("- ! ~ + a")
         self.assertEqual(
-            shape(found), "(PrefixExpression (PrefixExpression (PrefixExpression (PrefixExpression N4))))")
+            shape(found),
+            "(PrefixExpression (PrefixExpression "
+            "(PrefixExpression (PrefixExpression N4))))",
+        )
 
     def test_precedence(self):
-        self.assertEqual(shape(read("a + b * c")), "(Additive N0 (Multiplicative N2 N4))")
-        self.assertEqual(shape(read("a * b + c")), "(Additive (Multiplicative N0 N2) N4)")
+        self.assertEqual(
+            shape(read("a + b * c")), "(Additive N0 (Multiplicative N2 N4))"
+        )
+        self.assertEqual(
+            shape(read("a * b + c")), "(Additive (Multiplicative N0 N2) N4)"
+        )
         self.assertEqual(
             shape(read("a + b * c - d")),
-            "(Additive N0 (Multiplicative N2 N4) N6)")
+            "(Additive N0 (Multiplicative N2 N4) N6)",
+        )
         self.assertEqual(
             shape(read("a || b && c | d ^ e & f == g < h << i + j * k")),
             "(Or N0 (And N2 (BitOr N4 (BitXor N6 (BitAnd N8 (Equality N10 "
-            "(Relational N12 (Shift N14 (Additive N16 (Multiplicative N18 N20))))))))))")
+            "(Relational N12 (Shift N14 (Additive N16 (Multiplicative N18 N20"
+            "))))))))))",
+        )
         self.assertEqual(
             shape(read("k * j + i << h < g == f & e ^ d | c && b || a")),
             "(Or (And (BitOr (BitXor (BitAnd (Equality (Relational (Shift "
-            "(Additive (Multiplicative N0 N2) N4) N6) N8) N10) N12) N14) N16) N18) N20)")
+            "(Additive (Multiplicative N0 N2) N4) N6) N8) N10) N12) N14) N16)"
+            " N18) N20)",
+        )
 
     def test_a_run_of_one_level_is_one_chain(self):
         found = read("a + b - c + d")
@@ -292,15 +342,25 @@ class Operators(unittest.TestCase):
 
     def test_every_operator(self):
         for operator, kind in (
-            ("||", tree.OrChain), ("&&", tree.AndChain), ("|", tree.BitOrChain),
-            ("^", tree.BitXorChain), ("&", tree.BitAndChain),
-            ("==", tree.EqualityChain), ("!=", tree.EqualityChain),
-            ("<", tree.RelationalChain), ("<=", tree.RelationalChain),
-            (">", tree.RelationalChain), (">=", tree.RelationalChain),
-            ("<<", tree.ShiftChain), (">>", tree.ShiftChain),
-            (">>>", tree.ShiftChain), ("+", tree.AdditiveChain),
-            ("-", tree.AdditiveChain), ("*", tree.MultiplicativeChain),
-            ("/", tree.MultiplicativeChain), ("%", tree.MultiplicativeChain),
+            ("||", tree.OrChain),
+            ("&&", tree.AndChain),
+            ("|", tree.BitOrChain),
+            ("^", tree.BitXorChain),
+            ("&", tree.BitAndChain),
+            ("==", tree.EqualityChain),
+            ("!=", tree.EqualityChain),
+            ("<", tree.RelationalChain),
+            ("<=", tree.RelationalChain),
+            (">", tree.RelationalChain),
+            (">=", tree.RelationalChain),
+            ("<<", tree.ShiftChain),
+            (">>", tree.ShiftChain),
+            (">>>", tree.ShiftChain),
+            ("+", tree.AdditiveChain),
+            ("-", tree.AdditiveChain),
+            ("*", tree.MultiplicativeChain),
+            ("/", tree.MultiplicativeChain),
+            ("%", tree.MultiplicativeChain),
         ):
             with self.subTest(operator=operator):
                 found = read(f"a {operator} b")
@@ -321,7 +381,15 @@ class Operators(unittest.TestCase):
         refused(self, "a >")
 
     def test_a_missing_operand_refuses(self):
-        for text in ("a +", "+ +", "a * * b", "a ||", "a ? b", "a ? b :", "a ?"):
+        for text in (
+            "a +",
+            "+ +",
+            "a * * b",
+            "a ||",
+            "a ? b",
+            "a ? b :",
+            "a ?",
+        ):
             with self.subTest(text=text):
                 refused(self, text)
 
@@ -373,8 +441,20 @@ class Operators(unittest.TestCase):
         self.assertIsInstance(found.when_true, tree.Assignment)
 
     def test_assignment(self):
-        for operator in ("=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=",
-                         ">>=", ">>>="):
+        for operator in (
+            "=",
+            "+=",
+            "-=",
+            "*=",
+            "/=",
+            "%=",
+            "&=",
+            "|=",
+            "^=",
+            "<<=",
+            ">>=",
+            ">>>=",
+        ):
             with self.subTest(operator=operator):
                 found = read(f"a {operator} 1")
                 self.assertIsInstance(found, tree.Assignment)
@@ -393,19 +473,36 @@ class Operators(unittest.TestCase):
         self.assertIsInstance(found.value, tree.Lambda)
 
     def test_assignment_targets(self):
-        for text in ("a = 1", "this.a = 1", "a.b = 1", "a[0] = 1", "f().b = 1",
-                     "(a) = 1", "a.b[1] = 1", "a[0].b = 1"):
+        for text in (
+            "a = 1",
+            "this.a = 1",
+            "a.b = 1",
+            "a[0] = 1",
+            "f().b = 1",
+            "(a) = 1",
+            "a.b[1] = 1",
+            "a[0].b = 1",
+        ):
             with self.subTest(text=text):
                 self.assertIsInstance(read(text), tree.Assignment)
-        for text in ("1 = 2", "f() = 1", "a.f() = 1", "a + b = 1", "a++ = 1",
-                     "a ? b : c = 1", "this = 1", "a.length() += 1", "(int) a = 1"):
+        for text in (
+            "1 = 2",
+            "f() = 1",
+            "a.f() = 1",
+            "a + b = 1",
+            "a++ = 1",
+            "a ? b : c = 1",
+            "this = 1",
+            "a.length() += 1",
+            "(int) a = 1",
+        ):
             with self.subTest(text=text):
                 refused(self, text)
 
     def test_conditional_alone_has_no_assignment(self):
-        g = grammar("a = 1")
-        g.parse_conditional()
-        self.assertEqual(g.pos, 1)
+        parser = grammar("a = 1")
+        parser.parse_conditional()
+        self.assertEqual(parser.pos, 1)
 
     def test_a_comparison_with_generics_look_alike(self):
         found = read("a < b > c")
@@ -415,7 +512,3 @@ class Operators(unittest.TestCase):
         self.assertIsInstance(found, tree.AndChain)
         found = read("f(a < b, c > d)")
         self.assertEqual(len(found.arguments), 2)
-
-
-if __name__ == "__main__":
-    unittest.main()

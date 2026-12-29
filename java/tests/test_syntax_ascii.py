@@ -57,7 +57,3 @@ class TheFold(unittest.TestCase):
 
     def test_a_marker_is_folded_in_a_mixed_case(self):
         self.assertEqual(ascii_sets.fold("NoSonar \u00c9"), "nosonar \u00c9")
-
-
-if __name__ == "__main__":
-    unittest.main()

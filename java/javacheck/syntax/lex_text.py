@@ -9,47 +9,60 @@ __all__ = ["char_end", "string_end", "text_block_end"]
 
 import re
 
+_LONG_OCTAL = 3
+_SHORT_OCTAL = 2
+_QUOTES = 3
+_BMP_END = 0xFFFF
+
+_BACKSLASH = "\\"
+_CR = "\r"
+_NEWLINE = "\n"
+
 _PLAIN = re.compile(r'[^"\\\r\n]*', re.ASCII)
 _BLOCK = re.compile(r'[^"\\]*', re.ASCII)
-_SIMPLE = frozenset('btnfrs"\'\\')
+_SIMPLE = frozenset("btnfrs\"'\\")
 _OCTAL = frozenset("01234567")
 _FIRST = frozenset("0123")
 
 
 def _octal(text: str, index: int) -> int:
-    """End of an octal escape whose first digit is at index."""
-    most = 3 if text[index] in _FIRST else 2
+    # End of an octal escape whose first digit is at index.
+    most = _LONG_OCTAL if text[index] in _FIRST else _SHORT_OCTAL
     end = index + 1
-    while end < index + most and text[end:end + 1] in _OCTAL:
+    while end < index + most and text[end : end + 1] in _OCTAL:
         end += 1
     return end
 
 
-def _escape(text: str, index: int, block: bool) -> int | None:
-    """End of the escape whose backslash is at index, or None."""
-    char = text[index + 1:index + 2]
+def _escape(text: str, index: int, *, block: bool) -> int | None:
+    # End of the escape whose backslash is at index, or None.
+    char = text[index + 1 : index + 2]
     if char in _SIMPLE:
         return index + 2
     if char in _OCTAL:
         return _octal(text, index + 1)
-    if block and char == "\r":
-        return index + 3 if text[index + 2:index + 3] == "\n" else index + 2
-    if block and char == "\n":
+    if block and char == _CR:
+        return (
+            index + _QUOTES
+            if text.startswith(_NEWLINE, index + 2)
+            else index + 2
+        )
+    if block and char == _NEWLINE:
         return index + 2
     return None
 
 
 def _quoted(text: str, index: int) -> int | None:
-    """End of a one-line string that starts with a quote at index."""
+    # End of a one-line string that starts with a quote at index.
     end = index + 1
     while end is not None:
         end = _PLAIN.match(text, end).end()
-        char = text[end:end + 1]
+        char = text[end : end + 1]
         if char == '"':
             return end + 1
-        if char != "\\":
+        if char != _BACKSLASH:
             return None
-        end = _escape(text, end, False)
+        end = _escape(text, end, block=False)
     return None
 
 
@@ -78,25 +91,25 @@ def char_end(text: str, index: int) -> int | None:
         the Basic Multilingual Plane is two Java characters, so None.
     """
     start = index + 1
-    char = text[start:start + 1]
-    if char == "\\":
-        end = _escape(text, start, False)
-    elif char in ("", "'", "\r", "\n") or ord(char) > 0xFFFF:
+    char = text[start : start + 1]
+    if char == _BACKSLASH:
+        end = _escape(text, start, block=False)
+    elif char in ("", "'", _CR, _NEWLINE) or ord(char) > _BMP_END:
         return None
     else:
         end = start + 1
-    return end + 1 if end is not None and text[end:end + 1] == "'" else None
+    return end + 1 if end is not None and text.startswith("'", end) else None
 
 
 def _opening(text: str, index: int) -> int | None:
-    """End of the opening line of a text block: three quotes, spaces,
-    tabs or form feeds, then a line end. None if it is not one."""
-    end = index + 3
-    while text[end:end + 1] in (" ", "\t", "\x0c"):
+    # End of the opening line of a text block: three quotes, spaces,
+    # tabs or form feeds, then a line end. None if it is not one.
+    end = index + _QUOTES
+    while text[end : end + 1] in (" ", "\t", "\x0c"):
         end += 1
-    if text[end:end + 2] == "\r\n":
+    if text.startswith("\r\n", end):
         return end + 2
-    return end + 1 if text[end:end + 1] in ("\r", "\n") else None
+    return end + 1 if text[end : end + 1] in (_CR, _NEWLINE) else None
 
 
 def text_block_end(text: str, index: int) -> int | None:
@@ -113,12 +126,12 @@ def text_block_end(text: str, index: int) -> int | None:
     while end is not None:
         end = _BLOCK.match(text, end).end()
         if text.startswith('"""', end):
-            return end + 3
-        char = text[end:end + 1]
+            return end + _QUOTES
+        char = text[end : end + 1]
         if char == '"':
             end += 1
-        elif char == "\\":
-            end = _escape(text, end, True)
+        elif char == _BACKSLASH:
+            end = _escape(text, end, block=True)
         else:
             return None
     return None

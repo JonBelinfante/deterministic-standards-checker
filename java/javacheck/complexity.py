@@ -7,14 +7,7 @@ no recursion. A class declared inside a method is not entered: its
 methods are counted on their own. Nothing here judges a number.
 """
 
-__all__ = [
-    "complexity",
-    "levels",
-    "lines",
-    "nesting",
-    "parameters",
-    "returns",
-]
+__all__ = ["complexity", "levels", "lines", "nesting", "parameters", "returns"]
 
 from collections.abc import Iterator, Sequence
 
@@ -77,14 +70,14 @@ def _body(unit: Node) -> Node | None:
     raise TypeError("a method, constructor or initialiser is needed")
 
 
-def _is_closed(parent: Node, enter_lambdas: bool) -> bool:
+def _is_closed(parent: Node, *, enter_lambdas: bool) -> bool:
     return isinstance(parent, LocalClassStatement) or (
         isinstance(parent, Lambda) and not enter_lambdas
     )
 
 
-def _children(parent: Node, enter_lambdas: bool) -> tuple[Node, ...]:
-    if _is_closed(parent, enter_lambdas):
+def _children(parent: Node, *, enter_lambdas: bool) -> tuple[Node, ...]:
+    if _is_closed(parent, enter_lambdas=enter_lambdas):
         return ()
     if not isinstance(parent, ClassCreation):
         return child_nodes(parent)
@@ -96,7 +89,7 @@ def _children(parent: Node, enter_lambdas: bool) -> tuple[Node, ...]:
 
 
 def _depth_below(
-    parent: Node, child: Node, depth: int, control: tuple[type, ...]
+    parent: Node, child: Node, depth: int, control: tuple[type[object], ...]
 ) -> int:
     if isinstance(parent, IfChain) and child is parent.otherwise:
         return depth + (0 if isinstance(child, IfChain) else 1)
@@ -104,27 +97,28 @@ def _depth_below(
 
 
 def _scan(
-    unit: Node, enter_lambdas: bool, control: tuple[type, ...] = _CONTROL
+    unit: Node,
+    *,
+    enter_lambdas: bool,
+    control: tuple[type[object], ...] = _CONTROL,
 ) -> Iterator[tuple[Node, int]]:
-    """Give each node of a unit body with the control depth around it.
-
-    Args:
-        unit: A method, constructor or initialiser.
-        enter_lambdas: Whether the bodies of lambdas are entered.
-        control: The kinds of node that add a level.
-
-    Yields:
-        Each node of the body (not the body itself), with the number of
-        control statements that enclose it, an `else if` not counting.
-    """
+    # Give each node of a unit body with the control depth around it.
+    #
+    # Args:
+    #     unit: A method, constructor or initialiser.
+    #     enter_lambdas: Whether the bodies of lambdas are entered.
+    #     control: The kinds of node that add a level.
+    #
+    # Yields:
+    #     Each node of the body (not the body itself), with the number
+    #     of
+    #     control statements that enclose it, an `else if` not counting.
     body = _body(unit)
     pending = [] if body is None else [(body, 0)]
     while pending:
         found, depth = pending.pop()
-        for child in reversed(_children(found, enter_lambdas)):
-            pending.append(
-                (child, _depth_below(found, child, depth, control))
-            )
+        for child in reversed(_children(found, enter_lambdas=enter_lambdas)):
+            pending.append((child, _depth_below(found, child, depth, control)))
         yield found, depth
 
 
@@ -151,7 +145,9 @@ def complexity(unit: Node) -> int:
     Raises:
         TypeError: The node is not a method, constructor or initialiser.
     """
-    return 1 + sum(_points(found) for found, _ in _scan(unit, True))
+    return 1 + sum(
+        _points(found) for found, _ in _scan(unit, enter_lambdas=True)
+    )
 
 
 def nesting(unit: Node) -> int:
@@ -171,7 +167,7 @@ def nesting(unit: Node) -> int:
     """
     levels = [
         depth + 1
-        for found, depth in _scan(unit, True)
+        for found, depth in _scan(unit, enter_lambdas=True)
         if isinstance(found, _CONTROL)
     ]
     return max(levels, default=0)
@@ -191,7 +187,8 @@ def returns(unit: Node) -> int:
         TypeError: The node is not a method, constructor or initialiser.
     """
     return sum(
-        isinstance(found, ReturnStatement) for found, _ in _scan(unit, False)
+        isinstance(found, ReturnStatement)
+        for found, _ in _scan(unit, enter_lambdas=False)
     )
 
 
@@ -210,7 +207,11 @@ def parameters(unit: Node) -> int:
         TypeError: The node is not a method, constructor or initialiser.
     """
     _body(unit)
-    return len(unit.parameters) if isinstance(unit, (MethodDecl, ConstructorDecl)) else 0
+    return (
+        len(unit.parameters)
+        if isinstance(unit, (MethodDecl, ConstructorDecl))
+        else 0
+    )
 
 
 def lines(unit: Node, line_of_token: Sequence[int]) -> int:
@@ -250,7 +251,7 @@ def levels(unit: Node) -> int:
     """
     deepest = [
         depth + 1
-        for found, depth in _scan(unit, True, _LEVELLED)
+        for found, depth in _scan(unit, enter_lambdas=True, control=_LEVELLED)
         if isinstance(found, _LEVELLED)
     ]
     return max(deepest, default=0)

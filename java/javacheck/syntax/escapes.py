@@ -16,6 +16,8 @@ from dataclasses import dataclass
 
 from javacheck.syntax.ascii import HEX_DIGITS
 
+_ESCAPE_DIGITS = 4
+
 
 @dataclass(frozen=True)
 class Translated:
@@ -38,18 +40,20 @@ class Translated:
 
 
 def _escape(raw: str, start: int) -> tuple[str, int] | None:
-    """Read the escape whose backslash is at start, or None if malformed."""
+    # Read the escape whose backslash is at start, or None if malformed.
     index = start + 1
     while index < len(raw) and raw[index] == "u":
         index += 1
-    digits = raw[index:index + 4]
-    if len(digits) < 4 or any(d not in HEX_DIGITS for d in digits):
+    digits = raw[index : index + _ESCAPE_DIGITS]
+    if len(digits) < _ESCAPE_DIGITS or any(
+        digit not in HEX_DIGITS for digit in digits
+    ):
         return None
-    return chr(int(digits, 16)), index + 4
+    return chr(int(digits, 16)), index + _ESCAPE_DIGITS
 
 
 def translate(raw: str) -> Translated:
-    """Translate the Unicode escapes of a text. It never raises.
+    """Translate the Unicode escapes of a text, without a raise.
 
     Args:
         raw: The decoded text of a file, with its CR characters kept.

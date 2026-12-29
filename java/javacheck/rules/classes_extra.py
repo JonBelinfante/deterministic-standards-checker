@@ -13,11 +13,7 @@ serialVersionUID`, at the name token of the class. Both are judged in a
 file of every kind.
 """
 
-__all__ = [
-    "Cls007",
-    "Cls008",
-    "RULES",
-]
+__all__ = ["Cls007", "Cls008", "RULES"]
 
 from collections.abc import Iterator, Sequence
 from typing import override
@@ -41,21 +37,22 @@ _SERIALISATION_METHODS = frozenset(
 _UID = "serialVersionUID"
 _SERIALIZABLE = "Serializable"
 _SERIALIZABLE_FULL = ("java", "io", _SERIALIZABLE)
-_Span = tuple[int, int]
-_Candidate = tuple[int, str, tuple[_Span, ...]]
+type _Span = tuple[int, int]
+type _Candidate = tuple[int, str, tuple[_Span, ...]]
 
 
 def _is_judged(
     modifiers: tree.Modifiers | None, tokens: Sequence[Token]
 ) -> bool:
-    """Say whether a member is private and has no annotation."""
+    # Say whether a member is private and has no annotation.
     if modifiers is not None and modifiers.annotations:
         return False
     return "private" in modifier_words(modifiers, tokens)
 
 
 def _body_of(owner: tree.Node) -> tuple[tree.Node, ...]:
-    """Give the members of a type, an anonymous class or an enum constant."""
+    # Give the members of a type, an anonymous class or an enum
+    # constant.
     if isinstance(owner, tree.ClassCreation):
         return owner.body or ()
     if isinstance(owner, tree.EnumConstant):
@@ -66,7 +63,7 @@ def _body_of(owner: tree.Node) -> tuple[tree.Node, ...]:
 def _field_candidates(
     member: tree.FieldDecl, tokens: Sequence[Token]
 ) -> Iterator[_Candidate]:
-    """Give each judged declarator of a field, with its own span."""
+    # Give each judged declarator of a field, with its own span.
     if not _is_judged(member.modifiers, tokens):
         return
     for declarator in member.declarators:
@@ -78,7 +75,8 @@ def _field_candidates(
 def _method_candidates(
     body: tuple[tree.Node, ...], tokens: Sequence[Token]
 ) -> Iterator[_Candidate]:
-    """Give each judged method name once, with the spans of its overloads."""
+    # Give each judged method name once, with the spans of its
+    # overloads.
     groups: dict[str, list[tree.MethodDecl]] = {}
     for member in body:
         if not isinstance(member, tree.MethodDecl):
@@ -96,7 +94,7 @@ def _method_candidates(
 def _candidates(
     unit: tree.CompilationUnit, tokens: Sequence[Token]
 ) -> Iterator[_Candidate]:
-    """Give each private member to judge, in every kind of body."""
+    # Give each private member to judge, in every kind of body.
     owners = (tree.TypeDecl, tree.ClassCreation, tree.EnumConstant)
     for found in nodes.below(unit):
         if not isinstance(found, owners):
@@ -109,7 +107,7 @@ def _candidates(
 
 
 def _declared_names(unit: tree.CompilationUnit) -> set[int]:
-    """Give the name tokens of every field and method in the file."""
+    # Give the name tokens of every field and method in the file.
     found: set[int] = set()
     for item in nodes.below(unit):
         if isinstance(item, tree.MethodDecl):
@@ -119,10 +117,8 @@ def _declared_names(unit: tree.CompilationUnit) -> set[int]:
     return found
 
 
-def _uses(
-    tokens: Sequence[Token], declared: set[int]
-) -> dict[str, list[int]]:
-    """Give the identifier tokens of each name that are not declarations."""
+def _uses(tokens: Sequence[Token], declared: set[int]) -> dict[str, list[int]]:
+    # Give the identifier tokens of each name that are not declarations.
     found: dict[str, list[int]] = {}
     for index, item in enumerate(tokens):
         if item.kind == "ident" and index not in declared:
@@ -131,7 +127,8 @@ def _uses(
 
 
 def _is_used(at: Sequence[int], spans: tuple[_Span, ...]) -> bool:
-    """Say whether a name appears outside the spans of its own declarations."""
+    # Say whether a name appears outside the spans of its own
+    # declarations.
     return any(
         not any(low <= index <= high for low, high in spans) for index in at
     )
@@ -162,7 +159,7 @@ class Cls007(base.TreeRule):
 def _names_serializable(
     kind: tree.ClassType, names: jdk.JdkNames, tokens: Sequence[Token]
 ) -> bool:
-    """Say whether a type in `implements` is the JDK `Serializable`."""
+    # Say whether a type in `implements` is the JDK `Serializable`.
     written = tuple(tokens[part.name].text for part in kind.segments)
     if written == _SERIALIZABLE_FULL:
         return True
@@ -172,7 +169,8 @@ def _names_serializable(
 
 
 def _is_uid(member: tree.Node, tokens: Sequence[Token]) -> bool:
-    """Say whether a member is the field `static final long serialVersionUID`."""
+    # Say whether a member is the field `static final long
+    # serialVersionUID`.
     if not isinstance(member, tree.FieldDecl):
         return False
     if not {"static", "final"} <= modifier_words(member.modifiers, tokens):
@@ -202,7 +200,9 @@ class Cls008(base.TypeRule):
         if not isinstance(declaration, tree.ClassDecl):
             return base.Outcome()
         tokens = source.parsed.tokens
-        names = jdk.JdkNames(source.parsed.unit, [item.text for item in tokens])
+        names = jdk.JdkNames(
+            source.parsed.unit, [item.text for item in tokens]
+        )
         if not any(
             _names_serializable(item, names, tokens)
             for item in declaration.implements
@@ -222,7 +222,4 @@ class Cls008(base.TypeRule):
         )
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Cls007,
-    Cls008,
-)
+RULES: tuple[type[base.Rule], ...] = (Cls007, Cls008)

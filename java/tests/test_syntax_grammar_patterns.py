@@ -5,11 +5,19 @@ import random
 import unittest
 
 from javacheck.syntax import tree
-from javacheck.syntax.cursor import Refusal
+from javacheck.syntax.cursor import RefusalError
 from tests.patterns import grammar, read, refused
 
 
 def cases(text):
+    """Give the cases.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The result.
+    """
     return read(text).cases
 
 
@@ -17,26 +25,46 @@ class Lambdas(unittest.TestCase):
     def test_one_name(self):
         found = read("x -> x")
         self.assertIsInstance(found, tree.Lambda)
-        self.assertEqual((found.first, found.last, found.has_brackets), (0, 2, False))
+        self.assertEqual(
+            (found.first, found.last, found.has_brackets), (0, 2, False)
+        )
         (one,) = found.parameters
-        self.assertEqual((one.name, one.type, one.modifiers, one.first, one.last), (0, None, None, 0, 0))
+        self.assertEqual(
+            (one.name, one.type, one.modifiers, one.first, one.last),
+            (0, None, None, 0, 0),
+        )
         self.assertIsInstance(found.body, tree.NameExpression)
 
     def test_brackets_and_names(self):
-        for text, count in (("() -> 1", 0), ("(a) -> 1", 1), ("(a, b, c) -> 1", 3)):
+        for text, count in (
+            ("() -> 1", 0),
+            ("(a) -> 1", 1),
+            ("(a, b, c) -> 1", 3),
+        ):
             with self.subTest(text=text):
                 found = read(text)
                 self.assertTrue(found.has_brackets)
                 self.assertEqual(len(found.parameters), count)
-                self.assertTrue(all(p.type is None for p in found.parameters))
+                self.assertTrue(
+                    all(
+                        parameter.type is None
+                        for parameter in found.parameters
+                    )
+                )
 
     def test_typed_parameters(self):
         found = read("(int a, final String b, var c, List<X> d) -> a")
-        kinds = [type(p.type).__name__ for p in found.parameters]
-        self.assertEqual(kinds, ["PrimitiveType", "ClassType", "ClassType", "ClassType"])
+        kinds = [
+            type(parameter.type).__name__ for parameter in found.parameters
+        ]
+        self.assertEqual(
+            kinds, ["PrimitiveType", "ClassType", "ClassType", "ClassType"]
+        )
         self.assertIsNone(found.parameters[0].modifiers)
         self.assertEqual(found.parameters[1].modifiers.words, (4,))
-        self.assertEqual((found.parameters[1].first, found.parameters[1].last), (4, 6))
+        self.assertEqual(
+            (found.parameters[1].first, found.parameters[1].last), (4, 6)
+        )
 
     def test_annotated_and_varargs_and_dimensions(self):
         found = read("(@A final int a[], String... b) -> a")
@@ -94,11 +122,27 @@ class Lambdas(unittest.TestCase):
 
     def test_refused(self):
         for text in (
-            "() ->", "-> 1", "x ->", "(a, ) -> 1", "(, a) -> 1", "(a -> 1",
-            "(int a, b) -> 1", "(a, int b) -> 1", "(var a, b) -> 1",
-            "(final a) -> 1", "(int... a, int b) -> 1", "(int) -> 1",
-            "(_) -> 1", "_ -> 1", "this -> 1", "(this) -> 1", "(int a b) -> 1",
-            "(a) -> { ", "x -> {", "(int a,) -> 1", "(String... ) -> 1",
+            "() ->",
+            "-> 1",
+            "x ->",
+            "(a, ) -> 1",
+            "(, a) -> 1",
+            "(a -> 1",
+            "(int a, b) -> 1",
+            "(a, int b) -> 1",
+            "(var a, b) -> 1",
+            "(final a) -> 1",
+            "(int... a, int b) -> 1",
+            "(int) -> 1",
+            "(_) -> 1",
+            "_ -> 1",
+            "this -> 1",
+            "(this) -> 1",
+            "(int a b) -> 1",
+            "(a) -> { ",
+            "x -> {",
+            "(int a,) -> 1",
+            "(String... ) -> 1",
         ):
             with self.subTest(text=text):
                 refused(self, text)
@@ -147,12 +191,29 @@ class MethodReferences(unittest.TestCase):
 
     def test_as_an_argument_and_a_body(self):
         found = read("run(a::b, c::d)")
-        self.assertTrue(all(isinstance(a, tree.MethodReference) for a in found.arguments))
+        self.assertTrue(
+            all(
+                isinstance(argument, tree.MethodReference)
+                for argument in found.arguments
+            )
+        )
         self.assertIsInstance(read("x -> y::z").body, tree.MethodReference)
-        self.assertIsInstance(read("p ? a::b : c::d").when_false, tree.MethodReference)
+        self.assertIsInstance(
+            read("p ? a::b : c::d").when_false, tree.MethodReference
+        )
 
     def test_refused(self):
-        for text in ("a::", "a::1", "a::<>b", "a::<int>b", "a::class", "a::b.c", "::a", "a::b::c", "a::<A>"):
+        for text in (
+            "a::",
+            "a::1",
+            "a::<>b",
+            "a::<int>b",
+            "a::class",
+            "a::b.c",
+            "::a",
+            "a::b::c",
+            "a::<A>",
+        ):
             with self.subTest(text=text):
                 refused(self, text)
 
@@ -164,7 +225,10 @@ class Patterns(unittest.TestCase):
     def test_a_type_pattern(self):
         found = self.pattern("String s")
         self.assertIsInstance(found, tree.TypePattern)
-        self.assertEqual((found.first, found.last, found.name, found.modifiers), (0, 1, 1, None))
+        self.assertEqual(
+            (found.first, found.last, found.name, found.modifiers),
+            (0, 1, 1, None),
+        )
         self.assertIsInstance(found.type, tree.ClassType)
 
     def test_modifiers_and_generic_and_array_types(self):
@@ -181,7 +245,10 @@ class Patterns(unittest.TestCase):
         found = self.pattern("Point(int x, int y)")
         self.assertIsInstance(found, tree.RecordPattern)
         self.assertEqual((found.first, found.last), (0, 7))
-        self.assertEqual([type(p).__name__ for p in found.patterns], ["TypePattern"] * 2)
+        self.assertEqual(
+            [type(pattern).__name__ for pattern in found.patterns],
+            ["TypePattern"] * 2,
+        )
         self.assertIsInstance(found.patterns[0].type, tree.PrimitiveType)
 
     def test_nested_record_patterns(self):
@@ -197,9 +264,22 @@ class Patterns(unittest.TestCase):
 
     def test_refused(self):
         for text in (
-            "int i", "String", "String s t", "Point(", "Point(int x", "Point(int x,)",
-            "Point(,)", "final Point(int x)", "@A Point(int x)", "int(x)", "Point() p",
-            "Point(x)", "a.b", "String _", "String this", "Point(1)",
+            "int i",
+            "String",
+            "String s t",
+            "Point(",
+            "Point(int x",
+            "Point(int x,)",
+            "Point(,)",
+            "final Point(int x)",
+            "@A Point(int x)",
+            "int(x)",
+            "Point() p",
+            "Point(x)",
+            "a.b",
+            "String _",
+            "String this",
+            "Point(1)",
         ):
             with self.subTest(text=text):
                 refused(self, text, "parse_pattern")
@@ -217,7 +297,12 @@ class Patterns(unittest.TestCase):
             with self.subTest(text=text):
                 found = read(text)
                 self.assertIsInstance(found, tree.InstanceOf)
-                self.assertEqual(isinstance(found.test, (tree.TypePattern, tree.RecordPattern)), pattern)
+                self.assertEqual(
+                    isinstance(
+                        found.test, (tree.TypePattern, tree.RecordPattern)
+                    ),
+                    pattern,
+                )
 
     def test_instanceof_in_a_condition(self):
         found = read("a instanceof String s && s.isEmpty()")
@@ -243,7 +328,7 @@ class Switches(unittest.TestCase):
         self.assertIsInstance(found, tree.MemberChain)
 
     def test_arrow_cases(self):
-        found, = cases("switch (x) { case 1 -> 2; }")
+        (found,) = cases("switch (x) { case 1 -> 2; }")
         self.assertTrue(found.is_arrow)
         self.assertFalse(found.is_default)
         self.assertIsNone(found.guard)
@@ -254,113 +339,133 @@ class Switches(unittest.TestCase):
         self.assertIsInstance(found.labels[0], tree.Literal)
 
     def test_default(self):
-        found, = cases("switch (x) { default -> 1; }")
+        (found,) = cases("switch (x) { default -> 1; }")
         self.assertTrue(found.is_default)
         self.assertEqual(found.labels, ())
-        found, = cases("switch (x) { default: ; }".replace(";", "break;", 1))
+        (found,) = cases("switch (x) { default: ; }".replace(";", "break;", 1))
         self.assertTrue(found.is_default)
         self.assertFalse(found.is_arrow)
 
     def test_arrow_bodies(self):
-        found = cases("switch (x) { case 1 -> { yield; } case 2 -> throw e; case 3 -> 3; }")
+        found = cases(
+            "switch (x) { case 1 -> { yield; } case 2 -> throw e; "
+            "case 3 -> 3; }"
+        )
         self.assertIsInstance(found[0].body[0], tree.Block)
         self.assertIsInstance(found[1].body[0], tree.ThrowStatement)
         self.assertIsInstance(found[2].body[0], tree.ExpressionStatement)
         self.assertEqual(found[0].last, found[0].body[0].last)
 
     def test_a_lambda_as_an_arrow_body(self):
-        found, = cases("switch (x) { case 1 -> y -> y; }")
+        (found,) = cases("switch (x) { case 1 -> y -> y; }")
         self.assertIsInstance(found.body[0].expression, tree.Lambda)
 
     def test_colon_cases(self):
         found = cases("switch (x) { case 1: case 2: a; b; default: c; }")
-        self.assertEqual([c.is_arrow for c in found], [False] * 3)
-        self.assertEqual([len(c.body) for c in found], [0, 2, 1])
+        self.assertEqual([item.is_arrow for item in found], [False] * 3)
+        self.assertEqual([len(item.body) for item in found], [0, 2, 1])
         self.assertEqual((found[0].first, found[0].last), (5, 7))
         self.assertEqual((found[1].first, found[1].last), (8, 14))
         self.assertTrue(found[2].is_default)
 
     def test_many_labels(self):
-        found, = cases("switch (x) { case 1, 2, A.B, 'c', \"s\", -1, 1 + 2 -> 0; }")
+        (found,) = cases(
+            "switch (x) { case 1, 2, A.B, 'c', \"s\", -1, 1 + 2 -> 0; }"
+        )
         self.assertEqual(len(found.labels), 7)
 
     def test_null_and_default_labels(self):
-        found, = cases("switch (x) { case null -> 0; }")
+        (found,) = cases("switch (x) { case null -> 0; }")
         self.assertEqual(found.labels[0].kind, "null")
-        found, = cases("switch (x) { case null, default -> 0; }")
+        (found,) = cases("switch (x) { case null, default -> 0; }")
         self.assertIsInstance(found.labels[1], tree.DefaultLabel)
         self.assertEqual((found.labels[1].first, found.labels[1].last), (8, 8))
         self.assertFalse(found.is_default)
-        found, = cases("switch (x) { case null, default: break; }")
+        (found,) = cases("switch (x) { case null, default: break; }")
         self.assertEqual(len(found.labels), 2)
 
     def test_type_and_record_patterns(self):
-        found = cases("switch (x) { case String s -> 1; case Point(int a, var b) -> 2; case final A a -> 3; }")
+        found = cases(
+            "switch (x) { case String s -> 1; case Point(int a, "
+            "var b) -> 2; case final A a -> 3; }"
+        )
         self.assertIsInstance(found[0].labels[0], tree.TypePattern)
         self.assertIsInstance(found[1].labels[0], tree.RecordPattern)
         self.assertIsNotNone(found[2].labels[0].modifiers)
-        found, = cases("switch (x) { case List<String> l: break; }")
+        (found,) = cases("switch (x) { case List<String> l: break; }")
         self.assertIsInstance(found.labels[0], tree.TypePattern)
 
     def test_guards(self):
-        found, = cases("switch (x) { case String s when s.isEmpty() -> 1; }")
+        (found,) = cases("switch (x) { case String s when s.isEmpty() -> 1; }")
         self.assertIsInstance(found.guard, tree.MemberChain)
-        found, = cases("switch (x) { case Point(var a, var b) when a > b && b > 0 -> 1; }")
+        (found,) = cases(
+            "switch (x) { case Point(var a, var b) when a > b && b > 0 -> 1; }"
+        )
         self.assertIsInstance(found.guard, tree.AndChain)
-        found, = cases("switch (x) { case String s when s.length() > 1: break; }")
+        (found,) = cases(
+            "switch (x) { case String s when s.length() > 1: break; }"
+        )
         self.assertFalse(found.is_arrow)
         self.assertIsNotNone(found.guard)
 
     def test_a_lambda_in_a_guard_argument(self):
-        found, = cases("switch (x) { case L l when l.any(y -> y > 1) -> 1; }")
+        (found,) = cases(
+            "switch (x) { case L l when l.any(y -> y > 1) -> 1; }"
+        )
         self.assertIsInstance(found.guard.links[0].arguments[0], tree.Lambda)
 
     def test_a_guard_ends_at_the_arrow(self):
-        found, = cases("switch (x) { case A a when ok -> 1; }")
+        (found,) = cases("switch (x) { case A a when ok -> 1; }")
         self.assertIsInstance(found.guard, tree.NameExpression)
-        found, = cases("switch (x) { case A a when p ? q : r -> 1; }")
+        (found,) = cases("switch (x) { case A a when p ? q : r -> 1; }")
         self.assertIsInstance(found.guard, tree.Conditional)
         self.assertIsInstance(found.guard.when_false, tree.NameExpression)
-        found, = cases("switch (x) { case A a when (p) -> 1; }")
+        (found,) = cases("switch (x) { case A a when (p) -> 1; }")
         self.assertIsInstance(found.guard, tree.Parenthesized)
 
     def test_a_label_ends_at_the_arrow(self):
-        found, = cases("switch (x) { case a ? b : c -> 1; }")
+        (found,) = cases("switch (x) { case a ? b : c -> 1; }")
         self.assertIsInstance(found.labels[0], tree.Conditional)
         self.assertIsInstance(found.labels[0].when_false, tree.NameExpression)
-        found, = cases("switch (x) { case a ? b : c ? d : e -> 1; }")
+        (found,) = cases("switch (x) { case a ? b : c ? d : e -> 1; }")
         self.assertIsInstance(found.labels[0].when_false, tree.Conditional)
-        self.assertIsInstance(found.labels[0].when_false.when_false, tree.NameExpression)
-        found, = cases("switch (x) { case A -> 1; }")
+        self.assertIsInstance(
+            found.labels[0].when_false.when_false, tree.NameExpression
+        )
+        (found,) = cases("switch (x) { case A -> 1; }")
         self.assertIsInstance(found.labels[0], tree.NameExpression)
-        found, = cases("switch (x) { case (A) -> 1; }")
+        (found,) = cases("switch (x) { case (A) -> 1; }")
         self.assertIsInstance(found.labels[0], tree.Parenthesized)
-        found, = cases("switch (x) { case (int) c -> 1; }")
+        (found,) = cases("switch (x) { case (int) c -> 1; }")
         self.assertIsInstance(found.labels[0], tree.Cast)
-        found, = cases("switch (x) { case a ? b : (c) -> 1; }")
+        (found,) = cases("switch (x) { case a ? b : (c) -> 1; }")
         self.assertIsInstance(found.labels[0].when_false, tree.Parenthesized)
 
     def test_a_lambda_after_the_arrow_is_read(self):
-        found, = cases("switch (x) { case a ? b : c -> p ? q : r -> 1; }")
+        (found,) = cases("switch (x) { case a ? b : c -> p ? q : r -> 1; }")
         self.assertIsInstance(found.body[0].expression, tree.Conditional)
         self.assertIsInstance(found.body[0].expression.when_false, tree.Lambda)
 
     def test_an_expression_label_that_looks_like_a_type(self):
-        found, = cases("switch (x) { case a < b -> 1; }")
+        (found,) = cases("switch (x) { case a < b -> 1; }")
         self.assertIsInstance(found.labels[0], tree.RelationalChain)
-        found, = cases("switch (x) { case A.B.C -> 1; }")
+        (found,) = cases("switch (x) { case A.B.C -> 1; }")
         self.assertIsInstance(found.labels[0], tree.MemberChain)
-        found, = cases("switch (x) { case a[0] -> 1; }".replace("a[0]", "a.b"))
+        (found,) = cases(
+            "switch (x) { case a[0] -> 1; }".replace("a[0]", "a.b")
+        )
         self.assertIsInstance(found.labels[0], tree.MemberChain)
 
     def test_a_switch_statement_shape(self):
-        g = grammar("switch (x) { case 1 -> 2; }")
-        found = g.parse_switch(tree.SwitchStatement)
+        parser = grammar("switch (x) { case 1 -> 2; }")
+        found = parser.parse_switch(tree.SwitchStatement)
         self.assertIsInstance(found, tree.SwitchStatement)
-        self.assertEqual(g.pos, len(g.tokens))
+        self.assertEqual(parser.pos, len(parser.tokens))
 
     def test_nested_switches(self):
-        found, = cases("switch (x) { case 1 -> switch (y) { default -> 2; }; }")
+        (found,) = cases(
+            "switch (x) { case 1 -> switch (y) { default -> 2; }; }"
+        )
         self.assertIsInstance(found.body[0].expression, tree.SwitchExpression)
 
     def test_a_switch_in_a_selector(self):
@@ -369,18 +474,35 @@ class Switches(unittest.TestCase):
 
     def test_refused(self):
         for text in (
-            "switch", "switch x { }", "switch (x)", "switch (x) {", "switch () { }",
-            "switch (x) { case }", "switch (x) { case -> 1; }", "switch (x) { case 1 }",
-            "switch (x) { case 1 -> 1 }", "switch (x) { case 1 -> ; }",
-            "switch (x) { case 1 -> 1; case 2: a; }", "switch (x) { case 1: a; case 2 -> 1; }",
-            "switch (x) { 1 -> 1; }", "switch (x) { default }", "switch (x) { default; }",
-            "switch (x) { case default -> 1; }", "switch (x) { case 1, default -> 1; }",
-            "switch (x) { case null, default, 1 -> 1; }", "switch (x) { case 1, -> 1; }",
-            "switch (x) { case 1 when a -> 1; }", "switch (x) { case A a when -> 1; }",
-            "switch (x) { case A a, B b -> 1; }", "switch (x) { case 1, A a -> 1; }",
-            "switch (x) { case A a, 1 -> 1; }", "switch (x) { case int i -> 1; }",
-            "switch (x) { case A a: a", "switch (x) { case 1 -> 1; ",
-            "switch (x) { default -> 1; default -> 2 }", "switch (x) { case 1: a }",
+            "switch",
+            "switch x { }",
+            "switch (x)",
+            "switch (x) {",
+            "switch () { }",
+            "switch (x) { case }",
+            "switch (x) { case -> 1; }",
+            "switch (x) { case 1 }",
+            "switch (x) { case 1 -> 1 }",
+            "switch (x) { case 1 -> ; }",
+            "switch (x) { case 1 -> 1; case 2: a; }",
+            "switch (x) { case 1: a; case 2 -> 1; }",
+            "switch (x) { 1 -> 1; }",
+            "switch (x) { default }",
+            "switch (x) { default; }",
+            "switch (x) { case default -> 1; }",
+            "switch (x) { case 1, default -> 1; }",
+            "switch (x) { case null, default, 1 -> 1; }",
+            "switch (x) { case 1, -> 1; }",
+            "switch (x) { case 1 when a -> 1; }",
+            "switch (x) { case A a when -> 1; }",
+            "switch (x) { case A a, B b -> 1; }",
+            "switch (x) { case 1, A a -> 1; }",
+            "switch (x) { case A a, 1 -> 1; }",
+            "switch (x) { case int i -> 1; }",
+            "switch (x) { case A a: a",
+            "switch (x) { case 1 -> 1; ",
+            "switch (x) { default -> 1; default -> 2 }",
+            "switch (x) { case 1: a }",
         ):
             with self.subTest(text=text):
                 refused(self, text)
@@ -414,33 +536,61 @@ class Limits(unittest.TestCase):
 
     def test_record_patterns_at_the_limit(self):
         read("P(" * 64 + "int a" + ")" * 64, "parse_pattern")
-        refused(self, "P(" * 65 + "int a" + ")" * 65, "parse_pattern", "nesting")
+        refused(
+            self, "P(" * 65 + "int a" + ")" * 65, "parse_pattern", "nesting"
+        )
 
     def test_a_flat_run_of_cases_and_parameters(self):
         found = read("switch (x) {" + " case 1 -> 1;" * 3000 + " }")
         self.assertEqual(len(found.cases), 3000)
         found = read("(" + ", ".join(["a"] * 3000) + ") -> 1")
         self.assertEqual(len(found.parameters), 3000)
-        found = read("switch (x) { case " + ", ".join(["1"] * 3000) + " -> 1; }")
+        found = read(
+            "switch (x) { case " + ", ".join(["1"] * 3000) + " -> 1; }"
+        )
         self.assertEqual(len(found.cases[0].labels), 3000)
 
 
 class Random(unittest.TestCase):
     WORDS = (
-        "switch", "case", "default", "when", "null", "->", ":", "::", "(", ")", "{", "}",
-        "x", "A", "int", ",", ";", "final", "new", "<", ">", "?", "instanceof", "...", "1", "throw", "@",
+        "switch",
+        "case",
+        "default",
+        "when",
+        "null",
+        "->",
+        ":",
+        "::",
+        "(",
+        ")",
+        "{",
+        "}",
+        "x",
+        "A",
+        "int",
+        ",",
+        ";",
+        "final",
+        "new",
+        "<",
+        ">",
+        "?",
+        "instanceof",
+        "...",
+        "1",
+        "throw",
+        "@",
     )
 
     def test_a_tree_or_the_named_refusal(self):
         generator = random.Random(2024)
         for _ in range(1500):
-            text = " ".join(generator.choice(self.WORDS) for _ in range(generator.randint(1, 14)))
-            g = grammar(text)
+            text = " ".join(
+                generator.choice(self.WORDS)
+                for _ in range(generator.randint(1, 14))
+            )
+            parser = grammar(text)
             try:
-                g.parse_expression()
-            except Refusal as refusal:
+                parser.parse_expression()
+            except RefusalError as refusal:
                 self.assertIn(refusal.kind, ("syntax", "nesting"))
-
-
-if __name__ == "__main__":
-    unittest.main()

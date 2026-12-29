@@ -45,6 +45,15 @@ def applicable(rule_class, data):
 
 
 def file_with(*lines, body=TAIL):
+    """Give the file with.
+
+    Args:
+        *lines: The lines.
+        body: The body.
+
+    Returns:
+        The result.
+    """
     return HEAD + "\n".join(lines) + "\n" + body
 
 
@@ -68,7 +77,9 @@ class TheImp001Rule(unittest.TestCase):
         self.assertFalse(applicable(imports.Imp001, b"class {"))
 
     def test_a_file_with_no_imports_is_applicable_with_no_finding(self):
-        self.assertTrue(applicable(imports.Imp001, b"// java-kind: library\nclass A {}\n"))
+        self.assertTrue(
+            applicable(imports.Imp001, b"// java-kind: library\nclass A {}\n")
+        )
 
 
 class TheImp002Rule(unittest.TestCase):
@@ -94,7 +105,9 @@ class TheImp002Rule(unittest.TestCase):
 
     def test_a_name_in_a_string_is_not_used(self):
         body = '\nclass A {\n    String s = "List";\n}\n'
-        self.assertEqual(self.judged("import java.util.List;", body=body), [(4, 1)])
+        self.assertEqual(
+            self.judged("import java.util.List;", body=body), [(4, 1)]
+        )
 
 
 class TheImp003Rule(unittest.TestCase):
@@ -177,9 +190,15 @@ class TheImp005Rule(unittest.TestCase):
         self.assertEqual(self.judged(*lines), [(4, 1), (5, 1)])
 
     def test_a_prefix_alone_is_not_a_package_of_it(self):
-        lines = ("import sun.Thing;", "import com.sun.Thing;", "import jdk.internal.Thing;")
+        lines = (
+            "import sun.Thing;",
+            "import com.sun.Thing;",
+            "import jdk.internal.Thing;",
+        )
         self.assertEqual(len(self.judged(*lines)), 3)
-        self.assertEqual(self.judged("import com.sun;", "import jdk.internal;"), [])
+        self.assertEqual(
+            self.judged("import com.sun;", "import jdk.internal;"), []
+        )
 
     def test_look_alikes_are_not_found(self):
         lines = (
@@ -197,7 +216,3 @@ class TheFamily(unittest.TestCase):
         text = file_with("import java.util.*;")
         self.assertEqual(judge(imports.Imp001, text, kind="test"), [(4, 1)])
         self.assertEqual(judge(imports.Imp001, text, kind=None), [(3, 1)])
-
-
-if __name__ == "__main__":
-    unittest.main()

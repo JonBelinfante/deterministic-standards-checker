@@ -1,5 +1,5 @@
 # python-kind: test
-"""The command line (C-5): commands, exit codes and the configuration."""
+"""The command line (C-5): commands, exit codes, configuration."""
 
 import io
 import json
@@ -14,16 +14,25 @@ from javacheck.rules import base, registry
 
 A_CLASS = b"// java-kind: library\nclass A {}\n"
 
-DATA = catalogue.Catalogue({
-    "standard": {"name": "Java standard", "version": 1},
-    "constitutionVersion": 1,
-    "principles": [{"id": "P1", "name": "One"}],
-    "rules": [{
-        "id": "JAV-FAKE-001", "family": "FAKE", "stage": 1,
-        "principles": ["P1"], "text": "Text one.", "why": "Why one.",
-        "fix": "Fix one.", "profiles": ["A", "L", "T"],
-    }],
-})
+DATA = catalogue.Catalogue(
+    {
+        "standard": {"name": "Java standard", "version": 1},
+        "constitutionVersion": 1,
+        "principles": [{"id": "P1", "name": "One"}],
+        "rules": [
+            {
+                "id": "JAV-FAKE-001",
+                "family": "FAKE",
+                "stage": 1,
+                "principles": ["P1"],
+                "text": "Text one.",
+                "why": "Why one.",
+                "fix": "Fix one.",
+                "profiles": ["A", "L", "T"],
+            }
+        ],
+    }
+)
 
 
 class _Fake(base.Rule):
@@ -73,12 +82,19 @@ class _Folder(unittest.TestCase):
 
     def check(self, *more: str, rules=None, name="A.java"):
         return _run(
-            "check", "--root", str(self.folder), *more, name,
-            rules=rules, data=DATA,
+            "check",
+            "--root",
+            str(self.folder),
+            *more,
+            name,
+            rules=rules,
+            data=DATA,
         )
 
 
 class TheExitCodes(_Folder):
+    """A helper class for the tests: theexitcodes."""
+
     def test_a_file_that_conforms_is_exit_0(self):
         code, text, _ = self.check(rules=[_Fake()])
         self.assertEqual(code, 0)
@@ -95,8 +111,14 @@ class TheExitCodes(_Folder):
         self.assertIn("no.java", err)
 
     def test_a_root_that_is_not_a_directory_is_exit_2(self):
-        code, _, _ = _run("check", "--root", str(self.folder / "A.java"),
-                          "A.java", rules=[], data=DATA)
+        code, _, _ = _run(
+            "check",
+            "--root",
+            str(self.folder / "A.java"),
+            "A.java",
+            rules=[],
+            data=DATA,
+        )
         self.assertEqual(code, 2)
 
     def test_a_usage_error_is_exit_2(self):
@@ -115,14 +137,20 @@ class TheExitCodes(_Folder):
 
 
 class TheFormat(_Folder):
+    """A helper class for the tests: theformat."""
+
     def test_json_is_an_object_with_the_thresholds(self):
         code, text, _ = self.check("--format", "json", rules=[_Fake()])
         self.assertEqual(code, 0)
         header = json.loads(text)["header"]
-        self.assertEqual(header["thresholds"], {
-            "max_class_fields": 10, "max_class_methods": 15,
-            "max_file_lines": 500,
-        })
+        self.assertEqual(
+            header["thresholds"],
+            {
+                "max_class_fields": 10,
+                "max_class_methods": 15,
+                "max_file_lines": 500,
+            },
+        )
 
     def test_text_is_the_default(self):
         _, text, _ = self.check(rules=[_Fake()])
@@ -143,8 +171,12 @@ class TheCommands(unittest.TestCase):
     def test_explain_says_what_why_and_fix(self):
         code, text, _ = _run("explain", "JAV-FAKE-001", data=DATA)
         self.assertEqual(code, 0)
-        for part in ("Rule: Text one.", "Why: Why one.", "Fix: Fix one.",
-                     "Principles: P1 One"):
+        for part in (
+            "Rule: Text one.",
+            "Why: Why one.",
+            "Fix: Fix one.",
+            "Principles: P1 One",
+        ):
             self.assertIn(part, text)
 
     def test_explain_of_no_rule_is_exit_2(self):
@@ -157,6 +189,8 @@ class TheCommands(unittest.TestCase):
 
 
 class TheConfiguration(_Folder):
+    """A helper class for the tests: theconfiguration."""
+
     def test_a_config_changes_the_limits_in_the_verdict(self):
         path = self.write("c.cfg", b"# tune\nmax_file_lines = 700\n")
         _, text, _ = self.check("--config", path, rules=[_Fake()])
@@ -168,8 +202,13 @@ class TheConfiguration(_Folder):
         families = (types.SimpleNamespace(RULES=(_Limits,)),)
         with mock.patch.object(registry, "FAMILIES", families):
             code, _, _ = _run(
-                "check", "--root", str(self.folder), "--config", path,
-                "A.java", data=DATA,
+                "check",
+                "--root",
+                str(self.folder),
+                "--config",
+                path,
+                "A.java",
+                data=DATA,
             )
         self.assertEqual(code, 0)
         self.assertEqual(_Limits.seen[0]["max_class_fields"], 3)
@@ -182,8 +221,11 @@ class TheConfiguration(_Folder):
         self.assertEqual(_Limits.seen[0]["max_class_fields"], 10)
 
     def test_a_rule_identifier_cannot_switch_a_rule_off(self):
-        for line in (b"JAV-FAKE-001 = 0\n", b"JAV-FAKE-001 = off\n",
-                     b"disable = JAV-FAKE-001\n"):
+        for line in (
+            b"JAV-FAKE-001 = 0\n",
+            b"JAV-FAKE-001 = off\n",
+            b"disable = JAV-FAKE-001\n",
+        ):
             path = self.write("c.cfg", line)
             code, text, err = self.check("--config", path, rules=[_Finds()])
             with self.subTest(line=line):

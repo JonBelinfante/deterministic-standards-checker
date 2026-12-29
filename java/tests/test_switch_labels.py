@@ -1,5 +1,5 @@
 # python-kind: test
-"""What the labels of a switch name: a default, or constants of an enum."""
+"""What the labels of a switch name: a default or enum constants."""
 
 import unittest
 
@@ -10,7 +10,14 @@ ENUM = "enum Color { RED, GREEN, BLUE }\n"
 
 
 def read(body):
-    """Parse a method body after an enum and give the file's parts."""
+    """Parse a method body after an enum and give the file's parts.
+
+    Args:
+        body: The body.
+
+    Returns:
+        The result.
+    """
     text = f"{ENUM}class A {{ void m(Color c, String s) {{\n{body}\n}} }}\n"
     parsed = parse.parse(f"// java-kind: library\n\n{text}".encode())
     below = list(nodes.below(parsed.unit))
@@ -24,10 +31,26 @@ def read(body):
 
 
 def spelling_of(parsed):
+    """Give the spelling of.
+
+    Args:
+        parsed: The parsed.
+
+    Returns:
+        The result.
+    """
     return lambda index: parsed.tokens[index].text
 
 
 def first_label(switch):
+    """Give the first label.
+
+    Args:
+        switch: The switch.
+
+    Returns:
+        The result.
+    """
     return switch.cases[0].labels[0]
 
 
@@ -49,18 +72,23 @@ class TheDefault(unittest.TestCase):
         self.assertFalse(switch_labels.has_default(switch))
 
     def test_a_switch_expression_is_read_too(self):
-        _, switch, _ = read("int x = switch (c) { case RED -> 1; default -> 2; };")
+        _, switch, _ = read(
+            "int x = switch (c) { case RED -> 1; default -> 2; };"
+        )
         self.assertTrue(switch_labels.has_default(switch))
 
 
 class TheLabels(unittest.TestCase):
     def test_the_labels_of_every_case_are_given_in_order(self):
-        _, switch, _ = read("switch (c) { case RED, GREEN -> {} case BLUE -> {} }")
+        _, switch, _ = read(
+            "switch (c) { case RED, GREEN -> {} case BLUE -> {} }"
+        )
         self.assertEqual(len(list(switch_labels.labels(switch))), 3)
 
     def test_the_labels_of_a_guarded_case_are_left_out(self):
         _, switch, _ = read(
-            "switch (s) { case String t when t.isEmpty() -> {} case String u -> {} }"
+            "switch (s) { case String t when t.isEmpty() -> {} "
+            "case String u -> {} }"
         )
         self.assertEqual(len(list(switch_labels.labels(switch))), 1)
 
@@ -82,7 +110,8 @@ class TheConstantName(unittest.TestCase):
 
     def test_a_longer_path_gives_the_last_two_names(self):
         self.assertEqual(
-            self.name("switch (c) { case p.Color.RED -> {} }"), ("Color", "RED")
+            self.name("switch (c) { case p.Color.RED -> {} }"),
+            ("Color", "RED"),
         )
 
     def test_a_literal_is_no_constant(self):
@@ -132,8 +161,12 @@ class TheCoverage(unittest.TestCase):
         )
         below = list(nodes.below(parsed.unit))
         enum = next(item for item in below if isinstance(item, tree.EnumDecl))
-        switch = next(item for item in below if isinstance(item, tree.SwitchStatement))
-        self.assertFalse(switch_labels.covers(switch, enum, spelling_of(parsed)))
+        switch = next(
+            item for item in below if isinstance(item, tree.SwitchStatement)
+        )
+        self.assertFalse(
+            switch_labels.covers(switch, enum, spelling_of(parsed))
+        )
 
 
 class TheOnlyConstants(unittest.TestCase):
@@ -142,7 +175,9 @@ class TheOnlyConstants(unittest.TestCase):
         return switch_labels.all_constants_of(switch, enum, spelling)
 
     def test_labels_that_are_all_constants_of_the_enum(self):
-        self.assertTrue(self.only("switch (c) { case RED, Color.GREEN -> {} }"))
+        self.assertTrue(
+            self.only("switch (c) { case RED, Color.GREEN -> {} }")
+        )
 
     def test_a_constant_of_another_name_is_not_one(self):
         self.assertFalse(self.only("switch (c) { case RED, PURPLE -> {} }"))
@@ -154,10 +189,14 @@ class TheOnlyConstants(unittest.TestCase):
         self.assertFalse(self.only("switch (c) { case null, default -> {} }"))
 
     def test_a_literal_is_not_one(self):
-        self.assertFalse(self.only("switch (c) { case RED -> {} case 1 -> {} }"))
+        self.assertFalse(
+            self.only("switch (c) { case RED -> {} case 1 -> {} }")
+        )
 
     def test_case_null_is_not_counted(self):
-        self.assertTrue(self.only("switch (c) { case null -> {} case RED -> {} }"))
+        self.assertTrue(
+            self.only("switch (c) { case null -> {} case RED -> {} }")
+        )
         self.assertFalse(self.only("switch (c) { case null -> {} }"))
 
     def test_a_switch_with_no_label_has_none(self):
@@ -166,7 +205,3 @@ class TheOnlyConstants(unittest.TestCase):
     def test_the_labels_of_a_guarded_case_count_too(self):
         body = "switch (c) { case Color d when d == null -> {} }"
         self.assertFalse(self.only(body))
-
-
-if __name__ == "__main__":
-    unittest.main()

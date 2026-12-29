@@ -6,10 +6,7 @@ the first word of a name is cut by `javacheck.names`, which reads only
 ASCII (Java decision 013).
 """
 
-__all__ = [
-    "Name011",
-    "RULES",
-]
+__all__ = ["Name011", "RULES"]
 
 from typing import override
 
@@ -28,15 +25,17 @@ _OBJECT_NAMES = ("Object", "java.lang.Object")
 
 
 def _is_object(declared: tree.Node | None, tokens: list[Token]) -> bool:
-    """Say whether a type is written as Object or java.lang.Object."""
+    # Say whether a type is written as Object or java.lang.Object.
     if not isinstance(declared, tree.ClassType):
         return False
-    written = ".".join(tokens[segment.name].text for segment in declared.segments)
+    written = ".".join(
+        tokens[segment.name].text for segment in declared.segments
+    )
     return written in _OBJECT_NAMES
 
 
 def _is_object_method(method: tree.MethodDecl, tokens: list[Token]) -> bool:
-    """Say whether a method is equals(Object), hashCode() or toString()."""
+    # Say whether a method is equals(Object), hashCode() or toString().
     name = tokens[method.name].text
     if name == "equals":
         return len(method.parameters) == 1 and _is_object(
@@ -46,46 +45,49 @@ def _is_object_method(method: tree.MethodDecl, tokens: list[Token]) -> bool:
 
 
 def _returns_value(method: tree.MethodDecl, tokens: list[Token]) -> bool:
-    """Say whether a method has no parameters and a result other than void."""
+    # Say whether a method has no parameters and a result other than
+    # void.
     if method.parameters:
         return False
     result = method.return_type
     return not (
-        isinstance(result, tree.PrimitiveType) and tokens[result.name].text == _VOID
+        isinstance(result, tree.PrimitiveType)
+        and tokens[result.name].text == _VOID
     )
 
 
 def _is_named_for_member(
     method: tree.MethodDecl, owner: tree.TypeDecl | None, tokens: list[Token]
 ) -> bool:
-    """Say whether a method is an accessor of a field or a record component."""
+    # Say whether a method is an accessor of a field or a record
+    # component.
     if owner is None:
         return False
     return any(found is method for found in members.accessors(owner, tokens))
 
 
 def _owner_of(parents: tuple[tree.Node, ...]) -> tree.TypeDecl | None:
-    """The type that declares a method, or None for an anonymous class."""
+    # The type that declares a method, or None for an anonymous class.
     parent = parents[-1]
     return parent if isinstance(parent, tree.TypeDecl) else None
 
 
 def _is_exempt_by_name(method: tree.MethodDecl, tokens: list[Token]) -> bool:
-    """Say whether the name or the annotations of a method exempt it."""
+    # Say whether the name or the annotations of a method exempt it.
     name = tokens[method.name].text
     if name in ("main", "builder") or _is_object_method(method, tokens):
         return True
     if names.first_word(name) in _FREE_WORDS:
         return True
-    return has_annotation(method.modifiers, tokens, "Override") or has_annotation(
-        method.modifiers, tokens, "java.lang.Override"
-    )
+    return has_annotation(
+        method.modifiers, tokens, "Override"
+    ) or has_annotation(method.modifiers, tokens, "java.lang.Override")
 
 
 def _is_exempt_by_owner(
     method: tree.MethodDecl, owner: tree.TypeDecl | None, tokens: list[Token]
 ) -> bool:
-    """Say whether the type that holds a method exempts it."""
+    # Say whether the type that holds a method exempts it.
     if isinstance(owner, tree.AnnotationTypeDecl):
         return True
     if owner is not None and tokens[owner.name].text.endswith(_BUILDER):
@@ -94,7 +96,7 @@ def _is_exempt_by_owner(
 
 
 class Name011(base.NodeRule):
-    """JAV-NAME-011: a method name starts with a verb of the pinned list."""
+    """JAV-NAME-011: a method name starts with a listed verb."""
 
     rule_id = "JAV-NAME-011"
     profiles = (base.APPLICATION, base.LIBRARY)
@@ -102,10 +104,7 @@ class Name011(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         tokens = source.parsed.tokens
         name = tokens[node.name]
@@ -116,10 +115,12 @@ class Name011(base.NodeRule):
         if names.first_word(name.text) in _VERBS:
             return base.report(())
         return base.report(
-            (base.at_token(source, name, "a method name does not start with a verb"),)
+            (
+                base.at_token(
+                    source, name, "a method name does not start with a verb"
+                ),
+            )
         )
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Name011,
-)
+RULES: tuple[type[base.Rule], ...] = (Name011,)

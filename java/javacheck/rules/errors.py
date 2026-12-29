@@ -17,12 +17,14 @@ for ERR-004.
 __all__ = ["Err001", "Err002", "Err003", "Err004", "RULES"]
 
 from collections.abc import Callable, Iterator
-from typing import override
+from typing import cast, override
 
 from javacheck import jdk
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree
+
+_MOST_PARENTS = 3
 
 _GENERAL = ("Exception", "Throwable")
 _PRINT = "printStackTrace"
@@ -31,7 +33,7 @@ _APPLICATION_AND_LIBRARY = (base.APPLICATION, base.LIBRARY)
 # Nothing below one of these belongs to the code around it.
 _BOUNDARY = (tree.TypeDecl, tree.Lambda) + base.MEMBER_TYPES
 
-_Names = Callable[[str], str | None]
+type _Names = Callable[[str], str | None]
 
 
 def _lang_general(name: str) -> str | None:
@@ -43,7 +45,7 @@ def _text(source: Source, index: int) -> str:
 
 
 def _children(parent: tree.Node) -> tuple[tree.Node, ...]:
-    """The nodes below a node, without the body of an anonymous class."""
+    # The nodes below a node, without the body of an anonymous class.
     found = tree.child_nodes(parent)
     if isinstance(parent, tree.ClassCreation) and parent.body:
         skipped = {id(member) for member in parent.body}
@@ -54,11 +56,10 @@ def _children(parent: tree.Node) -> tuple[tree.Node, ...]:
 def _own_below(
     root: tree.Node, stop: tuple[type[tree.Node], ...] = ()
 ) -> Iterator[tuple[tree.Node, tuple[tree.Node, ...]]]:
-    """Walk below a node, never into a type, an anonymous body or a stop.
-
-    Yields:
-        Each node in document order and its parents from the root.
-    """
+    # Walk below a node, never into a type, an anonymous body or a stop.
+    #
+    # Yields:
+    #     Each node in document order and its parents from the root.
     barrier = (tree.TypeDecl,) + stop
     path = [root]
     pending = [iter(_children(root))]
@@ -74,12 +75,15 @@ def _own_below(
             path.pop()
 
 
-def _only(nodes: Iterator[tuple[tree.Node, tuple[tree.Node, ...]]]) -> Iterator[tree.Node]:
+def _only(
+    nodes: Iterator[tuple[tree.Node, tuple[tree.Node, ...]]],
+) -> Iterator[tree.Node]:
     return (found for found, _ in nodes)
 
 
 def _is_named_call(call: tree.Node, name: str, source: Source) -> bool:
-    """Say whether a call, or a call link, is a call of a name, no arguments."""
+    # Say whether a call, or a call link, is a call of a name, no
+    # arguments.
     return (
         isinstance(call, (tree.UnqualifiedCall, tree.CallLink))
         and _text(source, call.name) == name
@@ -87,7 +91,7 @@ def _is_named_call(call: tree.Node, name: str, source: Source) -> bool:
     )
 
 
-class _Lookup:
+class _LookupMixin:
     """Remember the JDK names of the file a rule judged last."""
 
     _seen: tuple[Source, jdk.JdkNames, list[str]] | None = None
@@ -97,13 +101,16 @@ class _Lookup:
         if seen is None or seen[0] is not source:
             unit = source.parsed.unit
             texts = [token.text for token in source.parsed.tokens]
-            assert unit is not None
+            unit = cast(tree.CompilationUnit, unit)
             seen = (source, jdk.JdkNames(unit, texts), texts)
             self._seen = seen
         return seen[1], seen[2]
 
-    def _named(self, declared: tree.Node, wanted: _Names, source: Source) -> bool:
-        """Say whether a type is a JDK type that `wanted` gives a package."""
+    def _named(
+        self, declared: tree.Node, wanted: _Names, source: Source
+    ) -> bool:
+        # Say whether a type is a JDK type that `wanted` gives a
+        # package.
         if not isinstance(declared, tree.ClassType):
             return False
         names, texts = self._facts(source)
@@ -124,12 +131,9 @@ class Err001(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        assert isinstance(node, tree.CatchClause)
+        node = cast(tree.CatchClause, node)
         statements = node.body.statements
         empty = all(isinstance(one, tree.EmptyStatement) for one in statements)
         if not empty or _only_closes(parents[-1], source):
@@ -139,8 +143,8 @@ class Err001(base.NodeRule):
 
 
 def _only_closes(attempt: tree.Node, source: Source) -> bool:
-    """Say whether the body of a `try` is one call of `close()` alone."""
-    assert isinstance(attempt, tree.TryStatement)
+    # Say whether the body of a `try` is one call of `close()` alone.
+    attempt = cast(tree.TryStatement, attempt)
     statements = attempt.body.statements
     if len(statements) != 1:
         return False
@@ -151,7 +155,7 @@ def _only_closes(attempt: tree.Node, source: Source) -> bool:
 
 
 def _throws(body: tree.Block) -> bool:
-    """Say whether a body has a `throw` of its own."""
+    # Say whether a body has a `throw` of its own.
     return any(
         isinstance(found, tree.ThrowStatement)
         for found in _only(_own_below(body, (tree.Lambda,)))
@@ -159,7 +163,7 @@ def _throws(body: tree.Block) -> bool:
 
 
 def _passes(body: tree.Block, variable: str, source: Source) -> bool:
-    """Say whether a body of its own passes a variable to a method."""
+    # Say whether a body of its own passes a variable to a method.
     for found in _only(_own_below(body, (tree.Lambda,))):
         if isinstance(found, (tree.UnqualifiedCall, tree.CallLink)):
             if _has_argument(found.arguments, variable, source):
@@ -178,8 +182,8 @@ def _has_argument(
 
 
 def _is_main(parents: tuple[tree.Node, ...], source: Source) -> bool:
-    """Say whether a node is in the body of `main` of the top-level type."""
-    if len(parents) < 3:
+    # Say whether a node is in the body of `main` of the top-level type.
+    if len(parents) < _MOST_PARENTS:
         return False
     method = parents[2]
     if not isinstance(parents[1], tree.TypeDecl):
@@ -215,8 +219,8 @@ def _is_string_array(parameter: tree.Parameter, source: Source) -> bool:
     return _text(source, declared.segments[-1].name) == "String"
 
 
-class Err002(_Lookup, base.NodeRule):
-    """JAV-ERR-002: no `catch` of `Throwable` or `Exception` that swallows."""
+class Err002(_LookupMixin, base.NodeRule):
+    """JAV-ERR-002: no `catch` of `Exception` that hides it."""
 
     rule_id = "JAV-ERR-002"
     profiles = _APPLICATION_AND_LIBRARY
@@ -224,12 +228,9 @@ class Err002(_Lookup, base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        assert isinstance(node, tree.CatchClause)
+        node = cast(tree.CatchClause, node)
         general = any(
             self._named(one, _lang_general, source) for one in node.types
         )
@@ -252,10 +253,7 @@ class Err003(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         calls = [node] if isinstance(node, tree.UnqualifiedCall) else []
         start = node.first
@@ -271,12 +269,12 @@ class Err003(base.NodeRule):
 
 
 def _bracket_start(chain: tree.MemberChain, source: Source) -> int:
-    """The first token of a chain, counting the brackets round its root.
-
-    The tree keeps no node for the brackets of `(x).m()`, so the root
-    starts after them: they are the `(` before the root that are closed
-    by the `)` right after it.
-    """
+    # The first token of a chain, counting the brackets round its root.
+    #
+    # The tree keeps no node for the brackets of `(x).m()`, so the root
+    # starts after them: they are the `(` before the root that are
+    # closed
+    # by the `)` right after it.
     tokens = source.parsed.tokens
     start = chain.root.first
     end = chain.root.last + 1
@@ -289,7 +287,7 @@ def _bracket_start(chain: tree.MemberChain, source: Source) -> int:
 
 
 def _overrides(method: tree.Node, source: Source) -> bool:
-    """Say whether a method is annotated with `@Override`."""
+    # Say whether a method is annotated with `@Override`.
     if not isinstance(method, tree.MethodDecl) or method.modifiers is None:
         return False
     for note in method.modifiers.annotations:
@@ -299,8 +297,8 @@ def _overrides(method: tree.Node, source: Source) -> bool:
     return False
 
 
-class Err004(_Lookup, base.NodeRule):
-    """JAV-ERR-004: no method declares `throws Exception` or `Throwable`."""
+class Err004(_LookupMixin, base.NodeRule):
+    """JAV-ERR-004: no method throws `Exception` or `Throwable`."""
 
     rule_id = "JAV-ERR-004"
     profiles = _APPLICATION_AND_LIBRARY
@@ -308,25 +306,18 @@ class Err004(_Lookup, base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        assert isinstance(node, (tree.MethodDecl, tree.ConstructorDecl))
+        node = cast(tree.MethodDecl | tree.ConstructorDecl, node)
         general = any(
             self._named(one, _lang_general, source) for one in node.throws
         )
         if not general or _overrides(node, source):
             return base.report(())
         detail = "a method declares that it throws Exception or Throwable"
-        return base.report((base.at_token(
-            source, source.parsed.tokens[node.name], detail
-        ),))
+        return base.report(
+            (base.at_token(source, source.parsed.tokens[node.name], detail),)
+        )
 
-RULES: tuple[type[base.Rule], ...] = (
-    Err001,
-    Err002,
-    Err003,
-    Err004,
-)
+
+RULES: tuple[type[base.Rule], ...] = (Err001, Err002, Err003, Err004)

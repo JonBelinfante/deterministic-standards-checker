@@ -184,9 +184,7 @@ class TheStruct011Rule(unittest.TestCase):
         self.assertEqual(self.judged(f"{PACKAGE}class A {{ int x; }}\n"), [])
 
     def test_a_stray_semicolon_between_overloads_is_no_member(self):
-        text = (
-            PACKAGE + "class A {\nvoid f() { };\nvoid f(int a) { }\n}\n"
-        )
+        text = PACKAGE + "class A {\nvoid f() { };\nvoid f(int a) { }\n}\n"
         self.assertEqual(self.judged(text), [])
 
     def test_a_third_name_after_two_separated_ones_gives_two_findings(self):

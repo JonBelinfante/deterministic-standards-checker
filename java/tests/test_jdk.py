@@ -1,5 +1,5 @@
 # python-kind: test
-"""Whether a simple name is a JDK name, by each route of the Definitions."""
+"""Whether a simple name is a JDK name, by each route."""
 
 import unittest
 
@@ -7,8 +7,21 @@ from javacheck import jdk
 from javacheck.syntax import tree
 
 
-def build(imports=(), declared=(), parameters=(), static_imports=(), wildcards=()):
-    """A unit and token texts: every identifier is its own token."""
+def build(
+    imports=(), declared=(), parameters=(), static_imports=(), wildcards=()
+):
+    """A unit and token texts: every identifier is its own token.
+
+    Args:
+        imports: The imports.
+        declared: The declared.
+        parameters: The parameters.
+        static_imports: The static imports.
+        wildcards: The wildcards.
+
+    Returns:
+        The result.
+    """
     texts = []
 
     def token(text):
@@ -16,7 +29,9 @@ def build(imports=(), declared=(), parameters=(), static_imports=(), wildcards=(
         return len(texts) - 1
 
     def name(dotted):
-        return tree.QualifiedName(0, 0, tuple(token(p) for p in dotted.split(".")))
+        return tree.QualifiedName(
+            0, 0, tuple(token(part) for part in dotted.split("."))
+        )
 
     decls = []
     for dotted in imports:
@@ -27,11 +42,22 @@ def build(imports=(), declared=(), parameters=(), static_imports=(), wildcards=(
         decls.append(tree.ImportDecl(0, 0, False, name(dotted), True))
     types = []
     for simple in declared:
-        types.append(tree.ClassDecl(
-            0, 0, None, token(simple),
-            tuple(tree.TypeParameter(0, 0, (), token(p), ()) for p in parameters),
-            (), None, (), (),
-        ))
+        types.append(
+            tree.ClassDecl(
+                0,
+                0,
+                None,
+                token(simple),
+                tuple(
+                    tree.TypeParameter(0, 0, (), token(part), ())
+                    for part in parameters
+                ),
+                (),
+                None,
+                (),
+                (),
+            )
+        )
     unit = tree.CompilationUnit(0, 0, None, tuple(decls), tuple(types), ())
     return jdk.JdkNames(unit, texts)
 
@@ -57,12 +83,19 @@ ROUTES = [
 class TheRoutes(unittest.TestCase):
     def test_each_route_and_each_shadow(self):
         for imports, declared, name, package, expected in ROUTES:
-            with self.subTest(imports=imports, declared=declared, name=name, package=package):
+            with self.subTest(
+                imports=imports, declared=declared, name=name, package=package
+            ):
                 names = build(imports, declared)
                 self.assertIs(names.is_jdk_name(name, package), expected)
 
-    def test_a_static_import_and_a_wildcard_import_are_not_an_import_by_name(self):
-        names = build(static_imports=["java.util.Collections.List"], wildcards=["java.util"])
+    def test_a_static_import_and_a_wildcard_import_are_not_an_import_by_name(
+        self,
+    ):
+        names = build(
+            static_imports=["java.util.Collections.List"],
+            wildcards=["java.util"],
+        )
         self.assertFalse(names.is_jdk_name("List", "java.util"))
         self.assertTrue(names.is_jdk_name("Thread", "java.lang"))
 
@@ -100,4 +133,6 @@ class TheQualifiedName(unittest.TestCase):
     def test_a_name_written_in_full(self):
         for parts, package, expected in QUALIFIED:
             with self.subTest(parts=parts, package=package):
-                self.assertIs(jdk.is_qualified_jdk_name(parts, package), expected)
+                self.assertIs(
+                    jdk.is_qualified_jdk_name(parts, package), expected
+                )

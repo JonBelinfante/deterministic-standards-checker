@@ -21,11 +21,23 @@ Exit codes:
     2  the folder is not a folder, or a file could not be read.
 """
 
+__all__ = [
+    "EXIT_FAILED",
+    "EXIT_OK",
+    "EXIT_USAGE",
+    "SUFFIX",
+    "failure",
+    "find",
+    "main",
+    "run",
+]
+
 import argparse
 from collections.abc import Sequence
 import os
 from pathlib import Path
 import sys
+from typing import TextIO
 
 from javacheck.syntax.parse import parse
 
@@ -50,7 +62,11 @@ def find(folder: Path) -> tuple[list[Path], list[Path]]:
     for top, dirs, names in os.walk(folder, followlinks=False):
         here = Path(top)
         dirs.sort()
-        links.extend(here / d for d in dirs if (here / d).is_symlink())
+        links.extend(
+            here / directory
+            for directory in dirs
+            if (here / directory).is_symlink()
+        )
         for name in sorted(names):
             path = here / name
             if path.is_symlink():
@@ -75,7 +91,7 @@ def failure(data: bytes) -> tuple[str, str] | None:
     return result.state, result.error.kind
 
 
-def run(folder: Path, out) -> int:
+def run(folder: Path, out: TextIO) -> int:
     """Parse the files under a folder and print the report.
 
     Args:
@@ -94,13 +110,23 @@ def run(folder: Path, out) -> int:
         try:
             found = failure(path.read_bytes())
         except OSError as error:
-            print(f"{path.relative_to(folder).as_posix()}: {error.strerror}", file=sys.stderr)
+            print(
+                f"{path.relative_to(folder).as_posix()}: {error.strerror}",
+                file=sys.stderr,
+            )
             return EXIT_USAGE
         if found is not None:
             failed += 1
-            print(f"{path.relative_to(folder).as_posix()}: {found[0]}: {found[1]}", file=out)
+            print(
+                f"{path.relative_to(folder).as_posix()}: "
+                f"{found[0]}: {found[1]}",
+                file=out,
+            )
     for path in links:
-        print(f"{path.relative_to(folder).as_posix()}: skipped: symbolic link", file=out)
+        print(
+            f"{path.relative_to(folder).as_posix()}: skipped: symbolic link",
+            file=out,
+        )
     print(f"files: {len(files)}", file=out)
     print(f"parsed: {len(files) - failed}", file=out)
     print(f"failed: {failed}", file=out)
@@ -117,7 +143,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     Returns:
         The exit code.
     """
-    parser = argparse.ArgumentParser(prog="parse_files", description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(
+        prog="parse_files", description=__doc__.split("\n")[0]
+    )
     parser.add_argument("folder", type=Path, help="the folder to look under")
     args = parser.parse_args(argv)
     return run(args.folder, sys.stdout)

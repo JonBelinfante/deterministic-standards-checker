@@ -11,7 +11,16 @@ HEAD = "// java-kind: library\n\npackage com.example;\n\n"
 
 
 def found(rule_class, text, head=HEAD):
-    """Give the (line, column) of each finding of a rule on a file."""
+    """Give the (line, column) of each finding of a rule on a file.
+
+    Args:
+        rule_class: The rule class.
+        text: The text.
+        head: The head.
+
+    Returns:
+        The result.
+    """
     data = (head + text).encode("utf-8")
     source = Source("A.java", data, parse.parse(data))
     outcome = rule_class().check(source)
@@ -19,6 +28,15 @@ def found(rule_class, text, head=HEAD):
 
 
 def in_method(statements, rule_class):
+    """Give the in method.
+
+    Args:
+        statements: The statements.
+        rule_class: The rule class.
+
+    Returns:
+        The result.
+    """
     body = f"class A {{\n    void f() {{\n{statements}\n    }}\n}}\n"
     return found(rule_class, body)
 
@@ -29,8 +47,9 @@ class TheLay007Rule(unittest.TestCase):
 
     def test_an_escape_before_the_first_token_fails(self):
         text = "// \\u0041\nclass A { }\n"
-        self.assertEqual(found(rules.Lay007, text, "// java-kind: library\n"),
-                         [(2, 4)])
+        self.assertEqual(
+            found(rules.Lay007, text, "// java-kind: library\n"), [(2, 4)]
+        )
 
     def test_an_escape_that_makes_the_closing_quote_fails(self):
         text = 'class A { String s = "ab\\u0022; }\n'
@@ -41,7 +60,9 @@ class TheLay007Rule(unittest.TestCase):
         self.assertEqual(len(found(rules.Lay007, text)), 1)
 
     def test_an_escape_in_a_literal_after_a_comment_passes(self):
-        text = 'class A { String s = /* c */ "\\u0041"; char c = \'\\u0041\'; }\n'
+        text = (
+            "class A { String s = /* c */ \"\\u0041\"; char c = '\\u0041'; }\n"
+        )
         self.assertEqual(found(rules.Lay007, text), [])
 
     def test_a_file_with_no_escape_is_applicable_and_clean(self):
@@ -61,14 +82,18 @@ class TheLay008Rule(unittest.TestCase):
         self.assertIn(rules.Lay008, rules.RULES)
 
     def test_statements_on_their_own_lines_pass(self):
-        self.assertEqual(in_method("        a();\n        b();", rules.Lay008), [])
+        self.assertEqual(
+            in_method("        a();\n        b();", rules.Lay008), []
+        )
 
     def test_a_statement_after_a_multi_line_text_block_fails(self):
         text = '        String s = """\n            x\n            """; b();'
         self.assertEqual(len(in_method(text, rules.Lay008)), 1)
 
     def test_a_braceless_body_is_no_second_statement(self):
-        self.assertEqual(in_method("        if (x) a(); else b();", rules.Lay008), [])
+        self.assertEqual(
+            in_method("        if (x) a(); else b();", rules.Lay008), []
+        )
 
     def test_a_statement_after_a_braceless_statement_fails(self):
         self.assertEqual(
@@ -138,10 +163,14 @@ class TheLay009Rule(unittest.TestCase):
         self.assertIn(rules.Lay009, rules.RULES)
 
     def test_one_variable_each_passes(self):
-        self.assertEqual(in_method("        int a;\n        int b;", rules.Lay009), [])
+        self.assertEqual(
+            in_method("        int a;\n        int b;", rules.Lay009), []
+        )
 
     def test_two_locals_fail_at_the_second_name(self):
-        self.assertEqual(in_method("        int a, b;", rules.Lay009), [(7, 16)])
+        self.assertEqual(
+            in_method("        int a, b;", rules.Lay009), [(7, 16)]
+        )
 
     def test_two_fields_fail(self):
         self.assertEqual(
@@ -166,23 +195,31 @@ class TheLay010Rule(unittest.TestCase):
         self.assertIn(rules.Lay010, rules.RULES)
 
     def test_a_lower_case_suffix_fails_at_the_literal(self):
-        self.assertEqual(in_method("        long a = 12l;", rules.Lay010), [(7, 18)])
+        self.assertEqual(
+            in_method("        long a = 12l;", rules.Lay010), [(7, 18)]
+        )
 
     def test_an_upper_case_suffix_passes(self):
         self.assertEqual(in_method("        long a = 12L;", rules.Lay010), [])
 
     def test_a_hex_literal_with_letter_digits_and_suffix_fails(self):
-        self.assertEqual(len(in_method("        long a = 0xdefl;", rules.Lay010)), 1)
+        self.assertEqual(
+            len(in_method("        long a = 0xdefl;", rules.Lay010)), 1
+        )
 
     def test_an_escaped_suffix_is_read_from_the_raw_text(self):
         text = "        long a = 1\\u006c;"
         self.assertEqual(in_method(text, rules.Lay010), [])
 
     def test_a_negative_literal_fails_at_the_digits(self):
-        self.assertEqual(in_method("        long a = -3l;", rules.Lay010), [(7, 19)])
+        self.assertEqual(
+            in_method("        long a = -3l;", rules.Lay010), [(7, 19)]
+        )
 
     def test_a_string_literal_is_not_judged(self):
-        self.assertEqual(in_method('        String a = "1l";', rules.Lay010), [])
+        self.assertEqual(
+            in_method('        String a = "1l";', rules.Lay010), []
+        )
 
 
 class TheLay011Rule(unittest.TestCase):
@@ -219,7 +256,3 @@ class TheLay011Rule(unittest.TestCase):
     def test_a_default_method_passes_after_public(self):
         text = "interface I { public default void f() { } }\n"
         self.assertEqual(found(rules.Lay011, text), [])
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -1,11 +1,11 @@
 # python-kind: library
-"""What each import of a file is: used or not, redundant or not, in place or not.
+"""What each import of a file is: used, redundant, in place or not.
 
 For each import declaration this gives three facts and judges none of
 them: a rule says what is allowed. An import is used when its simple
-name is an identifier token outside the import lines, or an identifier of
-a `{@link}`, `{@linkplain}`, `@see`, `@throws` or `@exception` target in
-a Javadoc comment (standard, "Used import"). It is redundant when it
+name is an identifier token outside the import lines, or an identifier
+of a `{@link}`, `{@linkplain}`, `@see`, `@throws` or `@exception` target
+in a Javadoc comment (standard, "Used import"). It is redundant when it
 repeats an earlier import, names a type of `java.lang`, or names a type
 of the file's own package. It is out of place when the two blocks, the
 blank lines or the ASCII order of IMP-004 do not hold. Nothing here
@@ -94,16 +94,25 @@ def first_out_of_place(facts: Sequence[ImportFact]) -> ImportFact | None:
 def _line_is_blank(decoded: Decoded, line: int) -> bool:
     lines = decoded.lines
     start = lines.starts[line - 1]
-    stop = lines.starts[line] - len(lines.ends[line - 1]) if line < len(lines.starts) else len(decoded.text)
+    stop = (
+        lines.starts[line] - len(lines.ends[line - 1])
+        if line < len(lines.starts)
+        else len(decoded.text)
+    )
     return all(char in _BLANKS for char in decoded.text[start:stop])
 
 
 def _blank_lines(
-    previous: ImportDecl, current: ImportDecl, tokens: Sequence[Token], decoded: Decoded,
+    previous: ImportDecl,
+    current: ImportDecl,
+    tokens: Sequence[Token],
+    decoded: Decoded,
 ) -> int:
     after = decoded.lines.position(tokens[previous.last].start)[0]
     before = decoded.lines.position(tokens[current.first].start)[0]
-    return sum(_line_is_blank(decoded, line) for line in range(after + 1, before))
+    return sum(
+        _line_is_blank(decoded, line) for line in range(after + 1, before)
+    )
 
 
 def _between_blocks(blanks: int) -> str | None:
@@ -113,7 +122,11 @@ def _between_blocks(blanks: int) -> str | None:
 
 
 def _order_fault(
-    previous: ImportFact | None, current: ImportFact, static_before: bool, blanks: int,
+    previous: ImportFact | None,
+    current: ImportFact,
+    *,
+    static_before: bool,
+    blanks: int,
 ) -> str | None:
     if not current.is_static and static_before:
         return OTHER_AFTER_STATIC
@@ -126,12 +139,17 @@ def _order_fault(
     return UNSORTED if current.name < previous.name else None
 
 
-def _identifiers_outside(unit: CompilationUnit, tokens: Sequence[Token]) -> set[str]:
+def _identifiers_outside(
+    unit: CompilationUnit, tokens: Sequence[Token]
+) -> set[str]:
     inside = {
-        index for item in unit.imports for index in range(item.first, item.last + 1)
+        index
+        for item in unit.imports
+        for index in range(item.first, item.last + 1)
     }
     return {
-        token.text for index, token in enumerate(tokens)
+        token.text
+        for index, token in enumerate(tokens)
         if token.kind == "ident" and index not in inside
     }
 
@@ -139,7 +157,8 @@ def _identifiers_outside(unit: CompilationUnit, tokens: Sequence[Token]) -> set[
 def _identifiers_in_javadoc(comments: Sequence[Comment]) -> set[str]:
     return {
         name
-        for comment in comments if comment.kind == "javadoc"
+        for comment in comments
+        if comment.kind == "javadoc"
         for reference in javadoc.read(comment).references
         for name in reference.identifiers
     }
@@ -150,7 +169,9 @@ def _parts(item: ImportDecl, tokens: Sequence[Token]) -> tuple[str, ...]:
 
 
 def _redundant(
-    item: ImportDecl, parts: tuple[str, ...], seen: set[tuple[bool, tuple[str, ...], bool]],
+    item: ImportDecl,
+    parts: tuple[str, ...],
+    seen: set[tuple[bool, tuple[str, ...], bool]],
     package: tuple[str, ...] | None,
 ) -> str | None:
     key = (item.is_static, parts, item.on_demand)
@@ -162,29 +183,37 @@ def _redundant(
         return None
     if parts[:-1] == (*JAVA_LANG.split("."),):
         return JAVA_LANG
-    return OWN_PACKAGE if package is not None and parts[:-1] == package else None
+    return (
+        OWN_PACKAGE if package is not None and parts[:-1] == package else None
+    )
 
 
 def _facts(
-    unit: CompilationUnit, tokens: Sequence[Token], comments: Sequence[Comment],
+    unit: CompilationUnit, tokens: Sequence[Token], comments: Sequence[Comment]
 ) -> list[ImportFact]:
-    used = _identifiers_outside(unit, tokens) | _identifiers_in_javadoc(comments)
-    package = _parts(unit.package, tokens) if unit.package is not None else None
+    used = _identifiers_outside(unit, tokens) | _identifiers_in_javadoc(
+        comments
+    )
+    package = (
+        _parts(unit.package, tokens) if unit.package is not None else None
+    )
     seen: set[tuple[bool, tuple[str, ...], bool]] = set()
     facts = []
     for item in unit.imports:
         parts = _parts(item, tokens)
         simple = None if item.on_demand else parts[-1]
-        facts.append(ImportFact(
-            item,
-            ".".join(parts) + (".*" if item.on_demand else ""),
-            simple,
-            item.is_static,
-            item.on_demand,
-            None if simple is None else simple in used,
-            _redundant(item, parts, seen, package),
-            None,
-        ))
+        facts.append(
+            ImportFact(
+                item,
+                ".".join(parts) + (".*" if item.on_demand else ""),
+                simple,
+                item.is_static,
+                item.on_demand,
+                None if simple is None else simple in used,
+                _redundant(item, parts, seen, package),
+                None,
+            )
+        )
     return facts
 
 
@@ -209,8 +238,14 @@ def read(
     placed: list[ImportFact] = []
     for index, fact in enumerate(facts):
         previous = placed[-1] if placed else None
-        blanks = _blank_lines(facts[index - 1].node, fact.node, tokens, decoded) if index else 0
+        blanks = (
+            _blank_lines(facts[index - 1].node, fact.node, tokens, decoded)
+            if index
+            else 0
+        )
         static_before = any(earlier.is_static for earlier in placed)
-        order = _order_fault(previous, fact, static_before, blanks)
+        order = _order_fault(
+            previous, fact, static_before=static_before, blanks=blanks
+        )
         placed.append(replace(fact, order=order))
     return tuple(placed)

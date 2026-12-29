@@ -25,6 +25,40 @@ Exit codes:
     2  the intent, a file or the checker could not be read.
 """
 
+__all__ = [
+    "BREAKS",
+    "BROKEN",
+    "CONFORMING",
+    "CORPUS",
+    "ENCODING",
+    "EXIT_OK",
+    "EXIT_UNREADABLE",
+    "EXIT_WRONG",
+    "EXPECTED",
+    "FINDINGS",
+    "INTENT",
+    "NEWLINE",
+    "PATH",
+    "ROOT",
+    "SET",
+    "SETS",
+    "SUFFIX",
+    "build",
+    "compare",
+    "fault",
+    "files_on_disk",
+    "form_fault",
+    "is_rules",
+    "listing_faults",
+    "main",
+    "problems",
+    "read_intent",
+    "render",
+    "rules_of",
+    "run",
+    "run_checker",
+]
+
 import argparse
 from collections.abc import Sequence
 import json
@@ -127,8 +161,10 @@ def files_on_disk() -> list[str]:
     Returns:
         The paths relative to the corpus, with `/`, in byte order.
     """
-    found = (path.relative_to(CORPUS).as_posix()
-             for path in CORPUS.rglob(f"*{SUFFIX}"))
+    found = (
+        path.relative_to(CORPUS).as_posix()
+        for path in CORPUS.rglob(f"*{SUFFIX}")
+    )
     return sorted(found, key=lambda name: name.encode(ENCODING))
 
 
@@ -237,12 +273,19 @@ def listing_faults(
         listed and not a file.
     """
     paths = [str(entry[PATH]) for entry in entries]
-    found = [f"{path} is listed more than once"
-             for path in sorted(set(paths)) if paths.count(path) > 1]
-    found += [f"{path} is not in the intent"
-              for path in sorted(set(on_disk) - set(paths))]
-    found += [f"{path} is listed and is not a file"
-              for path in sorted(set(paths) - set(on_disk))]
+    found = [
+        f"{path} is listed more than once"
+        for path in sorted(set(paths))
+        if paths.count(path) > 1
+    ]
+    found += [
+        f"{path} is not in the intent"
+        for path in sorted(set(on_disk) - set(paths))
+    ]
+    found += [
+        f"{path} is listed and is not a file"
+        for path in sorted(set(paths) - set(on_disk))
+    ]
     return found
 
 
@@ -261,8 +304,11 @@ def problems(
         order of path.
     """
     ordered = sorted(entries, key=lambda entry: str(entry[PATH]))
-    sentences = (fault(entry, record[str(entry[PATH])])
-                 for entry in ordered if str(entry[PATH]) in record)
+    sentences = (
+        fault(entry, record[str(entry[PATH])])
+        for entry in ordered
+        if str(entry[PATH]) in record
+    )
     return listing_faults(entries, on_disk) + [
         sentence for sentence in sentences if sentence
     ]
@@ -294,8 +340,10 @@ def compare(text: str, path: Path = EXPECTED) -> int:
         print("make_corpus: expected.json is missing", file=sys.stderr)
         return EXIT_WRONG
     if path.read_bytes().decode(ENCODING) != text:
-        print("make_corpus: expected.json is out of date; run make py-corpus",
-              file=sys.stderr)
+        print(
+            "make_corpus: expected.json is out of date; run make py-corpus",
+            file=sys.stderr,
+        )
         return EXIT_WRONG
     return EXIT_OK
 

@@ -20,7 +20,8 @@ HEADER = (
     "| --- | --- | --- | --- | --- | --- |\n"
 )
 DOCUMENT = (
-    "Intro.\n\n<!-- rules:begin DOC -->\n" + HEADER
+    "Intro.\n\n<!-- rules:begin DOC -->\n"
+    + HEADER
     + "| DOC-001 | Text with a \\| bar. | Why. | Fix. | P1, P2 | A, L |\n"
     + "| DOC-002 | Second. | Why two. | Fix two. | P3 | all |\n"
     + "<!-- rules:end DOC -->\n\nMiddle.\n\n<!-- rules:begin CMT -->\n"
@@ -32,19 +33,30 @@ DOCUMENT = (
 
 def _rule(short: str, text: str, profiles: list[str]) -> dict[str, object]:
     family = short.split("-")[0]
-    return {"id": f"JAV-{short}", "family": family, "stage": 2,
-            "principles": ["P1"], "text": text, "why": "Why.",
-            "fix": "Fix.", "profiles": profiles}
+    return {
+        "id": f"JAV-{short}",
+        "family": family,
+        "stage": 2,
+        "principles": ["P1"],
+        "text": text,
+        "why": "Why.",
+        "fix": "Fix.",
+        "profiles": profiles,
+    }
 
 
 def _catalogue(rules: list[dict[str, object]]) -> catalogue.Catalogue:
-    return catalogue.Catalogue({
-        "standard": {"name": "Java standard", "version": 1},
-        "constitutionVersion": 1,
-        "principles": [{"id": f"P{number}", "name": f"Principle {number}"}
-                       for number in range(1, 4)],
-        "rules": rules,
-    })
+    return catalogue.Catalogue(
+        {
+            "standard": {"name": "Java standard", "version": 1},
+            "constitutionVersion": 1,
+            "principles": [
+                {"id": f"P{number}", "name": f"Principle {number}"}
+                for number in range(1, 4)
+            ],
+            "rules": rules,
+        }
+    )
 
 
 class TheStandard(unittest.TestCase):
@@ -67,11 +79,25 @@ class TheRows(unittest.TestCase):
 
     def test_a_rule_written_from_the_data_is_the_row_of_the_document(self):
         first = catalogue.RuleInfo(
-            "JAV-DOC-001", "DOC", 2, ("P1", "P2"), "Text with a | bar.",
-            "Why.", "Fix.", ("A", "L"))
+            "JAV-DOC-001",
+            "DOC",
+            2,
+            ("P1", "P2"),
+            "Text with a | bar.",
+            "Why.",
+            "Fix.",
+            ("A", "L"),
+        )
         second = catalogue.RuleInfo(
-            "JAV-DOC-002", "DOC", 2, ("P3",), "Second.", "Why two.",
-            "Fix two.", ("A", "L", "T"))
+            "JAV-DOC-002",
+            "DOC",
+            2,
+            ("P3",),
+            "Second.",
+            "Why two.",
+            "Fix two.",
+            ("A", "L", "T"),
+        )
         lines = DOCUMENT.split("\n")
         self.assertEqual(standard_docs.row(first), lines[5])
         self.assertEqual(standard_docs.row(second), lines[6])
@@ -80,19 +106,24 @@ class TheRows(unittest.TestCase):
 class TheTables(unittest.TestCase):
     def test_a_family_built_in_parts_keeps_its_whole_table(self):
         data = _catalogue([_rule("DOC-002", "Second.", ["A", "L", "T"])])
-        changed = DOCUMENT.replace("Second. | Why two. | Fix two. | P3",
-                                   "Second. | Why. | Fix. | P1")
+        changed = DOCUMENT.replace(
+            "Second. | Why two. | Fix two. | P3", "Second. | Why. | Fix. | P1"
+        )
         self.assertEqual(standard_docs.render(DOCUMENT, data), changed)
 
     def test_a_rule_the_table_does_not_have_is_added_at_the_end(self):
         data = _catalogue([_rule("DOC-003", "Third.", ["T"])])
         after = standard_docs.render(DOCUMENT, data)
-        self.assertIn("| DOC-003 | Third. | Why. | Fix. | P1 | T |\n"
-                      "<!-- rules:end DOC -->", after)
+        self.assertIn(
+            "| DOC-003 | Third. | Why. | Fix. | P1 | T |\n"
+            "<!-- rules:end DOC -->",
+            after,
+        )
 
     def test_a_table_with_no_rules_in_the_data_is_kept(self):
-        self.assertEqual(standard_docs.render(DOCUMENT, _catalogue([])),
-                         DOCUMENT)
+        self.assertEqual(
+            standard_docs.render(DOCUMENT, _catalogue([])), DOCUMENT
+        )
 
     def test_a_family_with_rules_and_no_table_is_refused(self):
         data = _catalogue([_rule("ZZZ-001", "Z.", ["A"])])
@@ -123,8 +154,9 @@ class TheCommand(unittest.TestCase):
             err = io.StringIO()
             with (
                 mock.patch("sys.argv", argv),
-                mock.patch.object(catalogue.Catalogue, "load",
-                                  return_value=data),
+                mock.patch.object(
+                    catalogue.Catalogue, "load", return_value=data
+                ),
                 contextlib.redirect_stderr(err),
             ):
                 code = standard_docs.main()

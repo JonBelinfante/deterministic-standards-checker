@@ -16,6 +16,14 @@ MAKEFILE = Path(__file__).resolve().parent.parent / "Makefile"
 
 
 def run(folder):
+    """Run the value.
+
+    Args:
+        folder: The folder.
+
+    Returns:
+        The result.
+    """
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stderr(err):
         code = parse_files.run(Path(folder), out)
@@ -38,12 +46,17 @@ class Fixtures(unittest.TestCase):
 
     def snapshot(self):
         return sorted(
-            (p.relative_to(self.top).as_posix(), p.read_bytes() if p.is_file() else None)
-            for p in self.top.rglob("*")
+            (
+                path.relative_to(self.top).as_posix(),
+                path.read_bytes() if path.is_file() else None,
+            )
+            for path in self.top.rglob("*")
         )
 
 
 class Counts(Fixtures):
+    """A helper class for the tests: counts."""
+
     def test_all_parse(self):
         self.put("a/B.java", GOOD)
         self.put("C.java", GOOD)
@@ -53,7 +66,9 @@ class Counts(Fixtures):
 
     def test_empty_folder(self):
         code, out, _ = run(self.root)
-        self.assertEqual((code, out), (0, "files: 0\nparsed: 0\nfailed: 0\nskipped: 0\n"))
+        self.assertEqual(
+            (code, out), (0, "files: 0\nparsed: 0\nfailed: 0\nskipped: 0\n")
+        )
 
     def test_other_files_are_ignored(self):
         self.put("notes.txt", b"not java {")
@@ -67,7 +82,10 @@ class Counts(Fixtures):
         self.put("bad/Newer.java", b"class A { void f() { int _ = 1; } }\n")
         code, out, _ = run(self.root)
         self.assertEqual(code, 1)
-        self.assertEqual(out.splitlines()[3:], ["files: 4", "parsed: 1", "failed: 3", "skipped: 0"])
+        self.assertEqual(
+            out.splitlines()[3:],
+            ["files: 4", "parsed: 1", "failed: 3", "skipped: 0"],
+        )
         lines = out.splitlines()[:3]
         self.assertEqual(lines[0].split(": ")[0], "bad/Bytes.java")
         self.assertEqual(lines[0].split(": ")[1:], ["not-utf8", "encoding"])
@@ -78,11 +96,15 @@ class Counts(Fixtures):
     def test_order_is_sorted(self):
         for name in ("z.java", "b/x.java", "a.java"):
             self.put(name, b"{")
-        paths = [line.split(":")[0] for line in run(self.root)[1].splitlines()[:3]]
+        paths = [
+            line.split(":")[0] for line in run(self.root)[1].splitlines()[:3]
+        ]
         self.assertEqual(paths, ["a.java", "b/x.java", "z.java"])
 
 
 class Safety(Fixtures):
+    """A helper class for the tests: safety."""
+
     def test_nothing_is_written(self):
         self.put("A.java", GOOD)
         self.put("B.java", b"{")
@@ -137,13 +159,17 @@ class Safety(Fixtures):
 
     def test_an_unreadable_file(self):
         self.put("A.java", GOOD)
-        with mock.patch.object(Path, "read_bytes", side_effect=PermissionError(13, "denied")):
+        with mock.patch.object(
+            Path, "read_bytes", side_effect=PermissionError(13, "denied")
+        ):
             code, out, err = run(self.root)
         self.assertEqual((code, out), (2, ""))
         self.assertEqual(err, "A.java: denied\n")
 
 
 class Entry(Fixtures):
+    """A helper class for the tests: entry."""
+
     def test_main_prints_and_returns(self):
         self.put("A.java", b"{")
         out = io.StringIO()
@@ -154,9 +180,7 @@ class Entry(Fixtures):
 
     def test_the_make_target_runs_the_tool(self):
         text = MAKEFILE.read_text(encoding="utf-8")
-        self.assertIn("py-real:\n\t$(PYTHON) -B -m tools.parse_files $(REAL)", text)
+        self.assertIn(
+            "py-real:\n\t$(PYTHON) -B -m tools.parse_files $(REAL)", text
+        )
         self.assertIn(".agent/real-files/proxy/java", text)
-
-
-if __name__ == "__main__":
-    unittest.main()

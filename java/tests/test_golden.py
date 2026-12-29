@@ -97,7 +97,9 @@ def _whole(rule, path: Path) -> list[tuple[int, ...]]:
         cli.main(
             ["check", "--root", folder, "--format", "json", name],
             data=catalogue.Catalogue.load(),
-            rules=registry.all_rules(), out=out, err=err,
+            rules=registry.all_rules(),
+            out=out,
+            err=err,
         )
     files = json.loads(out.getvalue())["files"]
     return sorted(
@@ -176,6 +178,8 @@ class _Folder(unittest.TestCase):
 
 
 class ThePathOfASample(_Folder):
+    """A helper class for the tests: thepathofasample."""
+
     def test_a_sample_not_listed_is_judged_under_its_own_name(self):
         self.assertEqual(judged_path(self.folder, "A.java"), "A.java")
         self.put(PATHS, '{"B": "x/B.java"}')
@@ -189,6 +193,8 @@ class ThePathOfASample(_Folder):
 
 
 class AStrayFile(_Folder):
+    """A helper class for the tests: astrayfile."""
+
     def test_a_sample_is_not_a_stray(self):
         self.put("JAV-X-001/pass/A.java")
         self.put("JAV-X-001/fail/B.java")

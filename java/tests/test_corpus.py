@@ -19,13 +19,7 @@ from javacheck.orchestrator import Orchestrator
 from javacheck.rules import registry
 from tools import make_corpus
 
-SIZES = {
-    "good": 18,
-    "near-miss": 46,
-    "failures": 139,
-    "poor": 6,
-    "legacy": 6,
-}
+SIZES = {"good": 18, "near-miss": 46, "failures": 139, "poor": 6, "legacy": 6}
 RULES = 135
 KINDS = ("application", "library", "test")
 EACH_GOOD = 6
@@ -47,11 +41,11 @@ KIND_LINE = b"// java-kind: "
 
 @functools.cache
 def _intent_and_record():
-    """Build the record once for every test of this module.
-
-    Returns:
-        The entries of the intent and the record that the checker gives.
-    """
+    # Build the record once for every test of this module.
+    #
+    # Returns:
+    #     The entries of the intent and the record that the checker
+    #     gives.
     entries = make_corpus.read_intent(make_corpus.INTENT)
     return entries, make_corpus.build(entries)
 
@@ -214,9 +208,7 @@ class TheShapeOfTheCorpus(unittest.TestCase):
 
     def test_a_finding_is_a_rule_and_a_position(self):
         path = "failures/com/example/lay/Lay003TabInIndent.java"
-        self.assertEqual(
-            self.record[path]["findings"], ["JAV-LAY-003 19:1"]
-        )
+        self.assertEqual(self.record[path]["findings"], ["JAV-LAY-003 19:1"])
 
     def test_the_makefile_has_the_target(self):
         text = make_corpus.ROOT.joinpath("Makefile").read_bytes()

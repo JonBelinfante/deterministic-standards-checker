@@ -44,8 +44,10 @@ class TheDeadline(unittest.TestCase):
         clock.now += 5 * SECOND + 1
         with self.assertRaises(deadline.TimeLimitError) as caught:
             limit.check("a.py")
-        self.assertEqual(str(caught.exception),
-                         "the time limit of 5 seconds was reached at a.py")
+        self.assertEqual(
+            str(caught.exception),
+            "the time limit of 5 seconds was reached at a.py",
+        )
 
     def test_a_limit_of_its_own(self):
         clock = _Clock()

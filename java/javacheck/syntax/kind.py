@@ -32,5 +32,5 @@ def read_kind(text: str) -> str | None:
     line = text[:end]
     if not line.startswith(PREFIX):
         return None
-    word = line[len(PREFIX):]
+    word = line[len(PREFIX) :]
     return word if word in KINDS else None

@@ -5,10 +5,25 @@ import ast
 from pathlib import Path
 
 from tests.test_architecture_table import (
-    BANNED_ATTRIBUTES, BANNED_CALLS, BANNED_IMPORTS, BARE_METHODS,
-    BASE_NAMES, CHECKER, CLOCK_ATTRIBUTES, CLOCK_IMPORTS, FAMILY_CHECKER,
-    FAMILY_STDLIB, FILE_ATTRIBUTES, FILE_MODULES, FILE_NAMES, PACKAGE,
-    REGEX_FUNCTIONS, STDLIB, TEXT_MODULES, UNICODE_METHODS)
+    BANNED_ATTRIBUTES,
+    BANNED_CALLS,
+    BANNED_IMPORTS,
+    BARE_METHODS,
+    BASE_NAMES,
+    CHECKER,
+    CLOCK_ATTRIBUTES,
+    CLOCK_IMPORTS,
+    FAMILY_CHECKER,
+    FAMILY_STDLIB,
+    FILE_ATTRIBUTES,
+    FILE_MODULES,
+    FILE_NAMES,
+    PACKAGE,
+    REGEX_FUNCTIONS,
+    STDLIB,
+    TEXT_MODULES,
+    UNICODE_METHODS,
+)
 
 ROOT = Path(__file__).resolve().parent.parent / PACKAGE
 
@@ -74,8 +89,9 @@ def covered(target: str, allowed: tuple[str, ...]) -> bool:
     Returns:
         True when an entry is the module or a package above it.
     """
-    return any(target == entry or target.startswith(f"{entry}.")
-               for entry in allowed)
+    return any(
+        target == entry or target.startswith(f"{entry}.") for entry in allowed
+    )
 
 
 def _import_problem(name: str, target: str, checker, stdlib) -> list[str]:
@@ -176,8 +192,12 @@ def _bare_problems(name: str, node: ast.AST) -> list[str]:
 
 
 def _is_re_member(node: ast.AST, names) -> bool:
-    return (isinstance(node, ast.Attribute) and node.attr in names
-            and isinstance(node.value, ast.Name) and node.value.id == "re")
+    return (
+        isinstance(node, ast.Attribute)
+        and node.attr in names
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "re"
+    )
 
 
 def _has_ascii(node: ast.Call) -> bool:
@@ -196,8 +216,14 @@ def _regex_problems(name: str, node: ast.AST) -> list[str]:
     return []
 
 
-CHECKS = (_name_problems, _attribute_problems, _file_problems,
-          _method_problems, _bare_problems, _regex_problems)
+CHECKS = (
+    _name_problems,
+    _attribute_problems,
+    _file_problems,
+    _method_problems,
+    _bare_problems,
+    _regex_problems,
+)
 
 
 def violations(name: str, source: bytes) -> list[str]:
@@ -224,5 +250,7 @@ def sources() -> dict[str, bytes]:
     Returns:
         The bytes of each module, by its path inside the package.
     """
-    return {path.relative_to(ROOT).as_posix(): path.read_bytes()
-            for path in sorted(ROOT.rglob("*.py"))}
+    return {
+        path.relative_to(ROOT).as_posix(): path.read_bytes()
+        for path in sorted(ROOT.rglob("*.py"))
+    }

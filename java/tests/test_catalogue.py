@@ -9,8 +9,9 @@ import unittest
 
 from javacheck import catalogue
 
-APPROVED = (Path(__file__).resolve().parent.parent / "docs"
-            / "rules-approved.json")
+APPROVED = (
+    Path(__file__).resolve().parent.parent / "docs" / "rules-approved.json"
+)
 RULE = {
     "id": "JAV-DOC-001",
     "family": "DOC",
@@ -24,8 +25,11 @@ RULE = {
 DATA = {
     "standard": {"name": "Java standard", "version": 1},
     "constitutionVersion": 1,
-    "principles": [{"id": "P1", "name": "One"}, {"id": "P2", "name": "Two"},
-                   {"id": "P3", "name": "Three"}],
+    "principles": [
+        {"id": "P1", "name": "One"},
+        {"id": "P2", "name": "Two"},
+        {"id": "P3", "name": "Three"},
+    ],
     "rules": [RULE],
 }
 
@@ -92,14 +96,18 @@ class TheEntries(unittest.TestCase):
                 self.assertIn("stage", _refused(_data_with(stage=stage)))
 
     def test_an_unknown_principle(self):
-        self.assertIn("unknown principle P9",
-                      _refused(_data_with(principles=["P1", "P9"])))
+        self.assertIn(
+            "unknown principle P9",
+            _refused(_data_with(principles=["P1", "P9"])),
+        )
 
     def test_an_empty_text_reason_or_fix(self):
         for name in ("text", "why", "fix"):
             with self.subTest(name=name):
-                self.assertEqual(_refused(_data_with(**{name: "  "})),
-                                 f"rule JAV-DOC-001 has no {name}")
+                self.assertEqual(
+                    _refused(_data_with(**{name: "  "})),
+                    f"rule JAV-DOC-001 has no {name}",
+                )
 
     def test_data_that_is_missing_a_key_or_of_the_wrong_type(self):
         broken = copy.deepcopy(DATA)

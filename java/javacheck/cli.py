@@ -24,14 +24,7 @@ from pathlib import Path
 import sys
 from typing import TextIO
 
-from javacheck import (
-    catalogue,
-    config,
-    deadline,
-    sources,
-    verdict,
-    version,
-)
+from javacheck import catalogue, config, deadline, sources, verdict, version
 from javacheck.exits import (
     DidNotRunError,
     EXIT_CONFORMS,
@@ -52,8 +45,7 @@ def make_parser() -> argparse.ArgumentParser:
         The parser of the command line.
     """
     parser = argparse.ArgumentParser(
-        prog=PROGRAM,
-        description="Check Java files against the Java standard.",
+        prog=PROGRAM, description="Check Java files against the Java standard."
     )
     commands = parser.add_subparsers(
         dest="command", required=True, metavar="COMMAND"
@@ -62,19 +54,25 @@ def make_parser() -> argparse.ArgumentParser:
         "check", help="check files against the Java standard"
     )
     check.add_argument(
-        "--root", required=True,
+        "--root",
+        required=True,
         help="the directory that the file names are relative to",
     )
     check.add_argument(
-        "--format", choices=("text", "json"), default="text",
+        "--format",
+        choices=("text", "json"),
+        default="text",
         help="the output format (default text)",
     )
     check.add_argument(
-        "--config", metavar="FILE",
+        "--config",
+        metavar="FILE",
         help="a file of `name = integer` lines for the three thresholds",
     )
     check.add_argument(
-        "files", nargs="+", metavar="FILE",
+        "files",
+        nargs="+",
+        metavar="FILE",
         help="a file to check, relative to the root",
     )
     commands.add_parser("rules", help="list the rules of the standard")
@@ -136,7 +134,10 @@ def check(
     declared = sources.load(root, args.files, factory)
     results = Orchestrator(data, rules, factory).check(declared)
     result = verdict.build(
-        data, results, len(rules), tuple(item.path for item in declared),
+        data,
+        results,
+        len(rules),
+        tuple(item.path for item in declared),
         limits,
     )
     json_format = args.format == "json"

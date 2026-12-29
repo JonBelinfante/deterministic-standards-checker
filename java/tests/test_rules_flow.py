@@ -9,20 +9,61 @@ from javacheck.syntax import parse, tree
 
 
 def outcome(rule, body, kind="library"):
+    """Give the outcome.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        kind: The kind.
+
+    Returns:
+        The result.
+    """
     data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode()
     source = Source("A.java", data, parse.parse(data))
     return rule().check(source)
 
 
 def found(rule, body, **kwargs):
-    return [(f.line, f.column) for f in outcome(rule, body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in outcome(rule, body, **kwargs).findings
+    ]
 
 
 def in_method(statements, parameters="boolean a, int n, String s"):
+    """Give the in method.
+
+    Args:
+        statements: The statements.
+        parameters: The parameters.
+
+    Returns:
+        The result.
+    """
     return f"class A {{\nboolean m({parameters}) {{\n{statements}\n}}\n}}"
 
 
 def in_void(statements, parameters="boolean a, int n, String s"):
+    """Give the in void.
+
+    Args:
+        statements: The statements.
+        parameters: The parameters.
+
+    Returns:
+        The result.
+    """
     return f"class A {{\nvoid m({parameters}) {{\n{statements}\n}}\n}}"
 
 
@@ -45,10 +86,14 @@ class TheFlow001Rule(unittest.TestCase):
         self.assertEqual(found(flow.Flow001, body), [])
 
     def test_a_body_with_no_braces_is_reported_at_its_first_token(self):
-        self.assertEqual(found(flow.Flow001, in_void("if (a) n = 1;")), [(6, 8)])
+        self.assertEqual(
+            found(flow.Flow001, in_void("if (a) n = 1;")), [(6, 8)]
+        )
 
     def test_the_else_of_an_else_if_chain_is_judged(self):
-        body = in_void("if (a) { n = 1; } else if (n > 1) { n = 2; } else n = 3;")
+        body = in_void(
+            "if (a) { n = 1; } else if (n > 1) { n = 2; } else n = 3;"
+        )
         self.assertEqual(found(flow.Flow001, body), [(6, 51)])
 
     def test_a_body_that_starts_with_a_bracket_is_at_the_bracket(self):
@@ -56,14 +101,21 @@ class TheFlow001Rule(unittest.TestCase):
         self.assertEqual(found(flow.Flow001, body), [(6, 11)])
 
     def test_each_loop_kind_is_judged(self):
-        loops = "for (;;) n++;\nfor (String t : s) n++;\nwhile (a) n++;\ndo n++; while (a);"
+        loops = (
+            "for (;;) n++;\nfor (String t : s) n++;\nwhile (a) "
+            "n++;\ndo n++; while (a);"
+        )
         self.assertEqual(
-            found(flow.Flow001, in_void(loops, "boolean a, int n, String[] s")),
+            found(
+                flow.Flow001, in_void(loops, "boolean a, int n, String[] s")
+            ),
             [(6, 10), (7, 20), (8, 11), (9, 4)],
         )
 
     def test_the_detail_names_no_value(self):
-        detail = outcome(flow.Flow001, in_void("if (a) q9z7();")).findings[0].detail
+        detail = (
+            outcome(flow.Flow001, in_void("if (a) q9z7();")).findings[0].detail
+        )
         self.assertNotIn("q9z7", detail)
 
 
@@ -86,12 +138,18 @@ class TheFlow002Rule(unittest.TestCase):
         body = in_method("return (a ? a : a) ? true : false;")
         self.assertEqual(found(flow.Flow002, body), [(6, 8)])
 
-    def test_a_bracketed_first_operand_that_is_no_conditional_keeps_its_bracket(self):
+    def test_bracketed_first_operand_that_is_no_conditional_keeps_its_bracket(
+        self,
+    ):
         body = in_method("return (a || a) ? (a ? true : false) : false;")
         self.assertEqual(found(flow.Flow002, body), [(6, 8)])
 
-    def test_a_bracket_before_the_expression_in_a_call_is_not_counted_twice(self):
-        body = in_method("return java.util.Objects.equals(a, (a) ? (a ? s : s) : s);")
+    def test_a_bracket_before_the_expression_in_a_call_is_not_counted_twice(
+        self,
+    ):
+        body = in_method(
+            "return java.util.Objects.equals(a, (a) ? (a ? s : s) : s);"
+        )
         self.assertEqual(found(flow.Flow002, body), [(6, 36)])
 
 
@@ -112,7 +170,8 @@ class TheFlow003Rule(unittest.TestCase):
 
     def test_an_if_with_an_else_if_is_not_the_pattern(self):
         body = in_method(
-            "if (a) { return true; } else if (n > 1) { return false; }\nreturn false;"
+            "if (a) { return true; } else if (n > 1) { return "
+            "false; }\nreturn false;"
         )
         self.assertEqual(found(flow.Flow003, body), [])
 
@@ -125,7 +184,9 @@ class TheFlow003Rule(unittest.TestCase):
         self.assertEqual(found(flow.Flow003, body), [])
 
     def test_an_if_that_ends_the_block_passes(self):
-        self.assertEqual(found(flow.Flow003, in_method("if (a) { return true; }")), [])
+        self.assertEqual(
+            found(flow.Flow003, in_method("if (a) { return true; }")), []
+        )
 
     def test_a_block_in_a_block_is_not_a_return(self):
         body = in_method("if (a) { return true; }\n{ return false; }")
@@ -133,12 +194,15 @@ class TheFlow003Rule(unittest.TestCase):
 
     def test_a_colon_case_is_judged(self):
         body = in_method(
-            "switch (n) {\ncase 1:\nif (a) return true;\nreturn false;\ndefault:\nreturn a;\n}\nreturn a;"
+            "switch (n) {\ncase 1:\nif (a) return true;\nreturn "
+            "false;\ndefault:\nreturn a;\n}\nreturn a;"
         )
         self.assertEqual(found(flow.Flow003, body), [(8, 1)])
 
     def test_an_arrow_case_is_not_a_sequence(self):
-        body = in_void("switch (n) {\ncase 1 -> { if (a) { return; } }\ndefault -> { }\n}")
+        body = in_void(
+            "switch (n) {\ncase 1 -> { if (a) { return; } }\ndefault -> { }\n}"
+        )
         self.assertEqual(found(flow.Flow003, body), [])
 
 
@@ -202,10 +266,14 @@ class TheFlow006Rule(unittest.TestCase):
         self.assertIn(flow.Flow006, flow.RULES)
 
     def test_a_file_with_no_method_is_not_applicable(self):
-        self.assertFalse(outcome(flow.Flow006, "class A { int x; }").applicable)
+        self.assertFalse(
+            outcome(flow.Flow006, "class A { int x; }").applicable
+        )
 
     def test_a_final_return_is_reported_at_the_keyword(self):
-        self.assertEqual(found(flow.Flow006, in_void("n++;\nreturn;")), [(7, 1)])
+        self.assertEqual(
+            found(flow.Flow006, in_void("n++;\nreturn;")), [(7, 1)]
+        )
 
     def test_an_abstract_method_has_no_body_to_judge(self):
         body = "abstract class A { abstract void m(); }"
@@ -243,15 +311,15 @@ class TheFlow007Rule(unittest.TestCase):
         return in_void(" else ".join(parts))
 
     def test_four_branches_on_a_name_are_reported_at_the_first_if(self):
-        body = self.chain(f"n == {i}" for i in range(4))
+        body = self.chain(f"n == {index}" for index in range(4))
         self.assertEqual(found(flow.Flow007, body), [(6, 1)])
 
     def test_three_branches_pass(self):
-        body = self.chain(f"n == {i}" for i in range(3))
+        body = self.chain(f"n == {index}" for index in range(3))
         self.assertEqual(found(flow.Flow007, body), [])
 
     def test_bracketed_operands_count(self):
-        body = self.chain(f"((n) == ({i}))" for i in range(4))
+        body = self.chain(f"((n) == ({index}))" for index in range(4))
         self.assertEqual(found(flow.Flow007, body), [(6, 1)])
 
     def test_a_minus_sign_before_an_integer_counts(self):
@@ -276,13 +344,20 @@ class TheFlow007Rule(unittest.TestCase):
         self.assertEqual(found(flow.Flow007, body), [])
 
     def test_equals_with_a_type_argument_or_two_arguments_is_not_counted(self):
-        for call in ("s.<String>equals(\"b\")", "s.equals(\"b\", \"c\")"):
-            body = self.chain(['s.equals("a")', call, 's.equals("c")', 's.equals("d")'])
+        for call in ('s.<String>equals("b")', 's.equals("b", "c")'):
+            body = self.chain(
+                ['s.equals("a")', call, 's.equals("c")', 's.equals("d")']
+            )
             self.assertEqual(found(flow.Flow007, body), [], call)
 
     def test_another_method_name_is_not_counted(self):
         body = self.chain(
-            ['s.equals("a")', 's.contains("b")', 's.equals("c")', 's.equals("d")']
+            [
+                's.equals("a")',
+                's.contains("b")',
+                's.equals("c")',
+                's.equals("d")',
+            ]
         )
         self.assertEqual(found(flow.Flow007, body), [])
 
@@ -294,20 +369,30 @@ class TheFlow007Rule(unittest.TestCase):
 
     def test_equals_chained_twice_is_not_counted(self):
         body = self.chain(
-            ['s.equals("a")', 's.trim().equals("b")', 's.equals("c")', 's.equals("d")']
+            [
+                's.equals("a")',
+                's.trim().equals("b")',
+                's.equals("c")',
+                's.equals("d")',
+            ]
         )
         self.assertEqual(found(flow.Flow007, body), [])
 
     def test_a_text_block_is_not_a_string_literal_here(self):
         body = self.chain(
-            ['s.equals("a")', 's.equals("""\n x\n """)', 's.equals("c")', 's.equals("d")']
+            [
+                's.equals("a")',
+                's.equals("""\n x\n """)',
+                's.equals("c")',
+                's.equals("d")',
+            ]
         )
         self.assertEqual(found(flow.Flow007, body), [])
 
-    def test_a_string_test_and_a_number_test_of_two_names_are_not_one_pattern(self):
-        body = self.chain(['s.equals("a")', 'n == 2', 's.equals("c")', 's.equals("d")'])
+    def test_a_string_test_and_a_number_test_of_two_names_are_not_one_pattern(
+        self,
+    ):
+        body = self.chain(
+            ['s.equals("a")', "n == 2", 's.equals("c")', 's.equals("d")']
+        )
         self.assertEqual(found(flow.Flow007, body), [])
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -2,18 +2,13 @@
 """The rules of the first structure family: STRUCT-001 to STRUCT-003.
 
 They read the state of the file that the syntax module gives (Java
-decision 005): STRUCT-001 judges a file that is "parsed" or "not-parsed",
-STRUCT-002 one that is "parsed" or "newer", and STRUCT-003 one that is
-"parsed". The reading of a file's own text is done by the syntax module,
-so these rules only report where it found a fault.
+decision 005): STRUCT-001 judges a file that is "parsed" or
+"not-parsed", STRUCT-002 one that is "parsed" or "newer", and STRUCT-003
+one that is "parsed". The reading of a file's own text is done by the
+syntax module, so these rules only report where it found a fault.
 """
 
-__all__ = [
-    "RULES",
-    "Struct001",
-    "Struct002",
-    "Struct003",
-]
+__all__ = ["RULES", "Struct001", "Struct002", "Struct003"]
 
 from typing import override
 
@@ -75,8 +70,4 @@ class Struct003(base.Rule):
         return base.report(())
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Struct001,
-    Struct002,
-    Struct003,
-)
+RULES: tuple[type[base.Rule], ...] = (Struct001, Struct002, Struct003)

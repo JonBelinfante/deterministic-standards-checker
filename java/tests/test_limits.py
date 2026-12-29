@@ -43,8 +43,12 @@ STRUCT = "JAV-STRUCT-001"
 # so the readings count the same work whatever the rules. Every form at
 # its full size is judged by every rule (A-7, Java decision 008).
 SHOWN = (
-    "JAV-FUNC-001", "JAV-FUNC-002", "JAV-LAY-005", "JAV-NAME-011",
-    "JAV-STRUCT-001", "JAV-STRUCT-010",
+    "JAV-FUNC-001",
+    "JAV-FUNC-002",
+    "JAV-LAY-005",
+    "JAV-NAME-011",
+    "JAV-STRUCT-001",
+    "JAV-STRUCT-010",
 )
 FEW = tuple(rule for rule in RULES if rule.rule_id in SHOWN)
 type Finding = tuple[str, int, int]
@@ -84,25 +88,25 @@ def _run(data: bytes, clock=_still, output_format="json", rules=RULES):
         target.write_bytes(data)
         out, err = io.StringIO(), io.StringIO()
         argv = ["check", "--root", folder, "--format", output_format, NAME]
-        code = cli.main(argv, data=DATA, rules=rules, clock=clock, out=out,
-                        err=err)
+        code = cli.main(
+            argv, data=DATA, rules=rules, clock=clock, out=out, err=err
+        )
     return code, out.getvalue(), err.getvalue()
 
 
 def _judged(
     data: bytes, clock=_still, rules=RULES
 ) -> tuple[int, list[Finding]]:
-    """Judge a file and list its findings.
-
-    Args:
-        data: The bytes of the file.
-        clock: The clock of the run.
-        rules: The rules to run.
-
-    Returns:
-        The exit code, and the findings as rule, line and column. The
-        run must give exit 0 or 1 and nothing on standard error.
-    """
+    # Judge a file and list its findings.
+    #
+    # Args:
+    #     data: The bytes of the file.
+    #     clock: The clock of the run.
+    #     rules: The rules to run.
+    #
+    # Returns:
+    #     The exit code, and the findings as rule, line and column. The
+    #     run must give exit 0 or 1 and nothing on standard error.
     code, out, err = _run(data, clock, rules=rules)
     assert code in (0, 1), (code, err)
     assert err == ""
@@ -143,8 +147,7 @@ class TheNesting(unittest.TestCase):
         self.assertNotIn(STRUCT, _rules(self.parentheses(63)))
 
     def test_one_more_parenthesis_is_the_65th_level_and_is_refused(self):
-        self.assertEqual(_judged(self.parentheses(64)),
-                         (1, [(STRUCT, 1, 1)]))
+        self.assertEqual(_judged(self.parentheses(64)), (1, [(STRUCT, 1, 1)]))
 
     def test_each_construct_is_read_at_its_limit_and_refused_one_over(self):
         table = test_syntax_parse.TheLimitsAreHeldOnEveryPython.LIMITS
@@ -154,8 +157,9 @@ class TheNesting(unittest.TestCase):
                 refused = KIND + build(most + 1).encode("ascii")
                 found = _from_a_deep_caller(DEEP, read)[1]
                 self.assertNotIn(STRUCT, [rule for rule, _, _ in found])
-                self.assertEqual(_from_a_deep_caller(DEEP, refused),
-                                 (1, [(STRUCT, 1, 1)]))
+                self.assertEqual(
+                    _from_a_deep_caller(DEEP, refused), (1, [(STRUCT, 1, 1)])
+                )
 
     def test_deeper_nesting_never_raises_and_is_one_finding(self):
         table = test_syntax_parse.TheLimitsAreHeldOnEveryPython.LIMITS
@@ -163,8 +167,9 @@ class TheNesting(unittest.TestCase):
             for depth in (100, 1000):
                 with self.subTest(construct=name, depth=depth):
                     data = KIND + build(depth).encode("ascii")
-                    self.assertEqual(_from_a_deep_caller(DEEP, data),
-                                     (1, [(STRUCT, 1, 1)]))
+                    self.assertEqual(
+                        _from_a_deep_caller(DEEP, data), (1, [(STRUCT, 1, 1)])
+                    )
 
     def test_the_refusal_is_the_same_in_text(self):
         code, out, err = _run(self.parentheses(64), output_format="text")
@@ -187,8 +192,9 @@ class TheLiterals(unittest.TestCase):
         for label, (within, past) in cases.items():
             with self.subTest(literal=label):
                 self.assertNotIn(STRUCT, _rules(self.literal(within)))
-                self.assertEqual(_judged(self.literal(past)),
-                                 (1, [(STRUCT, 1, 1)]))
+                self.assertEqual(
+                    _judged(self.literal(past)), (1, [(STRUCT, 1, 1)])
+                )
 
     def test_a_very_long_string_is_judged_and_is_a_long_line(self):
         data = _class(b'  String x = "' + b"a" * 100_000 + b'";\n')
@@ -204,15 +210,20 @@ class TheLiterals(unittest.TestCase):
 
 
 def _concatenation(terms: int) -> bytes:
-    body = (b'  private static final String S = "a"\n'
-            + b'      + "a"\n' * (terms - 1) + b"      ;\n")
+    body = (
+        b'  private static final String S = "a"\n'
+        + b'      + "a"\n' * (terms - 1)
+        + b"      ;\n"
+    )
     return _class(body)
 
 
 def _else_if_chain(branches: int) -> bytes:
-    body = (b"  void f(int a) {\n    if (a == 0) {\n      a = 1;\n    }"
-            + b" else if (a == 1) {\n      a = 2;\n    }" * (branches - 1)
-            + b"\n  }\n")
+    body = (
+        b"  void f(int a) {\n    if (a == 0) {\n      a = 1;\n    }"
+        + b" else if (a == 1) {\n      a = 2;\n    }" * (branches - 1)
+        + b"\n  }\n"
+    )
     return _class(body)
 
 
@@ -222,8 +233,11 @@ def _chain_on_one_line(calls: int) -> bytes:
 
 
 def _chain_on_many_lines(calls: int) -> bytes:
-    body = (b"  Object f(Object a) {\n    return a\n"
-            + b"        .g()\n" * calls + b"        ;\n  }\n")
+    body = (
+        b"  Object f(Object a) {\n    return a\n"
+        + b"        .g()\n" * calls
+        + b"        ;\n  }\n"
+    )
     return _class(body)
 
 
@@ -284,8 +298,10 @@ class TheLongFormsWithEveryRule(unittest.TestCase):
             "a concatenation": (_concatenation(1200), "JAV-STRUCT-010"),
             "an else if chain": (_else_if_chain(1200), "JAV-FUNC-002"),
             "a chain on one line": (_chain_on_one_line(1200), "JAV-LAY-005"),
-            "a chain on many lines": (_chain_on_many_lines(1200),
-                                      "JAV-FUNC-002"),
+            "a chain on many lines": (
+                _chain_on_many_lines(1200),
+                "JAV-FUNC-002",
+            ),
             "many methods": (_methods(200), "JAV-NAME-011"),
         }
         for label, (data, shown) in forms.items():
@@ -336,8 +352,7 @@ class TheLongFile(unittest.TestCase):
         self.assertIn("JAV-STRUCT-010", rules)
         self.assertEqual(
             [item for item in found if item[0] == "JAV-NAME-011"],
-            [("JAV-NAME-011", 9 + 11 * number, 8)
-             for number in range(2000)],
+            [("JAV-NAME-011", 9 + 11 * number, 8) for number in range(2000)],
         )
 
     def test_the_same_long_file_gives_the_same_bytes_twice(self):
@@ -401,8 +416,7 @@ class TheHostileInputs(unittest.TestCase):
     def test_each_that_is_refused_ends_with_one_finding_at_the_start(self):
         for label, build in REFUSED.items():
             with self.subTest(input=label):
-                self.assertEqual(_judged(build(5000)),
-                                 (1, [(STRUCT, 1, 1)]))
+                self.assertEqual(_judged(build(5000)), (1, [(STRUCT, 1, 1)]))
 
     def test_each_that_needs_a_look_ahead_is_read_and_judged(self):
         for label, build in LOOK_AHEAD.items():

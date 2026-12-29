@@ -7,28 +7,66 @@ from javacheck import built_text, nodes
 from javacheck.syntax import parse
 
 
-def expression(text):
-    """Parse the initialiser of a field and give it with a spelling."""
+def _expression(text):
+    """Parse the initialiser of a field and give it with a spelling.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The result.
+    """
     data = f"class A {{ Object x = {text}; }}\n".encode()
     parsed = parse.parse(data)
     assert parsed.unit is not None, parsed.state
-    found = [n for n in nodes.below(parsed.unit) if type(n).__name__ == "FieldDecl"]
-    spelling = lambda index: parsed.tokens[index].text
+    found = [
+        node
+        for node in nodes.below(parsed.unit)
+        if type(node).__name__ == "FieldDecl"
+    ]
+
+    def spelling(index):
+        return parsed.tokens[index].text
+
     return found[0].declarators[0].initializer, spelling
 
 
 def constant(text):
-    node, spelling = expression(text)
+    """Give the constant.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The result.
+    """
+    node, spelling = _expression(text)
     return built_text.is_constant(node, spelling)
 
 
 def concatenation(text):
-    node, spelling = expression(text)
+    """Give the concatenation.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The result.
+    """
+    node, spelling = _expression(text)
     return built_text.is_concatenation(node, spelling)
 
 
 def valued(text):
-    node, spelling = expression(text)
+    """Give the valued.
+
+    Args:
+        text: The text.
+
+    Returns:
+        The result.
+    """
+    node, spelling = _expression(text)
     return built_text.has_value_operand(node, spelling)
 
 
@@ -93,7 +131,3 @@ class TheValueOperands(unittest.TestCase):
 
     def test_a_name_is_not_a_concatenation(self):
         self.assertFalse(valued("name"))
-
-
-if __name__ == "__main__":
-    unittest.main()

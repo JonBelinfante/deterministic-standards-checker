@@ -25,8 +25,13 @@ from tests.test_system_support import (
 
 SEEDS = ("0", "1", "4242")
 LOCALES = (
-    "C", "POSIX", "de_DE.UTF-8", "tr_TR.UTF-8", "xx_XX.nonesuch",
-    "en_US.ISO8859-1", "en_US.US-ASCII",
+    "C",
+    "POSIX",
+    "de_DE.UTF-8",
+    "tr_TR.UTF-8",
+    "xx_XX.nonesuch",
+    "en_US.ISO8859-1",
+    "en_US.US-ASCII",
 )
 UTF_8_LOCALES = ("C", "xx_XX.nonesuch")
 ENVIRONMENT = {
@@ -97,8 +102,14 @@ class TheOutput(WithFolder):
 
     def test_a_file_named_in_two_ways_is_judged_once(self):
         once = self.run_check(NAMES)
-        other = [NAMES[0], "./" + NAMES[1], "a/../" + NAMES[2], *NAMES[3:],
-                 "b/./../b/Broken.java", str(self.root / NAMES[0])]
+        other = [
+            NAMES[0],
+            "./" + NAMES[1],
+            "a/../" + NAMES[2],
+            *NAMES[3:],
+            "b/./../b/Broken.java",
+            str(self.root / NAMES[0]),
+        ]
         self.assertEqual(once, self.run_check(other))
 
     def test_the_working_folder_does_not_change_the_verdict(self):
@@ -113,8 +124,7 @@ class TheOutput(WithFolder):
         os.chdir(self.root)
         self.assertEqual(absolute, self.run_check(NAMES, root="."))
         os.chdir(self.root.parent)
-        self.assertEqual(absolute,
-                         self.run_check(NAMES, root=self.root.name))
+        self.assertEqual(absolute, self.run_check(NAMES, root=self.root.name))
 
     def test_the_place_of_the_root_does_not_change_the_verdict(self):
         first = self.run_check(NAMES)
@@ -162,11 +172,20 @@ class TheOutput(WithFolder):
     def test_the_output_has_no_time_and_no_host(self):
         out = self.run_check(NAMES)[1]
         header = json.loads(out)["header"]
-        self.assertEqual(sorted(header), [
-            "checker", "checkerVersion", "constitutionVersion", "inputs",
-            "rulesChecked", "rulesInStandard", "standard", "standardVersion",
-            "thresholds",
-        ])
+        self.assertEqual(
+            sorted(header),
+            [
+                "checker",
+                "checkerVersion",
+                "constitutionVersion",
+                "inputs",
+                "rulesChecked",
+                "rulesInStandard",
+                "standard",
+                "standardVersion",
+                "thresholds",
+            ],
+        )
 
     def test_the_text_output_is_stable_too(self):
         text = self.run_check(NAMES, "text")
@@ -181,16 +200,19 @@ class TheOutput(WithFolder):
                 code, out, err = self.run_check([name], form)
                 self.assertEqual((code, err), (1, ""))
                 self.assertIn(name, out)
-                self.assertEqual((code, out, err),
-                                 self.run_check([name, name], form))
+                self.assertEqual(
+                    (code, out, err), self.run_check([name, name], form)
+                )
 
 
 class TheProcess(WithFolder):
     """Runs through a process of its own."""
 
     def _environment(self, **more: str) -> dict[str, str]:
-        environment = {"PATH": os.environ.get("PATH", ""),
-                       "PYTHONPATH": str(JAVA_FOLDER)}
+        environment = {
+            "PATH": os.environ.get("PATH", ""),
+            "PYTHONPATH": str(JAVA_FOLDER),
+        }
         environment.update(more)
         return environment
 
@@ -202,17 +224,33 @@ class TheProcess(WithFolder):
         **more: str,
     ) -> tuple[int, bytes, bytes]:
         done = subprocess.run(
-            [sys.executable, "-B", "-m", "javacheck", "check", "--root",
-             str(self.root), "--format", form, *names],
-            capture_output=True, env=self._environment(**more),
-            cwd=str(cwd or self.root), check=False, timeout=120)
+            [
+                sys.executable,
+                "-B",
+                "-m",
+                "javacheck",
+                "check",
+                "--root",
+                str(self.root),
+                "--format",
+                form,
+                *names,
+            ],
+            capture_output=True,
+            env=self._environment(**more),
+            cwd=str(cwd or self.root),
+            check=False,
+            timeout=120,
+        )
         return done.returncode, done.stdout, done.stderr
 
     def test_the_hash_seed_does_not_change_the_output(self):
         for form in ("json", "text"):
             with self.subTest(form=form):
-                runs = {self._process(NAMES, form, PYTHONHASHSEED=seed)
-                        for seed in SEEDS}
+                runs = {
+                    self._process(NAMES, form, PYTHONHASHSEED=seed)
+                    for seed in SEEDS
+                }
                 self.assertEqual(len(runs), 1)
 
     def test_a_process_gives_what_the_command_line_function_gives(self):
@@ -220,8 +258,9 @@ class TheProcess(WithFolder):
             with self.subTest(form=form):
                 code, out, err = self.run_check(NAMES, form)
                 done = self._process(NAMES, form, PYTHONHASHSEED="0")
-                self.assertEqual(done, (code, out.encode("utf-8"),
-                                        err.encode("utf-8")))
+                self.assertEqual(
+                    done, (code, out.encode("utf-8"), err.encode("utf-8"))
+                )
 
     def test_the_file_order_and_a_repeated_name_change_nothing(self):
         first = self._process(NAMES)
@@ -244,8 +283,9 @@ class TheProcess(WithFolder):
 
     def test_the_environment_changes_nothing(self):
         first = self._process(NAMES)
-        moved = {key: value for key, value in ENVIRONMENT.items()
-                 if key != "PATH"}
+        moved = {
+            key: value for key, value in ENVIRONMENT.items() if key != "PATH"
+        }
         self.assertEqual(first, self._process(NAMES, **moved))
 
     def test_a_java_home_that_does_not_exist_changes_nothing(self):
@@ -262,10 +302,24 @@ class TheProcess(WithFolder):
     def test_a_process_with_no_environment_but_the_path_gives_the_same(self):
         first = self._process(NAMES)
         done = subprocess.run(
-            [sys.executable, "-B", "-m", "javacheck", "check", "--root",
-             str(self.root), "--format", "json", *NAMES],
-            capture_output=True, env={"PYTHONPATH": str(JAVA_FOLDER)},
-            cwd=str(self.root), check=False, timeout=120)
+            [
+                sys.executable,
+                "-B",
+                "-m",
+                "javacheck",
+                "check",
+                "--root",
+                str(self.root),
+                "--format",
+                "json",
+                *NAMES,
+            ],
+            capture_output=True,
+            env={"PYTHONPATH": str(JAVA_FOLDER)},
+            cwd=str(self.root),
+            check=False,
+            timeout=120,
+        )
         self.assertEqual(first, (done.returncode, done.stdout, done.stderr))
 
     def test_the_output_is_utf_8_in_a_utf_8_or_unknown_locale(self):
@@ -275,7 +329,8 @@ class TheProcess(WithFolder):
             for locale in UTF_8_LOCALES:
                 with self.subTest(form=form, locale=locale):
                     code, out, err = self._process(
-                        [name], form, LC_ALL=locale, LANG=locale)
+                        [name], form, LC_ALL=locale, LANG=locale
+                    )
                     self.assertEqual((code, err), (1, b""))
                     self.assertIn(name.encode("utf-8"), out)
                     out.decode("utf-8")

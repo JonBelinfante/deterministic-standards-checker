@@ -12,10 +12,23 @@ that read a file's text, on the string methods that read Unicode data
 import unittest
 
 from tests.test_architecture_checks import (
-    covered, is_family, reads_text, sources, violations)
+    covered,
+    is_family,
+    reads_text,
+    sources,
+    violations,
+)
 from tests.test_architecture_table import (
-    BARE_METHODS, CHECKER, FACTS, FAMILY_CHECKER, FILE_MODULES, FOUNDATION,
-    STDLIB, SYNTAX, UNICODE_METHODS)
+    BARE_METHODS,
+    CHECKER,
+    FACTS,
+    FAMILY_CHECKER,
+    FILE_MODULES,
+    FOUNDATION,
+    STDLIB,
+    SYNTAX,
+    UNICODE_METHODS,
+)
 
 
 class ThePackage(unittest.TestCase):
@@ -77,32 +90,49 @@ IMPORT_CASES = {
     "an unknown module": ("brand_new.py", b"x = 1\n"),
     "a module in an unknown folder": ("other/x.py", b"x = 1\n"),
     "the parser importing the standard": (
-        "syntax/tree.py", b"from javacheck import standard\n"),
+        "syntax/tree.py",
+        b"from javacheck import standard\n",
+    ),
     "the parser importing a fact": (
-        "syntax/tree.py", b"from javacheck.nodes import walk\n"),
+        "syntax/tree.py",
+        b"from javacheck.nodes import walk\n",
+    ),
     "a fact importing a rule": (
-        "nodes.py", b"from javacheck.rules import base\n"),
-    "a fact importing the cli": (
-        "names.py", b"from javacheck import cli\n"),
+        "nodes.py",
+        b"from javacheck.rules import base\n",
+    ),
+    "a fact importing the cli": ("names.py", b"from javacheck import cli\n"),
     "a rule importing another rule": (
-        "rules/doc.py", b"from javacheck.rules import naming\n"),
+        "rules/doc.py",
+        b"from javacheck.rules import naming\n",
+    ),
     "a rule importing the cli": (
-        "rules/doc.py", b"from javacheck import cli\n"),
+        "rules/doc.py",
+        b"from javacheck import cli\n",
+    ),
     "a rule importing the registry": (
-        "rules/doc.py", b"from javacheck.rules import registry\n"),
+        "rules/doc.py",
+        b"from javacheck.rules import registry\n",
+    ),
     "a rule importing the orchestrator": (
-        "rules/doc.py", b"import javacheck.orchestrator\n"),
+        "rules/doc.py",
+        b"import javacheck.orchestrator\n",
+    ),
     "the foundation importing a fact": (
-        "standard.py", b"from javacheck import nodes\n"),
+        "standard.py",
+        b"from javacheck import nodes\n",
+    ),
     "the base importing the orchestrator": (
-        "rules/base.py", b"from javacheck import orchestrator\n"),
+        "rules/base.py",
+        b"from javacheck import orchestrator\n",
+    ),
     "a relative import": ("names.py", b"from . import ascii\n"),
     "a library outside the standard library": (
-        "names.py", b"import requests\n"),
-    "a standard library module not in the row": (
-        "names.py", b"import json\n"),
-    "a standard library module in a rule": (
-        "rules/doc.py", b"import json\n"),
+        "names.py",
+        b"import requests\n",
+    ),
+    "a standard library module not in the row": ("names.py", b"import json\n"),
+    "a standard library module in a rule": ("rules/doc.py", b"import json\n"),
 }
 
 BAN_CASES = {
@@ -141,11 +171,17 @@ BAN_CASES = {
     "re in a rule": ("rules/doc.py", b"import re\n"),
     "re imported from": ("cli.py", b"from re import compile\n"),
     "re.compile without ASCII": (
-        "syntax/lexer.py", b"import re\nre.compile('x')\n"),
+        "syntax/lexer.py",
+        b"import re\nre.compile('x')\n",
+    ),
     "re.match without ASCII": (
-        "syntax/lexer.py", b"import re\nre.match('x', 'y', re.I)\n"),
+        "syntax/lexer.py",
+        b"import re\nre.match('x', 'y', re.I)\n",
+    ),
     "re.sub with another flag": (
-        "syntax/lexer.py", b"import re\nre.sub('x', 'y', 'z', flags=re.M)\n"),
+        "syntax/lexer.py",
+        b"import re\nre.sub('x', 'y', 'z', flags=re.M)\n",
+    ),
     "a clock outside deadline": ("cli.py", b"import time\n"),
     "a date outside deadline": ("cli.py", b"import datetime\n"),
     "a clock call": ("cli.py", b"import sys\nsys.monotonic()\n"),
@@ -194,8 +230,14 @@ class TheBans(unittest.TestCase):
         self._fails({"none": ("sources.py", b"x.strip(None)\n")})
 
     def test_the_unicode_methods_are_banned_in_each_text_module(self):
-        for name in ("syntax/ascii.py", "syntax/decode.py", "sources.py",
-                     "standard.py", "rules/base.py", "rules/doc.py"):
+        for name in (
+            "syntax/ascii.py",
+            "syntax/decode.py",
+            "sources.py",
+            "standard.py",
+            "rules/base.py",
+            "rules/doc.py",
+        ):
             with self.subTest(module=name):
                 self.assertTrue(reads_text(name))
 
@@ -205,7 +247,8 @@ class ThePasses(unittest.TestCase):
         for name in ("catalogue.py", "cli.py", "verdict.py", "config.py"):
             with self.subTest(module=name):
                 self.assertEqual(
-                    violations(name, b"x.lower()\nx.strip()\n"), [])
+                    violations(name, b"x.lower()\nx.strip()\n"), []
+                )
 
     def test_a_split_or_strip_with_an_argument_passes(self):
         source = b"x.split(',')\nx.strip(' ')\nx.lstrip(chars='a')\n"
@@ -228,10 +271,12 @@ class ThePasses(unittest.TestCase):
         self.assertEqual(violations("catalogue.py", b"open('x')\n"), [])
 
     def test_a_rule_module_may_import_the_base_and_the_facts(self):
-        source = (b"from javacheck.rules import base\n"
-                  b"from javacheck import nodes, standard\n"
-                  b"from javacheck.syntax.tree import Node\n"
-                  b"import dataclasses\n")
+        source = (
+            b"from javacheck.rules import base\n"
+            b"from javacheck import nodes, standard\n"
+            b"from javacheck.syntax.tree import Node\n"
+            b"import dataclasses\n"
+        )
         self.assertEqual(violations("rules/doc.py", source), [])
 
     def test_the_deadline_may_use_the_clock(self):

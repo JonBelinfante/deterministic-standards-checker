@@ -1,5 +1,5 @@
 # python-kind: library
-"""The grammar of expressions: operators, casts, conditionals, assignments.
+"""The grammar of expressions: operators, casts, conditionals.
 
 A mixin on the primary grammar. Nothing here recurses for a long run:
 the ten binary levels are read by one loop with a stack of open levels,
@@ -17,7 +17,7 @@ __all__ = ["ExpressionGrammar"]
 
 from dataclasses import dataclass, field
 
-from javacheck.syntax.cursor import Refusal
+from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.grammar_primary import PrimaryGrammar
 from javacheck.syntax.grammar_types import PRIMITIVES
 from javacheck.syntax.tree import (
@@ -47,22 +47,55 @@ from javacheck.syntax.tree import (
     ShiftChain,
 )
 
-_PREFIX = frozenset(("+", "-", "++", "--", "!", "~"))
+_MOST_GREATER = 5
+_SHIFT_LEVEL = 8
+_SHIFTS = (2, 3)
+
+_PLUS = "+"
+_MINUS = "-"
+_INCREMENT = "++"
+_DECREMENT = "--"
+_OP_KIND = "op"
+_OPEN_PAREN = "("
+
+_PREFIX = frozenset((_PLUS, _MINUS, _INCREMENT, _DECREMENT, "!", "~"))
 _ASSIGNMENT = frozenset(
     ("=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=", ">>>=")
 )
-_SIGNS = frozenset(("+", "-", "++", "--"))
+_SIGNS = frozenset((_PLUS, _MINUS, _INCREMENT, _DECREMENT))
 _OPERAND_WORDS = frozenset(
-    ("this", "super", "new", "true", "false", "null", "switch", "void") + tuple(PRIMITIVES)
+    ("this", "super", "new", "true", "false", "null", "switch", "void")
+    + tuple(PRIMITIVES)
 )
 _RELATIONAL = 7
 _LEVELS = {
-    "||": 1, "&&": 2, "|": 3, "^": 4, "&": 5, "==": 6, "!=": 6,
-    "<": 7, "<=": 7, ">=": 7, "<<": 8, "+": 9, "-": 9, "*": 10, "/": 10, "%": 10,
+    "||": 1,
+    "&&": 2,
+    "|": 3,
+    "^": 4,
+    "&": 5,
+    "==": 6,
+    "!=": 6,
+    "<": 7,
+    "<=": 7,
+    ">=": 7,
+    "<<": 8,
+    _PLUS: 9,
+    _MINUS: 9,
+    "*": 10,
+    "/": 10,
+    "%": 10,
 }
 _CHAINS: dict[int, type[BinaryChain]] = {
-    1: OrChain, 2: AndChain, 3: BitOrChain, 4: BitXorChain, 5: BitAndChain,
-    6: EqualityChain, 7: RelationalChain, 8: ShiftChain, 9: AdditiveChain,
+    1: OrChain,
+    2: AndChain,
+    3: BitOrChain,
+    4: BitXorChain,
+    5: BitAndChain,
+    6: EqualityChain,
+    7: RelationalChain,
+    8: ShiftChain,
+    9: AdditiveChain,
     10: MultiplicativeChain,
 }
 
@@ -77,7 +110,7 @@ class _Open:
 
 
 class ExpressionGrammar(PrimaryGrammar):
-    """The productions for expressions, from assignment down to unary."""
+    """The productions for expressions, from assignment to unary."""
 
     def parse_expression(self) -> Node:
         """Read an expression: a lambda, an assignment or a conditional.
@@ -86,18 +119,20 @@ class ExpressionGrammar(PrimaryGrammar):
             The expression.
         """
         if self._lambda_ahead():
-            return self.parse_lambda()  # type: ignore[attr-defined, no-any-return]
+            return self.parse_lambda()
         pairs: list[tuple[Node, int]] = []
         current = self._ternary(self.parse_binary())
         while self._at_assignment():
             _check_target(current)
             pairs.append((current, self.advance()))
             if self._lambda_ahead():
-                current = self.parse_lambda()  # type: ignore[attr-defined]
+                current = self.parse_lambda()
                 break
             current = self._ternary(self.parse_binary())
         for target, operator in reversed(pairs):
-            current = Assignment(target.first, current.last, target, operator, current)
+            current = Assignment(
+                target.first, current.last, target, operator, current
+            )
         return current
 
     def parse_conditional(self) -> Node:
@@ -121,19 +156,19 @@ class ExpressionGrammar(PrimaryGrammar):
 
     def _conditional_false(self) -> Node:
         if self._lambda_ahead():
-            return self.parse_lambda()  # type: ignore[attr-defined, no-any-return]
+            return self.parse_lambda()
         return self.parse_conditional()
 
     def _lambda_ahead(self) -> bool:
-        """Say whether a lambda starts here: `x ->` or `( ... ) ->`."""
+        # Say whether a lambda starts here: `x ->` or `( ... ) ->`.
         if self.at_name():
             return self.at("->", 1)
-        if not self.at("("):
+        if not self.at(_OPEN_PAREN):
             return False
         depth = 0
         ahead = 0
         while self.peek(ahead).kind != "eof":
-            if self.at("(", ahead):
+            if self.at(_OPEN_PAREN, ahead):
                 depth += 1
             elif self.at(")", ahead):
                 depth -= 1
@@ -144,12 +179,11 @@ class ExpressionGrammar(PrimaryGrammar):
         return False
 
     def _greater_run(self) -> int:
-        """Count the `>` tokens that touch: one, `>>` or `>>>`.
-
-        The lexer gives `>=`, `>>=` and `>>>=` as single tokens.
-        """
+        # Count the `>` tokens that touch: one, `>>` or `>>>`.
+        #
+        # The lexer gives `>=`, `>>=` and `>>>=` as single tokens.
         count = 0
-        while count < 5 and self.at(">", count):
+        while count < _MOST_GREATER and self.at(">", count):
             count += 1
             if not self.peek(count - 1).adjacent:
                 break
@@ -157,24 +191,23 @@ class ExpressionGrammar(PrimaryGrammar):
 
     def _at_assignment(self) -> bool:
         token = self.peek()
-        return token.kind == "op" and token.text in _ASSIGNMENT
+        return token.kind == _OP_KIND and token.text in _ASSIGNMENT
 
     def _binary_operator(self) -> tuple[int, int] | None:
-        """Give the level and the tokens of a binary operator, or None.
-
-        The `instanceof` word has level 7 and 0 tokens.
-        """
+        # Give the level and the tokens of a binary operator, or None.
+        #
+        # The `instanceof` word has level 7 and 0 tokens.
         token = self.peek()
         if token.kind == "keyword":
             return (_RELATIONAL, 0) if token.text == "instanceof" else None
-        if token.kind != "op":
+        if token.kind != _OP_KIND:
             return None
         if token.text in _LEVELS:
             return _LEVELS[token.text], 1
         count = self._greater_run()
         if count == 1:
             return _RELATIONAL, 1
-        return (8, count) if count in (2, 3) else None
+        return (_SHIFT_LEVEL, count) if count in _SHIFTS else None
 
     def parse_binary(self) -> Node:
         """Read operands joined by binary operators, as flat chains.
@@ -202,17 +235,17 @@ class ExpressionGrammar(PrimaryGrammar):
     def _instance_of(self, operand: Node) -> Node:
         self.advance()
         if self.at("final"):
-            test = self.parse_pattern()  # type: ignore[attr-defined]
+            test = self.parse_pattern()
         else:
             start = self.pos
             test = self.parse_reference_type()
-            if self.at_name() or self.at("("):
+            if self.at_name() or self.at(_OPEN_PAREN):
                 self.pos = start
-                test = self.parse_pattern()  # type: ignore[attr-defined]
+                test = self.parse_pattern()
         return InstanceOf(operand.first, test.last, operand, test)
 
     def parse_unary(self) -> Node:
-        """Read prefix operators and casts, then a primary with its links.
+        """Read prefix operators and casts, then a primary.
 
         Returns:
             The expression. Prefix operators and casts are wrapped from
@@ -224,7 +257,7 @@ class ExpressionGrammar(PrimaryGrammar):
             items.append(item)
             item = self._prefix_item()
         if items and items[-1][1] is not None and self._lambda_ahead():
-            current = self.parse_lambda()  # type: ignore[attr-defined]
+            current = self.parse_lambda()
         else:
             current = self._postfix(self.parse_chain())
         for first, types in reversed(items):
@@ -235,22 +268,24 @@ class ExpressionGrammar(PrimaryGrammar):
         return current
 
     def _postfix(self, current: Node) -> Node:
-        while self.at("++") or self.at("--"):
+        while self.at(_INCREMENT) or self.at(_DECREMENT):
             operator = self.advance()
-            current = PostfixExpression(current.first, operator, current, operator)
+            current = PostfixExpression(
+                current.first, operator, current, operator
+            )
         return current
 
     def _prefix_item(self) -> tuple[int, tuple[Node, ...] | None] | None:
         token = self.peek()
-        if token.kind == "op" and token.text in _PREFIX:
+        if token.kind == _OP_KIND and token.text in _PREFIX:
             return self.advance(), None
-        if token.kind == "sep" and token.text == "(":
+        if token.kind == "sep" and token.text == _OPEN_PAREN:
             return self._attempt("cast", self._cast_head)
         return None
 
     def _cast_head(self) -> tuple[int, tuple[Node, ...]]:
-        """Read `(` types `)` and check that an operand follows."""
-        first = self.expect("(")
+        # Read `(` types `)` and check that an operand follows.
+        first = self.expect(_OPEN_PAREN)
         types = [self.parse_type()]
         while self.accept("&"):
             types.append(self.parse_reference_type())
@@ -258,30 +293,42 @@ class ExpressionGrammar(PrimaryGrammar):
         primitive = isinstance(types[0], PrimitiveType)
         if primitive and len(types) > 1:
             raise self.fail()
-        if not self._starts_operand(primitive):
+        if not self._starts_operand(primitive=primitive):
             raise self.fail()
         return first, tuple(types)
 
-    def _starts_operand(self, primitive: bool) -> bool:
-        """Say whether the token can start the operand of a cast.
-
-        A cast to a primitive type takes any unary operand. A cast to a
-        reference type takes none that starts with a sign, for `(a) - b`
-        is a subtraction.
-        """
+    def _starts_operand(self, *, primitive: bool) -> bool:
+        # Say whether the token can start the operand of a cast.
+        #
+        # A cast to a primitive type takes any unary operand. A cast to
+        # a
+        # reference type takes none that starts with a sign, for `(a) -
+        # b`
+        # is a subtraction.
         token = self.peek()
-        if token.kind in ("ident", "int", "float", "char", "string", "textblock"):
+        if token.kind in (
+            "ident",
+            "int",
+            "float",
+            "char",
+            "string",
+            "textblock",
+        ):
             return True
         if token.kind == "keyword":
             return token.text in _OPERAND_WORDS
         if token.kind == "sep":
-            return token.text == "("
-        if token.kind == "op":
-            return token.text in ("!", "~") or (primitive and token.text in _SIGNS)
+            return token.text == _OPEN_PAREN
+        if token.kind == _OP_KIND:
+            return token.text in ("!", "~") or (
+                primitive and token.text in _SIGNS
+            )
         return False
 
 
-def _open(opened: list[_Open], level: int, current: Node, operator: int) -> None:
+def _open(
+    opened: list[_Open], level: int, current: Node, operator: int
+) -> None:
     if opened and opened[-1].level == level:
         opened[-1].operands.append(current)
         opened[-1].operators.append(operator)
@@ -290,7 +337,7 @@ def _open(opened: list[_Open], level: int, current: Node, operator: int) -> None
 
 
 def _close(opened: list[_Open], current: Node, level: int) -> Node:
-    """Close every open level above `level` and give the result."""
+    # Close every open level above `level` and give the result.
     while opened and opened[-1].level > level:
         top = opened.pop()
         top.operands.append(current)
@@ -304,11 +351,12 @@ def _close(opened: list[_Open], current: Node, level: int) -> Node:
 
 
 def _check_target(target: Node) -> None:
-    """Refuse a left side that is not a name, a field, an element or a bracket."""
+    # Refuse a left side that is not a name, a field, an element or a
+    # bracket.
     if isinstance(target, (NameExpression, Parenthesized)):
         return
     if isinstance(target, MemberChain) and isinstance(
         target.links[-1], (FieldLink, IndexLink)
     ):
         return
-    raise Refusal("syntax")
+    raise RefusalError("syntax")

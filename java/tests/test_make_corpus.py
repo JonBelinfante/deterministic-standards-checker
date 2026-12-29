@@ -50,8 +50,10 @@ class TheProblemsOfARecord(unittest.TestCase):
         record = {"failures/f.java": _item(["JAV-X-002", "JAV-X-003"])}
         self.assertEqual(
             make_corpus.problems(entries, record, ["failures/f.java"]),
-            ["failures/f.java should break ['JAV-X-002'], "
-             "not ['JAV-X-002', 'JAV-X-003']"],
+            [
+                "failures/f.java should break ['JAV-X-002'], "
+                "not ['JAV-X-002', 'JAV-X-003']"
+            ],
         )
 
     def test_a_failing_file_that_breaks_nothing_is_named(self):
@@ -63,8 +65,11 @@ class TheProblemsOfARecord(unittest.TestCase):
         )
 
     def test_a_list_in_another_order_with_a_repeat_is_the_same_list(self):
-        entries = [_entry("legacy/l.java", breaks=["JAV-X-002", "JAV-X-001",
-                                                   "JAV-X-002"])]
+        entries = [
+            _entry(
+                "legacy/l.java", breaks=["JAV-X-002", "JAV-X-001", "JAV-X-002"]
+            )
+        ]
         record = {"legacy/l.java": _item(["JAV-X-001", "JAV-X-002"])}
         self.assertEqual(
             make_corpus.problems(entries, record, ["legacy/l.java"]), []
@@ -125,8 +130,9 @@ class TheIntentFile(unittest.TestCase):
                 make_corpus.read_intent(path)
 
     def test_a_file_that_cannot_be_read_raises_os_error(self):
-        with tempfile.TemporaryDirectory() as folder, self.assertRaises(
-            OSError
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            self.assertRaises(OSError),
         ):
             make_corpus.read_intent(Path(folder) / "none.json")
 
@@ -221,7 +227,8 @@ class TheMainFunction(unittest.TestCase):
         target.mkdir(parents=True)
         (target / "Tally.java").write_bytes(GOOD)
         entry = {
-            "path": "good/com/example/a/Tally.java", "set": "good",
+            "path": "good/com/example/a/Tally.java",
+            "set": "good",
             "purpose": "x",
         }
         (corpus / "intent.json").write_bytes(
@@ -300,8 +307,11 @@ class TheMainFunction(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             corpus = self._folder(folder)
             error = DidNotRunError("rule failed")
-            with self._patched(corpus), mock.patch.object(
-                make_corpus, "run_checker", side_effect=error
+            with (
+                self._patched(corpus),
+                mock.patch.object(
+                    make_corpus, "run_checker", side_effect=error
+                ),
             ):
                 code, _, err = self._run([])
             self.assertEqual(code, 2)
@@ -311,8 +321,11 @@ class TheMainFunction(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             corpus = self._folder(folder)
             error = InputError("good/com/example/a/Tally.java cannot be read")
-            with self._patched(corpus), mock.patch.object(
-                make_corpus, "run_checker", side_effect=error
+            with (
+                self._patched(corpus),
+                mock.patch.object(
+                    make_corpus, "run_checker", side_effect=error
+                ),
             ):
                 code = self._run([])[0]
             self.assertEqual(code, 2)

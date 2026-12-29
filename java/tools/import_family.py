@@ -20,6 +20,21 @@ Exit codes:
     2  the name or a file is not valid.
 """
 
+__all__ = [
+    "APPROVED",
+    "DASH",
+    "ENCODING",
+    "FAMILY",
+    "ID",
+    "ROOT",
+    "RULES",
+    "TEXT_RULES",
+    "chosen",
+    "dump",
+    "main",
+    "merge",
+]
+
 import argparse
 import json
 from pathlib import Path
@@ -38,9 +53,9 @@ APPROVED = ROOT / "docs" / "rules-approved.json"
 RULES = ROOT / "javacheck" / "data" / "rules.json"
 
 
-def chosen(approved: dict[str, object], names: list[str]) -> list[
-    dict[str, object]
-]:
+def chosen(
+    approved: dict[str, object], names: list[str]
+) -> list[dict[str, object]]:
     """Pick the approved rows that the names ask for.
 
     Args:
@@ -59,7 +74,8 @@ def chosen(approved: dict[str, object], names: list[str]) -> list[
     for name in names:
         short = name.removeprefix(prefix)
         found = {
-            row[ID] for row in approved[TEXT_RULES]
+            row[ID]
+            for row in approved[TEXT_RULES]
             if short in (row[FAMILY], row[ID].removeprefix(prefix))
         }
         if not found:
@@ -68,8 +84,9 @@ def chosen(approved: dict[str, object], names: list[str]) -> list[
     return [row for row in approved[TEXT_RULES] if row[ID] in wanted]
 
 
-def merge(data: dict[str, object], approved: dict[str, object],
-          names: list[str]) -> dict[str, object]:
+def merge(
+    data: dict[str, object], approved: dict[str, object], names: list[str]
+) -> dict[str, object]:
     """Put the approved rows of some names into the data.
 
     Args:
@@ -92,18 +109,21 @@ def merge(data: dict[str, object], approved: dict[str, object],
 
 
 def _braced(item: dict[str, object]) -> str:
-    """Write a small object on one line, with a space inside the braces.
-
-    Args:
-        item: The object.
-
-    Returns:
-        The text, as in the shipped file.
-    """
-    return "{ " + ", ".join(
-        f"{json.dumps(key)}: {json.dumps(value, ensure_ascii=False)}"
-        for key, value in item.items()
-    ) + " }"
+    # Write a small object on one line, with a space inside the braces.
+    #
+    # Args:
+    #     item: The object.
+    #
+    # Returns:
+    #     The text, as in the shipped file.
+    return (
+        "{ "
+        + ", ".join(
+            f"{json.dumps(key)}: {json.dumps(value, ensure_ascii=False)}"
+            for key, value in item.items()
+        )
+        + " }"
+    )
 
 
 def dump(data: dict[str, object]) -> str:

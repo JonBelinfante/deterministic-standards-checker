@@ -9,16 +9,46 @@ from javacheck.syntax import parse
 
 
 def outcome(body, kind="library"):
+    """Give the outcome.
+
+    Args:
+        body: The body.
+        kind: The kind.
+
+    Returns:
+        The result.
+    """
     data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode()
     source = Source("A.java", data, parse.parse(data))
     return numbers.Num001().check(source)
 
 
 def found(body, **kwargs):
-    return [(f.line, f.column) for f in outcome(body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in outcome(body, **kwargs).findings
+    ]
 
 
 def in_method(statement, parameters="int n"):
+    """Give the in method.
+
+    Args:
+        statement: The statement.
+        parameters: The parameters.
+
+    Returns:
+        The result.
+    """
     return f"class A {{ void m({parameters}) {{\n{statement}\n}} }}"
 
 
@@ -32,10 +62,26 @@ class TheNum001Rule(unittest.TestCase):
 
     def test_the_plain_values_pass_and_others_fail(self):
         for value, expected in (
-            ("-1", 0), ("0", 0), ("1", 0), ("2", 0), ("3", 1), ("-2", 1),
-            ("2L", 0), ("3L", 1), ("0.0", 0), ("2.0", 0), ("1.5", 1),
-            ("-1.0", 0), ("-2.0", 1), ("00", 0), ("07", 1), ("1e0", 0),
-            ("2e0f", 0), ("1e30", 1), ("0x7", 0), ("0b11L", 0),
+            ("-1", 0),
+            ("0", 0),
+            ("1", 0),
+            ("2", 0),
+            ("3", 1),
+            ("-2", 1),
+            ("2L", 0),
+            ("3L", 1),
+            ("0.0", 0),
+            ("2.0", 0),
+            ("1.5", 1),
+            ("-1.0", 0),
+            ("-2.0", 1),
+            ("00", 0),
+            ("07", 1),
+            ("1e0", 0),
+            ("2e0f", 0),
+            ("1e30", 1),
+            ("0x7", 0),
+            ("0b11L", 0),
         ):
             with self.subTest(value):
                 text = in_method(f"n = {value};")
@@ -125,7 +171,3 @@ class TheNum001Rule(unittest.TestCase):
     def test_the_detail_names_no_value(self):
         detail = outcome(in_method("n = 7391;")).findings[0].detail
         self.assertNotIn("7391", detail)
-
-
-if __name__ == "__main__":
-    unittest.main()

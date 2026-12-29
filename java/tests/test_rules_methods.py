@@ -9,20 +9,60 @@ from javacheck.syntax import parse
 
 
 def outcome(rule, body, kind="library"):
+    """Give the outcome.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        kind: The kind.
+
+    Returns:
+        The result.
+    """
     data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode()
     source = Source("A.java", data, parse.parse(data))
     return rule().check(source)
 
 
 def found(rule, body, **kwargs):
-    return [(f.line, f.column) for f in outcome(rule, body, **kwargs).findings]
+    """Give the found.
+
+    Args:
+        rule: The rule.
+        body: The body.
+        **kwargs: The kwargs.
+
+    Returns:
+        The result.
+    """
+    return [
+        (finding.line, finding.column)
+        for finding in outcome(rule, body, **kwargs).findings
+    ]
 
 
 def branches(count):
+    """Give the branches.
+
+    Args:
+        count: The count.
+
+    Returns:
+        The result.
+    """
     return "".join("if (a) { a = !a; }\n" for _ in range(count))
 
 
 def method(count, name="m"):
+    """Give the method.
+
+    Args:
+        count: The count.
+        name: The name.
+
+    Returns:
+        The result.
+    """
     return f"class A {{ void {name}(boolean a) {{\n{branches(count)}}} }}"
 
 
@@ -63,9 +103,13 @@ class TheFunc002Rule(unittest.TestCase):
         self.assertEqual(found(methods.Func002, method(39)), [(4, 16)])
 
     def test_the_count_starts_at_the_first_modifier(self):
-        body = "class A {\n@Deprecated\npublic void m() {\n" + "\n" * 38 + "}\n}"
+        body = (
+            "class A {\n@Deprecated\npublic void m() {\n" + "\n" * 38 + "}\n}"
+        )
         self.assertEqual(found(methods.Func002, body), [(6, 13)])
-        short = "class A {\n@Deprecated\npublic void m() {\n" + "\n" * 37 + "}\n}"
+        short = (
+            "class A {\n@Deprecated\npublic void m() {\n" + "\n" * 37 + "}\n}"
+        )
         self.assertEqual(found(methods.Func002, short), [])
 
     def test_a_method_without_a_body_is_one_line(self):
@@ -73,12 +117,22 @@ class TheFunc002Rule(unittest.TestCase):
         self.assertEqual(found(methods.Func002, body), [])
 
     def test_the_detail_names_no_value(self):
-        detail = outcome(methods.Func002, method(39, "q9z7")).findings[0].detail
+        detail = (
+            outcome(methods.Func002, method(39, "q9z7")).findings[0].detail
+        )
         self.assertNotIn("q9z7", detail)
 
 
 def parameters(count):
-    return ", ".join(f"int p{n}" for n in range(count))
+    """Give the parameters.
+
+    Args:
+        count: The count.
+
+    Returns:
+        The result.
+    """
+    return ", ".join(f"int p{index}" for index in range(count))
 
 
 class TheFunc003Rule(unittest.TestCase):
@@ -86,7 +140,9 @@ class TheFunc003Rule(unittest.TestCase):
         self.assertIn(methods.Func003, methods.RULES)
 
     def test_an_initialiser_alone_is_not_applicable(self):
-        self.assertFalse(outcome(methods.Func003, "class A { { } }").applicable)
+        self.assertFalse(
+            outcome(methods.Func003, "class A { { } }").applicable
+        )
 
     def test_five_pass_and_six_fail(self):
         five = f"class A {{ void m({parameters(5)}) {{ }} }}"
@@ -95,9 +151,7 @@ class TheFunc003Rule(unittest.TestCase):
         self.assertEqual(found(methods.Func003, six), [(4, 16)])
 
     def test_a_canonical_constructor_is_exempt(self):
-        body = (
-            f"record R({parameters(6)}) {{ R({parameters(6)}) {{ }} }}"
-        )
+        body = f"record R({parameters(6)}) {{ R({parameters(6)}) {{ }} }}"
         self.assertEqual(found(methods.Func003, body), [])
 
     def test_a_canonical_constructor_with_varargs_is_exempt(self):
@@ -132,8 +186,16 @@ class TheFunc003Rule(unittest.TestCase):
         self.assertNotIn("q9z7", detail)
 
 
-
 def nested_ifs(count, inner="a = !a;"):
+    """Give the nested ifs.
+
+    Args:
+        count: The count.
+        inner: The inner.
+
+    Returns:
+        The result.
+    """
     text = inner
     for _ in range(count):
         text = f"if (a) {{ {text} }}"
@@ -141,6 +203,17 @@ def nested_ifs(count, inner="a = !a;"):
 
 
 def in_method(statements, parameters="boolean a", name="m", result="void"):
+    """Give the in method.
+
+    Args:
+        statements: The statements.
+        parameters: The parameters.
+        name: The name.
+        result: The result.
+
+    Returns:
+        The result.
+    """
     return f"class A {{ {result} {name}({parameters}) {{\n{statements}\n}} }}"
 
 
@@ -178,6 +251,14 @@ class TheFunc004Rule(unittest.TestCase):
 
 
 def returns(count):
+    """Give the returns.
+
+    Args:
+        count: The count.
+
+    Returns:
+        The result.
+    """
     return "return;" * count
 
 
@@ -193,7 +274,10 @@ class TheFunc005Rule(unittest.TestCase):
 
     def test_equals_and_compare_to_are_exempt_by_name_only(self):
         for name, expected in (
-            ("equals", 0), ("compareTo", 0), ("equalsAll", 1), ("compare", 1),
+            ("equals", 0),
+            ("compareTo", 0),
+            ("equalsAll", 1),
+            ("compare", 1),
         ):
             with self.subTest(name):
                 text = in_method(returns(5), name=name)
@@ -223,9 +307,14 @@ class TheFunc006Rule(unittest.TestCase):
 
     def test_each_kind_of_condition_counts(self):
         for statement in (
-            "if (!a) { }", "int x = a ? 1 : 2;", "while (a) { }",
-            "do { } while (!a);", "for (;a;) { }", "if (!(a)) { }",
-            "if (((a))) { }", "if (!!a) { }",
+            "if (!a) { }",
+            "int x = a ? 1 : 2;",
+            "while (a) { }",
+            "do { } while (!a);",
+            "for (;a;) { }",
+            "if (!(a)) { }",
+            "if (((a))) { }",
+            "if (!!a) { }",
         ):
             with self.subTest(statement):
                 text = in_method(statement)
@@ -233,15 +322,23 @@ class TheFunc006Rule(unittest.TestCase):
 
     def test_other_uses_pass(self):
         for statement in (
-            "if (a && a) { }", "if (a == true) { }", "boolean b = a;",
-            "int y = b(a);", "for (;;) { if (b(a)) { } }",
+            "if (a && a) { }",
+            "if (a == true) { }",
+            "boolean b = a;",
+            "int y = b(a);",
+            "for (;;) { if (b(a)) { } }",
         ):
             with self.subTest(statement):
                 text = in_method(statement)
                 self.assertEqual(found(methods.Func006, text), [])
 
     def test_only_a_single_primitive_boolean_is_judged(self):
-        for parameters in ("Boolean a", "boolean... a", "boolean a[]", "int a"):
+        for parameters in (
+            "Boolean a",
+            "boolean... a",
+            "boolean a[]",
+            "int a",
+        ):
             with self.subTest(parameters):
                 text = in_method("if (a) { }", parameters)
                 self.assertEqual(found(methods.Func006, text), [])

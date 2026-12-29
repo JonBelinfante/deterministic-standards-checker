@@ -21,12 +21,12 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from javacheck import nodes
 from javacheck.syntax import tree
 
-Spelling = Callable[[int], str]
-Entry = tuple[int, str]
+type Spelling = Callable[[int], str]
+type Entry = tuple[int, str]
 
 
 def _text(kind: tree.Node | None, spelling: Spelling, extra: int) -> str:
-    """Write a type with `extra` more pairs of array brackets."""
+    # Write a type with `extra` more pairs of array brackets.
     if kind is None:
         return ""
     words = [spelling(index) for index in range(kind.first, kind.last + 1)]
@@ -55,7 +55,7 @@ def _resource(found: tree.Resource, spelling: Spelling) -> Iterator[Entry]:
 
 
 def _typed(found: tree.Node, spelling: Spelling) -> Iterator[Entry]:
-    """Give the one name that a node with a `type` and a `name` declares."""
+    # Give the one name that a node with a `type` and a `name` declares.
     yield found.name, _text(found.type, spelling, 0)
 
 
@@ -63,7 +63,9 @@ def _constant(found: tree.EnumConstant, spelling: Spelling) -> Iterator[Entry]:
     yield found.name, ""
 
 
-_READERS: tuple[tuple[type[tree.Node], Callable[..., Iterator[Entry]]], ...] = (
+_READERS: tuple[
+    tuple[type[tree.Node], Callable[..., Iterator[Entry]]], ...
+] = (
     (tree.FieldDecl, _declarators),
     (tree.LocalVariableStatement, _declarators),
     (tree.Parameter, _parameter),
@@ -75,8 +77,10 @@ _READERS: tuple[tuple[type[tree.Node], Callable[..., Iterator[Entry]]], ...] = (
 )
 
 
-def _entries(unit: tree.CompilationUnit, spelling: Spelling) -> Iterator[Entry]:
-    """Give the name token and the type text of every declaration."""
+def _entries(
+    unit: tree.CompilationUnit, spelling: Spelling
+) -> Iterator[Entry]:
+    # Give the name token and the type text of every declaration.
     for item in nodes.below(unit):
         for kind, read in _READERS:
             if isinstance(item, kind):
@@ -86,7 +90,7 @@ def _entries(unit: tree.CompilationUnit, spelling: Spelling) -> Iterator[Entry]:
 def declared_types(
     unit: tree.CompilationUnit, spelling: Spelling
 ) -> dict[str, tuple[str, ...]]:
-    """Give the written type of every declaration of every name in a file.
+    """Give the written type of every declaration of every name.
 
     Args:
         unit: The compilation unit.
@@ -103,7 +107,7 @@ def declared_types(
 
 
 def one_type(types: Mapping[str, Sequence[str]], name: str) -> str | None:
-    """Give the type that every declaration of a name has, if there is one.
+    """Give the type that every declaration of a name has, if any.
 
     Args:
         types: The result of `declared_types`.

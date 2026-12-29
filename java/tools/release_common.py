@@ -39,6 +39,10 @@ def git(root: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
     Returns:
         The finished process.
     """
-    return subprocess.run(["git", "-C", str(root), *arguments],
-                          capture_output=True, text=True, check=False,
-                          timeout=GIT_SECONDS)
+    return subprocess.run(
+        ["git", "-C", str(root), *arguments],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=GIT_SECONDS,
+    )

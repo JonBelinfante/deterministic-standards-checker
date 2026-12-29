@@ -35,15 +35,15 @@ def _name_of(method: tree.MethodDecl, source: Source) -> str:
 
 
 def _is_string(node: tree.Node | None, tokens: Sequence[Token]) -> bool:
-    """Say whether a type is `String`, or `java.lang.String`.
-
-    Args:
-        node: A type, or None.
-        tokens: The tokens of the file.
-
-    Returns:
-        True for `String` and `java.lang.String` with no type arguments.
-    """
+    # Say whether a type is `String`, or `java.lang.String`.
+    #
+    # Args:
+    #     node: A type, or None.
+    #     tokens: The tokens of the file.
+    #
+    # Returns:
+    #     True for `String` and `java.lang.String` with no type
+    #     arguments.
     if not isinstance(node, tree.ClassType):
         return False
     spelled = [tokens[segment.name].text for segment in node.segments]
@@ -52,14 +52,13 @@ def _is_string(node: tree.Node | None, tokens: Sequence[Token]) -> bool:
 
 
 def _dimensions(parameter: tree.Parameter) -> int:
-    """Count the array dimensions a parameter has.
-
-    Args:
-        parameter: A parameter.
-
-    Returns:
-        The dimensions on the type, after the name and from varargs.
-    """
+    # Count the array dimensions a parameter has.
+    #
+    # Args:
+    #     parameter: A parameter.
+    #
+    # Returns:
+    #     The dimensions on the type, after the name and from varargs.
     found = parameter.dimensions + (1 if parameter.is_varargs else 0)
     if isinstance(parameter.type, tree.ArrayType):
         found += parameter.type.dimensions
@@ -122,9 +121,13 @@ class Struct004(base.TreeRule):
             is wrong or comes after the first.
         """
         if not unit.types:
-            return base.report([base.Finding(
-                1, 1, "the file declares no top-level type, so no main"
-            )])
+            return base.report(
+                [
+                    base.Finding(
+                        1, 1, "the file declares no top-level type, so no main"
+                    )
+                ]
+            )
         top = unit.types[0]
         mains = [
             method
@@ -132,10 +135,15 @@ class Struct004(base.TreeRule):
             if _name_of(method, source) == MAIN
         ]
         if not mains:
-            return base.report([base.at_token(
-                source, source.parsed.tokens[top.name],
-                "the top-level type declares no method named main",
-            )])
+            return base.report(
+                [
+                    base.at_token(
+                        source,
+                        source.parsed.tokens[top.name],
+                        "the top-level type declares no method named main",
+                    )
+                ]
+            )
         found: list[base.Finding] = []
         for position, method in enumerate(mains):
             found.extend(self._faults(method, position, source))
@@ -148,15 +156,20 @@ class Struct004(base.TreeRule):
         at = tokens[method.name]
         found: list[base.Finding] = []
         if not _is_entry_point(method, tokens):
-            found.append(base.at_token(
-                source, at,
-                "main is not public static void with one String array"
-                " parameter",
-            ))
+            found.append(
+                base.at_token(
+                    source,
+                    at,
+                    "main is not public static void with one String array"
+                    " parameter",
+                )
+            )
         if position > 0:
-            found.append(base.at_token(
-                source, at, "the type declares a further method named main"
-            ))
+            found.append(
+                base.at_token(
+                    source, at, "the type declares a further method named main"
+                )
+            )
         return found
 
 
@@ -169,10 +182,7 @@ class Struct005(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         """Judge one method.
 
@@ -188,10 +198,13 @@ class Struct005(base.NodeRule):
         if isinstance(node, tree.MethodDecl) and (
             _name_of(node, source) == MAIN
         ):
-            found.append(base.at_token(
-                source, source.parsed.tokens[node.name],
-                "a library or test declares a method named main",
-            ))
+            found.append(
+                base.at_token(
+                    source,
+                    source.parsed.tokens[node.name],
+                    "a library or test declares a method named main",
+                )
+            )
         return base.report(found)
 
 
@@ -215,9 +228,9 @@ class Struct006(base.TreeRule):
         """
         if unit.package is not None:
             return base.report([])
-        return base.report([base.Finding(
-            1, 1, "the file is in the unnamed package"
-        )])
+        return base.report(
+            [base.Finding(1, 1, "the file is in the unnamed package")]
+        )
 
 
 class Struct007(base.TreeRule):
@@ -242,13 +255,14 @@ class Struct007(base.TreeRule):
         if not unit.types:
             if source.path.rsplit("/", 1)[-1] == PACKAGE_INFO:
                 return base.report([])
-            return base.report([base.Finding(
-                1, 1, "the file declares no top-level type"
-            )])
+            return base.report(
+                [base.Finding(1, 1, "the file declares no top-level type")]
+            )
         tokens = source.parsed.tokens
         return base.report(
             base.at_token(
-                source, tokens[extra.name],
+                source,
+                tokens[extra.name],
                 "the file declares a further top-level type",
             )
             for extra in unit.types[1:]
@@ -256,14 +270,13 @@ class Struct007(base.TreeRule):
 
 
 def _body_of(node: tree.Node) -> tuple[tree.Node, ...]:
-    """Give the members of a type or of an anonymous class.
-
-    Args:
-        node: A type, a class creation or an enum constant.
-
-    Returns:
-        The members, or none when there is no body.
-    """
+    # Give the members of a type or of an anonymous class.
+    #
+    # Args:
+    #     node: A type, a class creation or an enum constant.
+    #
+    # Returns:
+    #     The members, or none when there is no body.
     if isinstance(node, tree.TypeDecl):
         return node.members
     if isinstance(node, tree.ClassCreation):
@@ -279,10 +292,7 @@ class Struct011(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
         """Judge the body of a type or of an anonymous class.
 
@@ -304,10 +314,13 @@ class Struct011(base.NodeRule):
                 continue
             name = _name_of(member, source)
             if name in seen and previous != name:
-                found.append(base.at_token(
-                    source, source.parsed.tokens[member.name],
-                    "an overload is not next to the one before it",
-                ))
+                found.append(
+                    base.at_token(
+                        source,
+                        source.parsed.tokens[member.name],
+                        "an overload is not next to the one before it",
+                    )
+                )
             seen.add(name)
             previous = name
         return base.report(found)

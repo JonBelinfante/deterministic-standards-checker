@@ -5,11 +5,19 @@ import unittest
 
 from javacheck import nodes, publicity
 from javacheck.syntax import tree
-
 from tests.declarations import Builder
 
 
 def names(builder, found):
+    """Give the names.
+
+    Args:
+        builder: The builder.
+        found: The found.
+
+    Returns:
+        The result.
+    """
     out = []
     for item in found:
         index = getattr(item, "name", None)
@@ -20,6 +28,15 @@ def names(builder, found):
 
 
 def api(builder, *types):
+    """Give the api.
+
+    Args:
+        builder: The builder.
+        *types: The types.
+
+    Returns:
+        The result.
+    """
     unit = builder.unit(*types)
     return names(builder, publicity.public_api(unit, builder.tokens))
 
@@ -38,14 +55,19 @@ class TopLevel(unittest.TestCase):
     def test_a_top_level_type_must_be_public(self):
         for words, expected in self.TABLE:
             with self.subTest(words=words):
-                b = Builder()
-                self.assertEqual(api(b, b.cls("T", *words)), ["T"] if expected else [])
+                builder = Builder()
+                self.assertEqual(
+                    api(builder, builder.cls("T", *words)),
+                    ["T"] if expected else [],
+                )
 
     def test_a_type_of_each_kind(self):
         for make in ("cls", "interface", "annotation_type", "enum", "record"):
             with self.subTest(kind=make):
-                b = Builder()
-                self.assertEqual(api(b, getattr(b, make)("T", "public")), ["T"])
+                builder = Builder()
+                self.assertEqual(
+                    api(builder, getattr(builder, make)("T", "public")), ["T"]
+                )
 
 
 class Members(unittest.TestCase):
@@ -63,33 +85,47 @@ class Members(unittest.TestCase):
         for words, expected in self.TABLE:
             for make in ("method", "field", "constructor", "compact"):
                 with self.subTest(words=words, kind=make):
-                    b = Builder()
+                    builder = Builder()
                     member = {
-                        "method": lambda: b.method("m", *words),
-                        "field": lambda: b.field("m", words=words),
-                        "constructor": lambda: b.constructor("m", *words),
-                        "compact": lambda: b.compact("m", *words),
+                        "method": lambda: builder.method("m", *words),
+                        "field": lambda: builder.field("m", words=words),
+                        "constructor": lambda: builder.constructor(
+                            "m", *words
+                        ),
+                        "compact": lambda: builder.compact("m", *words),
                     }[make]()
-                    self.assertEqual(api(b, b.cls("T", "public", members=[member])),
-                                     ["T", "m"] if expected else ["T"])
+                    self.assertEqual(
+                        api(
+                            builder,
+                            builder.cls("T", "public", members=[member]),
+                        ),
+                        ["T", "m"] if expected else ["T"],
+                    )
 
     def test_a_member_of_a_class_that_is_not_public_is_not_public_api(self):
         for words in ((), ("protected",), ("private",)):
             with self.subTest(words=words):
-                b = Builder()
-                member = b.method("m", "public")
-                self.assertEqual(api(b, b.cls("T", *words, members=[member])), [])
+                builder = Builder()
+                member = builder.method("m", "public")
+                self.assertEqual(
+                    api(builder, builder.cls("T", *words, members=[member])),
+                    [],
+                )
 
     def test_a_field_with_several_names_is_one_declaration(self):
-        b = Builder()
-        field = b.field("a", "b", words=("public",))
-        unit = b.unit(b.cls("T", "public", members=[field]))
-        self.assertEqual(publicity.public_api(unit, b.tokens)[1], field)
+        builder = Builder()
+        field = builder.field("a", "b", words=("public",))
+        unit = builder.unit(builder.cls("T", "public", members=[field]))
+        self.assertEqual(publicity.public_api(unit, builder.tokens)[1], field)
 
     def test_an_initialiser_is_never_public_api(self):
-        b = Builder()
-        init = tree.Initializer(*b.span(), True, tree.Block(*b.span(), ()))
-        self.assertEqual(api(b, b.cls("T", "public", members=[init])), ["T"])
+        builder = Builder()
+        init = tree.Initializer(
+            *builder.span(), True, tree.Block(*builder.span(), ())
+        )
+        self.assertEqual(
+            api(builder, builder.cls("T", "public", members=[init])), ["T"]
+        )
 
 
 class Nested(unittest.TestCase):
@@ -104,155 +140,257 @@ class Nested(unittest.TestCase):
         ]
         for outer, middle, expected in table:
             with self.subTest(outer=outer, middle=middle):
-                b = Builder()
-                mid = b.cls("Mid", *middle, members=[b.method("m", "public")])
-                self.assertEqual(api(b, b.cls("Outer", *outer, members=[mid])), expected)
+                builder = Builder()
+                mid = builder.cls(
+                    "Mid", *middle, members=[builder.method("m", "public")]
+                )
+                self.assertEqual(
+                    api(builder, builder.cls("Outer", *outer, members=[mid])),
+                    expected,
+                )
 
     def test_a_deep_chain_is_judged_at_each_level(self):
-        b = Builder()
-        inner = b.cls("C", "public", members=[b.field("f", words=("public",))])
-        mid = b.cls("B", "protected", members=[inner])
-        self.assertEqual(api(b, b.cls("A", "public", members=[mid])), ["A", "B", "C", "f"])
-        b = Builder()
-        inner = b.cls("C", "public", members=[b.field("f", words=("public",))])
-        mid = b.cls("B", members=[inner])
-        self.assertEqual(api(b, b.cls("A", "public", members=[mid])), ["A"])
+        builder = Builder()
+        inner = builder.cls(
+            "C", "public", members=[builder.field("f", words=("public",))]
+        )
+        mid = builder.cls("B", "protected", members=[inner])
+        self.assertEqual(
+            api(builder, builder.cls("A", "public", members=[mid])),
+            ["A", "B", "C", "f"],
+        )
+        builder = Builder()
+        inner = builder.cls(
+            "C", "public", members=[builder.field("f", words=("public",))]
+        )
+        mid = builder.cls("B", members=[inner])
+        self.assertEqual(
+            api(builder, builder.cls("A", "public", members=[mid])), ["A"]
+        )
 
-    def test_a_type_in_a_method_body_or_an_anonymous_class_is_never_public_api(self):
-        b = Builder()
+    def test_a_type_in_a_method_body_or_an_anonymous_class_is_never_public_api(
+        self,
+    ):
+        builder = Builder()
         local = tree.LocalClassStatement(
-            *b.span(), b.cls("L", "public", members=[b.method("m", "public")]),
+            *builder.span(),
+            builder.cls(
+                "L", "public", members=[builder.method("m", "public")]
+            ),
         )
-        method = b.method("run", "public")
+        method = builder.method("run", "public")
         method = tree.MethodDecl(
-            method.first, method.last, method.modifiers, (), method.return_type,
-            method.name, (), 0, (), tree.Block(*b.span(), (local,)), None,
+            method.first,
+            method.last,
+            method.modifiers,
+            (),
+            method.return_type,
+            method.name,
+            (),
+            0,
+            (),
+            tree.Block(*builder.span(), (local,)),
+            None,
         )
-        self.assertEqual(api(b, b.cls("T", "public", members=[method])), ["T", "run"])
+        self.assertEqual(
+            api(builder, builder.cls("T", "public", members=[method])),
+            ["T", "run"],
+        )
 
     def test_the_body_of_an_enum_constant_is_never_public_api(self):
-        b = Builder()
-        constant = b.constant("ONE", members=(b.method("m", "public"),))
-        self.assertEqual(api(b, b.enum("E", "public", constants=[constant])), ["E"])
+        builder = Builder()
+        constant = builder.constant(
+            "ONE", members=(builder.method("m", "public"),)
+        )
+        self.assertEqual(
+            api(builder, builder.enum("E", "public", constants=[constant])),
+            ["E"],
+        )
 
 
 class Interfaces(unittest.TestCase):
     def test_a_member_of_an_interface_is_public_without_the_modifier(self):
         for make in ("interface", "annotation_type"):
             with self.subTest(kind=make):
-                b = Builder()
+                builder = Builder()
                 members = [
-                    b.method("plain"),
-                    b.method("shown", "public"),
-                    b.method("hidden", "private"),
-                    b.field("LIMIT"),
-                    b.field("HIDDEN", words=("private",)),
-                    b.cls("Inner"),
-                    b.cls("Closed", "private"),
+                    builder.method("plain"),
+                    builder.method("shown", "public"),
+                    builder.method("hidden", "private"),
+                    builder.field("LIMIT"),
+                    builder.field("HIDDEN", words=("private",)),
+                    builder.cls("Inner"),
+                    builder.cls("Closed", "private"),
                 ]
-                found = api(b, getattr(b, make)("T", "public", members=members))
-                self.assertEqual(found, ["T", "plain", "shown", "LIMIT", "Inner"])
+                found = api(
+                    builder,
+                    getattr(builder, make)("T", "public", members=members),
+                )
+                self.assertEqual(
+                    found, ["T", "plain", "shown", "LIMIT", "Inner"]
+                )
 
-    def test_a_type_inside_an_interface_makes_its_own_members_judged_by_their_words(self):
-        b = Builder()
-        inner = b.cls("Inner", members=[b.method("a"), b.method("b", "public")])
-        self.assertEqual(api(b, b.interface("T", "public", members=[inner])),
-                         ["T", "Inner", "b"])
+    def test_type_inside_interface_makes_its_own_members_judged_by_their_words(
+        self,
+    ):
+        builder = Builder()
+        inner = builder.cls(
+            "Inner",
+            members=[builder.method("a"), builder.method("b", "public")],
+        )
+        self.assertEqual(
+            api(builder, builder.interface("T", "public", members=[inner])),
+            ["T", "Inner", "b"],
+        )
 
     def test_an_interface_that_is_not_public_has_no_public_api(self):
-        b = Builder()
-        self.assertEqual(api(b, b.interface("T", members=[b.method("m")])), [])
+        builder = Builder()
+        self.assertEqual(
+            api(
+                builder, builder.interface("T", members=[builder.method("m")])
+            ),
+            [],
+        )
 
     def test_an_interface_nested_in_a_class_needs_its_own_modifier(self):
-        b = Builder()
-        inner = b.interface("I", members=[b.method("m")])
-        self.assertEqual(api(b, b.cls("T", "public", members=[inner])), ["T"])
-        b = Builder()
-        inner = b.interface("I", "protected", members=[b.method("m")])
-        self.assertEqual(api(b, b.cls("T", "public", members=[inner])), ["T", "I", "m"])
+        builder = Builder()
+        inner = builder.interface("I", members=[builder.method("m")])
+        self.assertEqual(
+            api(builder, builder.cls("T", "public", members=[inner])), ["T"]
+        )
+        builder = Builder()
+        inner = builder.interface(
+            "I", "protected", members=[builder.method("m")]
+        )
+        self.assertEqual(
+            api(builder, builder.cls("T", "public", members=[inner])),
+            ["T", "I", "m"],
+        )
 
 
 class EnumsAndRecords(unittest.TestCase):
-    def test_an_enum_constant_is_not_listed_and_its_methods_are_judged_by_words(self):
-        b = Builder()
-        enum = b.enum("E", "public", constants=[b.constant("ONE")], members=[
-            b.method("a", "public"), b.method("b"), b.constructor("E"),
-        ])
-        self.assertEqual(api(b, enum), ["E", "a"])
+    def test_enum_constant_is_not_listed_and_its_methods_are_judged_by_words(
+        self,
+    ):
+        builder = Builder()
+        enum = builder.enum(
+            "E",
+            "public",
+            constants=[builder.constant("ONE")],
+            members=[
+                builder.method("a", "public"),
+                builder.method("b"),
+                builder.constructor("E"),
+            ],
+        )
+        self.assertEqual(api(builder, enum), ["E", "a"])
 
     def test_a_record_and_its_members(self):
-        b = Builder()
-        record = b.record("R", "public", components=["x"], members=[
-            b.method("x", "public"), b.compact("R", "public"), b.method("h"),
-            b.field("K", words=("public", "static")),
-        ])
-        self.assertEqual(api(b, record), ["R", "x", "R", "K"])
+        builder = Builder()
+        record = builder.record(
+            "R",
+            "public",
+            components=["x"],
+            members=[
+                builder.method("x", "public"),
+                builder.compact("R", "public"),
+                builder.method("h"),
+                builder.field("K", words=("public", "static")),
+            ],
+        )
+        self.assertEqual(api(builder, record), ["R", "x", "R", "K"])
 
     def test_a_private_nested_record_hides_its_members(self):
-        b = Builder()
-        record = b.record("R", "private", members=[b.method("x", "public")])
-        self.assertEqual(api(b, b.cls("T", "public", members=[record])), ["T"])
+        builder = Builder()
+        record = builder.record(
+            "R", "private", members=[builder.method("x", "public")]
+        )
+        self.assertEqual(
+            api(builder, builder.cls("T", "public", members=[record])), ["T"]
+        )
 
 
 class OneNode(unittest.TestCase):
     def test_is_public_api_takes_the_parents_of_the_walk(self):
-        b = Builder()
-        method = b.method("m", "public")
-        unit = b.unit(b.cls("T", "public", members=[method]))
+        builder = Builder()
+        method = builder.method("m", "public")
+        unit = builder.unit(builder.cls("T", "public", members=[method]))
         for found, parents in nodes.walk(unit):
             if found is method:
-                self.assertTrue(publicity.is_public_api(found, parents, b.tokens))
+                self.assertTrue(
+                    publicity.is_public_api(found, parents, builder.tokens)
+                )
 
     def test_a_node_that_is_not_a_declaration_is_not_public_api(self):
-        b = Builder()
-        unit = b.unit(b.cls("T", "public", members=[b.method("m", "public")]))
+        builder = Builder()
+        unit = builder.unit(
+            builder.cls("T", "public", members=[builder.method("m", "public")])
+        )
         for found, parents in nodes.walk(unit):
             if isinstance(found, tree.Modifiers):
-                self.assertFalse(publicity.is_public_api(found, parents, b.tokens))
+                self.assertFalse(
+                    publicity.is_public_api(found, parents, builder.tokens)
+                )
 
-    def test_the_unit_itself_and_a_node_with_no_parents_are_not_public_api(self):
-        b = Builder()
-        cls = b.cls("T", "public")
-        self.assertFalse(publicity.is_public_api(cls, (), b.tokens))
-        self.assertFalse(publicity.is_public_api(b.unit(cls), (), b.tokens))
+    def test_the_unit_itself_and_a_node_with_no_parents_are_not_public_api(
+        self,
+    ):
+        builder = Builder()
+        cls = builder.cls("T", "public")
+        self.assertFalse(publicity.is_public_api(cls, (), builder.tokens))
+        self.assertFalse(
+            publicity.is_public_api(builder.unit(cls), (), builder.tokens)
+        )
 
     def test_parents_that_do_not_start_at_the_unit_give_false(self):
-        b = Builder()
-        method = b.method("m", "public")
-        outer = b.cls("T", "public", members=[method])
-        self.assertFalse(publicity.is_public_api(method, (outer,), b.tokens))
+        builder = Builder()
+        method = builder.method("m", "public")
+        outer = builder.cls("T", "public", members=[method])
+        self.assertFalse(
+            publicity.is_public_api(method, (outer,), builder.tokens)
+        )
 
 
 class Words(unittest.TestCase):
     def test_modifier_words_leave_out_annotations(self):
-        b = Builder()
-        mods = b.modifiers("public", "static", annotations=("Override",))
-        self.assertEqual(publicity.modifier_words(mods, b.tokens),
-                         frozenset(("public", "static")))
-        self.assertEqual(publicity.modifier_words(None, b.tokens), frozenset())
+        builder = Builder()
+        mods = builder.modifiers("public", "static", annotations=("Override",))
+        self.assertEqual(
+            publicity.modifier_words(mods, builder.tokens),
+            frozenset(("public", "static")),
+        )
+        self.assertEqual(
+            publicity.modifier_words(None, builder.tokens), frozenset()
+        )
 
     def test_has_annotation_compares_the_name_as_written(self):
-        b = Builder()
-        mods = b.modifiers("public", annotations=("Override", "java.lang.Deprecated"))
+        builder = Builder()
+        mods = builder.modifiers(
+            "public", annotations=("Override", "java.lang.Deprecated")
+        )
         table = [
-            ("Override", True), ("java.lang.Deprecated", True), ("Deprecated", False),
-            ("override", False), ("Nope", False),
+            ("Override", True),
+            ("java.lang.Deprecated", True),
+            ("Deprecated", False),
+            ("override", False),
+            ("Nope", False),
         ]
         for name, expected in table:
             with self.subTest(name=name):
-                self.assertEqual(publicity.has_annotation(mods, b.tokens, name), expected)
-        self.assertFalse(publicity.has_annotation(None, b.tokens, "Override"))
+                self.assertEqual(
+                    publicity.has_annotation(mods, builder.tokens, name),
+                    expected,
+                )
+        self.assertFalse(
+            publicity.has_annotation(None, builder.tokens, "Override")
+        )
 
 
 class Deep(unittest.TestCase):
     def test_a_deep_chain_of_nested_types_is_walked_without_recursion(self):
-        b = Builder()
-        inner = b.cls("N0", "public")
+        builder = Builder()
+        inner = builder.cls("N0", "public")
         for depth in range(1, 300):
-            inner = b.cls(f"N{depth}", "public", members=[inner])
-        found = api(b, inner)
+            inner = builder.cls(f"N{depth}", "public", members=[inner])
+        found = api(builder, inner)
         self.assertEqual(len(found), 300)
-
-
-if __name__ == "__main__":
-    unittest.main()

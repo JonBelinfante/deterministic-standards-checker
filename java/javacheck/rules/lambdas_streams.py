@@ -1,18 +1,15 @@
 # python-kind: library
 """The rules about the length of a stream chain.
 
-LAMBDA-005 is reported at the first token of a chain that has more than 6
-calls after its source, once for each such chain. The source is a call of
-`stream()` or `parallelStream()` with no arguments, `Stream.of` or
+LAMBDA-005 is reported at the first token of a chain that has more than
+6 calls after its source, once for each such chain. The source is a call
+of `stream()` or `parallelStream()` with no arguments, `Stream.of` or
 `Arrays.stream`, where `Stream` and `Arrays` are JDK names. A call
 inside an argument or a lambda starts a chain of its own. The details
 name the shape and never print a value of the file.
 """
 
-__all__ = [
-    "Lambda005",
-    "RULES",
-]
+__all__ = ["Lambda005", "RULES"]
 
 from collections.abc import Sequence
 from typing import cast, override
@@ -28,8 +25,11 @@ _STREAM = ("Stream", "java.util.stream")
 _ARRAYS = ("Arrays", "java.util")
 
 
-def _is_jdk(parts: Sequence[str], where: tuple[str, str], names: jdk.JdkNames) -> bool:
-    """Say whether dotted names are a JDK type, imported or fully qualified."""
+def _is_jdk(
+    parts: Sequence[str], where: tuple[str, str], names: jdk.JdkNames
+) -> bool:
+    # Say whether dotted names are a JDK type, imported or fully
+    # qualified.
     name, package = where
     if len(parts) == 1:
         return parts[0] == name and names.is_jdk_name(name, package)
@@ -39,13 +39,14 @@ def _is_jdk(parts: Sequence[str], where: tuple[str, str], names: jdk.JdkNames) -
 def _receiver_parts(
     root: tree.Node, links: Sequence[tree.Node], texts: Sequence[str]
 ) -> list[str] | None:
-    """Give the dotted names of a receiver, or None when it is not a name."""
+    # Give the dotted names of a receiver, or None when it is not a
+    # name.
     if not isinstance(root, tree.NameExpression):
         return None
     if not all(isinstance(link, tree.FieldLink) for link in links):
         return None
     return [texts[root.name]] + [
-        texts[cast("tree.FieldLink", link).name] for link in links
+        texts[cast(tree.FieldLink, link).name] for link in links
     ]
 
 
@@ -55,7 +56,7 @@ def _is_source(
     texts: Sequence[str],
     names: jdk.JdkNames,
 ) -> bool:
-    """Say whether a call link starts a stream chain."""
+    # Say whether a call link starts a stream chain.
     name = texts[link.name]
     if name in _NO_ARGUMENT and not link.arguments:
         return True
@@ -65,7 +66,7 @@ def _is_source(
 
 
 def _starts_with_stream(root: tree.Node, texts: Sequence[str]) -> bool:
-    """Say whether the root is a call of `stream()` with no receiver."""
+    # Say whether the root is a call of `stream()` with no receiver.
     return (
         isinstance(root, tree.UnqualifiedCall)
         and texts[root.name] in _NO_ARGUMENT
@@ -76,18 +77,17 @@ def _starts_with_stream(root: tree.Node, texts: Sequence[str]) -> bool:
 def _unwrap(
     root: tree.Node, links: tuple[tree.Node, ...]
 ) -> tuple[tree.Node, tuple[tree.Node, ...]]:
-    """Look through the brackets round the root of a chain.
-
-    The parser drops the brackets and leaves the chain in them as the
-    root of the longer chain (reading 16: brackets are transparent).
-    """
+    # Look through the brackets round the root of a chain.
+    #
+    # The parser drops the brackets and leaves the chain in them as the
+    # root of the longer chain (reading 16: brackets are transparent).
     while isinstance(root, tree.MemberChain):
         root, links = root.root, root.links + links
     return root, links
 
 
 def _run_of_calls(links: Sequence[tree.Node]) -> int:
-    """Count the calls up to the first link that is not a call."""
+    # Count the calls up to the first link that is not a call.
     count = 0
     for link in links:
         if not isinstance(link, tree.CallLink):
@@ -99,7 +99,7 @@ def _run_of_calls(links: Sequence[tree.Node]) -> int:
 def _calls_after_source(
     chain: tree.MemberChain, texts: Sequence[str], names: jdk.JdkNames
 ) -> int | None:
-    """Count the calls after the first source of a chain, or None."""
+    # Count the calls after the first source of a chain, or None.
     root, links = _unwrap(chain.root, chain.links)
     if _starts_with_stream(root, texts):
         return _run_of_calls(links)
@@ -113,7 +113,7 @@ def _calls_after_source(
 
 
 class Lambda005(base.NodeRule):
-    """JAV-LAMBDA-005: a stream chain has at most 6 calls after its source."""
+    """JAV-LAMBDA-005: a stream chain has at most 6 calls."""
 
     rule_id = "JAV-LAMBDA-005"
     profiles = (base.APPLICATION, base.LIBRARY)
@@ -125,7 +125,7 @@ class Lambda005(base.NodeRule):
         seen = self._seen
         if seen is None or seen[0] is not source:
             unit = source.parsed.unit
-            assert unit is not None
+            unit = cast(tree.CompilationUnit, unit)
             texts = [token.text for token in source.parsed.tokens]
             seen = (source, jdk.JdkNames(unit, texts), texts)
             self._seen = seen
@@ -133,12 +133,9 @@ class Lambda005(base.NodeRule):
 
     @override
     def check_node(
-        self,
-        node: tree.Node,
-        parents: tuple[tree.Node, ...],
-        source: Source,
+        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
     ) -> base.Outcome:
-        chain = cast("tree.MemberChain", node)
+        chain = cast(tree.MemberChain, node)
         outer = parents[-1]
         if isinstance(outer, tree.MemberChain) and outer.root is chain:
             return base.report(())
@@ -150,6 +147,4 @@ class Lambda005(base.NodeRule):
         return base.report((base.at_node(source, chain, detail),))
 
 
-RULES: tuple[type[base.Rule], ...] = (
-    Lambda005,
-)
+RULES: tuple[type[base.Rule], ...] = (Lambda005,)

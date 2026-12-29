@@ -18,6 +18,11 @@ __all__ = [
 from javacheck.syntax.ascii import DIGITS, HEX_DIGITS, LETTERS, fold
 from javacheck.syntax.escapes import translate
 
+_BASE_TEN = 10
+
+_UNDERSCORE = "_"
+_ZERO = "0"
+
 # The longest literal the lexer accepts (design, "Limits").
 MAX_LITERAL = 64
 MAX_SCALE = 20
@@ -37,18 +42,17 @@ _SCHEME = LETTERS | DIGITS | frozenset("+-.")
 
 
 def _base(body: str) -> tuple[int, frozenset[str], str]:
-    """Split a number into its base, its digits and the rest.
-
-    Args:
-        body: The number, with no suffix.
-
-    Returns:
-        The base, the digits it allows and the text after the prefix.
-    """
-    if body.startswith("0") and body[1:2] in _PREFIX_LETTERS:
+    # Split a number into its base, its digits and the rest.
+    #
+    # Args:
+    #     body: The number, with no suffix.
+    #
+    # Returns:
+    #     The base, the digits it allows and the text after the prefix.
+    if body.startswith(_ZERO) and body[1:2] in _PREFIX_LETTERS:
         base, allowed = _PREFIXES[fold(body[1])]
         return base, allowed, body[2:]
-    if len(body) > 1 and body[0] == "0":
+    if len(body) > 1 and body[0] == _ZERO:
         return OCTAL, _OCTAL, body[1:]
     return DECIMAL, DIGITS, body
 
@@ -69,7 +73,7 @@ def whole_value(text: str) -> int | None:
         return None
     body = text[:-1] if text[-1] in "lL" else text
     base, allowed, digits = _base(body)
-    digits = digits.replace("_", "")
+    digits = digits.replace(_UNDERSCORE, "")
     if not digits or any(char not in allowed for char in digits):
         return None
     return int(digits, base)
@@ -101,23 +105,24 @@ def ends_with_newline(text: str) -> bool:
 
 
 def _is_scheme(word: str) -> bool:
-    return bool(word) and word[0] in LETTERS and all(
-        char in _SCHEME for char in word
+    return (
+        bool(word)
+        and word[0] in LETTERS
+        and all(char in _SCHEME for char in word)
     )
 
 
 def _after_marker(word: str) -> str:
-    """Drop one comment marker, and the blanks after it.
-
-    Args:
-        word: A line with no blank at either end.
-
-    Returns:
-        The word without its marker, or the word itself.
-    """
+    # Drop one comment marker, and the blanks after it.
+    #
+    # Args:
+    #     word: A line with no blank at either end.
+    #
+    # Returns:
+    #     The word without its marker, or the word itself.
     for marker in _MARKERS:
         if word.startswith(marker):
-            return word[len(marker):].strip(_BLANK)
+            return word[len(marker) :].strip(_BLANK)
     return word
 
 
@@ -138,8 +143,11 @@ def is_only_url(line: str) -> bool:
     """
     word = _after_marker(line.strip(_BLANK))
     scheme, divider, rest = word.partition("://")
-    return bool(divider) and _is_scheme(scheme) and bool(rest) and not any(
-        char in _BLANK for char in rest
+    return (
+        bool(divider)
+        and _is_scheme(scheme)
+        and bool(rest)
+        and not any(char in _BLANK for char in rest)
     )
 
 
@@ -161,26 +169,26 @@ def integral_value(text: str) -> int | None:
     body = text[:-1] if text[-1] in "fFdD" else text
     mantissa, _, exponent = fold(body).partition("e")
     whole, _, fraction = mantissa.partition(".")
-    digits = (whole + fraction).replace("_", "")
+    digits = (whole + fraction).replace(_UNDERSCORE, "")
     scale = _exponent_of(exponent)
     if scale is None or any(char not in DIGITS for char in digits):
         return None
-    return _scaled(digits, scale - len(fraction.replace("_", "")))
+    return _scaled(digits, scale - len(fraction.replace(_UNDERSCORE, "")))
 
 
 def _scaled(digits: str, scale: int) -> int | None:
-    """The whole value of digits times a power of ten, or None."""
-    significant = digits.rstrip("0")
-    if not significant.strip("0"):
+    # The whole value of digits times a power of ten, or None.
+    significant = digits.rstrip(_ZERO)
+    if not significant.strip(_ZERO):
         return 0
     scale += len(digits) - len(significant)
     if scale < 0 or scale > MAX_SCALE:
         return None
-    return int(significant) * 10**scale
+    return int(significant) * _BASE_TEN**scale
 
 
 def _exponent_of(text: str) -> int | None:
-    """The exponent of a floating point literal: 0 when there is none."""
+    # The exponent of a floating point literal: 0 when there is none.
     sign = text[:1] in ("+", "-")
     digits = text[1:] if sign else text
     if any(char not in DIGITS for char in digits):

@@ -8,17 +8,16 @@ comments allowed. Only `sources.py` reads the file; this module reads
 text.
 """
 
-__all__ = [
-    "ConfigError",
-    "NAMES",
-    "Thresholds",
-    "parse",
-]
+__all__ = ["ConfigError", "NAMES", "Thresholds", "parse"]
 
 from dataclasses import asdict, dataclass
 
 from javacheck.syntax.ascii import is_digit
 from javacheck.syntax.decode import decode
+
+DEFAULT_CLASS_FIELDS = 10
+DEFAULT_CLASS_METHODS = 15
+DEFAULT_FILE_LINES = 500
 
 _BLANK = " \t"
 
@@ -39,9 +38,9 @@ class Thresholds:
         max_file_lines: The most lines of a file (STRUCT-010).
     """
 
-    max_class_fields: int = 10
-    max_class_methods: int = 15
-    max_file_lines: int = 500
+    max_class_fields: int = DEFAULT_CLASS_FIELDS
+    max_class_methods: int = DEFAULT_CLASS_METHODS
+    max_file_lines: int = DEFAULT_FILE_LINES
 
     def as_dict(self) -> dict[str, int]:
         """Give the thresholds by name.
@@ -102,10 +101,11 @@ def _lines(text: str) -> list[str]:
     lines = decoded.lines
     stops = [
         start - len(end)
-        for start, end in zip(lines.starts[1:], lines.ends)
+        for start, end in zip(lines.starts[1:], lines.ends, strict=False)
     ] + [len(decoded.text)]
     return [
-        decoded.text[start:stop] for start, stop in zip(lines.starts, stops)
+        decoded.text[start:stop]
+        for start, stop in zip(lines.starts, stops, strict=False)
     ]
 
 
