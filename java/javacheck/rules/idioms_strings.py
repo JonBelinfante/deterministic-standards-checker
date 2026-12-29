@@ -16,15 +16,21 @@ from typing import override
 from javacheck import declared_types, jdk, nodes, shapes
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import (
+    tree_base,
+    tree_decls,
+    tree_exprs,
+    tree_stmts,
+    tree_types,
+)
 
 _LOOPS = (
-    tree.ForStatement,
-    tree.ForEachStatement,
-    tree.WhileStatement,
-    tree.DoStatement,
+    tree_stmts.ForStatement,
+    tree_stmts.ForEachStatement,
+    tree_stmts.WhileStatement,
+    tree_stmts.DoStatement,
 )
-_BOUNDARIES = (tree.Lambda, tree.TypeDecl, *base.MEMBER_TYPES)
+_BOUNDARIES = (tree_exprs.Lambda, tree_decls.TypeDecl, *base.MEMBER_TYPES)
 
 
 def _text(source: Source, index: int) -> str:
@@ -42,7 +48,7 @@ def _is_string(text: str, names: jdk.JdkNames) -> bool:
     return jdk.is_qualified_jdk_name(parts, jdk.JAVA_LANG)
 
 
-def _only_strings(source: Source, unit: tree.Node, name: str) -> bool:
+def _only_strings(source: Source, unit: tree_base.Node, name: str) -> bool:
     # Say whether every declaration of the name in the file is a
     # `String`.
     spelling = partial(_text, source)
@@ -52,7 +58,7 @@ def _only_strings(source: Source, unit: tree.Node, name: str) -> bool:
     return bool(texts) and all(_is_string(text, names) for text in texts)
 
 
-def _innermost_loop(parents: tuple[tree.Node, ...]) -> int | None:
+def _innermost_loop(parents: tuple[tree_base.Node, ...]) -> int | None:
     # Give the place of the innermost loop round a statement, or None.
     #
     # The search stops at a lambda or a class body, which is a boundary.
@@ -64,14 +70,14 @@ def _innermost_loop(parents: tuple[tree.Node, ...]) -> int | None:
     return None
 
 
-def _target(source: Source, node: tree.Node) -> tuple[str, bool] | None:
+def _target(source: Source, node: tree_base.Node) -> tuple[str, bool] | None:
     # Give the name and whether it is `this.name` for a `+=` statement.
     #
     # Anything else gives None, among it `+=` as a part of a bigger
     # expression, another operator and a longer name.
     found = node.expression
     if (
-        not isinstance(found, tree.Assignment)
+        not isinstance(found, tree_exprs.Assignment)
         or _text(source, found.operator) != "+="
     ):
         return None
@@ -84,17 +90,17 @@ def _target(source: Source, node: tree.Node) -> tuple[str, bool] | None:
     return name, name != written
 
 
-def _declares(source: Source, found: tree.Node, name: str) -> bool:
+def _declares(source: Source, found: tree_base.Node, name: str) -> bool:
     # Say whether a statement declares a variable of the name.
-    if not isinstance(found, tree.LocalVariableStatement):
+    if not isinstance(found, tree_stmts.LocalVariableStatement):
         return False
     return any(_text(source, item.name) == name for item in found.declarators)
 
 
 def _in_front(
     source: Source,
-    statements: Sequence[tree.Node],
-    before: tree.Node,
+    statements: Sequence[tree_base.Node],
+    before: tree_base.Node,
     name: str,
 ) -> bool:
     # Say whether a statement before another declares the name.
@@ -106,7 +112,10 @@ def _in_front(
 
 
 def _by_resource(
-    source: Source, parent: tree.TryStatement, child: tree.Node, name: str
+    source: Source,
+    parent: tree_stmts.TryStatement,
+    child: tree_base.Node,
+    name: str,
 ) -> bool:
     # Say whether a resource of a `try` has the name, for its body only.
     return child is parent.body and any(
@@ -116,20 +125,20 @@ def _by_resource(
 
 
 def _holds(
-    source: Source, parent: tree.Node, child: tree.Node, name: str
+    source: Source, parent: tree_base.Node, child: tree_base.Node, name: str
 ) -> bool:
     # Say whether a parent declares the name for the child inside it.
     holds: bool
     match parent:
-        case tree.Block():
+        case tree_stmts.Block():
             holds = _in_front(source, parent.statements, child, name)
-        case tree.SwitchCase():
+        case tree_stmts.SwitchCase():
             holds = _in_front(source, parent.body, child, name)
-        case tree.ForStatement():
+        case tree_stmts.ForStatement():
             holds = any(_declares(source, one, name) for one in parent.init)
-        case tree.TryStatement():
+        case tree_stmts.TryStatement():
             holds = _by_resource(source, parent, child, name)
-        case tree.ForEachStatement() | tree.CatchClause():
+        case tree_stmts.ForEachStatement() | tree_stmts.CatchClause():
             holds = _text(source, parent.name) == name
         case _:
             holds = False
@@ -137,12 +146,12 @@ def _holds(
 
 
 def _bound_by_pattern(
-    source: Source, loop: tree.Node, statement: tree.Node, name: str
+    source: Source, loop: tree_base.Node, statement: tree_base.Node, name: str
 ) -> bool:
     # Say whether a type pattern of the loop, before the statement, has
     # the name.
     return any(
-        isinstance(item, tree.TypePattern)
+        isinstance(item, tree_types.TypePattern)
         and item.first < statement.first
         and _text(source, item.name) == name
         for item in nodes.below(loop)
@@ -150,7 +159,7 @@ def _bound_by_pattern(
 
 
 def _declared_in(
-    source: Source, chain: Sequence[tree.Node], name: str
+    source: Source, chain: Sequence[tree_base.Node], name: str
 ) -> bool:
     # Say whether the name is declared in the loop that starts the
     # chain.
@@ -167,11 +176,14 @@ class Idiom011(base.NodeRule):
 
     rule_id = "JAV-IDIOM-011"
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.ExpressionStatement,)
+    node_types = (tree_stmts.ExpressionStatement,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         target = _target(source, node)
         place = _innermost_loop(parents)

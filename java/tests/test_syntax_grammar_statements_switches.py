@@ -5,7 +5,7 @@ import itertools
 import random
 import unittest
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_base, tree_stmts
 from javacheck.syntax.cursor import RefusalError
 from tests.test_statements import grammar, read, refused
 
@@ -41,7 +41,7 @@ def drop_up_to(words, rng, most):
 class Switches(unittest.TestCase):
     def test_colon_cases(self):
         found = read("switch (x) { case 1: a(); b(); break; default: c(); }")
-        self.assertIsInstance(found, tree.SwitchStatement)
+        self.assertIsInstance(found, tree_stmts.SwitchStatement)
         self.assertEqual(len(found.cases), 2)
         self.assertEqual(len(found.cases[0].body), 3)
         self.assertTrue(found.cases[1].is_default)
@@ -90,7 +90,9 @@ class Switches(unittest.TestCase):
     def test_the_switch_ends_the_statement(self):
         refused("switch (x) { }.f();")
         refused("switch (x) { default: } b")
-        self.assertIsInstance(read("switch (x) { }"), tree.SwitchStatement)
+        self.assertIsInstance(
+            read("switch (x) { }"), tree_stmts.SwitchStatement
+        )
 
     def test_refused(self):
         for text in (
@@ -144,7 +146,7 @@ class Limits(unittest.TestCase):
             text = "{" * count + "}" * count
             with self.subTest(count=count):
                 if ok:
-                    self.assertIsInstance(read(text), tree.Block)
+                    self.assertIsInstance(read(text), tree_stmts.Block)
                 else:
                     refused(text, kind="nesting")
 
@@ -176,7 +178,7 @@ class Limits(unittest.TestCase):
             "(d) { "
             "default: i++; } } } finally { } } }"
         )
-        self.assertIsInstance(read(text), tree.Block)
+        self.assertIsInstance(read(text), tree_stmts.Block)
 
     def test_a_header_adds_a_level_of_its_own(self):
         deep = "(" * 63 + "a" + ")" * 63
@@ -263,7 +265,7 @@ class Random(unittest.TestCase):
             except RefusalError as refusal:
                 self.assertIn(refusal.kind, ("syntax", "nesting"), text)
             else:
-                self.assertIsInstance(found, tree.Node, text)
+                self.assertIsInstance(found, tree_base.Node, text)
                 self.assertLess(found.last, len(parser.tokens), text)
                 self.assertLessEqual(found.first, found.last, text)
 

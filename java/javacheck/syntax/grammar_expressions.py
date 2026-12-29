@@ -20,7 +20,8 @@ from dataclasses import dataclass, field
 from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.grammar_primary import PrimaryGrammar
 from javacheck.syntax.grammar_types import PRIMITIVES
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_exprs import (
     AdditiveChain,
     AndChain,
     Assignment,
@@ -37,15 +38,14 @@ from javacheck.syntax.tree import (
     MemberChain,
     MultiplicativeChain,
     NameExpression,
-    Node,
+    OrChain,
     Parenthesized,
     PostfixExpression,
     PrefixExpression,
-    PrimitiveType,
     RelationalChain,
-    OrChain,
     ShiftChain,
 )
+from javacheck.syntax.tree_types import PrimitiveType
 
 _MOST_GREATER = 5
 _SHIFT_LEVEL = 8

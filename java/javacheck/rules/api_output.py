@@ -17,7 +17,7 @@ from javacheck import jdk
 from javacheck.jdk_use import JdkUse, JdkUseCacheMixin
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import tree_base, tree_exprs, tree_types
 
 _STREAMS = ("out", "err")
 _PRINTING = frozenset(
@@ -39,37 +39,40 @@ _BOXES = dict.fromkeys(
 )
 
 
-def _stream_length(chain: tree.MemberChain, use: JdkUse) -> int | None:
+def _stream_length(chain: tree_exprs.MemberChain, use: JdkUse) -> int | None:
     # Count the links that finish `System.out` or `System.err` at a
     # start.
     index = use.prefix(chain, ("System",), jdk.JAVA_LANG)
     if index is None or index >= len(chain.links):
         return None
     link = chain.links[index]
-    if isinstance(link, tree.FieldLink) and use.texts[link.name] in _STREAMS:
+    if (
+        isinstance(link, tree_exprs.FieldLink)
+        and use.texts[link.name] in _STREAMS
+    ):
         return index + 1
     return None
 
 
-def _is_stream(expression: tree.Node, use: JdkUse) -> bool:
+def _is_stream(expression: tree_base.Node, use: JdkUse) -> bool:
     # Say whether an expression is exactly `System.out` or `System.err`.
-    if not isinstance(expression, tree.MemberChain):
+    if not isinstance(expression, tree_exprs.MemberChain):
         return False
     return _stream_length(expression, use) == len(expression.links)
 
 
-def _prints_trace(arguments: Sequence[tree.Node], use: JdkUse) -> bool:
+def _prints_trace(arguments: Sequence[tree_base.Node], use: JdkUse) -> bool:
     # Say whether the arguments of `printStackTrace` are exactly a
     # stream.
     return len(arguments) == 1 and _is_stream(arguments[0], use)
 
 
-def _calls(chain: tree.MemberChain, use: JdkUse) -> int:
+def _calls(chain: tree_exprs.MemberChain, use: JdkUse) -> int:
     # Count the calls in a chain that print to a standard stream.
     start = _stream_length(chain, use)
     count = 0
     for index, link in enumerate(chain.links):
-        if not isinstance(link, tree.CallLink):
+        if not isinstance(link, tree_exprs.CallLink):
             continue
         name = use.texts[link.name]
         if name == _STACK_TRACE:
@@ -84,18 +87,21 @@ class Api007(JdkUseCacheMixin, base.NodeRule):
 
     rule_id = "JAV-API-007"
     profiles = (base.LIBRARY,)
-    node_types = (tree.UnqualifiedCall, tree.MemberChain)
+    node_types = (tree_exprs.UnqualifiedCall, tree_exprs.MemberChain)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         use = self._use(source.parsed)
-        if isinstance(node, tree.UnqualifiedCall):
+        if isinstance(node, tree_exprs.UnqualifiedCall):
             named = use.texts[node.name] == _STACK_TRACE
             count = int(named and _prints_trace(node.arguments, use))
         else:
-            count = _calls(cast(tree.MemberChain, node), use)
+            count = _calls(cast(tree_exprs.MemberChain, node), use)
         detail = "a library prints to a standard stream"
         return base.report([base.at_node(source, node, detail)] * count)
 
@@ -104,18 +110,21 @@ class Api008(JdkUseCacheMixin, base.NodeRule):
     """JAV-API-008: no `new` of a boxed primitive class."""
 
     rule_id = "JAV-API-008"
-    node_types = (tree.ClassCreation,)
+    node_types = (tree_exprs.ClassCreation,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
-        declared = cast(tree.ClassCreation, node).type
+        declared = cast(tree_exprs.ClassCreation, node).type
         use = self._use(source.parsed)
-        judged = isinstance(declared, tree.ClassType) and use.is_jdk_type(
-            declared, _BOXES
-        )
-        if not judged or isinstance(parents[-1], tree.NewLink):
+        judged = isinstance(
+            declared, tree_types.ClassType
+        ) and use.is_jdk_type(declared, _BOXES)
+        if not judged or isinstance(parents[-1], tree_exprs.NewLink):
             return base.report(())
         detail = "a boxed primitive class is created with new"
         return base.report((base.at_node(source, declared, detail),))

@@ -10,11 +10,10 @@ which later parts of the grammar provide.
 __all__ = ["LinkGrammar"]
 
 from javacheck.syntax.grammar_creators import CreatorGrammar
-from javacheck.syntax.tree import (
-    ArrayType,
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_exprs import (
     CallLink,
     ClassCreation,
-    ClassType,
     ConstructorCall,
     FieldLink,
     IndexLink,
@@ -22,9 +21,8 @@ from javacheck.syntax.tree import (
     MemberChain,
     NameExpression,
     NewLink,
-    Node,
-    PrimitiveType,
 )
+from javacheck.syntax.tree_types import ArrayType, ClassType, PrimitiveType
 
 _OPEN_PAREN = "("
 _LESS_THAN = "<"
@@ -83,9 +81,7 @@ class LinkGrammar(CreatorGrammar):
         arguments = self.nested(self._argument_list)
         return CallLink(dot, self.pos - 1, None, name, arguments)
 
-    def _generic_link(
-        self, dot: int, root: Node, links: list[Node]
-    ) -> Node:
+    def _generic_link(self, dot: int, root: Node, links: list[Node]) -> Node:
         # Read a call with type arguments, or `.<T>super(...)`.
         self.advance()
         type_arguments = self.parse_type_arguments()

@@ -21,7 +21,7 @@ from javacheck import nodes
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import ascii as ascii_text
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_types
 from javacheck.syntax.decode import decode
 from javacheck.syntax.snippet import reads_as_code
 from javacheck.syntax.tokens import Comment
@@ -200,9 +200,7 @@ class Cmt002(base.Rule):
         )
         found = [
             _at_offset(
-                source,
-                offset,
-                "A TODO, FIXME or XXX does not name a ticket.",
+                source, offset, "A TODO, FIXME or XXX does not name a ticket."
             )
             for offset in offsets
         ]
@@ -234,13 +232,13 @@ class Cmt004(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         tokens = source.parsed.tokens
         return base.report(
             base.at_node(source, found, "An annotation silences a tool.")
             for found in nodes.below(unit)
-            if isinstance(found, tree.Annotation)
+            if isinstance(found, tree_types.Annotation)
             and tokens[found.name.parts[-1]].text in _SUPPRESSIONS
         )
 

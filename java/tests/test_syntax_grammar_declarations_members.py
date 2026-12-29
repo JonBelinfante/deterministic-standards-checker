@@ -3,7 +3,7 @@
 
 import unittest
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_exprs, tree_types
 from javacheck.syntax.lexer import lex
 from tests.test_syntax_grammar_declarations import names
 from tests.test_units import member, only, refused, refused_member
@@ -94,7 +94,7 @@ class Records(unittest.TestCase):
             "record A(int x, @B String y, List<C> z, int... w) "
             "implements D, E { }"
         )
-        self.assertIsInstance(found, tree.RecordDecl)
+        self.assertIsInstance(found, tree_decls.RecordDecl)
         self.assertEqual(len(found.components), 4)
         first, second, _, last = found.components
         self.assertEqual(
@@ -130,7 +130,7 @@ class Records(unittest.TestCase):
             "record A(int x) { A { if (x < 0) throw new B(); } public A { } }"
         )
         first, second = found.members
-        self.assertIsInstance(first, tree.CompactConstructorDecl)
+        self.assertIsInstance(first, tree_decls.CompactConstructorDecl)
         self.assertEqual(first.name, 7)
         self.assertEqual(second.modifiers.words, (first.last + 1,))
         self.assertEqual(second.first, first.last + 1)
@@ -177,14 +177,14 @@ class AnnotationTypes(unittest.TestCase):
             " {1, 2}; "
             "B d() default @B; int e = 1; class F { } int g()[]; }"
         )
-        self.assertIsInstance(found, tree.AnnotationTypeDecl)
+        self.assertIsInstance(found, tree_decls.AnnotationTypeDecl)
         plain, literal, array, annotation, field, nested, dimensioned = (
             found.members
         )
         self.assertIsNone(plain.default_value)
-        self.assertIsInstance(literal.default_value, tree.Literal)
-        self.assertIsInstance(array.default_value, tree.ElementArray)
-        self.assertIsInstance(annotation.default_value, tree.Annotation)
+        self.assertIsInstance(literal.default_value, tree_exprs.Literal)
+        self.assertIsInstance(array.default_value, tree_types.ElementArray)
+        self.assertIsInstance(annotation.default_value, tree_types.Annotation)
         self.assertEqual(names((field, nested)), ["FieldDecl", "ClassDecl"])
         self.assertEqual(dimensioned.dimensions, 1)
         self.assertEqual(
@@ -224,7 +224,7 @@ class AnnotationTypes(unittest.TestCase):
 class Fields(unittest.TestCase):
     def test_one_and_many(self):
         found = member("int a, b[] = {1}, c = 2;")
-        self.assertIsInstance(found, tree.FieldDecl)
+        self.assertIsInstance(found, tree_decls.FieldDecl)
         self.assertEqual((found.first, found.last), (1, 15))
         self.assertEqual(
             [declarator.dimensions for declarator in found.declarators],
@@ -241,7 +241,7 @@ class Fields(unittest.TestCase):
             "Map.Entry<K, V>[] x = null;",
         ):
             with self.subTest(text=text):
-                self.assertIsInstance(member(text), tree.FieldDecl)
+                self.assertIsInstance(member(text), tree_decls.FieldDecl)
 
     def test_what_is_refused(self):
         for text in (
@@ -263,7 +263,7 @@ class Fields(unittest.TestCase):
 class Methods(unittest.TestCase):
     def test_the_smallest(self):
         found = member("void f() { }")
-        self.assertIsInstance(found, tree.MethodDecl)
+        self.assertIsInstance(found, tree_decls.MethodDecl)
         self.assertEqual((found.first, found.last, found.name), (1, 6, 2))
         self.assertEqual(
             (found.parameters, found.dimensions, found.throws), ((), 0, ())

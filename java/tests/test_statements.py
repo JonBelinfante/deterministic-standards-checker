@@ -1,7 +1,7 @@
 # python-kind: test
 """The statement grammar with stand-ins for the declarations."""
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls
 from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.grammar_statements import StatementGrammar
 from javacheck.syntax.lexer import lex
@@ -45,7 +45,7 @@ class Grammar(StatementGrammar):
             while not self.accept(")"):
                 self.advance()
         self.skip_braces()
-        return tree.ClassDecl(
+        return tree_decls.ClassDecl(
             first, self.pos - 1, modifiers, name, (), (), None, (), ()
         )
 

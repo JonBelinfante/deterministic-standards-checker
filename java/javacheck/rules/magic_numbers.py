@@ -15,30 +15,38 @@ from javacheck import literals
 from javacheck.publicity import modifier_words
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import (
+    tree_base,
+    tree_decls,
+    tree_exprs,
+    tree_stmts,
+    tree_types,
+)
 
 PLAIN_VALUES = frozenset({-1, 0, 1, 2})
 _BIT_CHAINS = (
-    tree.BitAndChain,
-    tree.BitOrChain,
-    tree.BitXorChain,
-    tree.ShiftChain,
+    tree_exprs.BitAndChain,
+    tree_exprs.BitOrChain,
+    tree_exprs.BitXorChain,
+    tree_exprs.ShiftChain,
 )
 _BIT_ASSIGNMENTS = frozenset({"&=", "|=", "^=", "<<=", ">>=", ">>>="})
 _MEMBERS = (
-    tree.MethodDecl,
-    tree.ConstructorDecl,
-    tree.CompactConstructorDecl,
-    tree.Initializer,
+    tree_decls.MethodDecl,
+    tree_decls.ConstructorDecl,
+    tree_decls.CompactConstructorDecl,
+    tree_decls.Initializer,
 )
-_INTERFACES = (tree.InterfaceDecl, tree.AnnotationTypeDecl)
+_INTERFACES = (tree_decls.InterfaceDecl, tree_decls.AnnotationTypeDecl)
 
 
-def _text_of(literal: tree.Literal, source: Source) -> str:
+def _text_of(literal: tree_exprs.Literal, source: Source) -> str:
     return source.parsed.tokens[literal.first].text
 
 
-def _value(literal: tree.Literal, text: str, *, negative: bool) -> int | None:
+def _value(
+    literal: tree_exprs.Literal, text: str, *, negative: bool
+) -> int | None:
     # The whole value of a literal with its sign, or None.
     found = (
         literals.integral_value(text)
@@ -54,37 +62,41 @@ def _is_hexadecimal_or_binary(text: str) -> bool:
     return text[:2] in ("0x", "0X", "0b", "0B")
 
 
-def _holds(items: tuple[tree.Node, ...] | None, unit: tree.Node) -> bool:
+def _holds(
+    items: tuple[tree_base.Node, ...] | None, unit: tree_base.Node
+) -> bool:
     return any(item is unit for item in items or ())
 
 
-def _is_operand(unit: tree.Node, parent: tree.Node, source: Source) -> bool:
+def _is_operand(
+    unit: tree_base.Node, parent: tree_base.Node, source: Source
+) -> bool:
     # Say whether the unit is a direct operand of a bit operator.
     if isinstance(parent, _BIT_CHAINS):
         return _holds(parent.operands, unit)
-    if isinstance(parent, tree.Assignment):
+    if isinstance(parent, tree_exprs.Assignment):
         operator = source.parsed.tokens[parent.operator].text
         return parent.value is unit and operator in _BIT_ASSIGNMENTS
     return False
 
 
-def _is_whole(unit: tree.Node, parent: tree.Node) -> bool:
+def _is_whole(unit: tree_base.Node, parent: tree_base.Node) -> bool:
     # Say whether the unit is the whole subscript, label or argument.
-    if isinstance(parent, tree.IndexLink):
+    if isinstance(parent, tree_exprs.IndexLink):
         return parent.index is unit
-    if isinstance(parent, tree.SwitchCase):
+    if isinstance(parent, tree_stmts.SwitchCase):
         return _holds(parent.labels, unit)
-    if isinstance(parent, tree.EnumConstant):
+    if isinstance(parent, tree_decls.EnumConstant):
         return _holds(parent.arguments, unit)
     return False
 
 
-def _is_final(modifiers: tree.Modifiers | None, source: Source) -> bool:
+def _is_final(modifiers: tree_types.Modifiers | None, source: Source) -> bool:
     return "final" in modifier_words(modifiers, source.parsed.tokens)
 
 
 def _field_names_it(
-    field: tree.FieldDecl, owner: tree.Node, source: Source
+    field: tree_decls.FieldDecl, owner: tree_base.Node, source: Source
 ) -> bool:
     # Say whether the initialiser of a field may hold a bare number.
     if isinstance(owner, _INTERFACES):
@@ -94,32 +106,32 @@ def _field_names_it(
 
 
 def _declaration_allows(
-    index: int, above: tuple[tree.Node, ...], source: Source
+    index: int, above: tuple[tree_base.Node, ...], source: Source
 ) -> bool:
     # Say whether the declarator at an index holds a bare number.
     holder = above[index - 1]
-    if isinstance(holder, tree.FieldDecl):
+    if isinstance(holder, tree_decls.FieldDecl):
         return _field_names_it(holder, above[index - 2], source)
-    return isinstance(holder, tree.LocalVariableStatement) and _is_final(
+    return isinstance(holder, tree_stmts.LocalVariableStatement) and _is_final(
         holder.modifiers, source
     )
 
 
 def _decide(
-    above: tuple[tree.Node, ...], index: int, source: Source
+    above: tuple[tree_base.Node, ...], index: int, source: Source
 ) -> bool | None:
     # What the node at an index says of a number inside it, if it does.
     found = above[index]
-    if isinstance(found, tree.Annotation):
+    if isinstance(found, tree_types.Annotation):
         return True
-    if isinstance(found, (tree.EnumConstant, *_MEMBERS)):
+    if isinstance(found, (tree_decls.EnumConstant, *_MEMBERS)):
         return False
-    if isinstance(found, tree.VariableDeclarator):
+    if isinstance(found, tree_types.VariableDeclarator):
         return _declaration_allows(index, above, source)
     return None
 
 
-def _context_allows(above: tuple[tree.Node, ...], source: Source) -> bool:
+def _context_allows(above: tuple[tree_base.Node, ...], source: Source) -> bool:
     # Walk outwards from a literal to the first thing that decides.
     decisions = (
         _decide(above, index, source) for index in reversed(range(len(above)))
@@ -128,21 +140,21 @@ def _context_allows(above: tuple[tree.Node, ...], source: Source) -> bool:
 
 
 def _is_negated(
-    node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+    node: tree_base.Node, parents: tuple[tree_base.Node, ...], source: Source
 ) -> bool:
     # Say whether a `-` stands directly before the literal.
     parent = parents[-1]
     return (
-        isinstance(parent, tree.PrefixExpression)
+        isinstance(parent, tree_exprs.PrefixExpression)
         and parent.operand is node
         and source.parsed.tokens[parent.operator].text == "-"
     )
 
 
 def _is_allowed(
-    unit: tree.Node,
-    above: tuple[tree.Node, ...],
-    literal: tree.Literal,
+    unit: tree_base.Node,
+    above: tuple[tree_base.Node, ...],
+    literal: tree_exprs.Literal,
     text: str,
     *,
     negative: bool,
@@ -166,11 +178,14 @@ class Num001(base.NodeRule):
 
     rule_id = "JAV-NUM-001"
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.Literal,)
+    node_types = (tree_exprs.Literal,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         if node.kind not in ("int", "float"):
             return base.Outcome()

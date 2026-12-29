@@ -15,20 +15,20 @@ from typing import override
 from javacheck import imports as facts
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls
 
 INTERNAL_PREFIXES = (("sun",), ("com", "sun"), ("jdk", "internal"))
 
 
 def _read(
-    unit: tree.CompilationUnit, source: Source
+    unit: tree_decls.CompilationUnit, source: Source
 ) -> tuple[facts.ImportFact, ...]:
     parsed = source.parsed
     return facts.read(unit, parsed.tokens, parsed.comments, parsed.decoded)
 
 
 def _judge(
-    unit: tree.CompilationUnit,
+    unit: tree_decls.CompilationUnit,
     source: Source,
     detail: Callable[[facts.ImportFact], str | None],
 ) -> base.Outcome:
@@ -88,7 +88,7 @@ class Imp001(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         """Report each wildcard import.
 
@@ -109,7 +109,7 @@ class Imp002(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         """Report each import whose simple name is not used.
 
@@ -130,7 +130,7 @@ class Imp003(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         """Report each repeated, java.lang and own-package import.
 
@@ -151,7 +151,7 @@ class Imp004(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         """Report the first import that is out of place, once per file.
 
@@ -176,7 +176,7 @@ class Imp005(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         """Report each import from an internal package of the JDK.
 

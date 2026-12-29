@@ -3,26 +3,28 @@
 
 import unittest
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_exprs, tree_stmts, tree_types
 from tests.test_statements import read, refused
 
 
 class Loops(unittest.TestCase):
     def test_while(self):
         found = read("while (a) b();")
-        self.assertIsInstance(found, tree.WhileStatement)
+        self.assertIsInstance(found, tree_stmts.WhileStatement)
         self.assertEqual((found.first, found.last), (0, 7))
-        self.assertIsInstance(read("while (a) { }").body, tree.Block)
-        self.assertIsInstance(read("while (a) ;").body, tree.EmptyStatement)
+        self.assertIsInstance(read("while (a) { }").body, tree_stmts.Block)
+        self.assertIsInstance(
+            read("while (a) ;").body, tree_stmts.EmptyStatement
+        )
         refused("while a b();")
         refused("while (a)")
         refused("while () b();")
 
     def test_do(self):
         found = read("do a(); while (b);")
-        self.assertIsInstance(found, tree.DoStatement)
+        self.assertIsInstance(found, tree_stmts.DoStatement)
         self.assertEqual((found.first, found.last), (0, 9))
-        self.assertIsInstance(read("do { } while (x);").body, tree.Block)
+        self.assertIsInstance(read("do { } while (x);").body, tree_stmts.Block)
         for text in (
             "do a(); while (b)",
             "do a();",
@@ -34,12 +36,12 @@ class Loops(unittest.TestCase):
 
     def test_for_with_three_parts(self):
         found = read("for (int i = 0, j = 1; i < n; i++, j--) f();")
-        self.assertIsInstance(found, tree.ForStatement)
+        self.assertIsInstance(found, tree_stmts.ForStatement)
         (init,) = found.init
-        self.assertIsInstance(init, tree.LocalVariableStatement)
+        self.assertIsInstance(init, tree_stmts.LocalVariableStatement)
         self.assertEqual(len(init.declarators), 2)
         self.assertEqual(init.last, 9)
-        self.assertIsInstance(found.condition, tree.RelationalChain)
+        self.assertIsInstance(found.condition, tree_exprs.RelationalChain)
         self.assertEqual(len(found.update), 2)
 
     def test_for_with_expressions(self):
@@ -47,7 +49,7 @@ class Loops(unittest.TestCase):
         self.assertEqual(len(found.init), 2)
         self.assertTrue(
             all(
-                isinstance(statement, tree.ExpressionStatement)
+                isinstance(statement, tree_stmts.ExpressionStatement)
                 for statement in found.init
             )
         )
@@ -64,19 +66,19 @@ class Loops(unittest.TestCase):
     def test_for_with_a_declaration_modifier_and_a_generic_type(self):
         self.assertIsInstance(
             read("for (final int i = 0; ; ) { }").init[0],
-            tree.LocalVariableStatement,
+            tree_stmts.LocalVariableStatement,
         )
         self.assertIsInstance(
             read("for (List<A> l = f(); ; ) { }").init[0],
-            tree.LocalVariableStatement,
+            tree_stmts.LocalVariableStatement,
         )
         self.assertIsInstance(
-            read("for (var i = 0; i < 1; i++) { }"), tree.ForStatement
+            read("for (var i = 0; i < 1; i++) { }"), tree_stmts.ForStatement
         )
 
     def test_enhanced_for(self):
         found = read("for (String s : xs) f(s);")
-        self.assertIsInstance(found, tree.ForEachStatement)
+        self.assertIsInstance(found, tree_stmts.ForEachStatement)
         self.assertEqual((found.first, found.last), (0, 11))
         self.assertIsNone(found.modifiers)
         self.assertEqual(found.name, 3)
@@ -85,15 +87,15 @@ class Loops(unittest.TestCase):
         found = read("for (@A Map<A, B> m : ms) ;")
         self.assertEqual(len(found.modifiers.annotations), 1)
         self.assertIsInstance(
-            read("for (int[] a : as) ;"), tree.ForEachStatement
+            read("for (int[] a : as) ;"), tree_stmts.ForEachStatement
         )
 
     def test_for_each_with_brackets_after_the_name(self):
         found = read("for (int x[][] : a) ;")
-        self.assertIsInstance(found, tree.ForEachStatement)
+        self.assertIsInstance(found, tree_stmts.ForEachStatement)
         self.assertEqual(found.name, 3)
         self.assertIsInstance(
-            read("for (int x[] : a) ;"), tree.ForEachStatement
+            read("for (int x[] : a) ;"), tree_stmts.ForEachStatement
         )
 
     def test_for_refused(self):
@@ -120,19 +122,19 @@ class Loops(unittest.TestCase):
 class Labels(unittest.TestCase):
     def test_labelled_statements(self):
         found = read("outer: for (;;) break outer;")
-        self.assertIsInstance(found, tree.LabeledStatement)
+        self.assertIsInstance(found, tree_stmts.LabeledStatement)
         self.assertEqual((found.first, found.last, found.label), (0, 9, 0))
-        self.assertIsInstance(found.body, tree.ForStatement)
+        self.assertIsInstance(found.body, tree_stmts.ForStatement)
         found = read("a: b: c();")
-        self.assertIsInstance(found.body, tree.LabeledStatement)
-        self.assertIsInstance(read("a: { }").body, tree.Block)
-        self.assertIsInstance(read("a: ;").body, tree.EmptyStatement)
+        self.assertIsInstance(found.body, tree_stmts.LabeledStatement)
+        self.assertIsInstance(read("a: { }").body, tree_stmts.Block)
+        self.assertIsInstance(read("a: ;").body, tree_stmts.EmptyStatement)
 
     def test_labels_named_with_contextual_words(self):
         for word in ("var", "record", "yield", "sealed", "when"):
             with self.subTest(word=word):
                 self.assertIsInstance(
-                    read(f"{word}: ;"), tree.LabeledStatement
+                    read(f"{word}: ;"), tree_stmts.LabeledStatement
                 )
 
     def test_refused(self):
@@ -144,11 +146,11 @@ class Labels(unittest.TestCase):
 class Jumps(unittest.TestCase):
     def test_break_and_continue(self):
         found = read("break;")
-        self.assertIsInstance(found, tree.BreakStatement)
+        self.assertIsInstance(found, tree_stmts.BreakStatement)
         self.assertEqual((found.first, found.last, found.label), (0, 1, None))
         self.assertEqual(read("break a;").label, 1)
         found = read("continue;")
-        self.assertIsInstance(found, tree.ContinueStatement)
+        self.assertIsInstance(found, tree_stmts.ContinueStatement)
         self.assertEqual(read("continue a;").label, 1)
         for text in (
             "break",
@@ -162,28 +164,28 @@ class Jumps(unittest.TestCase):
 
     def test_return(self):
         found = read("return;")
-        self.assertIsInstance(found, tree.ReturnStatement)
+        self.assertIsInstance(found, tree_stmts.ReturnStatement)
         self.assertIsNone(found.value)
         found = read("return a + 1;")
         self.assertEqual((found.first, found.last), (0, 4))
-        self.assertIsInstance(read("return x -> x;").value, tree.Lambda)
+        self.assertIsInstance(read("return x -> x;").value, tree_exprs.Lambda)
         self.assertIsInstance(
             read("return switch (a) { default -> 1; };").value,
-            tree.SwitchExpression,
+            tree_stmts.SwitchExpression,
         )
         refused("return a")
         refused("return return;")
 
     def test_throw(self):
         found = read("throw new E();")
-        self.assertIsInstance(found, tree.ThrowStatement)
+        self.assertIsInstance(found, tree_stmts.ThrowStatement)
         self.assertEqual((found.first, found.last), (0, 5))
         refused("throw;")
         refused("throw a")
 
     def test_assert(self):
         found = read("assert a;")
-        self.assertIsInstance(found, tree.AssertStatement)
+        self.assertIsInstance(found, tree_stmts.AssertStatement)
         self.assertIsNone(found.message)
         found = read('assert a : "m";')
         self.assertIsNotNone(found.message)
@@ -194,8 +196,8 @@ class Jumps(unittest.TestCase):
 
     def test_synchronized(self):
         found = read("synchronized (a) { b(); }")
-        self.assertIsInstance(found, tree.SynchronizedStatement)
-        self.assertIsInstance(found.body, tree.Block)
+        self.assertIsInstance(found, tree_stmts.SynchronizedStatement)
+        self.assertIsInstance(found.body, tree_stmts.Block)
         self.assertEqual((found.first, found.last), (0, 9))
         for text in (
             "synchronized (a) b();",
@@ -210,7 +212,7 @@ class Jumps(unittest.TestCase):
 class Tries(unittest.TestCase):
     def test_catch_and_finally(self):
         found = read("try { } catch (A e) { } catch (B | C d) { } finally { }")
-        self.assertIsInstance(found, tree.TryStatement)
+        self.assertIsInstance(found, tree_stmts.TryStatement)
         self.assertEqual(found.resources, ())
         self.assertEqual(len(found.catches), 2)
         self.assertEqual(len(found.catches[1].types), 2)
@@ -240,7 +242,7 @@ class Tries(unittest.TestCase):
         self.assertEqual(first.name, 3)
         self.assertIsNotNone(first.type)
         self.assertEqual((first.first, first.last), (2, 7))
-        self.assertIsInstance(second.type, tree.ClassType)
+        self.assertIsInstance(second.type, tree_types.ClassType)
         self.assertEqual(found.catches, ())
         self.assertIsNone(found.finally_block)
 
@@ -258,8 +260,10 @@ class Tries(unittest.TestCase):
             self.assertIsNone(resource.type)
             self.assertIsNone(resource.name)
             self.assertIsNone(resource.modifiers)
-        self.assertIsInstance(found.resources[0].value, tree.NameExpression)
-        self.assertIsInstance(found.resources[1].value, tree.MemberChain)
+        self.assertIsInstance(
+            found.resources[0].value, tree_exprs.NameExpression
+        )
+        self.assertIsInstance(found.resources[1].value, tree_exprs.MemberChain)
 
     def test_refused(self):
         for text in (

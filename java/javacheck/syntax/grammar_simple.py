@@ -11,24 +11,26 @@ __all__ = ["SimpleGrammar"]
 
 from javacheck.syntax.grammar_locals import LocalGrammar
 from javacheck.syntax.tokens import Token
-from javacheck.syntax.tree import (
-    AssertStatement,
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_exprs import (
     Assignment,
-    BreakStatement,
     CallLink,
     ClassCreation,
     ConstructorCall,
+    MemberChain,
+    NewLink,
+    PostfixExpression,
+    PrefixExpression,
+    UnqualifiedCall,
+)
+from javacheck.syntax.tree_stmts import (
+    AssertStatement,
+    BreakStatement,
     ContinueStatement,
     EmptyStatement,
     ExpressionStatement,
-    MemberChain,
-    NewLink,
-    Node,
-    PostfixExpression,
-    PrefixExpression,
     ReturnStatement,
     ThrowStatement,
-    UnqualifiedCall,
     YieldStatement,
 )
 

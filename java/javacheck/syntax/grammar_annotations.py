@@ -10,11 +10,11 @@ provides it.
 __all__ = ["AnnotationGrammar"]
 
 from javacheck.syntax.cursor import Cursor
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_types import (
     Annotation,
     AnnotationArgument,
     ElementArray,
-    Node,
     QualifiedName,
 )
 

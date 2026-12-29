@@ -3,7 +3,7 @@
 
 import unittest
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_types
 from tests.test_syntax_grammar_types import _grammar, _read, _refused, shape
 
 
@@ -39,7 +39,7 @@ class Dimensions(unittest.TestCase):
     def test_a_filled_dimension_is_left(self):
         parser = _grammar("int[3]")
         found = parser.parse_type()
-        self.assertIsInstance(found, tree.PrimitiveType)
+        self.assertIsInstance(found, tree_types.PrimitiveType)
         self.assertEqual(parser.pos, 1)
 
     def test_the_diamond_where_allowed(self):
@@ -88,15 +88,15 @@ class EntryPoints(unittest.TestCase):
     def test_reference_type_refuses_a_bare_primitive(self):
         _refused(self, "parse_reference_type", "int")
         self.assertIsInstance(
-            _read("parse_reference_type", "int[]"), tree.ArrayType
+            _read("parse_reference_type", "int[]"), tree_types.ArrayType
         )
         self.assertIsInstance(
-            _read("parse_reference_type", "A"), tree.ClassType
+            _read("parse_reference_type", "A"), tree_types.ClassType
         )
 
     def test_result_type(self):
         found = _read("parse_result_type", "void")
-        self.assertIsInstance(found, tree.PrimitiveType)
+        self.assertIsInstance(found, tree_types.PrimitiveType)
         self.assertEqual(found.name, 0)
         self.assertEqual(_read("parse_result_type", "@A void").first, 0)
         self.assertEqual(shape(_read("parse_result_type", "int[]")), "P0[1]")

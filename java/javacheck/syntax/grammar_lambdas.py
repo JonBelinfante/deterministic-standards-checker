@@ -23,13 +23,9 @@ __all__ = ["LambdaGrammar"]
 from collections.abc import Callable
 
 from javacheck.syntax.grammar_expressions import ExpressionGrammar
-from javacheck.syntax.tree import (
-    Lambda,
-    MethodReference,
-    Modifiers,
-    Node,
-    Parameter,
-)
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_exprs import Lambda, MethodReference
+from javacheck.syntax.tree_types import Modifiers, Parameter
 
 _CLOSE_PAREN = ")"
 _OPEN_PAREN = "("

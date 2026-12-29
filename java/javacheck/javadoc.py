@@ -26,7 +26,8 @@ from javacheck.nodes import below
 from javacheck.syntax import ascii as ascii_sets
 from javacheck.syntax.decode import decode
 from javacheck.syntax.tokens import Comment
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_decls import (
     CommentRef,
     CompactConstructorDecl,
     CompilationUnit,
@@ -34,7 +35,6 @@ from javacheck.syntax.tree import (
     EnumConstant,
     FieldDecl,
     MethodDecl,
-    Node,
     PackageDecl,
     TypeDecl,
 )

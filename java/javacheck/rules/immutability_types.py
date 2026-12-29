@@ -18,7 +18,13 @@ from javacheck.jdktypes import JdkLookupMixin, class_type_of
 from javacheck.publicity import modifier_words
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import (
+    tree_base,
+    tree_decls,
+    tree_exprs,
+    tree_stmts,
+    tree_types,
+)
 from javacheck.syntax.tokens import Token
 
 _OF = "of"
@@ -47,10 +53,14 @@ _OPTIONALS = frozenset(
 )
 _PREFIXES = ("copy", "unmodifiable", "immutable")
 _FACTORIES = {"List": (_OF,), "Set": (_OF,), "Map": (_OF, "ofEntries")}
-_NOT_OWN = (tree.Lambda, tree.ClassCreation, tree.LocalClassStatement)
+_NOT_OWN = (
+    tree_exprs.Lambda,
+    tree_exprs.ClassCreation,
+    tree_stmts.LocalClassStatement,
+)
 
 
-def _own_returns(body: tree.Node) -> Iterator[tree.ReturnStatement]:
+def _own_returns(body: tree_base.Node) -> Iterator[tree_stmts.ReturnStatement]:
     # The `return` statements of a method itself, in order.
     #
     # A lambda, an anonymous class and a local class hold returns of
@@ -59,91 +69,96 @@ def _own_returns(body: tree.Node) -> Iterator[tree.ReturnStatement]:
     pending = [body]
     while pending:
         node = pending.pop()
-        if isinstance(node, tree.ReturnStatement):
+        if isinstance(node, tree_stmts.ReturnStatement):
             yield node
         elif not isinstance(node, _NOT_OWN):
-            pending.extend(reversed(tree.child_nodes(node)))
+            pending.extend(reversed(tree_base.child_nodes(node)))
 
 
-def _direct_field(value: tree.Node | None) -> tuple[int, bool] | None:
+def _direct_field(value: tree_base.Node | None) -> tuple[int, bool] | None:
     # The name token of a bare `field` or `this.field`, and whether
     # bare.
-    if isinstance(value, tree.NameExpression):
+    if isinstance(value, tree_exprs.NameExpression):
         return value.name, True
-    if isinstance(value, tree.MemberChain) and isinstance(
-        value.root, tree.ThisExpression
+    if isinstance(value, tree_exprs.MemberChain) and isinstance(
+        value.root, tree_exprs.ThisExpression
     ):
         link = value.links[0]
-        if len(value.links) == 1 and isinstance(link, tree.FieldLink):
+        if len(value.links) == 1 and isinstance(link, tree_exprs.FieldLink):
             return link.name, False
     return None
 
 
-def _is_bracketed(statement: tree.ReturnStatement) -> bool:
+def _is_bracketed(statement: tree_stmts.ReturnStatement) -> bool:
     # Say whether the returned value is in brackets, which the tree
     # drops.
-    value = cast(tree.Node, statement.value)
+    value = cast(tree_base.Node, statement.value)
     return value.first != statement.first + 1
 
 
 def _local_names(
-    method: tree.MethodDecl, tokens: Sequence[Token]
+    method: tree_decls.MethodDecl, tokens: Sequence[Token]
 ) -> frozenset[str]:
     # The names of the parameters and variables a method declares.
     found = {tokens[parameter.name].text for parameter in method.parameters}
     for node in nodes.below(method):
-        if isinstance(node, tree.LocalVariableStatement):
+        if isinstance(node, tree_stmts.LocalVariableStatement):
             found.update(tokens[item.name].text for item in node.declarators)
         elif isinstance(
-            node, (tree.Parameter, tree.TypePattern, tree.ForEachStatement)
+            node,
+            (
+                tree_types.Parameter,
+                tree_types.TypePattern,
+                tree_stmts.ForEachStatement,
+            ),
         ):
             found.add(tokens[node.name].text)
-        elif isinstance(node, tree.CatchClause):
+        elif isinstance(node, tree_stmts.CatchClause):
             found.add(tokens[node.name].text)
     return frozenset(found)
 
 
-def _dotted(value: tree.MemberChain, tokens: Sequence[Token]) -> str:
+def _dotted(value: tree_exprs.MemberChain, tokens: Sequence[Token]) -> str:
     # The qualifier of the last call of a chain, as written.
-    if not isinstance(value.root, tree.NameExpression):
+    if not isinstance(value.root, tree_exprs.NameExpression):
         return ""
     parts = [tokens[value.root.name].text]
     for link in value.links[:-1]:
-        if not isinstance(link, tree.FieldLink):
+        if not isinstance(link, tree_exprs.FieldLink):
             return ""
         parts.append(tokens[link.name].text)
     return ".".join(parts)
 
 
 def _is_factory(
-    value: tree.MemberChain, name: str, tokens: Sequence[Token]
+    value: tree_exprs.MemberChain, name: str, tokens: Sequence[Token]
 ) -> bool:
     qualifier = _dotted(value, tokens)
     simple = qualifier.removeprefix("java.util.")
     return name in _FACTORIES.get(simple, ())
 
 
-def _is_exempt(value: tree.Node | None, tokens: Sequence[Token]) -> bool:
+def _is_exempt(value: tree_base.Node | None, tokens: Sequence[Token]) -> bool:
     # Say whether a value is a fixed collection or a copy or a view.
-    if isinstance(value, tree.UnqualifiedCall):
+    if isinstance(value, tree_exprs.UnqualifiedCall):
         return tokens[value.name].text.startswith(_PREFIXES)
-    if not isinstance(value, tree.MemberChain):
+    if not isinstance(value, tree_exprs.MemberChain):
         return False
     last = value.links[-1]
-    if not isinstance(last, tree.CallLink):
+    if not isinstance(last, tree_exprs.CallLink):
         return False
     name = tokens[last.name].text
     return name.startswith(_PREFIXES) or _is_factory(value, name, tokens)
 
 
 def _set_in(
-    member: tree.ConstructorDecl, tokens: Sequence[Token]
-) -> Iterator[tuple[str, tree.Node]]:
+    member: tree_decls.ConstructorDecl, tokens: Sequence[Token]
+) -> Iterator[tuple[str, tree_base.Node]]:
     # Each name a constructor sets with `=` as `name` or `this.name`.
     shadowed = {tokens[parameter.name].text for parameter in member.parameters}
     for node in nodes.below(member.body):
         if (
-            not isinstance(node, tree.Assignment)
+            not isinstance(node, tree_exprs.Assignment)
             or tokens[node.operator].text != "="
         ):
             continue
@@ -156,20 +171,20 @@ def _set_in(
 
 
 def _constructor_values(
-    decl: tree.TypeDecl, tokens: Sequence[Token]
-) -> Iterator[tuple[str, tree.Node]]:
+    decl: tree_decls.TypeDecl, tokens: Sequence[Token]
+) -> Iterator[tuple[str, tree_base.Node]]:
     # Each name the constructors of a type set, with the value.
     for member in decl.members:
-        if isinstance(member, tree.ConstructorDecl):
+        if isinstance(member, tree_decls.ConstructorDecl):
             yield from _set_in(member, tokens)
 
 
 def _fixed_fields(
-    decl: tree.TypeDecl, tokens: Sequence[Token]
+    decl: tree_decls.TypeDecl, tokens: Sequence[Token]
 ) -> frozenset[str]:
     # The fields whose every start value is a fixed collection or a
     # copy.
-    values: dict[str, list[tree.Node | None]] = {}
+    values: dict[str, list[tree_base.Node | None]] = {}
     for _, declarator in members.declared_fields(decl):
         if declarator.initializer is not None:
             held = values.setdefault(tokens[declarator.name].text, [])
@@ -189,23 +204,23 @@ class Imm005(JdkLookupMixin, base.NodeRule):
 
     rule_id = "JAV-IMM-005"
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.TypeDecl,)
+    node_types = (tree_decls.TypeDecl,)
 
     def _returns_collection(
-        self, method: tree.MethodDecl, source: Source
+        self, method: tree_decls.MethodDecl, source: Source
     ) -> bool:
         declared = method.return_type
-        if not isinstance(declared, tree.ClassType):
+        if not isinstance(declared, tree_types.ClassType):
             return False
         return self.is_jdk_type(declared, _RETURNED, source.parsed)
 
     def _returned_fields(
         self,
-        method: tree.MethodDecl,
+        method: tree_decls.MethodDecl,
         fields: frozenset[str],
         tokens: Sequence[Token],
-    ) -> Iterator[tree.ReturnStatement]:
-        body = cast(tree.Node, method.body)
+    ) -> Iterator[tree_stmts.ReturnStatement]:
+        body = cast(tree_base.Node, method.body)
         local = _local_names(method, tokens)
         for statement in _own_returns(body):
             direct = _direct_field(statement.value)
@@ -217,9 +232,12 @@ class Imm005(JdkLookupMixin, base.NodeRule):
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
-        decl = cast(tree.TypeDecl, node)
+        decl = cast(tree_decls.TypeDecl, node)
         tokens = source.parsed.tokens
         fixed = _fixed_fields(decl, tokens)
         fields = (
@@ -247,13 +265,13 @@ class Imm005(JdkLookupMixin, base.NodeRule):
         return base.report(found)
 
 
-def _declared_types(node: tree.Node) -> Iterator[tree.Node | None]:
+def _declared_types(node: tree_base.Node) -> Iterator[tree_base.Node | None]:
     # The types of what a declaration declares: a field, parameters.
-    if isinstance(node, tree.FieldDecl):
+    if isinstance(node, tree_decls.FieldDecl):
         yield node.type
-    elif isinstance(node, tree.RecordDecl):
+    elif isinstance(node, tree_decls.RecordDecl):
         yield from (part.type for part in node.components)
-    elif isinstance(node, (tree.MethodDecl, tree.ConstructorDecl)):
+    elif isinstance(node, (tree_decls.MethodDecl, tree_decls.ConstructorDecl)):
         yield from (part.type for part in node.parameters)
 
 
@@ -263,15 +281,18 @@ class Imm006(JdkLookupMixin, base.NodeRule):
     rule_id = "JAV-IMM-006"
     profiles = (base.APPLICATION, base.LIBRARY)
     node_types = (
-        tree.FieldDecl,
-        tree.MethodDecl,
-        tree.ConstructorDecl,
-        tree.RecordDecl,
+        tree_decls.FieldDecl,
+        tree_decls.MethodDecl,
+        tree_decls.ConstructorDecl,
+        tree_decls.RecordDecl,
     )
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         tokens = source.parsed.tokens
         detail = "a field, record component or parameter has an Optional type"

@@ -20,7 +20,8 @@ from collections.abc import Sequence
 
 from javacheck.nodes import walk
 from javacheck.syntax.tokens import Token
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_decls import (
     AnnotationTypeDecl,
     CompactConstructorDecl,
     CompilationUnit,
@@ -28,10 +29,9 @@ from javacheck.syntax.tree import (
     FieldDecl,
     InterfaceDecl,
     MethodDecl,
-    Modifiers,
-    Node,
     TypeDecl,
 )
+from javacheck.syntax.tree_types import Modifiers
 
 _DECLARATIONS = (
     TypeDecl,

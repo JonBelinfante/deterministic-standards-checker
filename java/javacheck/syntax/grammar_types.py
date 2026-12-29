@@ -10,11 +10,11 @@ adjacent single `>` tokens (design, 4.10).
 __all__ = ["PRIMITIVES", "TypeGrammar"]
 
 from javacheck.syntax.grammar_arguments import ArgumentGrammar
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_types import (
     Annotation,
     ArrayType,
     ClassType,
-    Node,
     PrimitiveType,
     TypeSegment,
 )

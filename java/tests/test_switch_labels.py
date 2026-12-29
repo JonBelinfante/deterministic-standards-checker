@@ -4,7 +4,7 @@
 import unittest
 
 from javacheck import nodes, switch_labels
-from javacheck.syntax import parse, tree
+from javacheck.syntax import parse, tree_decls, tree_stmts
 
 ENUM = "enum Color { RED, GREEN, BLUE }\n"
 
@@ -21,11 +21,15 @@ def read(body):
     text = f"{ENUM}class A {{ void m(Color c, String s) {{\n{body}\n}} }}\n"
     parsed = parse.parse(f"// java-kind: library\n\n{text}".encode())
     below = list(nodes.below(parsed.unit))
-    enum = next(item for item in below if isinstance(item, tree.EnumDecl))
+    enum = next(
+        item for item in below if isinstance(item, tree_decls.EnumDecl)
+    )
     switch = next(
         item
         for item in below
-        if isinstance(item, (tree.SwitchStatement, tree.SwitchExpression))
+        if isinstance(
+            item, (tree_stmts.SwitchStatement, tree_stmts.SwitchExpression)
+        )
     )
     return enum, switch, spelling_of(parsed)
 
@@ -72,17 +76,17 @@ class TheDefault(unittest.TestCase):
         self.assertFalse(switch_labels.has_default(switch))
 
     def test_a_switch_expression_is_read_too(self):
-        switch = read(
-            "int x = switch (c) { case RED -> 1; default -> 2; };"
-        )[1]
+        switch = read("int x = switch (c) { case RED -> 1; default -> 2; };")[
+            1
+        ]
         self.assertTrue(switch_labels.has_default(switch))
 
 
 class TheLabels(unittest.TestCase):
     def test_the_labels_of_every_case_are_given_in_order(self):
-        switch = read(
-            "switch (c) { case RED, GREEN -> {} case BLUE -> {} }"
-        )[1]
+        switch = read("switch (c) { case RED, GREEN -> {} case BLUE -> {} }")[
+            1
+        ]
         self.assertEqual(len(list(switch_labels.labels(switch))), 3)
 
     def test_the_labels_of_a_guarded_case_are_left_out(self):
@@ -160,9 +164,13 @@ class TheCoverage(unittest.TestCase):
             b" switch (e) { default -> {} } } }\n"
         )
         below = list(nodes.below(parsed.unit))
-        enum = next(item for item in below if isinstance(item, tree.EnumDecl))
+        enum = next(
+            item for item in below if isinstance(item, tree_decls.EnumDecl)
+        )
         switch = next(
-            item for item in below if isinstance(item, tree.SwitchStatement)
+            item
+            for item in below
+            if isinstance(item, tree_stmts.SwitchStatement)
         )
         self.assertFalse(
             switch_labels.covers(switch, enum, spelling_of(parsed))

@@ -5,7 +5,7 @@ import dataclasses
 import unittest
 
 from javacheck.rules import base
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_stmts
 from tests.test_base import (
     STATES,
     Calls,
@@ -125,7 +125,7 @@ class TheDepth(unittest.TestCase):
     def test_a_node_rule_reaches_the_deepest_node(self):
         class Deepest(base.NodeRule):
             rule_id = "JAV-FAKE-007"
-            node_types = (tree.EmptyStatement,)
+            node_types = (tree_stmts.EmptyStatement,)
 
             def check_node(self, node, parents, source):
                 return base.report([base.Finding(1, 1, str(len(parents)))])
@@ -136,8 +136,10 @@ class TheDepth(unittest.TestCase):
         )
 
     def test_a_type_and_a_member_at_the_bottom_of_a_deep_tree_are_found(self):
-        cls = dataclasses.replace(make(tree.ClassDecl, False), members=())
-        method = make(tree.MethodDecl, False)
+        cls = dataclasses.replace(
+            make(tree_decls.ClassDecl, False), members=()
+        )
+        method = make(tree_decls.MethodDecl, False)
         cls = dataclasses.replace(cls, members=(method,))
         source = with_unit(deep(DEPTH, cls))
         self.assertEqual(Types().check(source).findings[0].detail, "0")
@@ -146,12 +148,14 @@ class TheDepth(unittest.TestCase):
         )
 
     def test_every_type_of_a_chain_of_nested_types_is_visited(self):
-        built = dataclasses.replace(make(tree.ClassDecl, False), members=())
+        built = dataclasses.replace(
+            make(tree_decls.ClassDecl, False), members=()
+        )
         for _ in range(300):
             built = dataclasses.replace(
-                make(tree.ClassDecl, False), members=(built,)
+                make(tree_decls.ClassDecl, False), members=(built,)
             )
-        unit = make(tree.CompilationUnit, False)
+        unit = make(tree_decls.CompilationUnit, False)
         unit = dataclasses.replace(unit, types=(built,))
         found = Types().check(with_unit(unit))
         self.assertEqual(len(found.findings), 301)

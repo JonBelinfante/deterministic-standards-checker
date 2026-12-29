@@ -11,9 +11,9 @@ grammar, which composes this mixin.
 __all__ = ["ArgumentGrammar"]
 
 from javacheck.syntax.grammar_annotations import AnnotationGrammar
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_types import (
     Annotation,
-    Node,
     PrimitiveType,
     TypeParameter,
     Wildcard,

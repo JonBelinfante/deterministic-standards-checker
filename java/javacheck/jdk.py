@@ -15,12 +15,8 @@ __all__ = ["JAVA_LANG", "JdkNames", "is_qualified_jdk_name"]
 from collections.abc import Sequence
 
 from javacheck import nodes
-from javacheck.syntax.tree import (
-    CompilationUnit,
-    ImportDecl,
-    TypeDecl,
-    TypeParameter,
-)
+from javacheck.syntax.tree_decls import CompilationUnit, ImportDecl, TypeDecl
+from javacheck.syntax.tree_types import TypeParameter
 
 JAVA_LANG = "java.lang"
 

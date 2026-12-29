@@ -5,7 +5,7 @@ import unittest
 
 from javacheck.rules import flow
 from javacheck.sources import Source
-from javacheck.syntax import parse, tree
+from javacheck.syntax import parse, tree_exprs
 
 
 def outcome(rule, body, kind="library"):
@@ -69,8 +69,10 @@ def in_void(statements, parameters="boolean a, int n, String s"):
 
 class TheBracketHelper(unittest.TestCase):
     def test_brackets_are_looked_through(self):
-        literal = tree.Literal(3, 3, "true")
-        wrapped = tree.Parenthesized(0, 5, tree.Parenthesized(1, 4, literal))
+        literal = tree_exprs.Literal(3, 3, "true")
+        wrapped = tree_exprs.Parenthesized(
+            0, 5, tree_exprs.Parenthesized(1, 4, literal)
+        )
         self.assertIs(flow._inner(wrapped), literal)
 
 

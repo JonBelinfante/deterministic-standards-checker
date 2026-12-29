@@ -4,7 +4,7 @@
 import random
 import unittest
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_exprs, tree_stmts
 from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.lexer import lex
 from tests.test_syntax_grammar_declarations import names
@@ -21,7 +21,7 @@ from tests.test_units import (
 class Constructors(unittest.TestCase):
     def test_the_smallest(self):
         found = member("A() { }")
-        self.assertIsInstance(found, tree.ConstructorDecl)
+        self.assertIsInstance(found, tree_decls.ConstructorDecl)
         self.assertEqual((found.first, found.last, found.name), (1, 5, 1))
         self.assertEqual(
             (
@@ -45,9 +45,11 @@ class Constructors(unittest.TestCase):
         self.assertEqual(len(found.type_parameters), 1)
 
     def test_an_enum_and_a_record_have_them(self):
-        self.assertIsInstance(member("A() { }", "enum"), tree.ConstructorDecl)
         self.assertIsInstance(
-            member("A(int x) { }", "record"), tree.ConstructorDecl
+            member("A() { }", "enum"), tree_decls.ConstructorDecl
+        )
+        self.assertIsInstance(
+            member("A(int x) { }", "record"), tree_decls.ConstructorDecl
         )
 
     def test_the_name_is_the_name_of_the_type(self):
@@ -68,16 +70,16 @@ class Constructors(unittest.TestCase):
     def test_explicit_calls(self):
         found = member("A() { this(1); }")
         call = found.body.statements[0].expression
-        self.assertIsInstance(call, tree.ConstructorCall)
+        self.assertIsInstance(call, tree_exprs.ConstructorCall)
         found = member("A() { super(); f(); }")
         self.assertEqual(len(found.body.statements), 2)
         self.assertIsInstance(
             member("A() { a.super(1); }").body.statements[0].expression,
-            tree.ConstructorCall,
+            tree_exprs.ConstructorCall,
         )
         self.assertIsInstance(
             member("A() { new B().super(1); }").body.statements[0].expression,
-            tree.ConstructorCall,
+            tree_exprs.ConstructorCall,
         )
 
     def test_an_explicit_call_only_comes_first(self):
@@ -109,7 +111,7 @@ class Constructors(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 call = member(text).body.statements[0].expression
-                self.assertIsInstance(call, tree.ConstructorCall)
+                self.assertIsInstance(call, tree_exprs.ConstructorCall)
                 self.assertEqual(
                     len(call.type_arguments), 2 if "U" in text else 1
                 )
@@ -149,7 +151,7 @@ class Constructors(unittest.TestCase):
 class Initialisers(unittest.TestCase):
     def test_instance_and_static(self):
         found = member("{ int x = 1; }")
-        self.assertIsInstance(found, tree.Initializer)
+        self.assertIsInstance(found, tree_decls.Initializer)
         self.assertEqual(
             (found.first, found.last, found.is_static), (1, 7, False)
         )
@@ -160,8 +162,10 @@ class Initialisers(unittest.TestCase):
         self.assertEqual((found.body.first, found.body.last), (2, 3))
 
     def test_where_they_stand(self):
-        self.assertIsInstance(member("{ }", "anonymous"), tree.Initializer)
-        self.assertIsInstance(member("{ }", "enum"), tree.Initializer)
+        self.assertIsInstance(
+            member("{ }", "anonymous"), tree_decls.Initializer
+        )
+        self.assertIsInstance(member("{ }", "enum"), tree_decls.Initializer)
         self.assertTrue(member("static { }", "record").is_static)
         refused_member("{ }", "record")
         for kind in ("interface", "annotation"):
@@ -169,8 +173,10 @@ class Initialisers(unittest.TestCase):
             refused_member("static { }", kind)
 
     def test_a_static_member_that_is_not_one(self):
-        self.assertIsInstance(member("static int x;"), tree.FieldDecl)
-        self.assertIsInstance(member("static class B { }"), tree.ClassDecl)
+        self.assertIsInstance(member("static int x;"), tree_decls.FieldDecl)
+        self.assertIsInstance(
+            member("static class B { }"), tree_decls.ClassDecl
+        )
 
 
 class AnonymousBodies(unittest.TestCase):
@@ -196,11 +202,11 @@ class AnonymousBodies(unittest.TestCase):
     def test_a_local_type_reaches_the_hook(self):
         parser = grammar("class B { int x; }")
         found = parser.parse_block_statement()
-        self.assertIsInstance(found, tree.LocalClassStatement)
+        self.assertIsInstance(found, tree_stmts.LocalClassStatement)
         self.assertEqual(names(found.declaration.members), ["FieldDecl"])
         parser = grammar("record B(int x) { }")
         self.assertIsInstance(
-            parser.parse_block_statement().declaration, tree.RecordDecl
+            parser.parse_block_statement().declaration, tree_decls.RecordDecl
         )
         parser = grammar("final class B { }")
         self.assertEqual(
@@ -208,11 +214,12 @@ class AnonymousBodies(unittest.TestCase):
         )
         parser = grammar("enum B { C }")
         self.assertIsInstance(
-            parser.parse_block_statement().declaration, tree.EnumDecl
+            parser.parse_block_statement().declaration, tree_decls.EnumDecl
         )
         parser = grammar("interface B { }")
         self.assertIsInstance(
-            parser.parse_block_statement().declaration, tree.InterfaceDecl
+            parser.parse_block_statement().declaration,
+            tree_decls.InterfaceDecl,
         )
 
     def test_the_hook_refuses_what_is_not_a_declaration(self):
@@ -238,7 +245,9 @@ class Annotations(unittest.TestCase):
         self.assertEqual(len(first.arguments), 1)
         self.assertEqual(len(second.arguments), 3)
         self.assertEqual((third.arguments, third.has_brackets), ((), True))
-        self.assertIsInstance(fourth.arguments[0].value, tree.MemberChain)
+        self.assertIsInstance(
+            fourth.arguments[0].value, tree_exprs.MemberChain
+        )
 
     def test_what_is_refused(self):
         for text in (
@@ -303,9 +312,7 @@ class Nesting(unittest.TestCase):
     def test_the_limit_for_enums(self):
         text = "enum A { ; " + "class B { " * 63 + "}" * 63 + " }"
         self.assertEqual(len(unit(text).types), 1)
-        refused("enum A { ; " + "class B { " * 64 + "}" * 64 + " }",
-            "nesting",
-        )
+        refused("enum A { ; " + "class B { " * 64 + "}" * 64 + " }", "nesting")
 
     def test_a_constant_body_is_a_level_and_so_are_its_arguments(self):
         refused("enum A { B { " * 65 + "}" * 65 + " }", "nesting")
@@ -393,7 +400,7 @@ class Random(unittest.TestCase):
             except RefusalError as refusal:
                 self.assertIn(refusal.kind, ("syntax", "nesting"))
             else:
-                self.assertIsInstance(found, tree.CompilationUnit)
+                self.assertIsInstance(found, tree_decls.CompilationUnit)
 
     def test_a_cut_of_a_valid_file_is_refused_or_read(self):
         source = (

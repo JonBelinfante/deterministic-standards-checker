@@ -18,7 +18,7 @@ __all__ = ["below", "matching", "walk"]
 from bisect import bisect_left
 from collections.abc import Iterator
 
-from javacheck.syntax.tree import Node, child_nodes
+from javacheck.syntax.tree_base import Node, child_nodes
 
 NO_PARENT = -1
 

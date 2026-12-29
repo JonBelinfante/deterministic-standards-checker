@@ -3,21 +3,43 @@
 
 import dataclasses
 import inspect
+import itertools
 from operator import attrgetter
 import types
 import typing
 import unittest
 
-from javacheck.syntax import tree
-from javacheck.syntax.tree import Node, child_nodes
+from javacheck.syntax import (
+    tree_base,
+    tree_decls,
+    tree_exprs,
+    tree_stmts,
+    tree_types,
+)
 
 DEPTH = 10_000
-KINDS = sorted(
-    (
+NODE_MODULES = (tree_base, tree_decls, tree_exprs, tree_stmts, tree_types)
+
+
+def kinds_of(module):
+    """List the node kinds a module defines, apart from the base node.
+
+    Args:
+        module: One of the modules that hold the nodes.
+
+    Returns:
+        The classes defined in the module itself, not those it imports.
+    """
+    members = inspect.getmembers(module, inspect.isclass)
+    return [
         kind
-        for name, kind in inspect.getmembers(tree, inspect.isclass)
-        if name in tree.__all__ and name != "Node"
-    ),
+        for _, kind in members
+        if kind.__module__ == module.__name__ and kind is not tree_base.Node
+    ]
+
+
+KINDS = sorted(
+    itertools.chain.from_iterable(map(kinds_of, NODE_MODULES)),
     key=lambda kind: kind.__name__,
 )
 
@@ -31,7 +53,7 @@ def leaf(first=0):
     Returns:
         A node with no children, to stand where a test needs a child.
     """
-    return tree.EmptyStatement(first, first)
+    return tree_stmts.EmptyStatement(first, first)
 
 
 def value_for(hint, full):
@@ -71,7 +93,7 @@ def plain_value(hint, args, full):
         return (value_for(args[0], full),) if full else ()
     if hint in scalars:
         return scalars[hint]
-    return leaf() if hint is Node else make(hint, full)
+    return leaf() if hint is tree_base.Node else make(hint, full)
 
 
 def make(kind, full):
@@ -113,7 +135,7 @@ class TheKinds(unittest.TestCase):
     def test_every_kind_is_a_node_and_a_frozen_data_class(self):
         for kind in KINDS:
             with self.subTest(kind=kind.__name__):
-                self.assertTrue(issubclass(kind, Node))
+                self.assertTrue(issubclass(kind, tree_base.Node))
                 self.assertTrue(dataclasses.is_dataclass(kind))
                 self.assertTrue(kind.__dataclass_params__.frozen)
 
@@ -135,9 +157,10 @@ class TheKinds(unittest.TestCase):
         for kind in KINDS:
             built = make(kind, True)
             for field in dataclasses.fields(kind):
-                with self.subTest(
-                    kind=kind.__name__, field=field.name
-                ), self.assertRaises(dataclasses.FrozenInstanceError):
+                with (
+                    self.subTest(kind=kind.__name__, field=field.name),
+                    self.assertRaises(dataclasses.FrozenInstanceError),
+                ):
                     built.__setattr__(field.name, None)
             with self.subTest(kind=kind.__name__, extra=True):
                 with self.assertRaises(dataclasses.FrozenInstanceError):
@@ -154,7 +177,11 @@ class TheKinds(unittest.TestCase):
                 )
                 self.assertNotEqual(
                     make(kind, True),
-                    leaf(1) if kind is not tree.EmptyStatement else Node(1, 3),
+                    (
+                        leaf(1)
+                        if kind is not tree_stmts.EmptyStatement
+                        else tree_base.Node(1, 3)
+                    ),
                 )
 
     def test_a_change_in_any_field_makes_trees_unequal(self):
@@ -174,24 +201,32 @@ class TheKinds(unittest.TestCase):
         for kind in KINDS:
             with self.subTest(kind=kind.__name__):
                 built = make(kind, True)
-                found = child_nodes(built)
+                found = tree_base.child_nodes(built)
                 self.assertTrue(
-                    all(isinstance(child, Node) for child in found)
+                    all(isinstance(child, tree_base.Node) for child in found)
                 )
 
     def test_the_children_come_in_the_order_of_the_fields(self):
-        chain = tree.IfChain(
-            0, 9, (tree.IfBranch(0, 4, leaf(1), leaf(2)),), leaf(3)
+        chain = tree_stmts.IfChain(
+            0, 9, (tree_stmts.IfBranch(0, 4, leaf(1), leaf(2)),), leaf(3)
         )
-        self.assertEqual(child_nodes(chain), (chain.branches[0], leaf(3)))
-        self.assertEqual(child_nodes(chain.branches[0]), (leaf(1), leaf(2)))
-        self.assertEqual(child_nodes(tree.Literal(1, 1, "int")), ())
+        self.assertEqual(
+            tree_base.child_nodes(chain), (chain.branches[0], leaf(3))
+        )
+        self.assertEqual(
+            tree_base.child_nodes(chain.branches[0]), (leaf(1), leaf(2))
+        )
+        self.assertEqual(
+            tree_base.child_nodes(tree_exprs.Literal(1, 1, "int")), ()
+        )
 
     def test_the_text_of_a_node_is_short_and_has_no_child(self):
-        shown = repr(tree.Parenthesized(2, 9, tree.Literal(3, 3, "int")))
+        shown = repr(
+            tree_exprs.Parenthesized(2, 9, tree_exprs.Literal(3, 3, "int"))
+        )
         self.assertEqual(shown, "Parenthesized(first=2, last=9)")
         self.assertEqual(
-            repr(tree.Literal(3, 3, "int")),
+            repr(tree_exprs.Literal(3, 3, "int")),
             "Literal(first=3, last=3, kind='int')",
         )
 
@@ -220,84 +255,87 @@ def change(value):
     for kind, alter in CHANGES:
         if isinstance(value, kind):
             return alter(value)
-    if isinstance(value, tree.EmptyStatement):
-        return tree.Block(1, 3, ())
+    if isinstance(value, tree_stmts.EmptyStatement):
+        return tree_stmts.Block(1, 3, ())
     return leaf(9)
 
 
 class TheSpan(unittest.TestCase):
     def test_a_node_spans_tokens_in_order(self):
-        self.assertEqual(tree.Block(2, 2, ()).last, 2)
+        self.assertEqual(tree_stmts.Block(2, 2, ()).last, 2)
 
     def test_a_negative_first_is_refused(self):
         with self.assertRaises(ValueError):
-            tree.Block(-1, 2, ())
+            tree_stmts.Block(-1, 2, ())
 
     def test_a_last_before_the_first_is_refused(self):
         with self.assertRaises(ValueError):
-            tree.Block(3, 2, ())
+            tree_stmts.Block(3, 2, ())
 
     def test_only_an_empty_unit_ends_before_it_starts(self):
-        unit = tree.CompilationUnit(0, -1, None, (), (), ())
+        unit = tree_decls.CompilationUnit(0, -1, None, (), (), ())
         self.assertEqual(unit.last, -1)
         with self.assertRaises(ValueError):
-            tree.CompilationUnit(0, -2, None, (), (), ())
+            tree_decls.CompilationUnit(0, -2, None, (), (), ())
         with self.assertRaises(ValueError):
-            tree.Block(0, -1, ())
+            tree_stmts.Block(0, -1, ())
 
 
 class TheShapes(unittest.TestCase):
     def test_an_if_with_else_ifs_is_one_node(self):
         branches = tuple(
-            tree.IfBranch(index, index + 1, leaf(index), leaf(index + 1))
+            tree_stmts.IfBranch(index, index + 1, leaf(index), leaf(index + 1))
             for index in range(0, 5000, 2)
         )
-        chain = tree.IfChain(0, 5001, branches, leaf(5001))
+        chain = tree_stmts.IfChain(0, 5001, branches, leaf(5001))
         self.assertEqual(len(chain.branches), 2500)
-        self.assertEqual(len(child_nodes(chain)), 2501)
+        self.assertEqual(len(tree_base.child_nodes(chain)), 2501)
 
     def test_each_level_has_its_own_chain_kind(self):
         levels = (
-            tree.MultiplicativeChain,
-            tree.AdditiveChain,
-            tree.ShiftChain,
-            tree.RelationalChain,
-            tree.EqualityChain,
-            tree.BitAndChain,
-            tree.BitXorChain,
-            tree.BitOrChain,
-            tree.AndChain,
-            tree.OrChain,
+            tree_exprs.MultiplicativeChain,
+            tree_exprs.AdditiveChain,
+            tree_exprs.ShiftChain,
+            tree_exprs.RelationalChain,
+            tree_exprs.EqualityChain,
+            tree_exprs.BitAndChain,
+            tree_exprs.BitXorChain,
+            tree_exprs.BitOrChain,
+            tree_exprs.AndChain,
+            tree_exprs.OrChain,
         )
         self.assertEqual(len({level for level in levels}), 10)
         for level in levels:
-            self.assertTrue(issubclass(level, tree.BinaryChain))
+            self.assertTrue(issubclass(level, tree_exprs.BinaryChain))
             self.assertNotEqual(
                 level(0, 2, (leaf(0), leaf(2)), (1,)),
                 (
-                    tree.AdditiveChain(0, 2, (leaf(0), leaf(2)), (1,))
-                    if level is not tree.AdditiveChain
-                    else tree.OrChain(0, 2, (leaf(0), leaf(2)), (1,))
+                    tree_exprs.AdditiveChain(0, 2, (leaf(0), leaf(2)), (1,))
+                    if level is not tree_exprs.AdditiveChain
+                    else tree_exprs.OrChain(0, 2, (leaf(0), leaf(2)), (1,))
                 ),
             )
 
     def test_a_long_concatenation_is_flat(self):
         count = 10_000
-        chain = tree.AdditiveChain(
+        chain = tree_exprs.AdditiveChain(
             0,
             2 * count,
             tuple(leaf(2 * index) for index in range(count + 1)),
             tuple(range(1, 2 * count, 2)),
         )
-        self.assertEqual(len(child_nodes(chain)), count + 1)
+        self.assertEqual(len(tree_base.child_nodes(chain)), count + 1)
 
     def test_a_long_member_chain_is_flat(self):
         links = tuple(
-            tree.FieldLink(index, index, index) for index in range(1, DEPTH)
+            tree_exprs.FieldLink(index, index, index)
+            for index in range(1, DEPTH)
         )
-        chain = tree.MemberChain(0, DEPTH, leaf(), links)
-        self.assertEqual(len(child_nodes(chain)), DEPTH)
-        self.assertEqual(chain, tree.MemberChain(0, DEPTH, leaf(), links))
+        chain = tree_exprs.MemberChain(0, DEPTH, leaf(), links)
+        self.assertEqual(len(tree_base.child_nodes(chain)), DEPTH)
+        self.assertEqual(
+            chain, tree_exprs.MemberChain(0, DEPTH, leaf(), links)
+        )
 
 
 def deep(depth, bottom):
@@ -312,7 +350,7 @@ def deep(depth, bottom):
     """
     built = bottom
     for level in range(depth):
-        built = tree.Parenthesized(0, 100 + level, built)
+        built = tree_exprs.Parenthesized(0, 100 + level, built)
     return built
 
 
@@ -325,7 +363,7 @@ def deep_block(extra):
     Returns:
         The block.
     """
-    return tree.Block(0, 9, (deep(DEPTH, leaf()),) + extra)
+    return tree_stmts.Block(0, 9, (deep(DEPTH, leaf()),) + extra)
 
 
 class TheDepth(unittest.TestCase):
@@ -348,7 +386,7 @@ class TheDepth(unittest.TestCase):
         self.assertIsInstance(hash(built), int)
 
     def test_the_children_of_a_deep_tree_are_one_node(self):
-        self.assertEqual(len(child_nodes(deep(DEPTH, leaf()))), 1)
+        self.assertEqual(len(tree_base.child_nodes(deep(DEPTH, leaf()))), 1)
 
     def test_the_same_tree_is_equal_to_itself_at_once(self):
         built = deep(DEPTH, leaf())

@@ -6,7 +6,7 @@ import unittest
 
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import parse, tree
+from javacheck.syntax import parse, tree_decls
 
 BODY = (
     "class A {\n"
@@ -131,7 +131,7 @@ class Calls(base.NodeRule):
     """A node rule over methods and constructors: names the parents."""
 
     rule_id = "JAV-FAKE-004"
-    node_types = (tree.MethodDecl, tree.ConstructorDecl)
+    node_types = (tree_decls.MethodDecl, tree_decls.ConstructorDecl)
 
     def check_node(self, node, parents, source):
         """Report a node with the kinds of the nodes above it.

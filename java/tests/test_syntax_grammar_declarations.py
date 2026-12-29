@@ -3,7 +3,7 @@
 
 import unittest
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_types
 from javacheck.syntax.cursor import RefusalError
 from tests.test_units import member, only, refused, refused_member, unit
 
@@ -283,7 +283,7 @@ class Modifiers(unittest.TestCase):
 
     def test_sealed_and_non_as_names(self):
         found = member("sealed x;")
-        self.assertIsInstance(found, tree.FieldDecl)
+        self.assertIsInstance(found, tree_decls.FieldDecl)
         self.assertIsNone(found.modifiers)
         found = member("non x;")
         self.assertIsNone(found.modifiers)
@@ -298,7 +298,7 @@ class Modifiers(unittest.TestCase):
 class Classes(unittest.TestCase):
     def test_the_smallest(self):
         found = only("class A { }")
-        self.assertIsInstance(found, tree.ClassDecl)
+        self.assertIsInstance(found, tree_decls.ClassDecl)
         self.assertEqual((found.first, found.last, found.name), (0, 3, 1))
         self.assertEqual(
             (found.modifiers, found.type_parameters, found.members),
@@ -318,7 +318,7 @@ class Classes(unittest.TestCase):
             "E, F.G permits H { int x; }"
         )
         self.assertEqual(len(found.type_parameters), 2)
-        self.assertIsInstance(found.extends, tree.ClassType)
+        self.assertIsInstance(found.extends, tree_types.ClassType)
         self.assertEqual(len(found.implements), 2)
         self.assertEqual(len(found.permits), 1)
         self.assertEqual(names(found.members), ["FieldDecl"])
@@ -384,7 +384,7 @@ class Interfaces(unittest.TestCase):
         found = only(
             "interface A<T> extends B, C<T> permits D { int X = 1; void f(); }"
         )
-        self.assertIsInstance(found, tree.InterfaceDecl)
+        self.assertIsInstance(found, tree_decls.InterfaceDecl)
         self.assertEqual((len(found.extends), len(found.permits)), (2, 1))
         self.assertEqual(names(found.members), ["FieldDecl", "MethodDecl"])
 

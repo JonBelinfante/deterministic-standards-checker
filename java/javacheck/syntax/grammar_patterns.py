@@ -26,16 +26,18 @@ them would pass the recursion limit of the interpreter (Java decision
 __all__ = ["PatternGrammar"]
 
 from javacheck.syntax.grammar_lambdas import LambdaGrammar
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_exprs import Literal
+from javacheck.syntax.tree_stmts import (
     DefaultLabel,
     ExpressionStatement,
-    Literal,
-    Node,
-    PrimitiveType,
-    RecordPattern,
     SwitchCase,
     SwitchExpression,
     SwitchStatement,
+)
+from javacheck.syntax.tree_types import (
+    PrimitiveType,
+    RecordPattern,
     TypePattern,
 )
 

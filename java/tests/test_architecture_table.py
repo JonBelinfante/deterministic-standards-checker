@@ -118,7 +118,6 @@ STDLIB = {
     "syntax/parse.py": ("collections.abc", "dataclasses"),
     "syntax/snippet.py": ("collections.abc",),
     "syntax/tokens.py": ("dataclasses",),
-    "syntax/tree.py": (),
     "syntax/tree_base.py": (
         "collections.abc",
         "dataclasses",

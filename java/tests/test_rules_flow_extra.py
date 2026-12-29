@@ -5,7 +5,7 @@ import unittest
 
 from javacheck.rules import flow_extra
 from javacheck.sources import Source
-from javacheck.syntax import parse, tree
+from javacheck.syntax import parse, tree_exprs
 
 
 def outcome(rule, body, kind="library", header="package com.example;\n"):
@@ -51,7 +51,7 @@ def brackets(node):
     Returns:
         The number of brackets.
     """
-    return tree.Parenthesized(0, 0, tree.Parenthesized(0, 0, node))
+    return tree_exprs.Parenthesized(0, 0, tree_exprs.Parenthesized(0, 0, node))
 
 
 def in_void(statements, parameters="int n, String s"):
@@ -69,18 +69,18 @@ def in_void(statements, parameters="int n, String s"):
 
 class TheBracketHelper(unittest.TestCase):
     def test_brackets_are_looked_through(self):
-        literal = tree.Literal(0, 0, "true")
+        literal = tree_exprs.Literal(0, 0, "true")
         self.assertIs(flow_extra._inner(brackets(literal)), literal)
 
     def test_a_simple_name_is_read_through_brackets(self):
-        name = tree.NameExpression(0, 0, 0)
+        name = tree_exprs.NameExpression(0, 0, 0)
         self.assertEqual(flow_extra._simple_name(brackets(name), str), "0")
 
     def test_a_comparison_is_read_through_brackets(self):
-        operand = tree.NameExpression(0, 0, 0)
-        chain = tree.EqualityChain(0, 0, (operand, operand), (0,))
-        assignment = tree.Assignment(0, 0, operand, 0, operand)
-        compared = tree.EqualityChain(0, 0, (assignment, operand), (0,))
+        operand = tree_exprs.NameExpression(0, 0, 0)
+        chain = tree_exprs.EqualityChain(0, 0, (operand, operand), (0,))
+        assignment = tree_exprs.Assignment(0, 0, operand, 0, operand)
+        compared = tree_exprs.EqualityChain(0, 0, (assignment, operand), (0,))
         self.assertEqual(flow_extra._comparisons(brackets(chain)), [chain])
         self.assertEqual(
             flow_extra._read_idiom(brackets(compared)), [assignment]

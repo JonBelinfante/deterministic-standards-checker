@@ -23,18 +23,17 @@ from collections.abc import Sequence
 from javacheck.publicity import modifier_words
 from javacheck.syntax import ascii as ascii_sets
 from javacheck.syntax.tokens import Token
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_decls import (
     AnnotationTypeDecl,
     EnumConstant,
     EnumDecl,
     FieldDecl,
     InterfaceDecl,
     MethodDecl,
-    Parameter,
     RecordDecl,
     TypeDecl,
-    VariableDeclarator,
 )
+from javacheck.syntax.tree_types import Parameter, VariableDeclarator
 
 _BEAN_PREFIXES = ("get", "is", "set")
 

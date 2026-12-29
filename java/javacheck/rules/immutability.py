@@ -17,19 +17,19 @@ from javacheck.jdktypes import JdkLookupMixin
 from javacheck.publicity import modifier_words
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import tree_base, tree_decls, tree_exprs, tree_types
 from javacheck.syntax.tokens import Token
 
 _STATIC = "static"
 _FINAL = "final"
 
-_CONSTANTS = (tree.InterfaceDecl, tree.AnnotationTypeDecl)
+_CONSTANTS = (tree_decls.InterfaceDecl, tree_decls.AnnotationTypeDecl)
 _STEPS = frozenset(("++", "--"))
 _STARTS = (
-    tree.ConstructorDecl,
-    tree.CompactConstructorDecl,
-    tree.Initializer,
-    tree.FieldDecl,
+    tree_decls.ConstructorDecl,
+    tree_decls.CompactConstructorDecl,
+    tree_decls.Initializer,
+    tree_decls.FieldDecl,
 )
 _COLLECTIONS = frozenset(
     (
@@ -47,11 +47,13 @@ _COLLECTIONS = frozenset(
 
 
 def _declared(
-    node: tree.Node, source: Source
-) -> Iterator[tuple[tree.FieldDecl, tree.VariableDeclarator, frozenset[str]]]:
+    node: tree_base.Node, source: Source
+) -> Iterator[
+    tuple[tree_decls.FieldDecl, tree_types.VariableDeclarator, frozenset[str]]
+]:
     # Each field of a type with the modifier words it has by the
     # language.
-    decl = cast(tree.TypeDecl, node)
+    decl = cast(tree_decls.TypeDecl, node)
     tokens = source.parsed.tokens
     held = isinstance(decl, _CONSTANTS)
     for field, declarator in members.declared_fields(decl):
@@ -61,49 +63,49 @@ def _declared(
         yield field, declarator, words
 
 
-def _has_annotation(field: tree.FieldDecl) -> bool:
+def _has_annotation(field: tree_decls.FieldDecl) -> bool:
     return field.modifiers is not None and bool(field.modifiers.annotations)
 
 
 def _at_name(
-    source: Source, declarator: tree.VariableDeclarator, detail: str
+    source: Source, declarator: tree_types.VariableDeclarator, detail: str
 ) -> base.Finding:
     return base.at_token(source, source.parsed.tokens[declarator.name], detail)
 
 
-def _target_name(target: tree.Node) -> int | None:
+def _target_name(target: tree_base.Node) -> int | None:
     # The token of the name that an assignment or a step changes.
-    if isinstance(target, tree.NameExpression):
+    if isinstance(target, tree_exprs.NameExpression):
         return target.name
-    if isinstance(target, tree.MemberChain):
+    if isinstance(target, tree_exprs.MemberChain):
         link = target.links[-1]
-        return link.name if isinstance(link, tree.FieldLink) else None
+        return link.name if isinstance(link, tree_exprs.FieldLink) else None
     return None
 
 
-def _changed(node: tree.Node, tokens: Sequence[Token]) -> int | None:
+def _changed(node: tree_base.Node, tokens: Sequence[Token]) -> int | None:
     # The token of the name that a node assigns or steps, if it does.
-    if isinstance(node, tree.Assignment):
+    if isinstance(node, tree_exprs.Assignment):
         return _target_name(node.target)
-    if isinstance(node, tree.PostfixExpression):
+    if isinstance(node, tree_exprs.PostfixExpression):
         return _target_name(node.operand)
-    if isinstance(node, tree.PrefixExpression):
+    if isinstance(node, tree_exprs.PrefixExpression):
         stepped = tokens[node.operator].text in _STEPS
         return _target_name(node.operand) if stepped else None
     return None
 
 
-def _context(parents: tuple[tree.Node, ...]) -> tuple[bool, int]:
+def _context(parents: tuple[tree_base.Node, ...]) -> tuple[bool, int]:
     # Say whether a node is in construction, and which type owns it.
     construction = None
     owner = 0
     for parent in reversed(parents):
         if construction is None:
-            if isinstance(parent, tree.MethodDecl):
+            if isinstance(parent, tree_decls.MethodDecl):
                 construction = False
             elif isinstance(parent, _STARTS):
                 construction = True
-        if isinstance(parent, tree.TypeDecl):
+        if isinstance(parent, tree_decls.TypeDecl):
             owner = id(parent)
             break
     return bool(construction), owner
@@ -118,7 +120,7 @@ def _changes(source: Source) -> _Changes:
     # The second is by owning type.
     unit = source.parsed.unit
     tokens = source.parsed.tokens
-    unit = cast(tree.CompilationUnit, unit)
+    unit = cast(tree_decls.CompilationUnit, unit)
     elsewhere: set[str] = set()
     inside: dict[int, set[str]] = {}
     for node, parents in nodes.walk(unit):
@@ -138,7 +140,7 @@ class Imm001(base.NodeRule):
 
     rule_id = "JAV-IMM-001"
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.TypeDecl,)
+    node_types = (tree_decls.TypeDecl,)
     _seen: tuple[Source, _Changes] | None = None
 
     def _changes(self, source: Source) -> _Changes:
@@ -150,7 +152,10 @@ class Imm001(base.NodeRule):
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         tokens = source.parsed.tokens
         elsewhere, inside = self._changes(source)
@@ -176,11 +181,14 @@ class Imm002(base.NodeRule):
 
     rule_id = "JAV-IMM-002"
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.TypeDecl,)
+    node_types = (tree_decls.TypeDecl,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         detail = "a public field is not final"
         return base.report(
@@ -197,11 +205,14 @@ class Imm003(base.NodeRule):
 
     rule_id = "JAV-IMM-003"
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.TypeDecl,)
+    node_types = (tree_decls.TypeDecl,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         detail = "a static field is not final"
         return base.report(
@@ -216,20 +227,23 @@ class Imm004(JdkLookupMixin, base.NodeRule):
 
     rule_id = "JAV-IMM-004"
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.TypeDecl,)
+    node_types = (tree_decls.TypeDecl,)
 
     def _is_new_collection(
-        self, value: tree.Node | None, source: Source
+        self, value: tree_base.Node | None, source: Source
     ) -> bool:
-        if not isinstance(value, tree.ClassCreation):
+        if not isinstance(value, tree_exprs.ClassCreation):
             return False
-        if not isinstance(value.type, tree.ClassType):
+        if not isinstance(value.type, tree_types.ClassType):
             return False
         return self.is_jdk_type(value.type, _COLLECTIONS, source.parsed)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         detail = "a static final field starts as a new JDK collection"
         return base.report(

@@ -6,7 +6,7 @@ import unittest
 
 from javacheck.syntax import errors
 from javacheck.syntax.parse import Parsed, parse
-from javacheck.syntax.tree import CompilationUnit
+from javacheck.syntax.tree_decls import CompilationUnit
 from tests.test_syntax_random import change_up_to
 
 

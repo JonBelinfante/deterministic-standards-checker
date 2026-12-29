@@ -18,7 +18,7 @@ from javacheck.rules import (
     immutability,
     optional,
 )
-from javacheck.syntax import tree
+from javacheck.syntax import tree_exprs, tree_stmts, tree_types
 from tests.test_branches_support import first_of, source_of
 
 EXIT = "the process is ended outside the main method of an application"
@@ -50,7 +50,7 @@ class TheApi004Scope(unittest.TestCase):
 class TheApi001Use(unittest.TestCase):
     def test_a_type_with_no_parent_but_arrays_is_judged(self):
         source = source_of("class A { String[] s; }")
-        array = first_of(source, tree.ArrayType)
+        array = first_of(source, tree_types.ArrayType)
         self.assertTrue(api._is_judged_use(()))
         self.assertTrue(api._is_judged_use((array,)))
 
@@ -85,9 +85,9 @@ class TheImm001Scope(unittest.TestCase):
 
     def test_a_creation_of_a_primitive_type_is_no_new_collection(self):
         source = source_of("class A { static final Object o = new Object(); }")
-        creation = first_of(source, tree.ClassCreation)
+        creation = first_of(source, tree_exprs.ClassCreation)
         primitive = first_of(
-            source_of("class A { int x; }"), tree.PrimitiveType
+            source_of("class A { int x; }"), tree_types.PrimitiveType
         )
         made = dataclasses.replace(creation, type=primitive)
         rule = immutability.Imm004()
@@ -103,10 +103,12 @@ class TheOptionalScope(unittest.TestCase):
     def test_only_a_return_statement_returns_null(self):
         source = source_of("class A { Object f() { return null; } }")
         self.assertTrue(
-            optional._returns_null(first_of(source, tree.ReturnStatement))
+            optional._returns_null(
+                first_of(source, tree_stmts.ReturnStatement)
+            )
         )
         self.assertFalse(
-            optional._returns_null(first_of(source, tree.Literal))
+            optional._returns_null(first_of(source, tree_exprs.Literal))
         )
 
     def test_a_map_with_dimensions_in_a_local_is_not_judged(self):

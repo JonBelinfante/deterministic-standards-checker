@@ -13,7 +13,7 @@ from typing import override
 
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls
 
 PACKAGE_INFO = "package-info.java"
 SUFFIX = ".java"
@@ -37,7 +37,7 @@ class Struct008(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         """Compare the file name with the first top-level type.
 
@@ -67,7 +67,7 @@ class Struct009(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         """Compare the folders of the path with the package.
 

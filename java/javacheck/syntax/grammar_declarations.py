@@ -17,17 +17,15 @@ A name that a type declares may not be `var`, `yield`, `record`,
 __all__ = ["DeclarationGrammar"]
 
 from javacheck.syntax.grammar_bodies import BodyGrammar
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_decls import (
     AnnotationTypeDecl,
     ClassDecl,
     EnumDecl,
     InterfaceDecl,
-    Modifiers,
-    Node,
-    Parameter,
     RecordDecl,
-    TypeParameter,
 )
+from javacheck.syntax.tree_types import Modifiers, Parameter, TypeParameter
 
 _CLASS = "class"
 _INTERFACE = "interface"

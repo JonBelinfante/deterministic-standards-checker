@@ -22,7 +22,13 @@ from javacheck import complexity, nodes
 from javacheck.publicity import has_annotation
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import (
+    tree_base,
+    tree_decls,
+    tree_exprs,
+    tree_stmts,
+    tree_types,
+)
 
 MAX_COMPLEXITY = 8
 MAX_LINES = 40
@@ -31,13 +37,17 @@ MAX_NESTING = 3
 MAX_RETURNS = 4
 _RETURN_EXEMPT = frozenset({"equals", "compareTo"})
 _TESTS = (
-    tree.IfBranch,
-    tree.Conditional,
-    tree.WhileStatement,
-    tree.DoStatement,
-    tree.ForStatement,
+    tree_stmts.IfBranch,
+    tree_exprs.Conditional,
+    tree_stmts.WhileStatement,
+    tree_stmts.DoStatement,
+    tree_stmts.ForStatement,
 )
-_NAMED = (tree.MethodDecl, tree.ConstructorDecl, tree.CompactConstructorDecl)
+_NAMED = (
+    tree_decls.MethodDecl,
+    tree_decls.ConstructorDecl,
+    tree_decls.CompactConstructorDecl,
+)
 
 
 class _LineOfToken:
@@ -52,14 +62,16 @@ class _LineOfToken:
 
 
 def _at_name(
-    source: Source, method: tree.MethodDecl, detail: str
+    source: Source, method: tree_decls.MethodDecl, detail: str
 ) -> base.Outcome:
     # Report a method at its name.
     token = source.parsed.tokens[method.name]
     return base.report((base.at_token(source, token, detail),))
 
 
-def _finding(source: Source, member: tree.Node, detail: str) -> base.Outcome:
+def _finding(
+    source: Source, member: tree_base.Node, detail: str
+) -> base.Outcome:
     # Report a member at its name, or at the brace of an initialiser.
     if isinstance(member, _NAMED):
         token = source.parsed.tokens[member.name]
@@ -68,7 +80,7 @@ def _finding(source: Source, member: tree.Node, detail: str) -> base.Outcome:
     return base.report((base.at_token(source, token, detail),))
 
 
-def _texts(source: Source, node: tree.Node) -> tuple[str, ...]:
+def _texts(source: Source, node: tree_base.Node) -> tuple[str, ...]:
     # The text of each token of a node.
     return tuple(
         token.text
@@ -92,7 +104,7 @@ class _Shape(NamedTuple):
     dimensions: int
 
 
-def _shape(source: Source, parameter: tree.Parameter) -> _Shape:
+def _shape(source: Source, parameter: tree_types.Parameter) -> _Shape:
     # What a parameter declares, as a tuple that compares by position.
     return _Shape(
         _texts(source, parameter.type),
@@ -103,12 +115,12 @@ def _shape(source: Source, parameter: tree.Parameter) -> _Shape:
 
 
 def _is_canonical(
-    constructor: tree.ConstructorDecl,
-    enclosing: tuple[tree.TypeDecl, ...],
+    constructor: tree_decls.ConstructorDecl,
+    enclosing: tuple[tree_decls.TypeDecl, ...],
     source: Source,
 ) -> bool:
     # Say whether a constructor repeats the components of its record.
-    if not enclosing or not isinstance(enclosing[-1], tree.RecordDecl):
+    if not enclosing or not isinstance(enclosing[-1], tree_decls.RecordDecl):
         return False
     declared = [_shape(source, item) for item in constructor.parameters]
     components = [_shape(source, item) for item in enclosing[-1].components]
@@ -123,8 +135,8 @@ class Func001(base.MemberRule):
     @override
     def check_member(
         self,
-        member: tree.Node,
-        enclosing: tuple[tree.TypeDecl, ...],
+        member: tree_base.Node,
+        enclosing: tuple[tree_decls.TypeDecl, ...],
         source: Source,
     ) -> base.Outcome:
         if complexity.complexity(member) <= MAX_COMPLEXITY:
@@ -142,11 +154,11 @@ class Func002(base.MemberRule):
     @override
     def check_member(
         self,
-        member: tree.Node,
-        enclosing: tuple[tree.TypeDecl, ...],
+        member: tree_base.Node,
+        enclosing: tuple[tree_decls.TypeDecl, ...],
         source: Source,
     ) -> base.Outcome:
-        if isinstance(member, tree.Initializer):
+        if isinstance(member, tree_decls.Initializer):
             return base.Outcome()
         count = complexity.lines(member, _LineOfToken(source))
         if count <= MAX_LINES:
@@ -162,15 +174,15 @@ class Func003(base.MemberRule):
     @override
     def check_member(
         self,
-        member: tree.Node,
-        enclosing: tuple[tree.TypeDecl, ...],
+        member: tree_base.Node,
+        enclosing: tuple[tree_decls.TypeDecl, ...],
         source: Source,
     ) -> base.Outcome:
-        if isinstance(member, tree.Initializer):
+        if isinstance(member, tree_decls.Initializer):
             return base.Outcome()
         if complexity.parameters(member) <= MAX_PARAMETERS:
             return base.report(())
-        if isinstance(member, tree.ConstructorDecl) and _is_canonical(
+        if isinstance(member, tree_decls.ConstructorDecl) and _is_canonical(
             member, enclosing, source
         ):
             return base.report(())
@@ -185,11 +197,11 @@ class Func004(base.MemberRule):
     @override
     def check_member(
         self,
-        member: tree.Node,
-        enclosing: tuple[tree.TypeDecl, ...],
+        member: tree_base.Node,
+        enclosing: tuple[tree_decls.TypeDecl, ...],
         source: Source,
     ) -> base.Outcome:
-        if not isinstance(member, tree.MethodDecl):
+        if not isinstance(member, tree_decls.MethodDecl):
             return base.Outcome()
         if complexity.levels(member) <= MAX_NESTING:
             return base.report(())
@@ -206,11 +218,11 @@ class Func005(base.MemberRule):
     @override
     def check_member(
         self,
-        member: tree.Node,
-        enclosing: tuple[tree.TypeDecl, ...],
+        member: tree_base.Node,
+        enclosing: tuple[tree_decls.TypeDecl, ...],
         source: Source,
     ) -> base.Outcome:
-        if not isinstance(member, tree.MethodDecl):
+        if not isinstance(member, tree_decls.MethodDecl):
             return base.Outcome()
         name = source.parsed.tokens[member.name].text
         if name in _RETURN_EXEMPT or complexity.returns(member) <= MAX_RETURNS:
@@ -218,33 +230,33 @@ class Func005(base.MemberRule):
         return _at_name(source, member, "this method has too many returns")
 
 
-def _is_flag(source: Source, parameter: tree.Parameter) -> bool:
+def _is_flag(source: Source, parameter: tree_types.Parameter) -> bool:
     # Say whether a parameter is a single primitive `boolean`.
     kind = parameter.type
     return (
-        isinstance(kind, tree.PrimitiveType)
+        isinstance(kind, tree_types.PrimitiveType)
         and source.parsed.tokens[kind.name].text == "boolean"
         and not parameter.is_varargs
         and parameter.dimensions == 0
     )
 
 
-def _bare(source: Source, expression: tree.Node) -> str | None:
+def _bare(source: Source, expression: tree_base.Node) -> str | None:
     # The name an expression is, with `!` taken off.
     #
     # The tree keeps no brackets, so they are transparent.
     tokens = source.parsed.tokens
     while (
-        isinstance(expression, tree.PrefixExpression)
+        isinstance(expression, tree_exprs.PrefixExpression)
         and tokens[expression.operator].text == "!"
     ):
         expression = expression.operand
-    if isinstance(expression, tree.NameExpression):
+    if isinstance(expression, tree_exprs.NameExpression):
         return tokens[expression.name].text
     return None
 
 
-def _tested_names(source: Source, body: tree.Node) -> set[str]:
+def _tested_names(source: Source, body: tree_base.Node) -> set[str]:
     # The names used on their own as a condition anywhere in a body.
     names: set[str] = set()
     for found in nodes.below(body):
@@ -256,7 +268,7 @@ def _tested_names(source: Source, body: tree.Node) -> set[str]:
     return names
 
 
-def _is_overriding(member: tree.Node, source: Source) -> bool:
+def _is_overriding(member: tree_base.Node, source: Source) -> bool:
     # Say whether a method carries `@Override`.
     tokens = source.parsed.tokens
     return any(
@@ -274,11 +286,13 @@ class Func006(base.MemberRule):
     @override
     def check_member(
         self,
-        member: tree.Node,
-        enclosing: tuple[tree.TypeDecl, ...],
+        member: tree_base.Node,
+        enclosing: tuple[tree_decls.TypeDecl, ...],
         source: Source,
     ) -> base.Outcome:
-        if not isinstance(member, (tree.MethodDecl, tree.ConstructorDecl)):
+        if not isinstance(
+            member, (tree_decls.MethodDecl, tree_decls.ConstructorDecl)
+        ):
             return base.Outcome()
         if member.body is None or _is_overriding(member, source):
             return base.report(())

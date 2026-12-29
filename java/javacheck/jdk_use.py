@@ -15,7 +15,7 @@ from collections.abc import Collection, Mapping, Sequence
 from typing import cast
 
 from javacheck import jdk
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_exprs, tree_types
 from javacheck.syntax.parse import Parsed
 
 
@@ -31,13 +31,13 @@ class JdkUse:
     """
 
     def __init__(
-        self, unit: tree.CompilationUnit, texts: Sequence[str]
+        self, unit: tree_decls.CompilationUnit, texts: Sequence[str]
     ) -> None:
         self.texts = texts
         self._names = jdk.JdkNames(unit, texts)
 
     def is_jdk_type(
-        self, declared: tree.ClassType, wanted: Mapping[str, str]
+        self, declared: tree_types.ClassType, wanted: Mapping[str, str]
     ) -> bool:
         """Say whether a written class type is a wanted JDK type.
 
@@ -59,7 +59,10 @@ class JdkUse:
         return self._names.is_jdk_name(parts[0], package)
 
     def prefix(
-        self, chain: tree.MemberChain, wanted: Collection[str], package: str
+        self,
+        chain: tree_exprs.MemberChain,
+        wanted: Collection[str],
+        package: str,
     ) -> int | None:
         """Count the links that finish a JDK type from a chain start.
 
@@ -74,7 +77,7 @@ class JdkUse:
             type.
         """
         root = chain.root
-        if not isinstance(root, tree.NameExpression):
+        if not isinstance(root, tree_exprs.NameExpression):
             return None
         first = self.texts[root.name]
         if first in wanted and self._names.is_jdk_name(first, package):
@@ -83,7 +86,7 @@ class JdkUse:
 
     def _qualified(
         self,
-        chain: tree.MemberChain,
+        chain: tree_exprs.MemberChain,
         first: str,
         wanted: Collection[str],
         package: str,
@@ -93,9 +96,11 @@ class JdkUse:
         links = chain.links[:count]
         if first != package_parts[0] or len(links) < count:
             return None
-        if not all(isinstance(link, tree.FieldLink) for link in links):
+        if not all(isinstance(link, tree_exprs.FieldLink) for link in links):
             return None
-        names = [self.texts[cast(tree.FieldLink, item).name] for item in links]
+        names = [
+            self.texts[cast(tree_exprs.FieldLink, item).name] for item in links
+        ]
         if [first, *names[:-1]] == package_parts and names[-1] in wanted:
             return count
         return None
@@ -109,7 +114,7 @@ class JdkUseCacheMixin:
     def _use(self, parsed: Parsed) -> JdkUse:
         seen = self._seen
         if seen is None or seen[0] is not parsed:
-            unit = cast(tree.CompilationUnit, parsed.unit)
+            unit = cast(tree_decls.CompilationUnit, parsed.unit)
             texts = [token.text for token in parsed.tokens]
             seen = (parsed, JdkUse(unit, texts))
             self._seen = seen

@@ -4,7 +4,7 @@
 import unittest
 
 from javacheck import shapes
-from javacheck.syntax import tree as t
+from javacheck.syntax import tree_exprs, tree_stmts
 
 WORDS = ["x", "y", "add", "remove", "list", "item", "a", "b"]
 
@@ -42,7 +42,7 @@ def name(word):
     Returns:
         The `NameExpression` node.
     """
-    return t.NameExpression(0, 0, at(word))
+    return tree_exprs.NameExpression(0, 0, at(word))
 
 
 def value():
@@ -51,7 +51,7 @@ def value():
     Returns:
         The `ThisExpression` node.
     """
-    return t.ThisExpression(0, 0)
+    return tree_exprs.ThisExpression(0, 0)
 
 
 def empty():
@@ -60,7 +60,7 @@ def empty():
     Returns:
         The `EmptyStatement` node.
     """
-    return t.EmptyStatement(0, 0)
+    return tree_stmts.EmptyStatement(0, 0)
 
 
 def block(*statements):
@@ -72,7 +72,7 @@ def block(*statements):
     Returns:
         The `Block` node.
     """
-    return t.Block(0, 0, tuple(statements))
+    return tree_stmts.Block(0, 0, tuple(statements))
 
 
 def branch(body=None):
@@ -84,7 +84,7 @@ def branch(body=None):
     Returns:
         The `IfBranch` node.
     """
-    return t.IfBranch(0, 0, value(), body or block())
+    return tree_stmts.IfBranch(0, 0, value(), body or block())
 
 
 def chain(count, otherwise=None):
@@ -97,7 +97,9 @@ def chain(count, otherwise=None):
     Returns:
         The `IfChain` node.
     """
-    return t.IfChain(0, 0, tuple(branch() for _ in range(count)), otherwise)
+    return tree_stmts.IfChain(
+        0, 0, tuple(branch() for _ in range(count)), otherwise
+    )
 
 
 def ret(has_value=True):
@@ -109,7 +111,7 @@ def ret(has_value=True):
     Returns:
         The `ReturnStatement` node.
     """
-    return t.ReturnStatement(0, 0, value() if has_value else None)
+    return tree_stmts.ReturnStatement(0, 0, value() if has_value else None)
 
 
 def throw():
@@ -118,7 +120,7 @@ def throw():
     Returns:
         The `ThrowStatement` node.
     """
-    return t.ThrowStatement(0, 0, value())
+    return tree_stmts.ThrowStatement(0, 0, value())
 
 
 def assign(word="x"):
@@ -130,8 +132,8 @@ def assign(word="x"):
     Returns:
         The `ExpressionStatement` node.
     """
-    return t.ExpressionStatement(
-        0, 0, t.Assignment(0, 0, name(word), 0, value())
+    return tree_stmts.ExpressionStatement(
+        0, 0, tree_exprs.Assignment(0, 0, name(word), 0, value())
     )
 
 
@@ -146,7 +148,9 @@ def arrow(*body, labels=(), default=False):
     Returns:
         The `SwitchCase` node.
     """
-    return t.SwitchCase(0, 0, tuple(labels), None, True, tuple(body), default)
+    return tree_stmts.SwitchCase(
+        0, 0, tuple(labels), None, True, tuple(body), default
+    )
 
 
 def colon(*body, labels=(), default=False):
@@ -160,7 +164,9 @@ def colon(*body, labels=(), default=False):
     Returns:
         The `SwitchCase` node.
     """
-    return t.SwitchCase(0, 0, tuple(labels), None, False, tuple(body), default)
+    return tree_stmts.SwitchCase(
+        0, 0, tuple(labels), None, False, tuple(body), default
+    )
 
 
 def brk(label=None):
@@ -172,7 +178,7 @@ def brk(label=None):
     Returns:
         The `BreakStatement` node.
     """
-    return t.BreakStatement(0, 0, label)
+    return tree_stmts.BreakStatement(0, 0, label)
 
 
 def switch(*cases, expression=False):
@@ -185,7 +191,11 @@ def switch(*cases, expression=False):
     Returns:
         The switch node.
     """
-    kind = t.SwitchExpression if expression else t.SwitchStatement
+    kind = (
+        tree_stmts.SwitchExpression
+        if expression
+        else tree_stmts.SwitchStatement
+    )
     return kind(0, 0, value(), tuple(cases))
 
 
@@ -201,15 +211,15 @@ def call(word, link="add", arguments=1, type_arguments=None):
     Returns:
         The `ExpressionStatement` node.
     """
-    link = t.CallLink(
+    link = tree_exprs.CallLink(
         0,
         0,
         type_arguments,
         at(link),
         tuple(value() for _ in range(arguments)),
     )
-    return t.ExpressionStatement(
-        0, 0, t.MemberChain(0, 0, name(word), (link,))
+    return tree_stmts.ExpressionStatement(
+        0, 0, tree_exprs.MemberChain(0, 0, name(word), (link,))
     )
 
 
@@ -222,7 +232,9 @@ def loop(body):
     Returns:
         The loop node.
     """
-    return t.ForEachStatement(0, 0, None, value(), at("item"), value(), body)
+    return tree_stmts.ForEachStatement(
+        0, 0, None, value(), at("item"), value(), body
+    )
 
 
 def guard(*branches, otherwise=None):
@@ -235,10 +247,12 @@ def guard(*branches, otherwise=None):
     Returns:
         The `IfChain` node.
     """
-    return t.IfChain(
+    return tree_stmts.IfChain(
         0,
         0,
-        tuple(t.IfBranch(0, 0, value(), branch) for branch in branches),
+        tuple(
+            tree_stmts.IfBranch(0, 0, value(), branch) for branch in branches
+        ),
         otherwise,
     )
 
@@ -265,45 +279,53 @@ class TheIfChain(unittest.TestCase):
 
 class TheTarget(unittest.TestCase):
     def test_what_an_assignment_writes(self):
-        field = t.FieldLink(0, 0, at("y"))
-        index = t.IndexLink(0, 0, value())
+        field = tree_exprs.FieldLink(0, 0, at("y"))
+        index = tree_exprs.IndexLink(0, 0, value())
         rows = [
             (name("x"), "x"),
-            (t.MemberChain(0, 0, t.ThisExpression(0, 0), (field,)), "this.y"),
-            (t.MemberChain(0, 0, name("a"), (field, field)), "a.y.y"),
-            (t.MemberChain(0, 0, name("a"), (index,)), None),
-            (t.MemberChain(0, 0, name("a"), (field, index)), None),
-            (t.MemberChain(0, 0, t.SuperExpression(0, 0), (field,)), None),
-            (t.UnqualifiedCall(0, 0, at("x"), ()), None),
+            (
+                tree_exprs.MemberChain(
+                    0, 0, tree_exprs.ThisExpression(0, 0), (field,)
+                ),
+                "this.y",
+            ),
+            (tree_exprs.MemberChain(0, 0, name("a"), (field, field)), "a.y.y"),
+            (tree_exprs.MemberChain(0, 0, name("a"), (index,)), None),
+            (tree_exprs.MemberChain(0, 0, name("a"), (field, index)), None),
+            (
+                tree_exprs.MemberChain(
+                    0, 0, tree_exprs.SuperExpression(0, 0), (field,)
+                ),
+                None,
+            ),
+            (tree_exprs.UnqualifiedCall(0, 0, at("x"), ()), None),
         ]
         for node, expected in rows:
             with self.subTest(node=node):
                 self.assertEqual(shapes.target_of(node, spelling), expected)
 
 
-CALL_STATEMENT = t.ExpressionStatement(
-    0, 0, t.UnqualifiedCall(0, 0, at("x"), ())
+CALL_STATEMENT = tree_stmts.ExpressionStatement(
+    0, 0, tree_exprs.UnqualifiedCall(0, 0, at("x"), ())
 )
 ARM_LOOK_ALIKES = {
     "not a switch": chain(2),
     "no arm": switch(),
     "a return with no value": switch(arrow(ret(False))),
     "only throws": switch(arrow(throw()), arrow(throw())),
-    "a return and an assignment": switch(
-        arrow(ret()), arrow(assign())
-    ),
+    "a return and an assignment": switch(arrow(ret()), arrow(assign())),
     "two targets": switch(arrow(assign("x")), arrow(assign("y"))),
     "a call": switch(arrow(CALL_STATEMENT)),
     "an array element": switch(
         arrow(
-            t.ExpressionStatement(
+            tree_stmts.ExpressionStatement(
                 0,
                 0,
-                t.Assignment(
+                tree_exprs.Assignment(
                     0,
                     0,
-                    t.MemberChain(
-                        0, 0, name("a"), (t.IndexLink(0, 0, value()),)
+                    tree_exprs.MemberChain(
+                        0, 0, name("a"), (tree_exprs.IndexLink(0, 0, value()),)
                     ),
                     0,
                     value(),
@@ -314,9 +336,7 @@ ARM_LOOK_ALIKES = {
     "two statements": switch(arrow(block(assign(), assign()))),
     "an empty arm": switch(colon(), colon(ret())),
     "falls through": switch(colon(assign()), colon(assign(), brk())),
-    "a labelled break": switch(
-        colon(assign(), brk(0)), colon(assign())
-    ),
+    "a labelled break": switch(colon(assign(), brk(0)), colon(assign())),
     "a return before a break": switch(colon(ret(), brk())),
     "a throw before a break": switch(colon(throw(), brk())),
     "an empty arrow block": switch(arrow(block())),
@@ -346,7 +366,7 @@ class TheSwitchArms(unittest.TestCase):
         )
 
     def test_a_default_label_among_the_labels_is_a_default(self):
-        label = t.DefaultLabel(0, 0)
+        label = tree_stmts.DefaultLabel(0, 0)
         node = switch(arrow(ret(), labels=(value(), label)))
         self.assertTrue(self.arms(node).has_default)
 
@@ -375,8 +395,8 @@ class TheSwitchArms(unittest.TestCase):
 
 
 LOOP_LOOK_ALIKES = {
-    "a while loop": t.WhileStatement(0, 0, value(), call("list")),
-    "a for loop": t.ForStatement(0, 0, (), None, (), call("list")),
+    "a while loop": tree_stmts.WhileStatement(0, 0, value(), call("list")),
+    "a for loop": tree_stmts.ForStatement(0, 0, (), None, (), call("list")),
     "not a loop": call("list"),
     "another method": loop(call("list", link="remove")),
     "two arguments": loop(call("list", arguments=2)),
@@ -392,48 +412,46 @@ LOOP_LOOK_ALIKES = {
         guard(block(call("list"), call("list")))
     ),
     "an if with nothing": loop(guard(block())),
-    "an if around something else": loop(
-        guard(call("list", link="remove"))
-    ),
+    "an if around something else": loop(guard(call("list", link="remove"))),
     "a chained call": loop(
-        t.ExpressionStatement(
+        tree_stmts.ExpressionStatement(
             0,
             0,
-            t.MemberChain(
+            tree_exprs.MemberChain(
                 0,
                 0,
                 name("a"),
                 (
-                    t.CallLink(0, 0, None, at("add"), (value(),)),
-                    t.CallLink(0, 0, None, at("add"), (value(),)),
+                    tree_exprs.CallLink(0, 0, None, at("add"), (value(),)),
+                    tree_exprs.CallLink(0, 0, None, at("add"), (value(),)),
                 ),
             ),
         )
     ),
     "a call on a field": loop(
-        t.ExpressionStatement(
+        tree_stmts.ExpressionStatement(
             0,
             0,
-            t.MemberChain(
-                0, 0, name("a"), (t.FieldLink(0, 0, at("b")),)
+            tree_exprs.MemberChain(
+                0, 0, name("a"), (tree_exprs.FieldLink(0, 0, at("b")),)
             ),
         )
     ),
     "a call on this": loop(
-        t.ExpressionStatement(
+        tree_stmts.ExpressionStatement(
             0,
             0,
-            t.MemberChain(
+            tree_exprs.MemberChain(
                 0,
                 0,
                 value(),
-                (t.CallLink(0, 0, None, at("add"), (value(),)),),
+                (tree_exprs.CallLink(0, 0, None, at("add"), (value(),)),),
             ),
         )
     ),
     "a plain call": loop(
-        t.ExpressionStatement(
-            0, 0, t.UnqualifiedCall(0, 0, at("add"), (value(),))
+        tree_stmts.ExpressionStatement(
+            0, 0, tree_exprs.UnqualifiedCall(0, 0, at("add"), (value(),))
         )
     ),
 }

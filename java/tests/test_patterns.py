@@ -1,7 +1,7 @@
 # python-kind: test
 """The pattern grammar with stand-ins for the statements."""
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_stmts
 from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.grammar_patterns import PatternGrammar
 from javacheck.syntax.lexer import lex
@@ -20,7 +20,7 @@ class Grammar(PatternGrammar):
         found = []
         while not self.at("}"):
             found.append(self.parse_block_statement())
-        return tree.Block(first, self.expect("}"), tuple(found))
+        return tree_stmts.Block(first, self.expect("}"), tuple(found))
 
     def parse_block_statement(self):
         """Read a throw, a yield, a break or an expression statement.
@@ -32,12 +32,12 @@ class Grammar(PatternGrammar):
         if self.at("throw"):
             self.advance()
             value = self.parse_expression()
-            return tree.ThrowStatement(first, self.expect(";"), value)
+            return tree_stmts.ThrowStatement(first, self.expect(";"), value)
         if self.at("yield") or self.at("break"):
             self.advance()
-            return tree.EmptyStatement(first, self.expect(";"))
+            return tree_stmts.EmptyStatement(first, self.expect(";"))
         value = self.parse_expression()
-        return tree.ExpressionStatement(first, self.expect(";"), value)
+        return tree_stmts.ExpressionStatement(first, self.expect(";"), value)
 
     def parse_class_body(self):
         """Read an empty class body, which is all the tests need.

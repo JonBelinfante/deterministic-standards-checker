@@ -5,7 +5,7 @@ import contextlib
 import random
 import unittest
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_base, tree_exprs, tree_stmts, tree_types
 from javacheck.syntax.cursor import NESTING_LIMIT, RefusalError
 from javacheck.syntax.lexer import lex
 from tests.test_expressions import Grammar, grammar, read, refused
@@ -24,8 +24,8 @@ class Types(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 found = read(text)
-                self.assertIsInstance(found, tree.MemberChain)
-                self.assertIsInstance(found.links[-1], tree.KeywordLink)
+                self.assertIsInstance(found, tree_exprs.MemberChain)
+                self.assertIsInstance(found.links[-1], tree_exprs.KeywordLink)
                 self.assertEqual(found.links[-1].word, "class")
                 self.assertEqual(found.last, found.links[-1].last)
 
@@ -63,24 +63,26 @@ class Types(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 found = read(text)
-                self.assertIsInstance(found, tree.MethodReference)
+                self.assertIsInstance(found, tree_exprs.MethodReference)
                 self.assertEqual(
                     (found.first, found.last),
                     (0, len(grammar(text).tokens) - 1),
                 )
-        self.assertIsInstance(read("int[]::new").target, tree.ArrayType)
-        self.assertIsInstance(read("this::m").target, tree.ThisExpression)
+        self.assertIsInstance(read("int[]::new").target, tree_types.ArrayType)
+        self.assertIsInstance(
+            read("this::m").target, tree_exprs.ThisExpression
+        )
 
     def test_a_type_that_is_not_a_target_is_an_expression(self):
-        self.assertIsInstance(read("a[0]"), tree.MemberChain)
-        self.assertIsInstance(read("a < b"), tree.RelationalChain)
-        self.assertIsInstance(read("a<b>c"), tree.RelationalChain)
+        self.assertIsInstance(read("a[0]"), tree_exprs.MemberChain)
+        self.assertIsInstance(read("a < b"), tree_exprs.RelationalChain)
+        self.assertIsInstance(read("a<b>c"), tree_exprs.RelationalChain)
 
 
 class Creators(unittest.TestCase):
     def test_a_class_creation(self):
         found = read("new A()")
-        self.assertIsInstance(found, tree.ClassCreation)
+        self.assertIsInstance(found, tree_exprs.ClassCreation)
         self.assertEqual((found.first, found.last, found.body), (0, 3, None))
         self.assertEqual(read("new a.b.C(1, 2)").arguments[1].kind, "int")
 
@@ -103,7 +105,7 @@ class Creators(unittest.TestCase):
 
     def test_an_annotated_creation(self):
         found = read("new @A B()")
-        self.assertIsInstance(found, tree.ClassCreation)
+        self.assertIsInstance(found, tree_exprs.ClassCreation)
 
     def test_creation_refuses(self):
         for text in (
@@ -136,18 +138,18 @@ class Creators(unittest.TestCase):
 
     def test_array_with_sizes(self):
         found = read("new int[3]")
-        self.assertIsInstance(found, tree.ArrayCreation)
+        self.assertIsInstance(found, tree_exprs.ArrayCreation)
         self.assertEqual(
             (len(found.sizes), found.dimensions, found.initializer),
             (1, 1, None),
         )
-        self.assertIsInstance(found.element, tree.PrimitiveType)
+        self.assertIsInstance(found.element, tree_types.PrimitiveType)
         found = read("new int[3][a + 1][]")
         self.assertEqual((len(found.sizes), found.dimensions), (2, 3))
         found = read("new String[2][][]")
         self.assertEqual((len(found.sizes), found.dimensions), (1, 3))
         found = read("new List<?>[3]")
-        self.assertIsInstance(found.element, tree.ClassType)
+        self.assertIsInstance(found.element, tree_types.ClassType)
         found = read("new a.B[n]")
         self.assertEqual(found.dimensions, 1)
         self.assertEqual((found.first, found.last), (0, 6))
@@ -162,7 +164,7 @@ class Creators(unittest.TestCase):
         self.assertEqual(found.dimensions, 2)
         self.assertEqual(len(found.initializer.elements), 3)
         self.assertIsInstance(
-            found.initializer.elements[0], tree.ArrayInitializer
+            found.initializer.elements[0], tree_exprs.ArrayInitializer
         )
         self.assertEqual((found.first, found.last), (0, 20))
 
@@ -184,10 +186,10 @@ class Creators(unittest.TestCase):
 
     def test_a_creation_is_followed_by_links(self):
         found = read("new int[3].length")
-        self.assertIsInstance(found.links[0], tree.FieldLink)
+        self.assertIsInstance(found.links[0], tree_exprs.FieldLink)
         found = read("new int[] {1}[0]")
-        self.assertIsInstance(found.root, tree.ArrayCreation)
-        self.assertIsInstance(found.links[0], tree.IndexLink)
+        self.assertIsInstance(found.root, tree_exprs.ArrayCreation)
+        self.assertIsInstance(found.links[0], tree_exprs.IndexLink)
         found = read("new A().b().c")
         self.assertEqual(len(found.links), 2)
 
@@ -210,20 +212,24 @@ class Creators(unittest.TestCase):
 
     def test_variable_initialiser(self):
         self.assertIsInstance(
-            read("{1}", "parse_variable_initializer"), tree.ArrayInitializer
+            read("{1}", "parse_variable_initializer"),
+            tree_exprs.ArrayInitializer,
         )
         self.assertIsInstance(
-            read("1 + 2", "parse_variable_initializer"), tree.AdditiveChain
+            read("1 + 2", "parse_variable_initializer"),
+            tree_exprs.AdditiveChain,
         )
 
 
 class Switches(unittest.TestCase):
     def test_a_switch_expression_is_a_primary(self):
         found = read("switch (a) {}")
-        self.assertIsInstance(found, tree.SwitchExpression)
+        self.assertIsInstance(found, tree_stmts.SwitchExpression)
         found = read("switch (a) {}.b")
-        self.assertIsInstance(found, tree.MemberChain)
-        self.assertIsInstance(read("1 + switch (a) {}"), tree.AdditiveChain)
+        self.assertIsInstance(found, tree_exprs.MemberChain)
+        self.assertIsInstance(
+            read("1 + switch (a) {}"), tree_exprs.AdditiveChain
+        )
 
 
 class Nesting(unittest.TestCase):
@@ -289,23 +295,27 @@ class Nesting(unittest.TestCase):
 class Limits(unittest.TestCase):
     def test_ten_thousand_terms_of_a_concatenation(self):
         found = read("a" + " + b" * 10000)
-        self.assertIsInstance(found, tree.AdditiveChain)
+        self.assertIsInstance(found, tree_exprs.AdditiveChain)
         self.assertEqual(len(found.operands), 10001)
 
     def test_ten_thousand_calls_in_a_chain(self):
         found = read("a" + ".b()" * 10000)
-        self.assertIsInstance(found, tree.MemberChain)
+        self.assertIsInstance(found, tree_exprs.MemberChain)
         self.assertEqual(len(found.links), 10000)
 
     def test_ten_thousand_operators_and_assignments(self):
-        self.assertIsInstance(read("!" * 10000 + "a"), tree.PrefixExpression)
-        self.assertIsInstance(read("(A)" * 10000 + "a"), tree.Cast)
         self.assertIsInstance(
-            read("a++" + "++" * 5000), tree.PostfixExpression
+            read("!" * 10000 + "a"), tree_exprs.PrefixExpression
         )
-        self.assertIsInstance(read("a = " * 10000 + "b"), tree.Assignment)
+        self.assertIsInstance(read("(A)" * 10000 + "a"), tree_exprs.Cast)
         self.assertIsInstance(
-            read("a < b " * 1 + "&& c" * 10000), tree.AndChain
+            read("a++" + "++" * 5000), tree_exprs.PostfixExpression
+        )
+        self.assertIsInstance(
+            read("a = " * 10000 + "b"), tree_exprs.Assignment
+        )
+        self.assertIsInstance(
+            read("a < b " * 1 + "&& c" * 10000), tree_exprs.AndChain
         )
 
     def test_a_deep_tree_is_compared_without_recursion(self):
@@ -374,7 +384,7 @@ class Random(unittest.TestCase):
             except RefusalError as refusal:
                 self.assertIn(refusal.kind, ("syntax", "nesting"))
                 continue
-            self.assertIsInstance(found, tree.Node)
+            self.assertIsInstance(found, tree_base.Node)
             self.assertLess(found.last, len(parser.tokens))
             self.assertLessEqual(parser.pos, len(parser.tokens))
 

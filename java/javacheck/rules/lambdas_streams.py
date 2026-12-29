@@ -17,7 +17,7 @@ from typing import cast, override
 from javacheck import jdk
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import tree_base, tree_decls, tree_exprs
 
 _LIMIT = 6
 _NO_ARGUMENT = ("stream", "parallelStream")
@@ -37,21 +37,21 @@ def _is_jdk(
 
 
 def _receiver_parts(
-    root: tree.Node, links: Sequence[tree.Node], texts: Sequence[str]
+    root: tree_base.Node, links: Sequence[tree_base.Node], texts: Sequence[str]
 ) -> list[str] | None:
     # Give the dotted names of a receiver, or None when it is not a
     # name.
-    if not isinstance(root, tree.NameExpression):
+    if not isinstance(root, tree_exprs.NameExpression):
         return None
-    if not all(isinstance(link, tree.FieldLink) for link in links):
+    if not all(isinstance(link, tree_exprs.FieldLink) for link in links):
         return None
     return [texts[root.name]] + [
-        texts[cast(tree.FieldLink, link).name] for link in links
+        texts[cast(tree_exprs.FieldLink, link).name] for link in links
     ]
 
 
 def _is_source(
-    link: tree.CallLink,
+    link: tree_exprs.CallLink,
     receiver: list[str] | None,
     texts: Sequence[str],
     names: jdk.JdkNames,
@@ -65,46 +65,46 @@ def _is_source(
     return _is_jdk(receiver, _STREAM if name == "of" else _ARRAYS, names)
 
 
-def _starts_with_stream(root: tree.Node, texts: Sequence[str]) -> bool:
+def _starts_with_stream(root: tree_base.Node, texts: Sequence[str]) -> bool:
     # Say whether the root is a call of `stream()` with no receiver.
     return (
-        isinstance(root, tree.UnqualifiedCall)
+        isinstance(root, tree_exprs.UnqualifiedCall)
         and texts[root.name] in _NO_ARGUMENT
         and not root.arguments
     )
 
 
 def _unwrap(
-    root: tree.Node, links: tuple[tree.Node, ...]
-) -> tuple[tree.Node, tuple[tree.Node, ...]]:
+    root: tree_base.Node, links: tuple[tree_base.Node, ...]
+) -> tuple[tree_base.Node, tuple[tree_base.Node, ...]]:
     # Look through the brackets round the root of a chain.
     #
     # The parser drops the brackets and leaves the chain in them as the
     # root of the longer chain (reading 16: brackets are transparent).
-    while isinstance(root, tree.MemberChain):
+    while isinstance(root, tree_exprs.MemberChain):
         root, links = root.root, root.links + links
     return root, links
 
 
-def _run_of_calls(links: Sequence[tree.Node]) -> int:
+def _run_of_calls(links: Sequence[tree_base.Node]) -> int:
     # Count the calls up to the first link that is not a call.
     count = 0
     for link in links:
-        if not isinstance(link, tree.CallLink):
+        if not isinstance(link, tree_exprs.CallLink):
             break
         count += 1
     return count
 
 
 def _calls_after_source(
-    chain: tree.MemberChain, texts: Sequence[str], names: jdk.JdkNames
+    chain: tree_exprs.MemberChain, texts: Sequence[str], names: jdk.JdkNames
 ) -> int | None:
     # Count the calls after the first source of a chain, or None.
     root, links = _unwrap(chain.root, chain.links)
     if _starts_with_stream(root, texts):
         return _run_of_calls(links)
     for index, link in enumerate(links):
-        if not isinstance(link, tree.CallLink):
+        if not isinstance(link, tree_exprs.CallLink):
             continue
         receiver = _receiver_parts(root, links[:index], texts)
         if _is_source(link, receiver, texts, names):
@@ -117,7 +117,7 @@ class Lambda005(base.NodeRule):
 
     rule_id = "JAV-LAMBDA-005"
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.MemberChain,)
+    node_types = (tree_exprs.MemberChain,)
 
     _seen: tuple[Source, jdk.JdkNames, list[str]] | None = None
 
@@ -125,7 +125,7 @@ class Lambda005(base.NodeRule):
         seen = self._seen
         if seen is None or seen[0] is not source:
             unit = source.parsed.unit
-            unit = cast(tree.CompilationUnit, unit)
+            unit = cast(tree_decls.CompilationUnit, unit)
             texts = [token.text for token in source.parsed.tokens]
             seen = (source, jdk.JdkNames(unit, texts), texts)
             self._seen = seen
@@ -133,11 +133,14 @@ class Lambda005(base.NodeRule):
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
-        chain = cast(tree.MemberChain, node)
+        chain = cast(tree_exprs.MemberChain, node)
         outer = parents[-1]
-        if isinstance(outer, tree.MemberChain) and outer.root is chain:
+        if isinstance(outer, tree_exprs.MemberChain) and outer.root is chain:
             return base.report(())
         names, texts = self._facts(source)
         count = _calls_after_source(chain, texts, names)

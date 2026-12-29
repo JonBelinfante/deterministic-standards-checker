@@ -19,7 +19,13 @@ from typing import cast, override
 from javacheck import jdk, standard
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import (
+    tree_base,
+    tree_decls,
+    tree_exprs,
+    tree_stmts,
+    tree_types,
+)
 
 _SECOND_LAST = -2
 
@@ -44,23 +50,23 @@ def _text(source: Source, index: int) -> str:
     return source.parsed.tokens[index].text
 
 
-def _children(parent: tree.Node) -> tuple[tree.Node, ...]:
+def _children(parent: tree_base.Node) -> tuple[tree_base.Node, ...]:
     # The nodes below a node, without the body of an anonymous class.
-    found = tree.child_nodes(parent)
-    if isinstance(parent, tree.ClassCreation) and parent.body:
+    found = tree_base.child_nodes(parent)
+    if isinstance(parent, tree_exprs.ClassCreation) and parent.body:
         skipped = {id(member) for member in parent.body}
         return tuple(item for item in found if id(item) not in skipped)
     return found
 
 
 def _own_below(
-    root: tree.Node, stop: tuple[type[tree.Node], ...] = ()
-) -> Iterator[tuple[tree.Node, tuple[tree.Node, ...]]]:
+    root: tree_base.Node, stop: tuple[type[tree_base.Node], ...] = ()
+) -> Iterator[tuple[tree_base.Node, tuple[tree_base.Node, ...]]]:
     # Walk below a node, never into a type, an anonymous body or a stop.
     #
     # Yields:
     #     Each node in document order and its parents from the root.
-    barrier = (tree.TypeDecl,) + stop
+    barrier = (tree_decls.TypeDecl,) + stop
     path = [root]
     pending = [iter(_children(root))]
     while pending:
@@ -75,11 +81,11 @@ def _own_below(
         pending.append(iter(below))
 
 
-def _is_named_call(call: tree.Node, name: str, source: Source) -> bool:
+def _is_named_call(call: tree_base.Node, name: str, source: Source) -> bool:
     # Say whether a call, or a call link, is a call of a name, no
     # arguments.
     return (
-        isinstance(call, (tree.UnqualifiedCall, tree.CallLink))
+        isinstance(call, (tree_exprs.UnqualifiedCall, tree_exprs.CallLink))
         and _text(source, call.name) == name
         and not call.arguments
     )
@@ -95,17 +101,17 @@ class _LookupMixin:
         if seen is None or seen[0] is not source:
             unit = source.parsed.unit
             texts = [token.text for token in source.parsed.tokens]
-            unit = cast(tree.CompilationUnit, unit)
+            unit = cast(tree_decls.CompilationUnit, unit)
             seen = (source, jdk.JdkNames(unit, texts), texts)
             self._seen = seen
         return seen[1], seen[2]
 
     def _named(
-        self, declared: tree.Node, wanted: _Names, source: Source
+        self, declared: tree_base.Node, wanted: _Names, source: Source
     ) -> bool:
         # Say whether a type is a JDK type that `wanted` gives a
         # package.
-        if not isinstance(declared, tree.ClassType):
+        if not isinstance(declared, tree_types.ClassType):
             return False
         names, texts = self._facts(source)
         parts = [texts[segment.name] for segment in declared.segments]
@@ -138,14 +144,14 @@ class _Variable:
 
 
 def _declared(
-    node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+    node: tree_base.Node, parents: tuple[tree_base.Node, ...], source: Source
 ) -> list[_Variable]:
     # The names a node declares, with their scope.
     owner = parents[-1] if parents else node
-    if isinstance(node, tree.LocalVariableStatement):
+    if isinstance(node, tree_stmts.LocalVariableStatement):
         scope = (
             parents[_SECOND_LAST]
-            if isinstance(owner, tree.SwitchCase)
+            if isinstance(owner, tree_stmts.SwitchCase)
             else owner
         )
         return [
@@ -157,22 +163,29 @@ def _declared(
         return []
     # A catch or loop variable is in scope in its own statement; a
     # parameter and a resource, in what holds them.
-    own = isinstance(node, (tree.CatchClause, tree.ForEachStatement))
+    own = isinstance(
+        node, (tree_stmts.CatchClause, tree_stmts.ForEachStatement)
+    )
     scope = node if own else owner
     return [_variable(source, token, scope, scope.first, local=False)]
 
 
-def _other_name(node: tree.Node) -> int | None:
+def _other_name(node: tree_base.Node) -> int | None:
     # The name token of a parameter, a catch, a loop or a resource.
-    if isinstance(node, (tree.Parameter, tree.CatchClause)):
+    if isinstance(node, (tree_types.Parameter, tree_stmts.CatchClause)):
         return node.name
-    if isinstance(node, (tree.ForEachStatement, tree.Resource)):
+    if isinstance(node, (tree_stmts.ForEachStatement, tree_stmts.Resource)):
         return node.name
     return None
 
 
 def _variable(
-    source: Source, token: int, scope: tree.Node, start: int, *, local: bool
+    source: Source,
+    token: int,
+    scope: tree_base.Node,
+    start: int,
+    *,
+    local: bool,
 ) -> _Variable:
     return _Variable(_text(source, token), start, scope.last, token, local)
 
@@ -189,20 +202,20 @@ def _resolve(
     return max(found, key=lambda one: one.start, default=None)
 
 
-def _in_finally(parents: tuple[tree.Node, ...]) -> bool:
+def _in_finally(parents: tuple[tree_base.Node, ...]) -> bool:
     return any(
-        isinstance(one, tree.TryStatement) and one.finally_block is after
+        isinstance(one, tree_stmts.TryStatement) and one.finally_block is after
         for one, after in zip(parents, parents[1:], strict=False)
     )
 
 
-def _closed_name(node: tree.Node, source: Source) -> int | None:
+def _closed_name(node: tree_base.Node, source: Source) -> int | None:
     # The token of the name of `name.close()`, or None.
-    if not isinstance(node, tree.MemberChain) or len(node.links) != 1:
+    if not isinstance(node, tree_exprs.MemberChain) or len(node.links) != 1:
         return None
     if not _is_named_call(node.links[0], _CLOSE, source):
         return None
-    if isinstance(node.root, tree.NameExpression):
+    if isinstance(node.root, tree_exprs.NameExpression):
         return node.root.name
     return None
 
@@ -212,18 +225,18 @@ class _Scan:
     """What one member declares, assigns and closes."""
 
     variables: list[_Variable]
-    assigned: list[tuple[int, tree.Node]]
-    initialised: list[tuple[_Variable, tree.Node]]
+    assigned: list[tuple[int, tree_base.Node]]
+    initialised: list[tuple[_Variable, tree_base.Node]]
     closed: list[int]
 
 
-def _scan(member: tree.Node, source: Source) -> _Scan:
+def _scan(member: tree_base.Node, source: Source) -> _Scan:
     found = _Scan([], [], [], [])
     for node, parents in _own_below(member):
         found.variables.extend(_declared(node, parents, source))
-        if isinstance(node, tree.LocalVariableStatement):
+        if isinstance(node, tree_stmts.LocalVariableStatement):
             _note_initialisers(found, node, source)
-        if isinstance(node, tree.Assignment):
+        if isinstance(node, tree_exprs.Assignment):
             _note_assignment(found, node)
         closed = _closed_name(node, source) if _in_finally(parents) else None
         if closed is not None:
@@ -232,7 +245,7 @@ def _scan(member: tree.Node, source: Source) -> _Scan:
 
 
 def _note_initialisers(
-    found: _Scan, node: tree.LocalVariableStatement, source: Source
+    found: _Scan, node: tree_stmts.LocalVariableStatement, source: Source
 ) -> None:
     for one in node.declarators:
         if one.initializer is not None:
@@ -243,8 +256,8 @@ def _note_initialisers(
             found.initialised.append((variable, one.initializer))
 
 
-def _note_assignment(found: _Scan, node: tree.Assignment) -> None:
-    if isinstance(node.target, tree.NameExpression):
+def _note_assignment(found: _Scan, node: tree_exprs.Assignment) -> None:
+    if isinstance(node.target, tree_exprs.NameExpression):
         found.assigned.append((node.target.name, node.value))
 
 
@@ -256,7 +269,10 @@ class Err006(_LookupMixin, base.NodeRule):
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         found = _scan(node, source)
         opened = self._opened(found, source)
@@ -286,8 +302,8 @@ class Err006(_LookupMixin, base.NodeRule):
                 )
         return opened
 
-    def _creates(self, value: tree.Node, source: Source) -> bool:
-        return isinstance(value, tree.ClassCreation) and self._named(
+    def _creates(self, value: tree_base.Node, source: Source) -> bool:
+        return isinstance(value, tree_exprs.ClassCreation) and self._named(
             value.type, _closeable_package, source
         )
 

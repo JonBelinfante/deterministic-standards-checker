@@ -23,11 +23,11 @@ so do the brackets of a header (see `grammar_control`).
 __all__ = ["StatementGrammar"]
 
 from javacheck.syntax.grammar_control import ControlGrammar
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_stmts import (
     Block,
     ExpressionStatement,
     LabeledStatement,
-    Node,
     SwitchStatement,
     SynchronizedStatement,
 )

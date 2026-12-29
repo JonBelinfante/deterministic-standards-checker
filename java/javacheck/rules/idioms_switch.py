@@ -14,11 +14,17 @@ from typing import override
 from javacheck import nodes, shapes, switch_labels
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import (
+    tree_base,
+    tree_decls,
+    tree_exprs,
+    tree_stmts,
+    tree_types,
+)
 
 MIN_BRANCHES = 3
-_SWITCHES = (tree.SwitchStatement, tree.SwitchExpression)
-type Arm = tuple[tree.Node, ...]
+_SWITCHES = (tree_stmts.SwitchStatement, tree_stmts.SwitchExpression)
+type Arm = tuple[tree_base.Node, ...]
 
 
 def _text(source: Source, index: int) -> str:
@@ -26,7 +32,7 @@ def _text(source: Source, index: int) -> str:
     return source.parsed.tokens[index].text
 
 
-def _arms(switch: tree.Node) -> list[Arm]:
+def _arms(switch: tree_base.Node) -> list[Arm]:
     # Give the statements of each arm; stacked colon labels are one arm.
     arms: list[Arm] = []
     stacked = False
@@ -39,9 +45,9 @@ def _arms(switch: tree.Node) -> list[Arm]:
     return arms
 
 
-def _one(statements: Arm) -> tree.Node | None:
+def _one(statements: Arm) -> tree_base.Node | None:
     # Give the one statement of an arm, braces looked through, or None.
-    if len(statements) == 1 and isinstance(statements[0], tree.Block):
+    if len(statements) == 1 and isinstance(statements[0], tree_stmts.Block):
         statements = statements[0].statements
     return statements[0] if len(statements) == 1 else None
 
@@ -54,7 +60,10 @@ class Idiom001(base.NodeRule):
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         if all(case.is_arrow for case in node.cases):
             return base.report(())
@@ -65,16 +74,16 @@ class Idiom001(base.NodeRule):
 def _is_return_arm(arm: Arm) -> bool:
     statement = _one(arm)
     return (
-        isinstance(statement, tree.ReturnStatement)
+        isinstance(statement, tree_stmts.ReturnStatement)
         and statement.value is not None
     )
 
 
 def _is_throw_arm(arm: Arm) -> bool:
-    return isinstance(_one(arm), tree.ThrowStatement)
+    return isinstance(_one(arm), tree_stmts.ThrowStatement)
 
 
-def _returns_every_arm(switch: tree.Node) -> bool:
+def _returns_every_arm(switch: tree_base.Node) -> bool:
     # Say whether every arm is a return with a value or a throw.
     arms = _arms(switch)
     return any(_is_return_arm(arm) for arm in arms) and all(
@@ -86,15 +95,20 @@ class Idiom002(base.NodeRule):
     """JAV-IDIOM-002: a `switch` that only returns: `return switch`."""
 
     rule_id = "JAV-IDIOM-002"
-    node_types = (tree.MethodDecl,)
+    node_types = (tree_decls.MethodDecl,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         statements = node.body.statements if node.body is not None else ()
         last = statements[-1] if statements else None
-        if isinstance(last, tree.SwitchStatement) and _returns_every_arm(last):
+        if isinstance(last, tree_stmts.SwitchStatement) and _returns_every_arm(
+            last
+        ):
             detail = (
                 "every arm of this switch returns: return a switch expression"
             )
@@ -102,12 +116,12 @@ class Idiom002(base.NodeRule):
         return base.report(())
 
 
-def _assigned(statement: tree.Node | None, source: Source) -> str | None:
+def _assigned(statement: tree_base.Node | None, source: Source) -> str | None:
     # Give the target of a plain assignment statement, or None.
-    if not isinstance(statement, tree.ExpressionStatement):
+    if not isinstance(statement, tree_stmts.ExpressionStatement):
         return None
     found = statement.expression
-    if not isinstance(found, tree.Assignment):
+    if not isinstance(found, tree_exprs.Assignment):
         return None
     if _text(source, found.operator) != "=":
         return None
@@ -115,7 +129,7 @@ def _assigned(statement: tree.Node | None, source: Source) -> str | None:
     return None if name is None else name.removeprefix("this.")
 
 
-def _assigns_one_target(switch: tree.Node, source: Source) -> bool:
+def _assigns_one_target(switch: tree_base.Node, source: Source) -> bool:
     # Say whether every arm assigns one target or throws, and one
     # assigns.
     targets = set()
@@ -133,11 +147,14 @@ class Idiom003(base.NodeRule):
     """JAV-IDIOM-003: a `switch` that only assigns is assigned."""
 
     rule_id = "JAV-IDIOM-003"
-    node_types = (tree.SwitchStatement,)
+    node_types = (tree_stmts.SwitchStatement,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         arrows = all(case.is_arrow for case in node.cases)
         has_default = switch_labels.has_default(node)
@@ -150,32 +167,36 @@ class Idiom003(base.NodeRule):
         return base.report(())
 
 
-def _type_name(kind: tree.Node, source: Source) -> str | None:
+def _type_name(kind: tree_base.Node, source: Source) -> str | None:
     # Give the last name of a class type, or None for another type.
-    if isinstance(kind, tree.ClassType):
+    if isinstance(kind, tree_types.ClassType):
         return _text(source, kind.segments[-1].name)
     return None
 
 
-def _pattern_type(label: tree.Node) -> tree.Node | None:
-    if isinstance(label, (tree.TypePattern, tree.RecordPattern)):
+def _pattern_type(label: tree_base.Node) -> tree_base.Node | None:
+    if isinstance(label, (tree_types.TypePattern, tree_types.RecordPattern)):
         return label.type
     return None
 
 
-def _super_names(declaration: tree.TypeDecl, source: Source) -> set[str]:
+def _super_names(declaration: tree_decls.TypeDecl, source: Source) -> set[str]:
     # Give the names a type extends or implements.
     parts = []
     for value in (
         getattr(declaration, "extends", None),
         getattr(declaration, "implements", None),
     ):
-        parts.extend([value] if isinstance(value, tree.Node) else value or ())
+        parts.extend(
+            [value] if isinstance(value, tree_base.Node) else value or ()
+        )
     return {_type_name(item, source) for item in parts}
 
 
 def _permitted(
-    sealed: tree.TypeDecl, types: tuple[tree.TypeDecl, ...], source: Source
+    sealed: tree_decls.TypeDecl,
+    types: tuple[tree_decls.TypeDecl, ...],
+    source: Source,
 ) -> set[str]:
     # Give the names of the permitted subtypes of a sealed type.
     permits = getattr(sealed, "permits", ())
@@ -189,16 +210,16 @@ def _permitted(
     }
 
 
-def _is_sealed(declaration: tree.TypeDecl, source: Source) -> bool:
+def _is_sealed(declaration: tree_decls.TypeDecl, source: Source) -> bool:
     modifiers = declaration.modifiers
     words = () if modifiers is None else modifiers.words
     return any(_text(source, word) == "sealed" for word in words)
 
 
 def _sealed_covered(
-    switch: tree.Node,
-    sealed: tree.TypeDecl,
-    types: tuple[tree.TypeDecl, ...],
+    switch: tree_base.Node,
+    sealed: tree_decls.TypeDecl,
+    types: tuple[tree_decls.TypeDecl, ...],
     source: Source,
 ) -> bool:
     # Say whether the labels of a switch name every permitted subtype.
@@ -212,11 +233,13 @@ def _sealed_covered(
 
 
 def _covers_a_type(
-    switch: tree.Node, types: tuple[tree.TypeDecl, ...], source: Source
+    switch: tree_base.Node,
+    types: tuple[tree_decls.TypeDecl, ...],
+    source: Source,
 ) -> bool:
     # Say whether a switch names all of an enum or of a sealed type.
     for declaration in types:
-        if isinstance(declaration, tree.EnumDecl):
+        if isinstance(declaration, tree_decls.EnumDecl):
             covered = switch_labels.covers(
                 switch, declaration, partial(_text, source)
             )
@@ -236,11 +259,11 @@ class Idiom006(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         found = list(nodes.walk(unit))
         types = tuple(
-            item for item, _ in found if isinstance(item, tree.TypeDecl)
+            item for item, _ in found if isinstance(item, tree_decls.TypeDecl)
         )
         detail = (
             "this switch names every case and has a default: delete "
@@ -255,12 +278,12 @@ class Idiom006(base.TreeRule):
         )
 
 
-def _tested_name(condition: tree.Node, source: Source) -> str | None:
+def _tested_name(condition: tree_base.Node, source: Source) -> str | None:
     # Give the simple name a condition tests with `instanceof`, or None.
-    if not isinstance(condition, tree.InstanceOf):
+    if not isinstance(condition, tree_exprs.InstanceOf):
         return None
     operand = condition.operand
-    if isinstance(operand, tree.NameExpression):
+    if isinstance(operand, tree_exprs.NameExpression):
         return _text(source, operand.name)
     return None
 
@@ -269,11 +292,14 @@ class Idiom007(base.NodeRule):
     """JAV-IDIOM-007: an `instanceof` chain of 3 is a `switch`."""
 
     rule_id = "JAV-IDIOM-007"
-    node_types = (tree.IfChain,)
+    node_types = (tree_stmts.IfChain,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         names = {
             _tested_name(item.condition, source) for item in node.branches

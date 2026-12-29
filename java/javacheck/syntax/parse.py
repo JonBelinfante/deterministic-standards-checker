@@ -31,7 +31,7 @@ from javacheck.syntax.grammar_declarations import DeclarationGrammar
 from javacheck.syntax.kind import read_kind
 from javacheck.syntax.lexer import lex
 from javacheck.syntax.tokens import Comment, Lexed, Token
-from javacheck.syntax.tree import CompilationUnit
+from javacheck.syntax.tree_decls import CompilationUnit
 
 _SECOND_LAST = -2
 

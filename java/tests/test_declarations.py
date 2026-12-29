@@ -1,7 +1,7 @@
 # python-kind: test
 """A small builder of declarations and tokens, for the type facts."""
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_stmts, tree_types
 from javacheck.syntax.tokens import Token
 
 
@@ -52,7 +52,7 @@ class MemberBuilder:
             return None
         found = tuple(self.word(text) for text in words)
         notes = tuple(self.annotation(name) for name in annotations)
-        return tree.Modifiers(*self.span(), notes, found, found)
+        return tree_types.Modifiers(*self.span(), notes, found, found)
 
     def annotation(self, name):
         """Make an annotation without arguments.
@@ -64,8 +64,11 @@ class MemberBuilder:
             The annotation node.
         """
         parts = tuple(self.word(part) for part in name.split("."))
-        return tree.Annotation(
-            *self.span(), tree.QualifiedName(*self.span(), parts), (), False
+        return tree_types.Annotation(
+            *self.span(),
+            tree_types.QualifiedName(*self.span(), parts),
+            (),
+            False,
         )
 
     def primitive(self):
@@ -74,7 +77,7 @@ class MemberBuilder:
         Returns:
             A primitive type node.
         """
-        return tree.PrimitiveType(*self.span(), (), self.word("int"))
+        return tree_types.PrimitiveType(*self.span(), (), self.word("int"))
 
     def declarator(self, name):
         """Make the declarator of one variable.
@@ -85,7 +88,9 @@ class MemberBuilder:
         Returns:
             The declarator node, with no dimensions and no initialiser.
         """
-        return tree.VariableDeclarator(*self.span(), self.word(name), 0, None)
+        return tree_types.VariableDeclarator(
+            *self.span(), self.word(name), 0, None
+        )
 
     def field(self, *names, words=()):
         """Make a field declaration of type `int`.
@@ -97,7 +102,7 @@ class MemberBuilder:
         Returns:
             The field node.
         """
-        return tree.FieldDecl(
+        return tree_decls.FieldDecl(
             *self.span(),
             self.modifiers(*words),
             self.primitive(),
@@ -113,7 +118,7 @@ class MemberBuilder:
         Returns:
             The parameter node.
         """
-        return tree.Parameter(
+        return tree_types.Parameter(
             *self.span(), None, self.primitive(), False, self.word(name), 0
         )
 
@@ -133,13 +138,14 @@ class MemberBuilder:
         Returns:
             The method node.
         """
-        block = tree.Block(
+        block = tree_stmts.Block(
             *self.span(),
             tuple(
-                tree.EmptyStatement(*self.span()) for _ in range(statements)
+                tree_stmts.EmptyStatement(*self.span())
+                for _ in range(statements)
             ),
         )
-        return tree.MethodDecl(
+        return tree_decls.MethodDecl(
             *self.span(),
             self.modifiers(*words, annotations=annotations),
             (),
@@ -162,14 +168,14 @@ class MemberBuilder:
         Returns:
             The constructor node.
         """
-        return tree.ConstructorDecl(
+        return tree_decls.ConstructorDecl(
             *self.span(),
             self.modifiers(*words),
             (),
             self.word(name),
             (),
             (),
-            tree.Block(*self.span(), ()),
+            tree_stmts.Block(*self.span(), ()),
         )
 
     def compact(self, name, *words):
@@ -182,11 +188,11 @@ class MemberBuilder:
         Returns:
             The compact constructor node.
         """
-        return tree.CompactConstructorDecl(
+        return tree_decls.CompactConstructorDecl(
             *self.span(),
             self.modifiers(*words),
             self.word(name),
-            tree.Block(*self.span(), ()),
+            tree_stmts.Block(*self.span(), ()),
         )
 
     def constant(self, name, members=None):
@@ -199,7 +205,7 @@ class MemberBuilder:
         Returns:
             The enum constant node.
         """
-        return tree.EnumConstant(
+        return tree_decls.EnumConstant(
             *self.span(), (), self.word(name), None, members
         )
 
@@ -212,7 +218,9 @@ class MemberBuilder:
         Returns:
             The compilation unit node.
         """
-        return tree.CompilationUnit(*self.span(), None, (), tuple(types), ())
+        return tree_decls.CompilationUnit(
+            *self.span(), None, (), tuple(types), ()
+        )
 
 
 class Builder(MemberBuilder):
@@ -257,7 +265,7 @@ class Builder(MemberBuilder):
             The class node.
         """
         return self.decl(
-            tree.ClassDecl,
+            tree_decls.ClassDecl,
             name,
             *words,
             members=members,
@@ -278,7 +286,7 @@ class Builder(MemberBuilder):
             The interface node.
         """
         return self.decl(
-            tree.InterfaceDecl,
+            tree_decls.InterfaceDecl,
             name,
             *words,
             members=members,
@@ -298,7 +306,7 @@ class Builder(MemberBuilder):
             The annotation type node.
         """
         return self.decl(
-            tree.AnnotationTypeDecl, name, *words, members=members
+            tree_decls.AnnotationTypeDecl, name, *words, members=members
         )
 
     def enum(self, name, *words, constants=(), members=()):
@@ -314,7 +322,7 @@ class Builder(MemberBuilder):
             The enum node.
         """
         return self.decl(
-            tree.EnumDecl,
+            tree_decls.EnumDecl,
             name,
             *words,
             members=members,
@@ -335,7 +343,7 @@ class Builder(MemberBuilder):
             The record node.
         """
         return self.decl(
-            tree.RecordDecl,
+            tree_decls.RecordDecl,
             name,
             *words,
             members=members,

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import unittest
 
 from javacheck.rules import errors, errors_flow, errors_resources
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_types
 from tests.test_branches_support import first_of, source_of
 
 PACKAGE = "java.lang"
@@ -25,7 +25,7 @@ class TheTypeThatIsNotAClassType(unittest.TestCase):
 
     def test_each_lookup_says_no(self):
         source = source_of("class A { int x; }")
-        primitive = first_of(source, tree.PrimitiveType)
+        primitive = first_of(source, tree_types.PrimitiveType)
         for rule in (
             errors.Err004(),
             errors_flow.Err005(),
@@ -36,7 +36,7 @@ class TheTypeThatIsNotAClassType(unittest.TestCase):
 
     def test_a_class_type_is_found_by_the_same_call(self):
         source = source_of("class A { Exception x; }")
-        declared = first_of(source, tree.ClassType)
+        declared = first_of(source, tree_types.ClassType)
         for rule in (
             errors.Err004(),
             errors_flow.Err005(),
@@ -58,7 +58,7 @@ class TheMainOfTheTopLevelType(unittest.TestCase):
     def test_two_levels_are_not_a_member_of_a_type(self):
         source = source_of("class A { void main() { } }")
         unit = source.parsed.unit
-        klass = first_of(source, tree.ClassDecl)
+        klass = first_of(source, tree_decls.ClassDecl)
         self.assertFalse(errors._is_main((), source))
         self.assertFalse(errors._is_main((unit,), source))
         self.assertFalse(errors._is_main((unit, klass), source))
@@ -66,8 +66,8 @@ class TheMainOfTheTopLevelType(unittest.TestCase):
     def test_a_second_level_that_is_not_a_type_is_not_main(self):
         source = source_of("@A(x) package p;\nclass B { void main() { } }")
         unit = source.parsed.unit
-        package = first_of(source, tree.PackageDecl)
-        method = first_of(source, tree.MethodDecl)
+        package = first_of(source, tree_decls.PackageDecl)
+        method = first_of(source, tree_decls.MethodDecl)
         self.assertFalse(errors._is_main((unit, package, method), source))
 
 

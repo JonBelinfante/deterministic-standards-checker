@@ -10,14 +10,16 @@ say. It judges nothing.
 __all__ = ["JdkLookupMixin", "class_type_of"]
 
 from javacheck import jdk
-from javacheck.syntax import tree
+from javacheck.syntax import tree_base, tree_types
 from javacheck.syntax.parse import Parsed
 
 _UTIL = "java.util"
 type _Seen = tuple[Parsed, jdk.JdkNames, list[str]]
 
 
-def class_type_of(declared: tree.Node | None) -> tree.ClassType | None:
+def class_type_of(
+    declared: tree_base.Node | None,
+) -> tree_types.ClassType | None:
     """Give the class type of a declared type, looking through arrays.
 
     Args:
@@ -27,9 +29,9 @@ def class_type_of(declared: tree.Node | None) -> tree.ClassType | None:
         The class type, or the element of an array of one, or None when
         the type is neither.
     """
-    if isinstance(declared, tree.ArrayType):
+    if isinstance(declared, tree_types.ArrayType):
         declared = declared.element
-    return declared if isinstance(declared, tree.ClassType) else None
+    return declared if isinstance(declared, tree_types.ClassType) else None
 
 
 class JdkLookupMixin:
@@ -47,7 +49,10 @@ class JdkLookupMixin:
         return seen[1], seen[2]
 
     def is_jdk_type(
-        self, declared: tree.ClassType, wanted: frozenset[str], parsed: Parsed
+        self,
+        declared: tree_types.ClassType,
+        wanted: frozenset[str],
+        parsed: Parsed,
     ) -> bool:
         """Say whether a class type is a wanted type of `java.util`.
 

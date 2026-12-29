@@ -4,7 +4,7 @@
 import contextlib
 import unittest
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_exprs, tree_stmts, tree_types
 from javacheck.syntax.cursor import RefusalError
 from tests.test_statements import grammar, read, refused
 
@@ -40,7 +40,7 @@ class Blocks(unittest.TestCase):
 
     def test_the_empty_statement(self):
         found = read(";")
-        self.assertIsInstance(found, tree.EmptyStatement)
+        self.assertIsInstance(found, tree_stmts.EmptyStatement)
         self.assertEqual((found.first, found.last), (0, 0))
 
 
@@ -65,7 +65,7 @@ class Expressions(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 found = read(text)
-                self.assertIsInstance(found, tree.ExpressionStatement)
+                self.assertIsInstance(found, tree_stmts.ExpressionStatement)
 
     def test_the_span_includes_the_semicolon(self):
         found = read("a = 1;")
@@ -101,7 +101,7 @@ class Expressions(unittest.TestCase):
 class Locals(unittest.TestCase):
     def test_one_name(self):
         found = read("int x;")
-        self.assertIsInstance(found, tree.LocalVariableStatement)
+        self.assertIsInstance(found, tree_stmts.LocalVariableStatement)
         self.assertEqual((found.first, found.last), (0, 2))
         self.assertIsNone(found.modifiers)
         self.assertEqual(len(found.declarators), 1)
@@ -113,7 +113,7 @@ class Locals(unittest.TestCase):
         self.assertEqual(
             (first.dimensions, second.dimensions, third.dimensions), (0, 1, 2)
         )
-        self.assertIsInstance(second.initializer, tree.ArrayInitializer)
+        self.assertIsInstance(second.initializer, tree_exprs.ArrayInitializer)
         self.assertEqual((first.first, first.last), (1, 3))
 
     def test_modifiers(self):
@@ -137,10 +137,10 @@ class Locals(unittest.TestCase):
 
     def test_var(self):
         found = read("var x = 1;")
-        self.assertIsInstance(found, tree.LocalVariableStatement)
-        self.assertIsInstance(found.type, tree.ClassType)
+        self.assertIsInstance(found, tree_stmts.LocalVariableStatement)
+        self.assertIsInstance(found.type, tree_types.ClassType)
         found = read("final var y = new A();")
-        self.assertIsInstance(found, tree.LocalVariableStatement)
+        self.assertIsInstance(found, tree_stmts.LocalVariableStatement)
 
     def test_generic_and_array_types(self):
         for text in (
@@ -154,34 +154,38 @@ class Locals(unittest.TestCase):
             "a<b>>c;".replace(">>c", "> c"),
         ):
             with self.subTest(text=text):
-                self.assertIsInstance(read(text), tree.LocalVariableStatement)
+                self.assertIsInstance(
+                    read(text), tree_stmts.LocalVariableStatement
+                )
 
     def test_a_declaration_against_an_expression(self):
         found = read("a < b > c;")
-        self.assertIsInstance(found, tree.LocalVariableStatement)
-        self.assertIsInstance(found.type, tree.ClassType)
+        self.assertIsInstance(found, tree_stmts.LocalVariableStatement)
+        self.assertIsInstance(found.type, tree_types.ClassType)
         for text in ("a < b > c();", "a = b < c;", "a < b;", "a < b > c.d();"):
             with self.subTest(text=text):
                 node = None
                 with contextlib.suppress(RefusalError):
                     node = grammar(text).parse_block_statement()
                 self.assertNotIsInstance(
-                    node, tree.LocalVariableStatement, text
+                    node, tree_stmts.LocalVariableStatement, text
                 )
 
     def test_a_declaration_with_a_shift_is_an_expression(self):
-        self.assertIsInstance(read("a = b >> c;"), tree.ExpressionStatement)
+        self.assertIsInstance(
+            read("a = b >> c;"), tree_stmts.ExpressionStatement
+        )
 
     def test_a_name_followed_by_a_name_is_a_declaration(self):
         found = read("a.b.C d = e;")
-        self.assertIsInstance(found, tree.LocalVariableStatement)
+        self.assertIsInstance(found, tree_stmts.LocalVariableStatement)
 
     def test_primitive_class_literal_calls(self):
         self.assertIsInstance(
-            read("int.class.getName();"), tree.ExpressionStatement
+            read("int.class.getName();"), tree_stmts.ExpressionStatement
         )
         self.assertIsInstance(
-            read("int[].class.getName();"), tree.ExpressionStatement
+            read("int[].class.getName();"), tree_stmts.ExpressionStatement
         )
 
     def test_refused_forms(self):
@@ -223,18 +227,26 @@ class ContextualWords(unittest.TestCase):
             "var(1);",
         ):
             with self.subTest(text=text):
-                self.assertIsInstance(read(text), tree.ExpressionStatement)
+                self.assertIsInstance(
+                    read(text), tree_stmts.ExpressionStatement
+                )
 
     def test_var_as_a_type_of_an_array_or_generic(self):
-        self.assertIsInstance(read("var<x> y;"), tree.LocalVariableStatement)
+        self.assertIsInstance(
+            read("var<x> y;"), tree_stmts.LocalVariableStatement
+        )
 
     def test_record_as_a_name(self):
         for text in ("record = 1;", "record.f();", "record(1);", "record++;"):
             with self.subTest(text=text):
-                self.assertIsInstance(read(text), tree.ExpressionStatement)
-        self.assertIsInstance(read("record x;"), tree.LocalVariableStatement)
+                self.assertIsInstance(
+                    read(text), tree_stmts.ExpressionStatement
+                )
         self.assertIsInstance(
-            read("record<x> y;"), tree.LocalVariableStatement
+            read("record x;"), tree_stmts.LocalVariableStatement
+        )
+        self.assertIsInstance(
+            read("record<x> y;"), tree_stmts.LocalVariableStatement
         )
 
     def test_yield_as_a_name(self):
@@ -248,7 +260,9 @@ class ContextualWords(unittest.TestCase):
             "yield();".replace("()", ".g()"),
         ):
             with self.subTest(text=text):
-                self.assertIsInstance(read(text), tree.ExpressionStatement)
+                self.assertIsInstance(
+                    read(text), tree_stmts.ExpressionStatement
+                )
 
     def test_yield_as_a_statement(self):
         for text in (
@@ -273,7 +287,7 @@ class ContextualWords(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 found = read(text)
-                self.assertIsInstance(found, tree.YieldStatement)
+                self.assertIsInstance(found, tree_stmts.YieldStatement)
                 self.assertEqual(found.first, 0)
 
     def test_yield_refused(self):
@@ -283,10 +297,12 @@ class ContextualWords(unittest.TestCase):
     def test_other_contextual_words_as_names(self):
         for text in ("sealed = 1;", "permits.f();", "when(1);", "non = 1;"):
             with self.subTest(text=text):
-                self.assertIsInstance(read(text), tree.ExpressionStatement)
+                self.assertIsInstance(
+                    read(text), tree_stmts.ExpressionStatement
+                )
 
     def test_a_name_called_yield_declared_as_a_type_name_is_a_yield(self):
-        self.assertIsInstance(read("yield y;"), tree.YieldStatement)
+        self.assertIsInstance(read("yield y;"), tree_stmts.YieldStatement)
 
 
 class LocalTypes(unittest.TestCase):
@@ -300,8 +316,8 @@ class LocalTypes(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 found = read(text)
-                self.assertIsInstance(found, tree.LocalClassStatement)
-                self.assertIsInstance(found.declaration, tree.ClassDecl)
+                self.assertIsInstance(found, tree_stmts.LocalClassStatement)
+                self.assertIsInstance(found.declaration, tree_decls.ClassDecl)
                 self.assertEqual(
                     (found.first, found.last), (0, found.declaration.last)
                 )
@@ -315,14 +331,18 @@ class LocalTypes(unittest.TestCase):
         self.assertEqual(len(found.declaration.modifiers.annotations), 1)
         self.assertEqual(len(found.declaration.modifiers.words), 1)
         found = read("static record R() { }")
-        self.assertIsInstance(found, tree.LocalClassStatement)
+        self.assertIsInstance(found, tree_stmts.LocalClassStatement)
         found = read("strictfp class C { }")
         self.assertEqual(len(found.declaration.modifiers.words), 1)
 
     def test_inside_a_block(self):
         found = read("{ class C { } int x; }")
-        self.assertIsInstance(found.statements[0], tree.LocalClassStatement)
-        self.assertIsInstance(found.statements[1], tree.LocalVariableStatement)
+        self.assertIsInstance(
+            found.statements[0], tree_stmts.LocalClassStatement
+        )
+        self.assertIsInstance(
+            found.statements[1], tree_stmts.LocalVariableStatement
+        )
 
     def test_not_a_declaration(self):
         for text in (
@@ -343,7 +363,7 @@ class LocalTypes(unittest.TestCase):
 class Conditions(unittest.TestCase):
     def test_if_alone(self):
         found = read("if (a) b();")
-        self.assertIsInstance(found, tree.IfChain)
+        self.assertIsInstance(found, tree_stmts.IfChain)
         self.assertEqual(len(found.branches), 1)
         self.assertIsNone(found.otherwise)
         self.assertEqual((found.first, found.last), (0, 7))
@@ -353,7 +373,7 @@ class Conditions(unittest.TestCase):
     def test_if_else(self):
         found = read("if (a) b(); else c();")
         self.assertEqual(len(found.branches), 1)
-        self.assertIsInstance(found.otherwise, tree.ExpressionStatement)
+        self.assertIsInstance(found.otherwise, tree_stmts.ExpressionStatement)
         self.assertEqual(found.last, found.otherwise.last)
 
     def test_else_if_chain(self):
@@ -371,12 +391,12 @@ class Conditions(unittest.TestCase):
         found = read("if (a) if (b) x(); else y();")
         self.assertIsNone(found.otherwise)
         inner = found.branches[0].body
-        self.assertIsInstance(inner, tree.IfChain)
+        self.assertIsInstance(inner, tree_stmts.IfChain)
         self.assertIsNotNone(inner.otherwise)
 
     def test_else_with_a_block_and_an_if_in_a_block(self):
         found = read("if (a) { } else { if (b) { } }")
-        self.assertIsInstance(found.otherwise, tree.Block)
+        self.assertIsInstance(found.otherwise, tree_stmts.Block)
 
     def test_refused(self):
         for text in (

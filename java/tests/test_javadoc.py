@@ -7,7 +7,7 @@ from javacheck import javadoc, nodes
 from javacheck.syntax.grammar_declarations import DeclarationGrammar
 from javacheck.syntax.lexer import lex
 from javacheck.syntax.tokens import Comment
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_decls import (
     EnumConstant,
     FieldDecl,
     MethodDecl,
@@ -78,10 +78,7 @@ FIRST_SENTENCES = [
     ("/** Version 1.2 is fine. */", "Version 1.2 is fine."),
     ("/** Ends at tab.\tNext */", "Ends at tab."),
     ("/** Ends at line.\r\n * Next */", "Ends at line."),
-    (
-        "/** Ends at carriage return.\r * Next */",
-        "Ends at carriage return.",
-    ),
+    ("/** Ends at carriage return.\r * Next */", "Ends at carriage return."),
     ("/** {@inheritDoc} */", "{@inheritDoc}"),
     ("/** See {@link a.B}. Next. */", "See {@link a.B}."),
     ("/** A {@code x. y} z. Next. */", "A {@code x. y} z."),

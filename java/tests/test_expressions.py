@@ -1,7 +1,7 @@
 # python-kind: test
 """The expression grammar with stand-ins for later parts."""
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_exprs, tree_stmts, tree_types
 from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.grammar_expressions import ExpressionGrammar
 from javacheck.syntax.lexer import lex
@@ -28,7 +28,7 @@ class Grammar(ExpressionGrammar):
             self.advance()
         self.expect("->")
         body = self.parse_expression()
-        return tree.Lambda(
+        return tree_exprs.Lambda(
             first, body.last, (), self.tokens[first].text == "(", body
         )
 
@@ -45,7 +45,9 @@ class Grammar(ExpressionGrammar):
         if self.at("<"):
             self.parse_type_arguments()
         name = self.advance()
-        return tree.MethodReference(target.first, name, target, None, name)
+        return tree_exprs.MethodReference(
+            target.first, name, target, None, name
+        )
 
     def parse_switch_expression(self):
         """Read a switch expression that has an empty body.
@@ -58,7 +60,9 @@ class Grammar(ExpressionGrammar):
         selector = self.parse_expression()
         self.expect(")")
         self.expect("{")
-        return tree.SwitchExpression(first, self.expect("}"), selector, ())
+        return tree_stmts.SwitchExpression(
+            first, self.expect("}"), selector, ()
+        )
 
     def parse_pattern(self):
         """Read a type or record pattern, which may start with `final`.
@@ -73,8 +77,8 @@ class Grammar(ExpressionGrammar):
         if self.at("("):
             self.advance()
             self.expect(")")
-            return tree.RecordPattern(first, self.pos - 1, found, ())
-        return tree.TypePattern(
+            return tree_types.RecordPattern(first, self.pos - 1, found, ())
+        return tree_types.TypePattern(
             first, self.pos, None, found, self.expect_name()
         )
 
@@ -150,24 +154,24 @@ def refused(text, method="parse_expression", kind="syntax"):
 
 
 SIMPLE = {
-    tree.Literal: lambda node: f"L{node.kind}",
-    tree.NameExpression: lambda node: f"N{node.name}",
-    tree.ThisExpression: lambda node: "this",
-    tree.SuperExpression: lambda node: "super",
+    tree_exprs.Literal: lambda node: f"L{node.kind}",
+    tree_exprs.NameExpression: lambda node: f"N{node.name}",
+    tree_exprs.ThisExpression: lambda node: "this",
+    tree_exprs.SuperExpression: lambda node: "super",
 }
 
 PARTS = {
-    tree.Parenthesized: lambda node: (node.expression,),
-    tree.PrefixExpression: lambda node: (node.operand,),
-    tree.PostfixExpression: lambda node: (node.operand,),
-    tree.Cast: lambda node: (node.operand,),
-    tree.Conditional: lambda node: (
+    tree_exprs.Parenthesized: lambda node: (node.expression,),
+    tree_exprs.PrefixExpression: lambda node: (node.operand,),
+    tree_exprs.PostfixExpression: lambda node: (node.operand,),
+    tree_exprs.Cast: lambda node: (node.operand,),
+    tree_exprs.Conditional: lambda node: (
         node.condition,
         node.when_true,
         node.when_false,
     ),
-    tree.Assignment: lambda node: (node.target, node.value),
-    tree.InstanceOf: lambda node: (node.operand,),
+    tree_exprs.Assignment: lambda node: (node.target, node.value),
+    tree_exprs.InstanceOf: lambda node: (node.operand,),
 }
 
 
@@ -183,12 +187,12 @@ def shape(found):
     kind = type(found)
     simple = SIMPLE.get(kind)
     parts = PARTS.get(kind)
-    if isinstance(found, tree.BinaryChain):
+    if isinstance(found, tree_exprs.BinaryChain):
         text = " ".join(shape(operand) for operand in found.operands)
         result = f"({kind.__name__[:-5]} {text})"
     elif simple is not None:
         result = simple(found)
-    elif isinstance(found, tree.MemberChain):
+    elif isinstance(found, tree_exprs.MemberChain):
         result = f"{shape(found.root)}" + "".join(
             link_shape(link) for link in found.links
         )
@@ -201,10 +205,10 @@ def shape(found):
 
 
 LINKS = {
-    tree.FieldLink: lambda link: f".F{link.name}",
-    tree.CallLink: lambda link: f".C{link.name}({len(link.arguments)})",
-    tree.IndexLink: lambda link: f"[{shape(link.index)}]",
-    tree.KeywordLink: lambda link: f".{link.word}",
+    tree_exprs.FieldLink: lambda link: f".F{link.name}",
+    tree_exprs.CallLink: lambda link: f".C{link.name}({len(link.arguments)})",
+    tree_exprs.IndexLink: lambda link: f"[{shape(link.index)}]",
+    tree_exprs.KeywordLink: lambda link: f".{link.word}",
 }
 
 

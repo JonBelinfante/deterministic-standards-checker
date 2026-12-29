@@ -32,7 +32,7 @@ from javacheck import javadoc
 from javacheck.jdk import JAVA_LANG
 from javacheck.syntax.decode import Decoded
 from javacheck.syntax.tokens import Comment, Token
-from javacheck.syntax.tree import CompilationUnit, ImportDecl
+from javacheck.syntax.tree_decls import CompilationUnit, ImportDecl
 
 REPEATED = "repeated"
 OWN_PACKAGE = "own-package"

@@ -47,13 +47,13 @@ from javacheck import config, nodes
 from javacheck.sources import Source
 from javacheck.syntax.parse import PARSED
 from javacheck.syntax.tokens import Lexed, Token
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_decls import (
     CompactConstructorDecl,
     CompilationUnit,
     ConstructorDecl,
     Initializer,
     MethodDecl,
-    Node,
     TypeDecl,
 )
 

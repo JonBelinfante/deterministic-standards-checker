@@ -3,7 +3,7 @@
 
 import unittest
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_stmts, tree_types
 from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.grammar_types import PRIMITIVES, TypeGrammar
 from javacheck.syntax.lexer import lex
@@ -26,7 +26,7 @@ class Grammar(TypeGrammar):
         if self.peek().kind not in ("ident", "int", "string", "keyword"):
             raise _refusal(self)
         self.advance()
-        return tree.EmptyStatement(index, index)
+        return tree_stmts.EmptyStatement(index, index)
 
 
 PRODUCTIONS = {
@@ -90,11 +90,11 @@ def shape(found):
     Returns:
         A text such as `Pint[1]` or `NA<NB>` that tells the type apart.
     """
-    if isinstance(found, tree.PrimitiveType):
+    if isinstance(found, tree_types.PrimitiveType):
         return f"P{found.name}"
-    if isinstance(found, tree.ArrayType):
+    if isinstance(found, tree_types.ArrayType):
         return f"{shape(found.element)}[{found.dimensions}]"
-    if isinstance(found, tree.Wildcard):
+    if isinstance(found, tree_types.Wildcard):
         return _wildcard_shape(found)
     return ".".join(_segment_shape(segment) for segment in found.segments)
 
@@ -143,14 +143,14 @@ class Types(unittest.TestCase):
         for word in sorted(PRIMITIVES):
             with self.subTest(word=word):
                 found = _read("parse_type", word)
-                self.assertIsInstance(found, tree.PrimitiveType)
+                self.assertIsInstance(found, tree_types.PrimitiveType)
                 self.assertEqual(
                     (found.first, found.last, found.name), (0, 0, 0)
                 )
 
     def test_a_class_type(self):
         found = _read("parse_type", "String")
-        self.assertIsInstance(found, tree.ClassType)
+        self.assertIsInstance(found, tree_types.ClassType)
         self.assertEqual(shape(found), "N0")
         self.assertIsNone(found.segments[0].arguments)
 
@@ -161,11 +161,13 @@ class Types(unittest.TestCase):
 
     def test_var_and_record_are_names_here(self):
         for word in ("var", "record", "sealed", "yield"):
-            self.assertIsInstance(_read("parse_type", word), tree.ClassType)
+            self.assertIsInstance(
+                _read("parse_type", word), tree_types.ClassType
+            )
 
     def test_arrays(self):
         found = _read("parse_type", "int[][]")
-        self.assertIsInstance(found, tree.ArrayType)
+        self.assertIsInstance(found, tree_types.ArrayType)
         self.assertEqual(
             (found.dimensions, found.first, found.last), (2, 0, 4)
         )

@@ -13,19 +13,17 @@ __all__ = ["ControlGrammar"]
 from collections.abc import Callable
 
 from javacheck.syntax.grammar_simple import SimpleGrammar
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_exprs import FieldLink, MemberChain, NameExpression
+from javacheck.syntax.tree_stmts import (
     CatchClause,
     DoStatement,
     ExpressionStatement,
-    FieldLink,
     ForEachStatement,
     ForStatement,
     IfBranch,
     IfChain,
     LocalVariableStatement,
-    MemberChain,
-    NameExpression,
-    Node,
     Resource,
     TryStatement,
     WhileStatement,

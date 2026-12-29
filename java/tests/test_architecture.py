@@ -95,11 +95,11 @@ IMPORT_CASES = {
     "an unknown module": ("brand_new.py", b"x = 1\n"),
     "a module in an unknown folder": ("other/x.py", b"x = 1\n"),
     "the parser importing the standard": (
-        "syntax/tree.py",
+        "syntax/tree_base.py",
         b"from javacheck import standard\n",
     ),
     "the parser importing a fact": (
-        "syntax/tree.py",
+        "syntax/tree_base.py",
         b"from javacheck.nodes import walk\n",
     ),
     "a fact importing a rule": (
@@ -169,7 +169,7 @@ BAN_CASES = {
     "ast": ("cli.py", b"import ast\n"),
     "tokenize": ("cli.py", b"import tokenize\n"),
     "symtable": ("cli.py", b"import symtable\n"),
-    "unicodedata": ("syntax/tree.py", b"import unicodedata\n"),
+    "unicodedata": ("syntax/tree_base.py", b"import unicodedata\n"),
     "unicodedata in a fact": ("names.py", b"import unicodedata\n"),
     "locale": ("cli.py", b"import locale\n"),
     "re outside syntax": ("names.py", b"import re\n"),
@@ -279,7 +279,7 @@ class ThePasses(unittest.TestCase):
         source = (
             b"from javacheck.rules import base\n"
             b"from javacheck import nodes, standard\n"
-            b"from javacheck.syntax.tree import Node\n"
+            b"from javacheck.syntax.tree_base import Node\n"
             b"import dataclasses\n"
         )
         self.assertEqual(violations("rules/doc.py", source), [])

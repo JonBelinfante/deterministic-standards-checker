@@ -19,14 +19,34 @@ from typing import cast, override
 from javacheck import jdk, nodes, standard
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_decls import CompilationUnit, FieldDecl, MethodDecl
+from javacheck.syntax.tree_exprs import (
+    AndChain,
+    CallLink,
+    Conditional,
+    EqualityChain,
+    FieldLink,
+    Lambda,
+    Literal,
+    MemberChain,
+    NameExpression,
+    ThisExpression,
+)
+from javacheck.syntax.tree_stmts import (
+    ForEachStatement,
+    LocalVariableStatement,
+    Resource,
+    ReturnStatement,
+)
+from javacheck.syntax.tree_types import ClassType, Parameter, PrimitiveType
 
 _UTIL = "java.util"
 _LISTED = dict.fromkeys(standard.COLLECTION_TYPES + ("Optional",), _UTIL)
 _MAP = {"Map": _UTIL}
 _EXEMPT = ("Override", "Nullable")
-_NOT_METHOD = (tree.Lambda, *base.MEMBER_TYPES)
-_FIELD_ROOTS = (tree.NameExpression, tree.ThisExpression)
+_NOT_METHOD = (Lambda, *base.MEMBER_TYPES)
+_FIELD_ROOTS = (NameExpression, ThisExpression)
 type _Seen = tuple[Source, jdk.JdkNames, list[str]]
 
 
@@ -40,19 +60,16 @@ class _LookupMixin:
         if seen is None or seen[0] is not source:
             unit = source.parsed.unit
             texts = [token.text for token in source.parsed.tokens]
-            unit = cast(tree.CompilationUnit, unit)
+            unit = cast(CompilationUnit, unit)
             seen = (source, jdk.JdkNames(unit, texts), texts)
             self._seen = seen
         return seen[1], seen[2]
 
     def _is_jdk(
-        self,
-        declared: tree.Node | None,
-        wanted: dict[str, str],
-        source: Source,
+        self, declared: Node | None, wanted: dict[str, str], source: Source
     ) -> bool:
         # Say whether a type names a JDK type of the wanted names.
-        if not isinstance(declared, tree.ClassType):
+        if not isinstance(declared, ClassType):
             return False
         names, texts = self._names(source)
         parts = [texts[segment.name] for segment in declared.segments]
@@ -64,30 +81,28 @@ class _LookupMixin:
         return names.is_jdk_name(parts[0], package)
 
 
-def _enclosing_method(
-    parents: tuple[tree.Node, ...],
-) -> tree.MethodDecl | None:
+def _enclosing_method(parents: tuple[Node, ...]) -> MethodDecl | None:
     # The method a statement belongs to, or None inside a lambda.
     for item in reversed(parents):
         if isinstance(item, _NOT_METHOD):
-            return item if isinstance(item, tree.MethodDecl) else None
+            return item if isinstance(item, MethodDecl) else None
     return None
 
 
-def _returns_null(node: tree.Node) -> bool:
+def _returns_null(node: Node) -> bool:
     # Say whether a statement is `return null;`, with no brackets round
     # it.
-    if not isinstance(node, tree.ReturnStatement):
+    if not isinstance(node, ReturnStatement):
         return False
     value = node.value
     return (
-        isinstance(value, tree.Literal)
+        isinstance(value, Literal)
         and value.kind == "null"
         and value.first == node.first + 1
     )
 
 
-def _is_exempt(method: tree.MethodDecl, texts: list[str]) -> bool:
+def _is_exempt(method: MethodDecl, texts: list[str]) -> bool:
     # Say whether an annotation of the method is `Override` or
     # `Nullable`.
     if method.modifiers is None:
@@ -102,12 +117,12 @@ class _NullReturn(_LookupMixin, base.NodeRule):
     """The shared walk of OPT-001 and OPT-002."""
 
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.ReturnStatement,)
+    node_types = (ReturnStatement,)
     detail = ""
     wants_listed = True
 
     def _judge(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self, node: Node, parents: tuple[Node, ...], source: Source
     ) -> base.Outcome:
         method = _enclosing_method(parents)
         if method is None or not _returns_null(node):
@@ -117,7 +132,7 @@ class _NullReturn(_LookupMixin, base.NodeRule):
             return base.report(())
         return base.report((base.at_node(source, node, self.detail),))
 
-    def _is_judged(self, method: tree.MethodDecl, source: Source) -> bool:
+    def _is_judged(self, method: MethodDecl, source: Source) -> bool:
         listed = not method.dimensions and self._is_jdk(
             method.return_type, _LISTED, source
         )
@@ -125,7 +140,7 @@ class _NullReturn(_LookupMixin, base.NodeRule):
             return listed
         if listed:
             return False
-        primitive = isinstance(method.return_type, tree.PrimitiveType)
+        primitive = isinstance(method.return_type, PrimitiveType)
         return bool(method.dimensions) or not primitive
 
 
@@ -137,7 +152,7 @@ class Opt001(_NullReturn):
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self, node: Node, parents: tuple[Node, ...], source: Source
     ) -> base.Outcome:
         return self._judge(node, parents, source)
 
@@ -151,7 +166,7 @@ class Opt002(_NullReturn):
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self, node: Node, parents: tuple[Node, ...], source: Source
     ) -> base.Outcome:
         return self._judge(node, parents, source)
 
@@ -160,29 +175,27 @@ def _texts(source: Source) -> list[str]:
     return [token.text for token in source.parsed.tokens]
 
 
-def _spelling(node: tree.Node, texts: list[str]) -> list[str]:
+def _spelling(node: Node, texts: list[str]) -> list[str]:
     return texts[node.first : node.last + 1]
 
 
-def _is_null(node: tree.Node) -> bool:
-    return isinstance(node, tree.Literal) and node.kind == "null"
+def _is_null(node: Node) -> bool:
+    return isinstance(node, Literal) and node.kind == "null"
 
 
-def _is_name_or_field(node: tree.Node) -> bool:
-    if isinstance(node, tree.NameExpression):
+def _is_name_or_field(node: Node) -> bool:
+    if isinstance(node, NameExpression):
         return True
     return (
-        isinstance(node, tree.MemberChain)
+        isinstance(node, MemberChain)
         and isinstance(node.root, _FIELD_ROOTS)
-        and all(isinstance(link, tree.FieldLink) for link in node.links)
+        and all(isinstance(link, FieldLink) for link in node.links)
     )
 
 
-def _null_test(
-    node: tree.Node, operator: str, texts: list[str]
-) -> tree.Node | None:
+def _null_test(node: Node, operator: str, texts: list[str]) -> Node | None:
     # The tested expression of `x <operator> null`, else None.
-    if not isinstance(node, tree.EqualityChain) or len(node.operands) != 2:
+    if not isinstance(node, EqualityChain) or len(node.operands) != 2:
         return None
     left, right = node.operands
     if texts[node.operators[0]] != operator or not _is_null(right):
@@ -190,7 +203,7 @@ def _null_test(
     return None if _is_null(left) else left
 
 
-def _repeated_test(node: tree.Conditional, texts: list[str]) -> bool:
+def _repeated_test(node: Conditional, texts: list[str]) -> bool:
     # Say whether a conditional is `x != null ? x : d` or `x == null ? d
     # : x`.
     if texts[node.condition.last + 1] != "?":
@@ -229,13 +242,13 @@ class Opt003(_TokenTextsMixin, base.NodeRule):
 
     rule_id = "JAV-OPT-003"
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.Conditional,)
+    node_types = (Conditional,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self, node: Node, parents: tuple[Node, ...], source: Source
     ) -> base.Outcome:
-        node = cast(tree.Conditional, node)
+        node = cast(Conditional, node)
         if not _repeated_test(node, self._texts_of(source)):
             return base.report(())
         detail = "a conditional expression repeats a name and its null test"
@@ -256,7 +269,7 @@ def _has_built_test(run: list[list[str]]) -> bool:
     )
 
 
-def _is_bare(chain: tree.AndChain, index: int, texts: list[str]) -> bool:
+def _is_bare(chain: AndChain, index: int, texts: list[str]) -> bool:
     # Say whether an operand of a chain has no brackets of its own.
     operand = chain.operands[index]
     before = index == 0 or texts[operand.first - 1] == "&&"
@@ -265,8 +278,8 @@ def _is_bare(chain: tree.AndChain, index: int, texts: list[str]) -> bool:
 
 
 def _runs(
-    chain: tree.AndChain, texts: list[str]
-) -> Iterator[tuple[tree.Node, list[list[str]]]]:
+    chain: AndChain, texts: list[str]
+) -> Iterator[tuple[Node, list[list[str]]]]:
     # The `!= null` tests of a chain as one run, with its first test.
     #
     # Other operands between the tests do not cut the run (Java decision
@@ -290,13 +303,13 @@ class Opt004(_TokenTextsMixin, base.NodeRule):
 
     rule_id = "JAV-OPT-004"
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.AndChain,)
+    node_types = (AndChain,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self, node: Node, parents: tuple[Node, ...], source: Source
     ) -> base.Outcome:
-        node = cast(tree.AndChain, node)
+        node = cast(AndChain, node)
         detail = "a chain of null tests repeats the path in each test"
         return base.report(
             base.at_node(source, first, detail)
@@ -305,15 +318,15 @@ class Opt004(_TokenTextsMixin, base.NodeRule):
         )
 
 
-def _declared(unit: tree.Node) -> Iterator[tuple[tree.Node | None, int]]:
+def _declared(unit: Node) -> Iterator[tuple[Node | None, int]]:
     # Each declared variable as its type and the token of its name.
     for found in nodes.below(unit):
         yield from _variables(found)
 
 
-def _variables(found: tree.Node) -> Iterator[tuple[tree.Node | None, int]]:
+def _variables(found: Node) -> Iterator[tuple[Node | None, int]]:
     # The type and name token of each variable a node declares.
-    if isinstance(found, (tree.FieldDecl, tree.LocalVariableStatement)):
+    if isinstance(found, (FieldDecl, LocalVariableStatement)):
         for item in found.declarators:
             if not item.dimensions:
                 yield found.type, item.name
@@ -323,35 +336,33 @@ def _variables(found: tree.Node) -> Iterator[tuple[tree.Node | None, int]]:
             yield single
 
 
-def _single(found: tree.Node) -> tuple[tree.Node | None, int] | None:
+def _single(found: Node) -> tuple[Node | None, int] | None:
     # The type and name token of a parameter, loop variable or resource.
-    if isinstance(found, tree.Parameter) and not found.dimensions:
+    if isinstance(found, Parameter) and not found.dimensions:
         return found.type, found.name
-    if isinstance(found, tree.ForEachStatement):
+    if isinstance(found, ForEachStatement):
         return found.type, found.name
-    if isinstance(found, tree.Resource) and found.name is not None:
+    if isinstance(found, Resource) and found.name is not None:
         return found.type, found.name
     return None
 
 
-def _receiver(node: tree.MemberChain, texts: list[str]) -> str | None:
+def _receiver(node: MemberChain, texts: list[str]) -> str | None:
     # The name of the variable a `get` is called on, or None.
     *front, last = node.links
-    if not isinstance(last, tree.CallLink) or texts[last.name] != "get":
+    if not isinstance(last, CallLink) or texts[last.name] != "get":
         return None
-    if isinstance(node.root, tree.NameExpression) and not front:
+    if isinstance(node.root, NameExpression) and not front:
         return texts[node.root.name]
-    if isinstance(node.root, tree.ThisExpression) and len(front) == 1:
+    if isinstance(node.root, ThisExpression) and len(front) == 1:
         field = front[0]
-        return texts[field.name] if isinstance(field, tree.FieldLink) else None
+        return texts[field.name] if isinstance(field, FieldLink) else None
     return None
 
 
-def _map_call(
-    node: tree.Node, names: frozenset[str], texts: list[str]
-) -> bool:
+def _map_call(node: Node, names: frozenset[str], texts: list[str]) -> bool:
     # Say whether an expression is `map.get(k)` or `this.map.get(k)`.
-    if not isinstance(node, tree.MemberChain):
+    if not isinstance(node, MemberChain):
         return False
     return _receiver(node, texts) in names
 
@@ -361,14 +372,14 @@ class Opt005(_LookupMixin, _TokenTextsMixin, base.NodeRule):
 
     rule_id = "JAV-OPT-005"
     profiles = (base.APPLICATION, base.LIBRARY)
-    node_types = (tree.EqualityChain,)
+    node_types = (EqualityChain,)
     _maps: tuple[Source, frozenset[str]] | None = None
 
     def _map_names(self, source: Source) -> frozenset[str]:
         # The names declared in the file with the type `Map` of the JDK.
         if self._maps is None or self._maps[0] is not source:
             unit = source.parsed.unit
-            unit = cast(tree.CompilationUnit, unit)
+            unit = cast(CompilationUnit, unit)
             texts = _texts(source)
             names = frozenset(
                 texts[name]
@@ -380,9 +391,9 @@ class Opt005(_LookupMixin, _TokenTextsMixin, base.NodeRule):
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self, node: Node, parents: tuple[Node, ...], source: Source
     ) -> base.Outcome:
-        node = cast(tree.EqualityChain, node)
+        node = cast(EqualityChain, node)
         names, texts = self._map_names(source), self._texts_of(source)
         detail = "a get on a map is compared with null in the same expression"
         pairs = zip(node.operands, node.operands[1:], strict=False)

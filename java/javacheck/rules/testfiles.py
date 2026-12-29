@@ -19,7 +19,13 @@ from typing import override
 from javacheck import jdk
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import escapes, tree
+from javacheck.syntax import (
+    escapes,
+    tree_base,
+    tree_decls,
+    tree_exprs,
+    tree_types,
+)
 
 _SECOND_LAST = -2
 
@@ -64,16 +70,18 @@ def _content(token_text: str, kind: str) -> str:
 
 
 def _is_reason(
-    argument: tree.AnnotationArgument, texts: Sequence[str]
+    argument: tree_types.AnnotationArgument, texts: Sequence[str]
 ) -> bool:
     # Say whether an argument is a string with a visible character.
     value = argument.value
-    if not isinstance(value, tree.Literal) or value.kind not in _STRINGS:
+    if not isinstance(value, tree_exprs.Literal) or value.kind not in _STRINGS:
         return False
     return not _is_blank(_content(texts[value.first], value.kind))
 
 
-def _has_reason(annotation: tree.Annotation, texts: Sequence[str]) -> bool:
+def _has_reason(
+    annotation: tree_types.Annotation, texts: Sequence[str]
+) -> bool:
     # Say whether any argument is a string with a visible character.
     return any(
         _is_reason(argument, texts) for argument in annotation.arguments
@@ -85,13 +93,16 @@ class Test001(base.NodeRule):
 
     rule_id = "JAV-TEST-001"
     profiles = (base.TEST,)
-    node_types = (tree.Annotation,)
+    node_types = (tree_types.Annotation,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
-        annotation = cast(tree.Annotation, node)
+        annotation = cast(tree_types.Annotation, node)
         texts = [token.text for token in source.parsed.tokens]
         if texts[annotation.name.parts[-1]] not in _SKIPPED:
             return base.report(())
@@ -101,17 +112,19 @@ class Test001(base.NodeRule):
         return base.report((base.at_node(source, annotation, detail),))
 
 
-def _call_path(chain: tree.MemberChain, texts: Sequence[str]) -> list[str]:
+def _call_path(
+    chain: tree_exprs.MemberChain, texts: Sequence[str]
+) -> list[str]:
     # Give the names before the first call of a chain, then its name.
     root = chain.root
-    if not isinstance(root, tree.NameExpression):
+    if not isinstance(root, tree_exprs.NameExpression):
         return []
     parts = [texts[root.name]]
     for link in chain.links:
-        if not isinstance(link, (tree.FieldLink, tree.CallLink)):
+        if not isinstance(link, (tree_exprs.FieldLink, tree_exprs.CallLink)):
             return []
         parts.append(texts[link.name])
-        if isinstance(link, tree.CallLink):
+        if isinstance(link, tree_exprs.CallLink):
             return parts
     return []
 
@@ -121,14 +134,17 @@ class Test002(base.NodeRule):
 
     rule_id = "JAV-TEST-002"
     profiles = (base.TEST,)
-    node_types = (tree.MemberChain,)
+    node_types = (tree_exprs.MemberChain,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         texts = [token.text for token in source.parsed.tokens]
-        path = _call_path(cast(tree.MemberChain, node), texts)
+        path = _call_path(cast(tree_exprs.MemberChain, node), texts)
         if (
             len(path) < 2
             or path[-1] != _SLEEP
@@ -136,7 +152,7 @@ class Test002(base.NodeRule):
         ):
             return base.report(())
         unit = source.parsed.unit
-        unit = cast(tree.CompilationUnit, unit)
+        unit = cast(tree_decls.CompilationUnit, unit)
         owner = path[:-1]
         if len(owner) > 1:
             same = jdk.is_qualified_jdk_name(owner, jdk.JAVA_LANG)

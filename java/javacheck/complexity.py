@@ -11,24 +11,28 @@ __all__ = ["complexity", "levels", "lines", "nesting", "parameters", "returns"]
 
 from collections.abc import Iterator, Sequence
 
-from javacheck.syntax.tree import (
-    AndChain,
-    CatchClause,
-    ClassCreation,
+from javacheck.syntax.tree_base import Node, child_nodes
+from javacheck.syntax.tree_decls import (
     CompactConstructorDecl,
-    Conditional,
     ConstructorDecl,
+    Initializer,
+    MethodDecl,
+)
+from javacheck.syntax.tree_exprs import (
+    AndChain,
+    ClassCreation,
+    Conditional,
+    Lambda,
+    OrChain,
+)
+from javacheck.syntax.tree_stmts import (
+    CatchClause,
     DoStatement,
     ForEachStatement,
     ForStatement,
     IfBranch,
     IfChain,
-    Initializer,
-    Lambda,
     LocalClassStatement,
-    MethodDecl,
-    Node,
-    OrChain,
     ReturnStatement,
     SwitchCase,
     SwitchExpression,
@@ -36,7 +40,6 @@ from javacheck.syntax.tree import (
     SynchronizedStatement,
     TryStatement,
     WhileStatement,
-    child_nodes,
 )
 
 _CONTROL = (

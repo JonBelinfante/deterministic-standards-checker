@@ -4,8 +4,8 @@
 import unittest
 
 from javacheck import nodes
-from javacheck.syntax import tree
-from javacheck.syntax.tree import Node
+from javacheck.syntax import tree_base, tree_exprs, tree_stmts
+from javacheck.syntax.tree_base import Node
 from tests.test_syntax_tree import DEPTH, KINDS, deep, leaf, make
 
 
@@ -27,24 +27,24 @@ class TheOrder(unittest.TestCase):
         self.assertEqual(list(nodes.walk(leaf())), [])
 
     def test_the_nodes_are_in_document_order_and_the_root_is_left_out(self):
-        first = tree.Block(1, 4, (leaf(2), leaf(3)))
-        second = tree.Block(5, 8, (leaf(6),))
-        root = tree.Block(0, 9, (first, second))
+        first = tree_stmts.Block(1, 4, (leaf(2), leaf(3)))
+        second = tree_stmts.Block(5, 8, (leaf(6),))
+        root = tree_stmts.Block(0, 9, (first, second))
         self.assertEqual(spans(root), [(1, 4), (2, 2), (3, 3), (5, 8), (6, 6)])
 
     def test_a_tuple_field_and_a_plain_field_keep_the_order_of_the_fields(
         self,
     ):
-        parenthesized = tree.Parenthesized(1, 3, leaf(2))
-        root = tree.Block(0, 5, (leaf(0), parenthesized, leaf(4)))
+        parenthesized = tree_exprs.Parenthesized(1, 3, leaf(2))
+        root = tree_stmts.Block(0, 5, (leaf(0), parenthesized, leaf(4)))
         self.assertEqual(spans(root), [(0, 0), (1, 3), (2, 2), (4, 4)])
 
 
 class TheParents(unittest.TestCase):
     def test_the_parents_run_from_the_root_to_the_direct_parent(self):
         inner = leaf(2)
-        middle = tree.Parenthesized(1, 3, inner)
-        root = tree.Block(0, 4, (middle, leaf(4)))
+        middle = tree_exprs.Parenthesized(1, 3, inner)
+        root = tree_stmts.Block(0, 4, (middle, leaf(4)))
         found = [(item, parents) for item, parents in nodes.walk(root)]
         self.assertEqual([item for item, _ in found], [middle, inner, leaf(4)])
         self.assertEqual(found[0][1], (root,))
@@ -52,14 +52,16 @@ class TheParents(unittest.TestCase):
         self.assertEqual(found[2][1], (root,))
 
     def test_below_gives_the_nodes_of_walk(self):
-        root = tree.Block(0, 4, (tree.Parenthesized(1, 3, leaf(2)),))
+        root = tree_stmts.Block(
+            0, 4, (tree_exprs.Parenthesized(1, 3, leaf(2)),)
+        )
         self.assertEqual(
             list(nodes.below(root)), [item for item, _ in nodes.walk(root)]
         )
 
     def test_the_parents_are_the_objects_of_the_tree(self):
         inner = leaf(2)
-        root = tree.Block(0, 4, (tree.Parenthesized(1, 3, inner),))
+        root = tree_stmts.Block(0, 4, (tree_exprs.Parenthesized(1, 3, inner),))
         _, parents = list(nodes.walk(root))[1]
         self.assertIs(parents[0], root)
 
@@ -72,12 +74,8 @@ class TheKinds(unittest.TestCase):
             self.assertIsInstance(item, Node)
             self.assertIs(parents[0], built)
         self.assertEqual(
-            [
-                item
-                for item, _ in found
-                if len(item_parents(found, item)) == 1
-            ],
-            list(tree.child_nodes(built)),
+            [item for item, _ in found if len(item_parents(found, item)) == 1],
+            list(tree_base.child_nodes(built)),
         )
 
     def test_every_kind_is_walked_bare_and_full(self):
@@ -91,7 +89,8 @@ class TheKinds(unittest.TestCase):
             with self.subTest(kind=kind.__name__):
                 built = make(kind, True)
                 self.assertGreaterEqual(
-                    len(list(nodes.below(built))), len(tree.child_nodes(built))
+                    len(list(nodes.below(built))),
+                    len(tree_base.child_nodes(built)),
                 )
 
 
@@ -121,7 +120,7 @@ class TheDepth(unittest.TestCase):
         self.assertEqual(list(nodes.below(deep(DEPTH, leaf(7))))[-1], leaf(7))
 
     def test_a_wide_tree_is_walked(self):
-        root = tree.Block(
+        root = tree_stmts.Block(
             0, DEPTH, tuple(leaf(index) for index in range(DEPTH))
         )
         self.assertEqual(len(list(nodes.below(root))), DEPTH)
@@ -138,7 +137,7 @@ def reference(root, parents=()):
         Each node below the root with its parents.
     """
     found = []
-    for child in tree.child_nodes(root):
+    for child in tree_base.child_nodes(root):
         found.append((child, (*parents, root)))
         found += reference(child, (*parents, root))
     return found
@@ -150,10 +149,14 @@ def mixed():
     Returns:
         The root of the tree.
     """
-    first = tree.Parenthesized(1, 3, tree.Parenthesized(2, 2, leaf(2)))
-    second = tree.Block(4, 9, (leaf(5), tree.Parenthesized(6, 8, leaf(7))))
-    third = tree.Block(10, 14, (tree.Block(11, 13, (leaf(12),)),))
-    return tree.Block(0, 15, (first, second, leaf(9), third, leaf(14)))
+    first = tree_exprs.Parenthesized(
+        1, 3, tree_exprs.Parenthesized(2, 2, leaf(2))
+    )
+    second = tree_stmts.Block(
+        4, 9, (leaf(5), tree_exprs.Parenthesized(6, 8, leaf(7)))
+    )
+    third = tree_stmts.Block(10, 14, (tree_stmts.Block(11, 13, (leaf(12),)),))
+    return tree_stmts.Block(0, 15, (first, second, leaf(9), third, leaf(14)))
 
 
 def _same_parents(test, found, wanted):
@@ -192,10 +195,10 @@ class TheSharedWalk(unittest.TestCase):
     def test_matching_is_the_walk_kept_to_the_kinds(self):
         built = mixed()
         for kinds in (
-            (tree.Parenthesized,),
-            (tree.Block,),
-            (tree.Node,),
-            (tree.Block, tree.EmptyStatement),
+            (tree_exprs.Parenthesized,),
+            (tree_stmts.Block,),
+            (tree_base.Node,),
+            (tree_stmts.Block, tree_stmts.EmptyStatement),
             (),
         ):
             with self.subTest(kinds=[kind.__name__ for kind in kinds]):
@@ -209,19 +212,21 @@ class TheSharedWalk(unittest.TestCase):
     def test_matching_below_a_node_inside_a_tree_stays_inside_it(self):
         built = mixed()
         list(nodes.walk(built))
-        inner = tree.child_nodes(built)[3]
+        inner = tree_base.child_nodes(built)[3]
         wanted = [
             pair
             for pair in reference(inner)
-            if isinstance(pair[0], tree.EmptyStatement)
+            if isinstance(pair[0], tree_stmts.EmptyStatement)
         ]
         _same_parents(
-            self, list(nodes.matching(inner, (tree.EmptyStatement,))), wanted
+            self,
+            list(nodes.matching(inner, (tree_stmts.EmptyStatement,))),
+            wanted,
         )
 
     def test_matching_in_a_deep_tree_keeps_every_parent(self):
         root = deep(DEPTH, leaf())
-        found = list(nodes.matching(root, (tree.EmptyStatement,)))
+        found = list(nodes.matching(root, (tree_stmts.EmptyStatement,)))
         self.assertEqual(len(found), 1)
         self.assertEqual(len(found[0][1]), DEPTH)
 
@@ -238,11 +243,11 @@ class TheSharedWalk(unittest.TestCase):
         try:
             list(nodes.walk(built))
             list(nodes.below(built))
-            list(nodes.matching(built, (tree.Block,)))
+            list(nodes.matching(built, (tree_stmts.Block,)))
             for inner, _ in reference(built):
                 list(nodes.walk(inner))
                 list(nodes.below(inner))
-                list(nodes.matching(inner, (tree.Block,)))
+                list(nodes.matching(inner, (tree_stmts.Block,)))
         finally:
             nodes._Order.__init__ = original
         self.assertEqual(walks, [built])

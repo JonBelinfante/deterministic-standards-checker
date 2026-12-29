@@ -12,15 +12,13 @@ them.
 __all__ = ["CreatorGrammar"]
 
 from javacheck.syntax.grammar_types import TypeGrammar
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_exprs import (
     ArrayCreation,
     ArrayInitializer,
-    ArrayType,
     ClassCreation,
-    ClassType,
-    Node,
-    PrimitiveType,
 )
+from javacheck.syntax.tree_types import ArrayType, ClassType, PrimitiveType
 
 _OPEN_PAREN = "("
 _LESS_THAN = "<"

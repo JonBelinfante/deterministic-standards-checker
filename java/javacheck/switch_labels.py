@@ -17,7 +17,7 @@ __all__ = [
 
 from collections.abc import Callable, Iterator
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_base, tree_decls, tree_exprs, tree_stmts
 
 _SECOND_LAST = -2
 
@@ -25,7 +25,7 @@ type Spelling = Callable[[int], str]
 type Constant = tuple[str | None, str]
 
 
-def has_default(switch: tree.Node) -> bool:
+def has_default(switch: tree_base.Node) -> bool:
     """Say whether a switch has a `default` label.
 
     The label may stand alone or in `case null, default`.
@@ -38,12 +38,14 @@ def has_default(switch: tree.Node) -> bool:
     """
     return any(
         case.is_default
-        or any(isinstance(label, tree.DefaultLabel) for label in case.labels)
+        or any(
+            isinstance(label, tree_stmts.DefaultLabel) for label in case.labels
+        )
         for case in switch.cases
     )
 
 
-def labels(switch: tree.Node) -> Iterator[tree.Node]:
+def labels(switch: tree_base.Node) -> Iterator[tree_base.Node]:
     """Give the labels of the cases that have no guard.
 
     Args:
@@ -57,16 +59,18 @@ def labels(switch: tree.Node) -> Iterator[tree.Node]:
             yield from case.labels
 
 
-def _is_field_path(label: tree.Node) -> bool:
+def _is_field_path(label: tree_base.Node) -> bool:
     # Say whether a label is a name followed by field links only.
     return (
-        isinstance(label, tree.MemberChain)
-        and isinstance(label.root, tree.NameExpression)
-        and all(isinstance(link, tree.FieldLink) for link in label.links)
+        isinstance(label, tree_exprs.MemberChain)
+        and isinstance(label.root, tree_exprs.NameExpression)
+        and all(isinstance(link, tree_exprs.FieldLink) for link in label.links)
     )
 
 
-def constant_name(label: tree.Node, spelling: Spelling) -> Constant | None:
+def constant_name(
+    label: tree_base.Node, spelling: Spelling
+) -> Constant | None:
     """Give the qualifier and the name an enum label names.
 
     Args:
@@ -77,7 +81,7 @@ def constant_name(label: tree.Node, spelling: Spelling) -> Constant | None:
         `(None, "RED")` for `RED`, `("Color", "RED")` for `Color.RED` or
         `pkg.Color.RED`, and None for any other label.
     """
-    if isinstance(label, tree.NameExpression):
+    if isinstance(label, tree_exprs.NameExpression):
         return None, spelling(label.name)
     if not _is_field_path(label):
         return None
@@ -85,21 +89,23 @@ def constant_name(label: tree.Node, spelling: Spelling) -> Constant | None:
     return spelling(names[_SECOND_LAST]), spelling(names[-1])
 
 
-def _all_labels(switch: tree.Node) -> Iterator[tree.Node]:
+def _all_labels(switch: tree_base.Node) -> Iterator[tree_base.Node]:
     # Give the labels of every case, guarded or not.
     for case in switch.cases:
         yield from case.labels
 
 
-def _is_null(label: tree.Node) -> bool:
-    return isinstance(label, tree.Literal) and label.kind == "null"
+def _is_null(label: tree_base.Node) -> bool:
+    return isinstance(label, tree_exprs.Literal) and label.kind == "null"
 
 
-def _wanted(enum: tree.EnumDecl, spelling: Spelling) -> set[str]:
+def _wanted(enum: tree_decls.EnumDecl, spelling: Spelling) -> set[str]:
     return {spelling(item.name) for item in enum.constants}
 
 
-def covers(switch: tree.Node, enum: tree.EnumDecl, spelling: Spelling) -> bool:
+def covers(
+    switch: tree_base.Node, enum: tree_decls.EnumDecl, spelling: Spelling
+) -> bool:
     """Say whether the labels of a switch name every enum constant.
 
     Args:
@@ -122,7 +128,7 @@ def covers(switch: tree.Node, enum: tree.EnumDecl, spelling: Spelling) -> bool:
 
 
 def all_constants_of(
-    switch: tree.Node, enum: tree.EnumDecl, spelling: Spelling
+    switch: tree_base.Node, enum: tree_decls.EnumDecl, spelling: Spelling
 ) -> bool:
     """Say whether every label of a switch is a constant of an enum.
 

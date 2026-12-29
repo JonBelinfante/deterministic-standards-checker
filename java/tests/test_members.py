@@ -4,7 +4,7 @@
 import unittest
 
 from javacheck import members
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls
 from tests.test_declarations import Builder
 
 
@@ -465,4 +465,4 @@ class Nesting(unittest.TestCase):
         self.assertEqual(method_names(builder, members.methods(outer)), ["y"])
         self.assertEqual(method_names(builder, members.methods(inner)), ["x"])
         self.assertEqual(members.declared_fields(outer), ())
-        self.assertIsInstance(outer.members[1], tree.ClassDecl)
+        self.assertIsInstance(outer.members[1], tree_decls.ClassDecl)

@@ -15,17 +15,24 @@ from typing import override
 from javacheck import nodes
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import escapes, tree
+from javacheck.syntax import (
+    escapes,
+    tree_base,
+    tree_decls,
+    tree_exprs,
+    tree_stmts,
+    tree_types,
+)
 
 LITERAL_KINDS = ("string", "char", "textblock")
 BODIES = (
-    tree.MethodDecl,
-    tree.ConstructorDecl,
-    tree.CompactConstructorDecl,
-    tree.Initializer,
-    tree.Lambda,
+    tree_decls.MethodDecl,
+    tree_decls.ConstructorDecl,
+    tree_decls.CompactConstructorDecl,
+    tree_decls.Initializer,
+    tree_exprs.Lambda,
 )
-SWITCHES = (tree.SwitchStatement, tree.SwitchExpression)
+SWITCHES = (tree_stmts.SwitchStatement, tree_stmts.SwitchExpression)
 MODIFIER_ORDER = (
     "public",
     "protected",
@@ -105,7 +112,7 @@ class Lay007(base.Rule):
         return base.report(found)
 
 
-def _switch_open(node: tree.Node, source: Source) -> int:
+def _switch_open(node: tree_base.Node, source: Source) -> int:
     # Give the index of the `{` token of a switch.
     tokens = source.parsed.tokens
     index = node.selector.last + 1
@@ -115,11 +122,11 @@ def _switch_open(node: tree.Node, source: Source) -> int:
 
 
 def _groups(
-    body: tree.Node, source: Source
-) -> Iterator[tuple[int, tuple[tree.Node, ...]]]:
+    body: tree_base.Node, source: Source
+) -> Iterator[tuple[int, tuple[tree_base.Node, ...]]]:
     # Give each run of statements below a body, with its opening `{`.
     for found in nodes.below(body):
-        if isinstance(found, tree.Block):
+        if isinstance(found, tree_stmts.Block):
             yield found.first, found.statements
         elif isinstance(found, SWITCHES):
             colon = tuple(
@@ -132,7 +139,7 @@ def _groups(
 
 
 def _offenders(
-    opening: int, statements: tuple[tree.Node, ...], source: Source
+    opening: int, statements: tuple[tree_base.Node, ...], source: Source
 ) -> Iterator[int]:
     # Give the raw offset of each statement that shares a line.
     tokens = source.parsed.tokens
@@ -153,7 +160,10 @@ class Lay008(base.NodeRule):
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         if any(isinstance(parent, BODIES) for parent in parents):
             return base.Outcome()
@@ -183,13 +193,16 @@ class Lay009(base.NodeRule):
     """JAV-LAY-009: a declaration declares one variable."""
 
     rule_id = "JAV-LAY-009"
-    node_types = (tree.LocalVariableStatement, tree.FieldDecl)
+    node_types = (tree_stmts.LocalVariableStatement, tree_decls.FieldDecl)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
-        header = isinstance(parents[-1], tree.ForStatement) and any(
+        header = isinstance(parents[-1], tree_stmts.ForStatement) and any(
             node is item for item in parents[-1].init
         )
         if header or len(node.declarators) < 2:
@@ -210,11 +223,14 @@ class Lay010(base.NodeRule):
     """JAV-LAY-010: a long literal ends in an upper-case L."""
 
     rule_id = "JAV-LAY-010"
-    node_types = (tree.Literal,)
+    node_types = (tree_exprs.Literal,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         token = source.parsed.tokens[node.first]
         raw = source.text[token.start : token.end]
@@ -236,7 +252,7 @@ def _word(source: Source, index: int) -> str:
 
 
 def _first_out_of_order(
-    modifiers: tree.Modifiers, source: Source
+    modifiers: tree_types.Modifiers, source: Source
 ) -> int | None:
     # Give the token of the first modifier written after a later one.
     highest = -1
@@ -253,16 +269,19 @@ class Lay011(base.NodeRule):
 
     rule_id = "JAV-LAY-011"
     node_types = (
-        tree.FieldDecl,
-        tree.MethodDecl,
-        tree.ConstructorDecl,
-        tree.CompactConstructorDecl,
-        tree.TypeDecl,
+        tree_decls.FieldDecl,
+        tree_decls.MethodDecl,
+        tree_decls.ConstructorDecl,
+        tree_decls.CompactConstructorDecl,
+        tree_decls.TypeDecl,
     )
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         if node.modifiers is None:
             return base.report(())

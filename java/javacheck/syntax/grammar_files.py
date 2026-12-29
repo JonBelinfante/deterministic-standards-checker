@@ -18,13 +18,13 @@ from bisect import bisect_left
 from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.grammar_members import MemberGrammar
 from javacheck.syntax.tokens import Comment
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_decls import (
     CommentRef,
     CompilationUnit,
     FieldDecl,
     ImportDecl,
     MethodDecl,
-    Node,
     PackageDecl,
     TypeDecl,
 )

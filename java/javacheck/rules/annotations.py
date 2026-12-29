@@ -19,15 +19,15 @@ from typing import cast, override
 
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import tree_base, tree_decls, tree_types
 
 
-def _leading(node: tree.Node) -> Iterator[tree.Annotation]:
+def _leading(node: tree_base.Node) -> Iterator[tree_types.Annotation]:
     # The annotations before the first modifier word of a declaration.
     modifiers = getattr(node, "modifiers", None)
     if modifiers is None:
         return
-    if not modifiers.words and isinstance(node, tree.MethodDecl):
+    if not modifiers.words and isinstance(node, tree_decls.MethodDecl):
         return
     stop = min(modifiers.words) if modifiers.words else node.last + 1
     for annotation in modifiers.annotations:
@@ -39,7 +39,7 @@ def _line_of(source: Source, offset: int) -> int:
     return source.parsed.decoded.lines.position(offset)[0]
 
 
-def _shares_line(annotation: tree.Annotation, source: Source) -> bool:
+def _shares_line(annotation: tree_types.Annotation, source: Source) -> bool:
     # Say whether code is on a line of the annotation, before or after.
     tokens = source.parsed.tokens
     own = _line_of(source, tokens[annotation.first].start)
@@ -53,16 +53,18 @@ def _shares_line(annotation: tree.Annotation, source: Source) -> bool:
     return _line_of(source, tokens[annotation.last + 1].start) == stop
 
 
-def _is_value(argument: tree.AnnotationArgument, source: Source) -> bool:
+def _is_value(argument: tree_types.AnnotationArgument, source: Source) -> bool:
     # Say whether an argument is written with the name `value`.
     if argument.name is None:
         return False
     return source.parsed.tokens[argument.name].text == "value"
 
 
-def _one_element(value: tree.Node) -> bool:
+def _one_element(value: tree_base.Node) -> bool:
     # Say whether a value is braces round exactly one element.
-    return isinstance(value, tree.ElementArray) and len(value.values) == 1
+    return (
+        isinstance(value, tree_types.ElementArray) and len(value.values) == 1
+    )
 
 
 class Ann001(base.NodeRule):
@@ -70,15 +72,18 @@ class Ann001(base.NodeRule):
 
     rule_id = "JAV-ANN-001"
     node_types = (
-        tree.TypeDecl,
-        tree.MethodDecl,
-        tree.ConstructorDecl,
-        tree.CompactConstructorDecl,
+        tree_decls.TypeDecl,
+        tree_decls.MethodDecl,
+        tree_decls.ConstructorDecl,
+        tree_decls.CompactConstructorDecl,
     )
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         """Report each leading annotation that shares a line.
 
@@ -101,11 +106,14 @@ class Ann002(base.NodeRule):
     """JAV-ANN-002."""
 
     rule_id = "JAV-ANN-002"
-    node_types = (tree.Annotation,)
+    node_types = (tree_types.Annotation,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         """Report a marker annotation written with brackets.
 
@@ -117,7 +125,7 @@ class Ann002(base.NodeRule):
         Returns:
             The result.
         """
-        node = cast(tree.Annotation, node)
+        node = cast(tree_types.Annotation, node)
         faulty = node.has_brackets and not node.arguments
         return base.report(
             [base.at_node(source, node, "marker annotation has brackets")]
@@ -130,11 +138,14 @@ class Ann003(base.NodeRule):
     """JAV-ANN-003."""
 
     rule_id = "JAV-ANN-003"
-    node_types = (tree.Annotation,)
+    node_types = (tree_types.Annotation,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         """Report a lone argument that is named `value`.
 
@@ -146,7 +157,7 @@ class Ann003(base.NodeRule):
         Returns:
             The result.
         """
-        node = cast(tree.Annotation, node)
+        node = cast(tree_types.Annotation, node)
         faulty = len(node.arguments) == 1 and _is_value(
             node.arguments[0], source
         )
@@ -157,7 +168,9 @@ class Ann003(base.NodeRule):
         )
 
 
-def _default(method: tree.MethodDecl, source: Source) -> list[base.Finding]:
+def _default(
+    method: tree_decls.MethodDecl, source: Source
+) -> list[base.Finding]:
     value = method.default_value
     if value is None or not _one_element(value):
         return []
@@ -168,11 +181,14 @@ class Ann004(base.NodeRule):
     """JAV-ANN-004."""
 
     rule_id = "JAV-ANN-004"
-    node_types = (tree.Annotation, tree.MethodDecl)
+    node_types = (tree_types.Annotation, tree_decls.MethodDecl)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         """Report an array of one element that has braces.
 
@@ -184,9 +200,9 @@ class Ann004(base.NodeRule):
         Returns:
             The result.
         """
-        if isinstance(node, tree.MethodDecl):
+        if isinstance(node, tree_decls.MethodDecl):
             return base.report(_default(node, source))
-        node = cast(tree.Annotation, node)
+        node = cast(tree_types.Annotation, node)
         faulty = any(_one_element(item.value) for item in node.arguments)
         return base.report(
             [base.at_node(source, node, "array of one element has braces")]

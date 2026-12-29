@@ -1,11 +1,11 @@
 # python-kind: test
 """Builders of small trees for the complexity tests."""
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_exprs, tree_stmts, tree_types
 
-NAME = tree.NameExpression(0, 0, 0)
-TYPE = tree.ClassType(0, 0, ())
-PARAM = tree.Parameter(0, 0, None, TYPE, False, 0, 0)
+NAME = tree_exprs.NameExpression(0, 0, 0)
+TYPE = tree_types.ClassType(0, 0, ())
+PARAM = tree_types.Parameter(0, 0, None, TYPE, False, 0, 0)
 
 
 def block(*statements):
@@ -17,7 +17,7 @@ def block(*statements):
     Returns:
         The `Block` node.
     """
-    return tree.Block(0, 0, statements)
+    return tree_stmts.Block(0, 0, statements)
 
 
 def stmt(expression=NAME):
@@ -29,7 +29,7 @@ def stmt(expression=NAME):
     Returns:
         The `ExpressionStatement` node.
     """
-    return tree.ExpressionStatement(0, 0, expression)
+    return tree_stmts.ExpressionStatement(0, 0, expression)
 
 
 def branch(body=None):
@@ -41,7 +41,7 @@ def branch(body=None):
     Returns:
         The `IfBranch` node.
     """
-    return tree.IfBranch(0, 0, NAME, body or block())
+    return tree_stmts.IfBranch(0, 0, NAME, body or block())
 
 
 def if_(body=None, branches=1, otherwise=None):
@@ -55,7 +55,7 @@ def if_(body=None, branches=1, otherwise=None):
     Returns:
         The `IfChain` node.
     """
-    return tree.IfChain(
+    return tree_stmts.IfChain(
         0, 0, tuple(branch(body) for _ in range(branches)), otherwise
     )
 
@@ -69,7 +69,7 @@ def for_(body=None):
     Returns:
         The `ForStatement` node.
     """
-    return tree.ForStatement(0, 0, (), None, (), body or block())
+    return tree_stmts.ForStatement(0, 0, (), None, (), body or block())
 
 
 def foreach(body=None):
@@ -81,7 +81,9 @@ def foreach(body=None):
     Returns:
         The `ForEachStatement` node.
     """
-    return tree.ForEachStatement(0, 0, None, TYPE, 0, NAME, body or block())
+    return tree_stmts.ForEachStatement(
+        0, 0, None, TYPE, 0, NAME, body or block()
+    )
 
 
 def while_(body=None):
@@ -93,7 +95,7 @@ def while_(body=None):
     Returns:
         The `WhileStatement` node.
     """
-    return tree.WhileStatement(0, 0, NAME, body or block())
+    return tree_stmts.WhileStatement(0, 0, NAME, body or block())
 
 
 def do_(body=None):
@@ -105,7 +107,7 @@ def do_(body=None):
     Returns:
         The `DoStatement` node.
     """
-    return tree.DoStatement(0, 0, body or block(), NAME)
+    return tree_stmts.DoStatement(0, 0, body or block(), NAME)
 
 
 def sync(body=None):
@@ -117,7 +119,7 @@ def sync(body=None):
     Returns:
         The `SynchronizedStatement` node.
     """
-    return tree.SynchronizedStatement(0, 0, NAME, body or block())
+    return tree_stmts.SynchronizedStatement(0, 0, NAME, body or block())
 
 
 def catch(body=None):
@@ -129,7 +131,7 @@ def catch(body=None):
     Returns:
         The `CatchClause` node.
     """
-    return tree.CatchClause(0, 0, None, (TYPE,), 0, body or block())
+    return tree_stmts.CatchClause(0, 0, None, (TYPE,), 0, body or block())
 
 
 def try_(body=None, catches=0, final=None):
@@ -144,7 +146,7 @@ def try_(body=None, catches=0, final=None):
         The `TryStatement` node.
     """
     inner = body or block()
-    return tree.TryStatement(
+    return tree_stmts.TryStatement(
         0, 0, (), inner, tuple(catch() for _ in range(catches)), final
     )
 
@@ -161,7 +163,7 @@ def case(labels=(NAME,), guard=None, body=(), default=False):
     Returns:
         The `SwitchCase` node.
     """
-    return tree.SwitchCase(0, 0, labels, guard, True, body, default)
+    return tree_stmts.SwitchCase(0, 0, labels, guard, True, body, default)
 
 
 def switch(*cases):
@@ -173,7 +175,7 @@ def switch(*cases):
     Returns:
         The `SwitchStatement` node.
     """
-    return tree.SwitchStatement(0, 0, NAME, cases)
+    return tree_stmts.SwitchStatement(0, 0, NAME, cases)
 
 
 def switch_expression(*cases):
@@ -185,7 +187,7 @@ def switch_expression(*cases):
     Returns:
         The `SwitchExpression` node.
     """
-    return tree.SwitchExpression(0, 0, NAME, cases)
+    return tree_stmts.SwitchExpression(0, 0, NAME, cases)
 
 
 def lambda_(*statements):
@@ -197,7 +199,7 @@ def lambda_(*statements):
     Returns:
         The `Lambda` node.
     """
-    return tree.Lambda(0, 0, (), True, block(*statements))
+    return tree_exprs.Lambda(0, 0, (), True, block(*statements))
 
 
 def conditional():
@@ -206,7 +208,7 @@ def conditional():
     Returns:
         The `Conditional` node.
     """
-    return tree.Conditional(0, 0, NAME, NAME, NAME)
+    return tree_exprs.Conditional(0, 0, NAME, NAME, NAME)
 
 
 def and_(operators):
@@ -218,7 +220,9 @@ def and_(operators):
     Returns:
         The `AndChain` node.
     """
-    return tree.AndChain(0, 0, (NAME,) * (operators + 1), (0,) * operators)
+    return tree_exprs.AndChain(
+        0, 0, (NAME,) * (operators + 1), (0,) * operators
+    )
 
 
 def or_(operators):
@@ -230,7 +234,9 @@ def or_(operators):
     Returns:
         The `OrChain` node.
     """
-    return tree.OrChain(0, 0, (NAME,) * (operators + 1), (0,) * operators)
+    return tree_exprs.OrChain(
+        0, 0, (NAME,) * (operators + 1), (0,) * operators
+    )
 
 
 def method(*statements, count=0):
@@ -243,7 +249,7 @@ def method(*statements, count=0):
     Returns:
         The source of the class.
     """
-    return tree.MethodDecl(
+    return tree_decls.MethodDecl(
         0,
         0,
         None,
@@ -264,7 +270,9 @@ def abstract_method():
     Returns:
         The `MethodDecl` node.
     """
-    return tree.MethodDecl(0, 0, None, (), TYPE, 0, (), 0, (), None, None)
+    return tree_decls.MethodDecl(
+        0, 0, None, (), TYPE, 0, (), 0, (), None, None
+    )
 
 
 def constructor(*statements, count=0):
@@ -277,7 +285,7 @@ def constructor(*statements, count=0):
     Returns:
         The `ConstructorDecl` node.
     """
-    return tree.ConstructorDecl(
+    return tree_decls.ConstructorDecl(
         0, 0, None, (), 0, (PARAM,) * count, (), block(*statements)
     )
 
@@ -291,7 +299,7 @@ def compact(*statements):
     Returns:
         The `CompactConstructorDecl` node.
     """
-    return tree.CompactConstructorDecl(0, 0, None, 0, block(*statements))
+    return tree_decls.CompactConstructorDecl(0, 0, None, 0, block(*statements))
 
 
 def initializer(*statements, is_static=False):
@@ -304,7 +312,7 @@ def initializer(*statements, is_static=False):
     Returns:
         The `Initializer` node.
     """
-    return tree.Initializer(0, 0, is_static, block(*statements))
+    return tree_decls.Initializer(0, 0, is_static, block(*statements))
 
 
 def class_with(*members):
@@ -316,7 +324,7 @@ def class_with(*members):
     Returns:
         The `ClassDecl` node.
     """
-    return tree.ClassDecl(0, 0, None, 0, (), members, None, (), ())
+    return tree_decls.ClassDecl(0, 0, None, 0, (), members, None, (), ())
 
 
 def local_class(*members):
@@ -328,7 +336,7 @@ def local_class(*members):
     Returns:
         The `LocalClassStatement` node.
     """
-    return tree.LocalClassStatement(0, 0, class_with(*members))
+    return tree_stmts.LocalClassStatement(0, 0, class_with(*members))
 
 
 def anonymous(arguments=(), members=()):
@@ -341,7 +349,7 @@ def anonymous(arguments=(), members=()):
     Returns:
         The `ClassCreation` node.
     """
-    return tree.ClassCreation(0, 0, None, TYPE, arguments, members)
+    return tree_exprs.ClassCreation(0, 0, None, TYPE, arguments, members)
 
 
 def returning():
@@ -350,7 +358,7 @@ def returning():
     Returns:
         The `ReturnStatement` node.
     """
-    return tree.ReturnStatement(0, 0, None)
+    return tree_stmts.ReturnStatement(0, 0, None)
 
 
 def nested(build, levels, inner=None):

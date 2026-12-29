@@ -24,20 +24,17 @@ __all__ = ["MemberGrammar"]
 
 from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.grammar_parameters import ParameterGrammar
-from javacheck.syntax.tree import (
-    Block,
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_decls import (
     CompactConstructorDecl,
-    ConstructorCall,
     ConstructorDecl,
-    ExpressionStatement,
     FieldDecl,
     Initializer,
     MethodDecl,
-    Modifiers,
-    Node,
-    PrimitiveType,
-    TypeParameter,
 )
+from javacheck.syntax.tree_exprs import ConstructorCall
+from javacheck.syntax.tree_stmts import Block, ExpressionStatement
+from javacheck.syntax.tree_types import Modifiers, PrimitiveType, TypeParameter
 
 _CLASS = "class"
 _INTERFACE = "interface"

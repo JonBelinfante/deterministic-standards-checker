@@ -26,18 +26,17 @@ from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.grammar_links import LinkGrammar
 from javacheck.syntax.grammar_types import PRIMITIVES
 from javacheck.syntax.tokens import Token
-from javacheck.syntax.tree import (
-    ClassType,
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_exprs import (
     ConstructorCall,
     Literal,
     NameExpression,
-    Node,
     Parenthesized,
-    PrimitiveType,
     SuperExpression,
     ThisExpression,
     UnqualifiedCall,
 )
+from javacheck.syntax.tree_types import ClassType, PrimitiveType
 
 _OPEN_PAREN = "("
 _LESS_THAN = "<"

@@ -3,7 +3,7 @@
 
 import unittest
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_exprs, tree_types
 from tests.test_expressions import grammar, read, refused, shape
 
 
@@ -12,7 +12,7 @@ class Operators(unittest.TestCase):
         for operator in ("+", "-", "++", "--", "!", "~"):
             with self.subTest(operator=operator):
                 found = read(f"{operator}a")
-                self.assertIsInstance(found, tree.PrefixExpression)
+                self.assertIsInstance(found, tree_exprs.PrefixExpression)
                 self.assertEqual((found.operator, found.last), (0, 1))
 
     def test_prefix_operators_nest_without_recursion(self):
@@ -55,25 +55,25 @@ class Operators(unittest.TestCase):
 
     def test_every_operator(self):
         for operator, kind in (
-            ("||", tree.OrChain),
-            ("&&", tree.AndChain),
-            ("|", tree.BitOrChain),
-            ("^", tree.BitXorChain),
-            ("&", tree.BitAndChain),
-            ("==", tree.EqualityChain),
-            ("!=", tree.EqualityChain),
-            ("<", tree.RelationalChain),
-            ("<=", tree.RelationalChain),
-            (">", tree.RelationalChain),
-            (">=", tree.RelationalChain),
-            ("<<", tree.ShiftChain),
-            (">>", tree.ShiftChain),
-            (">>>", tree.ShiftChain),
-            ("+", tree.AdditiveChain),
-            ("-", tree.AdditiveChain),
-            ("*", tree.MultiplicativeChain),
-            ("/", tree.MultiplicativeChain),
-            ("%", tree.MultiplicativeChain),
+            ("||", tree_exprs.OrChain),
+            ("&&", tree_exprs.AndChain),
+            ("|", tree_exprs.BitOrChain),
+            ("^", tree_exprs.BitXorChain),
+            ("&", tree_exprs.BitAndChain),
+            ("==", tree_exprs.EqualityChain),
+            ("!=", tree_exprs.EqualityChain),
+            ("<", tree_exprs.RelationalChain),
+            ("<=", tree_exprs.RelationalChain),
+            (">", tree_exprs.RelationalChain),
+            (">=", tree_exprs.RelationalChain),
+            ("<<", tree_exprs.ShiftChain),
+            (">>", tree_exprs.ShiftChain),
+            (">>>", tree_exprs.ShiftChain),
+            ("+", tree_exprs.AdditiveChain),
+            ("-", tree_exprs.AdditiveChain),
+            ("*", tree_exprs.MultiplicativeChain),
+            ("/", tree_exprs.MultiplicativeChain),
+            ("%", tree_exprs.MultiplicativeChain),
         ):
             with self.subTest(operator=operator):
                 found = read(f"a {operator} b")
@@ -85,8 +85,8 @@ class Operators(unittest.TestCase):
     def test_greater_than_signs(self):
         self.assertEqual(read("a >>> b").operators, (1,))
         self.assertEqual(read("a >= b").operators, (1,))
-        self.assertIsInstance(read("a > b"), tree.RelationalChain)
-        self.assertIsInstance(read("a >> b > c"), tree.RelationalChain)
+        self.assertIsInstance(read("a > b"), tree_exprs.RelationalChain)
+        self.assertIsInstance(read("a >> b > c"), tree_exprs.RelationalChain)
         refused("a >>>> b")
         refused("a > = b")
         refused("a >> = b")
@@ -110,32 +110,32 @@ class Operators(unittest.TestCase):
 class Instanceof(unittest.TestCase):
     def test_instanceof(self):
         found = read("a instanceof B")
-        self.assertIsInstance(found, tree.InstanceOf)
+        self.assertIsInstance(found, tree_exprs.InstanceOf)
         self.assertEqual((found.first, found.last), (0, 2))
-        self.assertIsInstance(found.test, tree.ClassType)
+        self.assertIsInstance(found.test, tree_types.ClassType)
         found = read("a + b instanceof C[]")
-        self.assertIsInstance(found.operand, tree.AdditiveChain)
-        self.assertIsInstance(found.test, tree.ArrayType)
+        self.assertIsInstance(found.operand, tree_exprs.AdditiveChain)
+        self.assertIsInstance(found.test, tree_types.ArrayType)
         found = read("a < b instanceof C")
-        self.assertIsInstance(found, tree.InstanceOf)
-        self.assertIsInstance(found.operand, tree.RelationalChain)
+        self.assertIsInstance(found, tree_exprs.InstanceOf)
+        self.assertIsInstance(found.operand, tree_exprs.RelationalChain)
         found = read("a instanceof B == c")
-        self.assertIsInstance(found, tree.EqualityChain)
-        self.assertIsInstance(found.operands[0], tree.InstanceOf)
+        self.assertIsInstance(found, tree_exprs.EqualityChain)
+        self.assertIsInstance(found.operands[0], tree_exprs.InstanceOf)
         found = read("a instanceof B && c instanceof D")
-        self.assertIsInstance(found, tree.AndChain)
+        self.assertIsInstance(found, tree_exprs.AndChain)
         found = read("a instanceof B<?>")
-        self.assertIsInstance(found, tree.InstanceOf)
+        self.assertIsInstance(found, tree_exprs.InstanceOf)
         found = read("a instanceof B ? c : d")
-        self.assertIsInstance(found.condition, tree.InstanceOf)
+        self.assertIsInstance(found.condition, tree_exprs.InstanceOf)
 
     def test_instanceof_with_a_pattern(self):
         found = read("a instanceof B b")
-        self.assertIsInstance(found.test, tree.TypePattern)
+        self.assertIsInstance(found.test, tree_types.TypePattern)
         found = read("a instanceof final B b")
-        self.assertIsInstance(found.test, tree.TypePattern)
+        self.assertIsInstance(found.test, tree_types.TypePattern)
         found = read("a instanceof P()")
-        self.assertIsInstance(found.test, tree.RecordPattern)
+        self.assertIsInstance(found.test, tree_types.RecordPattern)
 
     def test_instanceof_refuses(self):
         refused("a instanceof")
@@ -149,13 +149,13 @@ class Assignments(unittest.TestCase):
         self.assertEqual((found.first, found.last), (0, 4))
         self.assertEqual(shape(found), "(Conditional N0 N2 N4)")
         found = read("a ? b : c ? d : e")
-        self.assertIsInstance(found.when_false, tree.Conditional)
+        self.assertIsInstance(found.when_false, tree_exprs.Conditional)
         found = read("a ? b ? c : d : e")
-        self.assertIsInstance(found.when_true, tree.Conditional)
+        self.assertIsInstance(found.when_true, tree_exprs.Conditional)
         found = read("a || b ? c + 1 : d * 2")
-        self.assertIsInstance(found.condition, tree.OrChain)
+        self.assertIsInstance(found.condition, tree_exprs.OrChain)
         found = read("a ? b = 1 : c")
-        self.assertIsInstance(found.when_true, tree.Assignment)
+        self.assertIsInstance(found.when_true, tree_exprs.Assignment)
 
     def test_assignment(self):
         for operator in (
@@ -174,7 +174,7 @@ class Assignments(unittest.TestCase):
         ):
             with self.subTest(operator=operator):
                 found = read(f"a {operator} 1")
-                self.assertIsInstance(found, tree.Assignment)
+                self.assertIsInstance(found, tree_exprs.Assignment)
                 self.assertEqual(found.operator, 1)
                 self.assertEqual((found.first, found.last), (0, 2))
         found = read("a>>>=b")
@@ -185,9 +185,9 @@ class Assignments(unittest.TestCase):
         self.assertEqual(shape(found), "(Assignment N0 (Assignment N2 N4))")
         self.assertEqual((found.first, found.last), (0, 4))
         found = read("a = b ? c : d")
-        self.assertIsInstance(found.value, tree.Conditional)
+        self.assertIsInstance(found.value, tree_exprs.Conditional)
         found = read("a = x -> y")
-        self.assertIsInstance(found.value, tree.Lambda)
+        self.assertIsInstance(found.value, tree_exprs.Lambda)
 
     def test_assignment_targets(self):
         for text in (
@@ -201,7 +201,7 @@ class Assignments(unittest.TestCase):
             "a[0].b = 1",
         ):
             with self.subTest(text=text):
-                self.assertIsInstance(read(text), tree.Assignment)
+                self.assertIsInstance(read(text), tree_exprs.Assignment)
         for text in (
             "1 = 2",
             "f() = 1",
@@ -223,9 +223,9 @@ class Assignments(unittest.TestCase):
 
     def test_a_comparison_with_generics_look_alike(self):
         found = read("a < b > c")
-        self.assertIsInstance(found, tree.RelationalChain)
+        self.assertIsInstance(found, tree_exprs.RelationalChain)
         self.assertEqual(len(found.operands), 3)
         found = read("a < b && c > d")
-        self.assertIsInstance(found, tree.AndChain)
+        self.assertIsInstance(found, tree_exprs.AndChain)
         found = read("f(a < b, c > d)")
         self.assertEqual(len(found.arguments), 2)

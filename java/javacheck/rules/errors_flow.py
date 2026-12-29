@@ -17,15 +17,21 @@ from typing import cast, override
 from javacheck import jdk
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import (
+    tree_base,
+    tree_decls,
+    tree_exprs,
+    tree_stmts,
+    tree_types,
+)
 
 _RUNTIME = "RuntimeException"
-_BOUNDARY = (tree.TypeDecl, tree.Lambda) + base.MEMBER_TYPES
+_BOUNDARY = (tree_decls.TypeDecl, tree_exprs.Lambda) + base.MEMBER_TYPES
 _LOOPS = (
-    tree.WhileStatement,
-    tree.DoStatement,
-    tree.ForStatement,
-    tree.ForEachStatement,
+    tree_stmts.WhileStatement,
+    tree_stmts.DoStatement,
+    tree_stmts.ForStatement,
+    tree_stmts.ForEachStatement,
 )
 
 type _Names = Callable[[str], str | None]
@@ -49,17 +55,17 @@ class _LookupMixin:
         if seen is None or seen[0] is not source:
             unit = source.parsed.unit
             texts = [token.text for token in source.parsed.tokens]
-            unit = cast(tree.CompilationUnit, unit)
+            unit = cast(tree_decls.CompilationUnit, unit)
             seen = (source, jdk.JdkNames(unit, texts), texts)
             self._seen = seen
         return seen[1], seen[2]
 
     def _named(
-        self, declared: tree.Node, wanted: _Names, source: Source
+        self, declared: tree_base.Node, wanted: _Names, source: Source
     ) -> bool:
         # Say whether a type is a JDK type that `wanted` gives a
         # package.
-        if not isinstance(declared, tree.ClassType):
+        if not isinstance(declared, tree_types.ClassType):
             return False
         names, texts = self._facts(source)
         parts = [texts[segment.name] for segment in declared.segments]
@@ -72,19 +78,21 @@ class _LookupMixin:
 
 
 def _has_argument(
-    arguments: tuple[tree.Node, ...], variable: str, source: Source
+    arguments: tuple[tree_base.Node, ...], variable: str, source: Source
 ) -> bool:
     return any(
-        isinstance(one, tree.NameExpression)
+        isinstance(one, tree_exprs.NameExpression)
         and _text(source, one.name) == variable
         for one in arguments
     )
 
 
-def _nearest_catch(parents: tuple[tree.Node, ...]) -> tree.CatchClause | None:
+def _nearest_catch(
+    parents: tuple[tree_base.Node, ...],
+) -> tree_stmts.CatchClause | None:
     # The `catch` around a node, unless a lambda or a method is between.
     for one in reversed(parents):
-        if isinstance(one, tree.CatchClause):
+        if isinstance(one, tree_stmts.CatchClause):
             return one
         if isinstance(one, _BOUNDARY):
             return None
@@ -95,18 +103,21 @@ class Err005(_LookupMixin, base.NodeRule):
     """JAV-ERR-005: a `RuntimeException` in a `catch` has the cause."""
 
     rule_id = "JAV-ERR-005"
-    node_types = (tree.ThrowStatement,)
+    node_types = (tree_stmts.ThrowStatement,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
-        node = cast(tree.ThrowStatement, node)
+        node = cast(tree_stmts.ThrowStatement, node)
         clause = _nearest_catch(parents)
         thrown = node.value
         if (
             clause is None
-            or not isinstance(thrown, tree.ClassCreation)
+            or not isinstance(thrown, tree_exprs.ClassCreation)
             or thrown.body is not None
             or not self._named(thrown.type, _lang_runtime, source)
         ):
@@ -123,15 +134,18 @@ class Err007(base.NodeRule):
 
     rule_id = "JAV-ERR-007"
     node_types = (
-        tree.ReturnStatement,
-        tree.BreakStatement,
-        tree.ContinueStatement,
-        tree.ThrowStatement,
+        tree_stmts.ReturnStatement,
+        tree_stmts.BreakStatement,
+        tree_stmts.ContinueStatement,
+        tree_stmts.ThrowStatement,
     )
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         leaves = any(
             _leaves(node, between, source)
@@ -146,8 +160,8 @@ class Err007(base.NodeRule):
 
 
 def _inside_finally(
-    parents: tuple[tree.Node, ...],
-) -> Iterator[tuple[tree.Node, ...]]:
+    parents: tuple[tree_base.Node, ...],
+) -> Iterator[tuple[tree_base.Node, ...]]:
     # Give, for each `finally` around a jump, the nodes inside it.
     #
     # The search stops at a lambda, a method or a type, which a jump
@@ -157,35 +171,38 @@ def _inside_finally(
         if isinstance(one, _BOUNDARY):
             return
         after = parents[position + 1] if position + 1 < len(parents) else None
-        if isinstance(one, tree.TryStatement) and one.finally_block is after:
+        if (
+            isinstance(one, tree_stmts.TryStatement)
+            and one.finally_block is after
+        ):
             yield parents[position + 2 :]
 
 
 def _leaves(
-    node: tree.Node, between: tuple[tree.Node, ...], source: Source
+    node: tree_base.Node, between: tuple[tree_base.Node, ...], source: Source
 ) -> bool:
     # Say whether a jump leaves the `finally` that holds `between`.
-    if isinstance(node, tree.ReturnStatement):
+    if isinstance(node, tree_stmts.ReturnStatement):
         return True
-    if isinstance(node, tree.ThrowStatement):
+    if isinstance(node, tree_stmts.ThrowStatement):
         return not _caught(node, between)
     if node.label is not None:
         return not any(
-            isinstance(one, tree.LabeledStatement)
+            isinstance(one, tree_stmts.LabeledStatement)
             and _text(source, one.label) == _text(source, node.label)
             for one in between
         )
     kinds = _LOOPS
-    if isinstance(node, tree.BreakStatement):
-        kinds = _LOOPS + (tree.SwitchStatement,)
+    if isinstance(node, tree_stmts.BreakStatement):
+        kinds = _LOOPS + (tree_stmts.SwitchStatement,)
     return not any(isinstance(one, kinds) for one in between)
 
 
-def _caught(node: tree.Node, between: tuple[tree.Node, ...]) -> bool:
+def _caught(node: tree_base.Node, between: tuple[tree_base.Node, ...]) -> bool:
     # Say whether the try block of a `try` with a `catch` holds a throw.
     path = between + (node,)
     return any(
-        isinstance(one, tree.TryStatement)
+        isinstance(one, tree_stmts.TryStatement)
         and one.catches
         and one.body is after
         for one, after in zip(path, path[1:], strict=False)

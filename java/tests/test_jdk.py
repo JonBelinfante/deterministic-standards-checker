@@ -4,7 +4,7 @@
 import unittest
 
 from javacheck import jdk
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_types
 
 
 class _Tokens:
@@ -38,7 +38,7 @@ class _Tokens:
         Returns:
             The qualified name node.
         """
-        return tree.QualifiedName(
+        return tree_types.QualifiedName(
             0, 0, tuple(self.token(part) for part in dotted.split("."))
         )
 
@@ -53,7 +53,7 @@ class _Tokens:
         Returns:
             The import node.
         """
-        return tree.ImportDecl(0, 0, static, self.name(dotted), wildcard)
+        return tree_decls.ImportDecl(0, 0, static, self.name(dotted), wildcard)
 
     def class_of(self, simple, parameters):
         """Make a class with type parameters.
@@ -65,13 +65,13 @@ class _Tokens:
         Returns:
             The class node.
         """
-        return tree.ClassDecl(
+        return tree_decls.ClassDecl(
             0,
             0,
             None,
             self.token(simple),
             tuple(
-                tree.TypeParameter(0, 0, (), self.token(part), ())
+                tree_types.TypeParameter(0, 0, (), self.token(part), ())
                 for part in parameters
             ),
             (),
@@ -105,7 +105,9 @@ def build(
         + [made.import_of(dotted, False, True) for dotted in wildcards]
     )
     types = [made.class_of(simple, parameters) for simple in declared]
-    unit = tree.CompilationUnit(0, 0, None, tuple(decls), tuple(types), ())
+    unit = tree_decls.CompilationUnit(
+        0, 0, None, tuple(decls), tuple(types), ()
+    )
     return jdk.JdkNames(unit, made.texts)
 
 
@@ -158,7 +160,9 @@ class TheRoutes(unittest.TestCase):
         self.assertFalse(names.is_declared("Thread"))
 
     def test_an_empty_file_declares_nothing(self):
-        names = jdk.JdkNames(tree.CompilationUnit(0, -1, None, (), (), ()), [])
+        names = jdk.JdkNames(
+            tree_decls.CompilationUnit(0, -1, None, (), (), ()), []
+        )
         self.assertTrue(names.is_jdk_name("String", jdk.JAVA_LANG))
         self.assertFalse(names.is_jdk_name("List", "java.util"))
 

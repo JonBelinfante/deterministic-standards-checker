@@ -21,24 +21,26 @@ __all__ = [
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_exprs import (
     Assignment,
-    Block,
-    BreakStatement,
     CallLink,
-    DefaultLabel,
-    ExpressionStatement,
     FieldLink,
-    ForEachStatement,
-    IfChain,
     MemberChain,
     NameExpression,
-    Node,
+    ThisExpression,
+)
+from javacheck.syntax.tree_stmts import (
+    Block,
+    BreakStatement,
+    DefaultLabel,
+    ExpressionStatement,
+    ForEachStatement,
+    IfChain,
     ReturnStatement,
     SwitchCase,
     SwitchExpression,
     SwitchStatement,
-    ThisExpression,
     ThrowStatement,
 )
 

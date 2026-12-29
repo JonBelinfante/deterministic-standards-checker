@@ -19,13 +19,13 @@ __all__ = ["declared_types", "one_type"]
 from collections.abc import Callable, Iterator, Mapping, Sequence
 
 from javacheck import nodes
-from javacheck.syntax import tree
+from javacheck.syntax import tree_base, tree_decls, tree_stmts, tree_types
 
 type Spelling = Callable[[int], str]
 type Entry = tuple[int, str]
 
 
-def _text(kind: tree.Node | None, spelling: Spelling, extra: int) -> str:
+def _text(kind: tree_base.Node | None, spelling: Spelling, extra: int) -> str:
     # Write a type with `extra` more pairs of array brackets.
     if kind is None:
         return ""
@@ -34,51 +34,59 @@ def _text(kind: tree.Node | None, spelling: Spelling, extra: int) -> str:
     return "" if written == "var" else written + "[]" * extra
 
 
-def _declarators(found: tree.Node, spelling: Spelling) -> Iterator[Entry]:
+def _declarators(found: tree_base.Node, spelling: Spelling) -> Iterator[Entry]:
     for item in found.declarators:
         yield item.name, _text(found.type, spelling, item.dimensions)
 
 
-def _parameter(found: tree.Parameter, spelling: Spelling) -> Iterator[Entry]:
+def _parameter(
+    found: tree_types.Parameter, spelling: Spelling
+) -> Iterator[Entry]:
     extra = found.dimensions + int(found.is_varargs)
     yield found.name, _text(found.type, spelling, extra)
 
 
-def _catch(found: tree.CatchClause, spelling: Spelling) -> Iterator[Entry]:
+def _catch(
+    found: tree_stmts.CatchClause, spelling: Spelling
+) -> Iterator[Entry]:
     texts = (_text(kind, spelling, 0) for kind in found.types)
     yield found.name, "|".join(texts)
 
 
-def _resource(found: tree.Resource, spelling: Spelling) -> Iterator[Entry]:
+def _resource(
+    found: tree_stmts.Resource, spelling: Spelling
+) -> Iterator[Entry]:
     if found.name is not None:
         yield found.name, _text(found.type, spelling, 0)
 
 
-def _typed(found: tree.Node, spelling: Spelling) -> Iterator[Entry]:
+def _typed(found: tree_base.Node, spelling: Spelling) -> Iterator[Entry]:
     # Give the one name that a node with a `type` and a `name` declares.
     yield found.name, _text(found.type, spelling, 0)
 
 
-def _constant(found: tree.EnumConstant, spelling: Spelling) -> Iterator[Entry]:
+def _constant(
+    found: tree_decls.EnumConstant, spelling: Spelling
+) -> Iterator[Entry]:
     yield found.name, ""
 
 
 _READERS: tuple[
-    tuple[type[tree.Node], Callable[..., Iterator[Entry]]], ...
+    tuple[type[tree_base.Node], Callable[..., Iterator[Entry]]], ...
 ] = (
-    (tree.FieldDecl, _declarators),
-    (tree.LocalVariableStatement, _declarators),
-    (tree.Parameter, _parameter),
-    (tree.CatchClause, _catch),
-    (tree.Resource, _resource),
-    (tree.ForEachStatement, _typed),
-    (tree.TypePattern, _typed),
-    (tree.EnumConstant, _constant),
+    (tree_decls.FieldDecl, _declarators),
+    (tree_stmts.LocalVariableStatement, _declarators),
+    (tree_types.Parameter, _parameter),
+    (tree_stmts.CatchClause, _catch),
+    (tree_stmts.Resource, _resource),
+    (tree_stmts.ForEachStatement, _typed),
+    (tree_types.TypePattern, _typed),
+    (tree_decls.EnumConstant, _constant),
 )
 
 
 def _entries(
-    unit: tree.CompilationUnit, spelling: Spelling
+    unit: tree_decls.CompilationUnit, spelling: Spelling
 ) -> Iterator[Entry]:
     # Give the name token and the type text of every declaration.
     for item in nodes.below(unit):
@@ -88,7 +96,7 @@ def _entries(
 
 
 def declared_types(
-    unit: tree.CompilationUnit, spelling: Spelling
+    unit: tree_decls.CompilationUnit, spelling: Spelling
 ) -> dict[str, tuple[str, ...]]:
     """Give the written type of every declaration of every name.
 

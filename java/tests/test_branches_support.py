@@ -8,7 +8,7 @@ them call the helper with a node cut from a parsed file.
 
 from javacheck import nodes
 from javacheck.sources import Source
-from javacheck.syntax import parse, tree
+from javacheck.syntax import parse, tree_base
 
 
 def source_of(body: str, kind: str = "library") -> Source:
@@ -25,7 +25,7 @@ def source_of(body: str, kind: str = "library") -> Source:
     return Source("A.java", data, parse.parse(data))
 
 
-def first_of(source: Source, kind: type[tree.Node]) -> tree.Node:
+def first_of(source: Source, kind: type[tree_base.Node]) -> tree_base.Node:
     """Find the first node of a kind in a parsed file.
 
     Args:

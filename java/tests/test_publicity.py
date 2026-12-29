@@ -4,7 +4,7 @@
 import unittest
 
 from javacheck import nodes, publicity
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_stmts, tree_types
 from tests.test_declarations import Builder
 
 
@@ -129,8 +129,8 @@ class Members(unittest.TestCase):
 
     def test_an_initialiser_is_never_public_api(self):
         builder = Builder()
-        init = tree.Initializer(
-            *builder.span(), True, tree.Block(*builder.span(), ())
+        init = tree_decls.Initializer(
+            *builder.span(), True, tree_stmts.Block(*builder.span(), ())
         )
         self.assertEqual(
             api(builder, builder.cls("T", "public", members=[init])), ["T"]
@@ -181,14 +181,14 @@ class Nested(unittest.TestCase):
         self,
     ):
         builder = Builder()
-        local = tree.LocalClassStatement(
+        local = tree_stmts.LocalClassStatement(
             *builder.span(),
             builder.cls(
                 "L", "public", members=[builder.method("m", "public")]
             ),
         )
         method = builder.method("run", "public")
-        method = tree.MethodDecl(
+        method = tree_decls.MethodDecl(
             method.first,
             method.last,
             method.modifiers,
@@ -198,7 +198,7 @@ class Nested(unittest.TestCase):
             (),
             0,
             (),
-            tree.Block(*builder.span(), (local,)),
+            tree_stmts.Block(*builder.span(), (local,)),
             None,
         )
         self.assertEqual(
@@ -232,8 +232,7 @@ class Interfaces(unittest.TestCase):
                     builder.cls("Closed", "private"),
                 ]
                 found = api(
-                    builder,
-                    make(builder, "T", "public", members=members),
+                    builder, make(builder, "T", "public", members=members)
                 )
                 self.assertEqual(
                     found, ["T", "plain", "shown", "LIMIT", "Inner"]
@@ -336,7 +335,7 @@ class OneNode(unittest.TestCase):
             builder.cls("T", "public", members=[builder.method("m", "public")])
         )
         for found, parents in nodes.walk(unit):
-            if isinstance(found, tree.Modifiers):
+            if isinstance(found, tree_types.Modifiers):
                 self.assertFalse(
                     publicity.is_public_api(found, parents, builder.tokens)
                 )

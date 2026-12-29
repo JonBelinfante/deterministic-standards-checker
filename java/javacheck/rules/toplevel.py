@@ -22,7 +22,7 @@ from javacheck import members
 from javacheck.publicity import modifier_words
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import tree_base, tree_decls, tree_exprs, tree_types
 from javacheck.syntax.tokens import Token
 
 MAIN = "main"
@@ -30,11 +30,11 @@ STRING = "String"
 PACKAGE_INFO = "package-info.java"
 
 
-def _name_of(method: tree.MethodDecl, source: Source) -> str:
+def _name_of(method: tree_decls.MethodDecl, source: Source) -> str:
     return source.parsed.tokens[method.name].text
 
 
-def _is_string(node: tree.Node | None, tokens: Sequence[Token]) -> bool:
+def _is_string(node: tree_base.Node | None, tokens: Sequence[Token]) -> bool:
     # Say whether a type is `String`, or `java.lang.String`.
     #
     # Args:
@@ -44,14 +44,14 @@ def _is_string(node: tree.Node | None, tokens: Sequence[Token]) -> bool:
     # Returns:
     #     True for `String` and `java.lang.String` with no type
     #     arguments.
-    if not isinstance(node, tree.ClassType):
+    if not isinstance(node, tree_types.ClassType):
         return False
     spelled = [tokens[segment.name].text for segment in node.segments]
     plain = all(segment.arguments is None for segment in node.segments)
     return plain and spelled in ([STRING], ["java", "lang", STRING])
 
 
-def _dimensions(parameter: tree.Parameter) -> int:
+def _dimensions(parameter: tree_types.Parameter) -> int:
     # Count the array dimensions a parameter has.
     #
     # Args:
@@ -60,19 +60,19 @@ def _dimensions(parameter: tree.Parameter) -> int:
     # Returns:
     #     The dimensions on the type, after the name and from varargs.
     found = parameter.dimensions + (1 if parameter.is_varargs else 0)
-    if isinstance(parameter.type, tree.ArrayType):
+    if isinstance(parameter.type, tree_types.ArrayType):
         found += parameter.type.dimensions
     return found
 
 
-def _element(parameter: tree.Parameter) -> tree.Node | None:
-    if isinstance(parameter.type, tree.ArrayType):
+def _element(parameter: tree_types.Parameter) -> tree_base.Node | None:
+    if isinstance(parameter.type, tree_types.ArrayType):
         return parameter.type.element
     return parameter.type
 
 
 def _takes_string_array(
-    method: tree.MethodDecl, tokens: Sequence[Token]
+    method: tree_decls.MethodDecl, tokens: Sequence[Token]
 ) -> bool:
     if len(method.parameters) != 1:
         return False
@@ -82,16 +82,20 @@ def _takes_string_array(
     )
 
 
-def _returns_void(method: tree.MethodDecl, tokens: Sequence[Token]) -> bool:
+def _returns_void(
+    method: tree_decls.MethodDecl, tokens: Sequence[Token]
+) -> bool:
     kind = method.return_type
     return (
-        isinstance(kind, tree.PrimitiveType)
+        isinstance(kind, tree_types.PrimitiveType)
         and tokens[kind.name].text == "void"
         and method.dimensions == 0
     )
 
 
-def _is_entry_point(method: tree.MethodDecl, tokens: Sequence[Token]) -> bool:
+def _is_entry_point(
+    method: tree_decls.MethodDecl, tokens: Sequence[Token]
+) -> bool:
     words = modifier_words(method.modifiers, tokens)
     return (
         {"public", "static"} <= words
@@ -107,7 +111,7 @@ def _no_type() -> base.Outcome:
     )
 
 
-def _no_main(top: tree.TypeDecl, source: Source) -> base.Outcome:
+def _no_main(top: tree_decls.TypeDecl, source: Source) -> base.Outcome:
     # The outcome for a top-level type with no method named main.
     return base.report(
         [
@@ -128,7 +132,7 @@ class Struct004(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         """Judge the `main` methods of the top-level type.
 
@@ -156,7 +160,7 @@ class Struct004(base.TreeRule):
         return base.report(found)
 
     def _faults(
-        self, method: tree.MethodDecl, position: int, source: Source
+        self, method: tree_decls.MethodDecl, position: int, source: Source
     ) -> list[base.Finding]:
         tokens = source.parsed.tokens
         at = tokens[method.name]
@@ -184,11 +188,14 @@ class Struct005(base.NodeRule):
 
     rule_id = "JAV-STRUCT-005"
     profiles = (base.LIBRARY, base.TEST)
-    node_types = (tree.MethodDecl,)
+    node_types = (tree_decls.MethodDecl,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         """Judge one method.
 
@@ -201,7 +208,7 @@ class Struct005(base.NodeRule):
             A finding when the method is named main.
         """
         found = []
-        if isinstance(node, tree.MethodDecl) and (
+        if isinstance(node, tree_decls.MethodDecl) and (
             _name_of(node, source) == MAIN
         ):
             found.append(
@@ -221,7 +228,7 @@ class Struct006(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         """Judge the package declaration.
 
@@ -246,7 +253,7 @@ class Struct007(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: tree_decls.CompilationUnit, source: Source
     ) -> base.Outcome:
         """Judge the top-level types.
 
@@ -275,7 +282,7 @@ class Struct007(base.TreeRule):
         )
 
 
-def _body_of(node: tree.Node) -> tuple[tree.Node, ...]:
+def _body_of(node: tree_base.Node) -> tuple[tree_base.Node, ...]:
     # Give the members of a type or of an anonymous class.
     #
     # Args:
@@ -283,9 +290,9 @@ def _body_of(node: tree.Node) -> tuple[tree.Node, ...]:
     #
     # Returns:
     #     The members, or none when there is no body.
-    if isinstance(node, tree.TypeDecl):
+    if isinstance(node, tree_decls.TypeDecl):
         return node.members
-    if isinstance(node, tree.ClassCreation):
+    if isinstance(node, tree_exprs.ClassCreation):
         return node.body or ()
     return node.members or ()
 
@@ -294,11 +301,18 @@ class Struct011(base.NodeRule):
     """JAV-STRUCT-011: overloads are declared next to each other."""
 
     rule_id = "JAV-STRUCT-011"
-    node_types = (tree.TypeDecl, tree.ClassCreation, tree.EnumConstant)
+    node_types = (
+        tree_decls.TypeDecl,
+        tree_exprs.ClassCreation,
+        tree_decls.EnumConstant,
+    )
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         """Judge the body of a type or of an anonymous class.
 
@@ -315,7 +329,7 @@ class Struct011(base.NodeRule):
         previous: str | None = None
         found: list[base.Finding] = []
         for member in _body_of(node):
-            if not isinstance(member, tree.MethodDecl):
+            if not isinstance(member, tree_decls.MethodDecl):
                 previous = None
                 continue
             name = _name_of(member, source)

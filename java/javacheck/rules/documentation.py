@@ -29,20 +29,30 @@ from typing import override
 from javacheck import javadoc, nodes, publicity
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
 from javacheck.syntax.tokens import Comment
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_decls import (
+    CompactConstructorDecl,
+    CompilationUnit,
+    ConstructorDecl,
+    FieldDecl,
+    MethodDecl,
+    RecordDecl,
+    TypeDecl,
+)
+from javacheck.syntax.tree_stmts import LocalClassStatement
 
 _THROWS = "throws"
 _DOT = "."
 
 _OVERRIDE = ("Override", "java.lang.Override")
 _TAGS_WITH_WORDS = frozenset(("param", "return", _THROWS))
-_METHODS = (tree.MethodDecl, tree.ConstructorDecl, tree.CompactConstructorDecl)
-type _Found = tuple[tree.Node, tuple[tree.Node, ...]]
+_METHODS = (MethodDecl, ConstructorDecl, CompactConstructorDecl)
+type _Found = tuple[Node, tuple[Node, ...]]
 _NO_COMMENT = "A public or protected {} has no Javadoc comment."
 
 
-def _is_override(node: tree.Node, source: Source) -> bool:
+def _is_override(node: Node, source: Source) -> bool:
     modifiers = getattr(node, "modifiers", None)
     tokens = source.parsed.tokens
     return any(
@@ -50,7 +60,7 @@ def _is_override(node: tree.Node, source: Source) -> bool:
     )
 
 
-def _public(unit: tree.CompilationUnit, source: Source) -> Iterator[_Found]:
+def _public(unit: CompilationUnit, source: Source) -> Iterator[_Found]:
     tokens = source.parsed.tokens
     for found, parents in nodes.walk(unit):
         if publicity.is_public_api(found, parents, tokens):
@@ -62,21 +72,21 @@ def _at_comment(source: Source, comment: Comment, detail: str) -> base.Finding:
     return base.Finding(line, column, detail)
 
 
-def _name_tokens(node: tree.Node) -> tuple[int, ...]:
-    if isinstance(node, tree.FieldDecl):
+def _name_tokens(node: Node) -> tuple[int, ...]:
+    if isinstance(node, FieldDecl):
         return tuple(item.name for item in node.declarators)
     return (getattr(node, "name"),)
 
 
-def _kind_of(node: tree.Node) -> str:
-    if isinstance(node, tree.FieldDecl):
+def _kind_of(node: Node) -> str:
+    if isinstance(node, FieldDecl):
         return "field"
-    if isinstance(node, tree.TypeDecl):
+    if isinstance(node, TypeDecl):
         return "type"
     return "method or constructor"
 
 
-def _name_findings(node: tree.Node, source: Source) -> list[base.Finding]:
+def _name_findings(node: Node, source: Source) -> list[base.Finding]:
     tokens = source.parsed.tokens
     detail = _NO_COMMENT.format(_kind_of(node))
     return [
@@ -86,8 +96,8 @@ def _name_findings(node: tree.Node, source: Source) -> list[base.Finding]:
 
 
 def _documented_methods(
-    unit: tree.CompilationUnit, source: Source
-) -> Iterator[tuple[tree.Node, tuple[tree.Node, ...], Comment]]:
+    unit: CompilationUnit, source: Source
+) -> Iterator[tuple[Node, tuple[Node, ...], Comment]]:
     # The covered methods and constructors that have a comment and are
     # not exempt: not `@Override`, and no `{@inheritDoc}` in it.
     attached = javadoc.attach(unit, source.parsed.comments)
@@ -109,7 +119,7 @@ class Doc001(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: CompilationUnit, source: Source
     ) -> base.Outcome:
         attached = javadoc.attach(unit, source.parsed.comments)
         found: list[base.Finding] = []
@@ -145,7 +155,7 @@ class Doc002(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: CompilationUnit, source: Source
     ) -> base.Outcome:
         comments = [
             item for item in source.parsed.comments if item.kind == "javadoc"
@@ -163,12 +173,12 @@ class Doc002(base.TreeRule):
 
 
 def _value_parameters(
-    node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+    node: Node, parents: tuple[Node, ...], source: Source
 ) -> list[str]:
     tokens = source.parsed.tokens
-    if isinstance(node, tree.CompactConstructorDecl):
+    if isinstance(node, CompactConstructorDecl):
         owner = parents[-1]
-        items = owner.components if isinstance(owner, tree.RecordDecl) else ()
+        items = owner.components if isinstance(owner, RecordDecl) else ()
     else:
         items = getattr(node, "parameters")
     names = [tokens[item.name].text for item in items]
@@ -191,7 +201,7 @@ class Doc003(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: CompilationUnit, source: Source
     ) -> base.Outcome:
         found = []
         judged = False
@@ -209,8 +219,8 @@ class Doc003(base.TreeRule):
         return base.report(found) if judged else base.Outcome()
 
 
-def _returns_value(node: tree.Node, source: Source) -> bool:
-    if not isinstance(node, tree.MethodDecl):
+def _returns_value(node: Node, source: Source) -> bool:
+    if not isinstance(node, MethodDecl):
         return False
     first = source.parsed.tokens[node.return_type.first].text
     return first != "void" or node.dimensions > 0
@@ -228,7 +238,7 @@ class Doc004(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: CompilationUnit, source: Source
     ) -> base.Outcome:
         found = []
         judged = False
@@ -246,14 +256,14 @@ class Doc004(base.TreeRule):
 
 
 def _before_local_class(
-    unit: tree.CompilationUnit, attached: javadoc.Attachment
+    unit: CompilationUnit, attached: javadoc.Attachment
 ) -> list[Comment]:
     # A local class is not a declaration here: its comment dangles.
     return [
         comment
         for found, parents in nodes.walk(unit)
-        if isinstance(found, tree.TypeDecl)
-        and isinstance(parents[-1], tree.LocalClassStatement)
+        if isinstance(found, TypeDecl)
+        and isinstance(parents[-1], LocalClassStatement)
         and (comment := attached.comment_of(found)) is not None
     ]
 
@@ -265,7 +275,7 @@ class Doc005(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: CompilationUnit, source: Source
     ) -> base.Outcome:
         attached = javadoc.attach(unit, source.parsed.comments)
         loose = sorted(
@@ -291,7 +301,7 @@ class Doc006(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: CompilationUnit, source: Source
     ) -> base.Outcome:
         comments = [
             item for item in source.parsed.comments if item.kind == "javadoc"
@@ -309,7 +319,7 @@ class Doc006(base.TreeRule):
         )
 
 
-def _thrown_names(node: tree.Node, source: Source) -> list[str]:
+def _thrown_names(node: Node, source: Source) -> list[str]:
     tokens = source.parsed.tokens
     return [
         "".join(
@@ -345,7 +355,7 @@ class Doc007(base.TreeRule):
 
     @override
     def check_tree(
-        self, unit: tree.CompilationUnit, source: Source
+        self, unit: CompilationUnit, source: Source
     ) -> base.Outcome:
         found = []
         judged = False

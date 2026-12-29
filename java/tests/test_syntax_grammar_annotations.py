@@ -3,7 +3,7 @@
 
 import unittest
 
-from javacheck.syntax import tree
+from javacheck.syntax import tree_types
 from tests.test_syntax_grammar_types import _grammar, _read, _refused
 
 
@@ -45,12 +45,12 @@ class Annotations(unittest.TestCase):
 
     def test_an_annotation_as_a_value(self):
         found = _read("parse_annotation", "@A(@B(1))")
-        self.assertIsInstance(found.arguments[0].value, tree.Annotation)
+        self.assertIsInstance(found.arguments[0].value, tree_types.Annotation)
 
     def test_an_array_value(self):
         found = _read("parse_annotation", "@A({1, 2})")
         value = found.arguments[0].value
-        self.assertIsInstance(value, tree.ElementArray)
+        self.assertIsInstance(value, tree_types.ElementArray)
         self.assertEqual(len(value.values), 2)
 
     def test_an_array_with_a_trailing_comma_and_an_empty_one(self):
@@ -62,8 +62,8 @@ class Annotations(unittest.TestCase):
 
     def test_nested_arrays_and_annotations_in_an_array(self):
         found = _read("parse_element_value", "{{1}, @B}")
-        self.assertIsInstance(found.values[0], tree.ElementArray)
-        self.assertIsInstance(found.values[1], tree.Annotation)
+        self.assertIsInstance(found.values[0], tree_types.ElementArray)
+        self.assertIsInstance(found.values[1], tree_types.Annotation)
 
 
 class AnnotationLimits(unittest.TestCase):

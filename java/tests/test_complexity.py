@@ -4,7 +4,7 @@
 import unittest
 
 from javacheck import complexity
-from javacheck.syntax import tree
+from javacheck.syntax import tree_decls, tree_exprs, tree_stmts
 from tests.test_complexity_builders import (
     NAME,
     PARAM,
@@ -57,8 +57,8 @@ CONSTRUCTS = [
     (
         "break and continue",
         [
-            tree.BreakStatement(0, 0, None),
-            tree.ContinueStatement(0, 0, None),
+            tree_stmts.BreakStatement(0, 0, None),
+            tree_stmts.ContinueStatement(0, 0, None),
         ],
         1,
     ),
@@ -68,28 +68,16 @@ CONSTRUCTS = [
     ("three &&", [stmt(and_(3))], 4),
     ("one ||", [stmt(or_(1))], 2),
     ("two ||", [stmt(or_(2))], 3),
-    (
-        "switch with a plain default",
-        [switch(case((), default=True))],
-        2,
-    ),
+    ("switch with a plain default", [switch(case((), default=True))], 2),
     ("switch with one label", [switch(case())], 3),
-    (
-        "a label of several constants",
-        [switch(case((NAME, NAME, NAME)))],
-        3,
-    ),
+    ("a label of several constants", [switch(case((NAME, NAME, NAME)))], 3),
     ("two labels in two cases", [switch(case(), case())], 4),
     (
         "case null, default",
-        [switch(case((NAME, tree.DefaultLabel(0, 0))))],
+        [switch(case((NAME, tree_stmts.DefaultLabel(0, 0))))],
         3,
     ),
-    (
-        "a label and the default",
-        [switch(case(), case((), default=True))],
-        3,
-    ),
+    ("a label and the default", [switch(case(), case((), default=True))], 3),
     ("a guard", [switch(case(guard=NAME))], 4),
     ("a switch expression", [stmt(switch_expression(case()))], 3),
     (
@@ -219,7 +207,7 @@ class TheNesting(unittest.TestCase):
         self.assertEqual(complexity.nesting(unit), 1)
 
     def test_a_catch_body_is_inside_the_try(self):
-        chain = tree.TryStatement(
+        chain = tree_stmts.TryStatement(
             0, 0, (), block(), (catch(block(if_())),), None
         )
         self.assertEqual(complexity.nesting(method(chain)), 2)
@@ -331,7 +319,7 @@ class TheParameters(unittest.TestCase):
         self.assertEqual(complexity.parameters(initializer()), 0)
 
     def test_the_parameters_of_a_lambda_are_not_counted(self):
-        lam = tree.Lambda(0, 0, (PARAM, PARAM), True, block())
+        lam = tree_exprs.Lambda(0, 0, (PARAM, PARAM), True, block())
         self.assertEqual(complexity.parameters(method(stmt(lam))), 0)
 
     def test_a_node_that_is_not_a_unit_is_refused(self):
@@ -343,7 +331,7 @@ class TheLines(unittest.TestCase):
     def test_40_lines_and_41(self):
         for count in (1, 40, 41):
             with self.subTest(count=count):
-                unit = tree.MethodDecl(
+                unit = tree_decls.MethodDecl(
                     0, 2, None, (), TYPE, 0, (), 0, (), block(), None
                 )
                 self.assertEqual(
@@ -351,11 +339,11 @@ class TheLines(unittest.TestCase):
                 )
 
     def test_the_lines_run_from_the_first_token_to_the_last(self):
-        unit = tree.ConstructorDecl(1, 3, None, (), 0, (), (), block())
+        unit = tree_decls.ConstructorDecl(1, 3, None, (), 0, (), (), block())
         self.assertEqual(complexity.lines(unit, [1, 5, 6, 12]), 8)
 
     def test_a_method_on_one_line_is_1_and_blank_lines_count(self):
-        unit = tree.Initializer(0, 1, False, block())
+        unit = tree_decls.Initializer(0, 1, False, block())
         self.assertEqual(complexity.lines(unit, [3, 3]), 1)
         self.assertEqual(complexity.lines(unit, [3, 9]), 7)
 

@@ -9,7 +9,8 @@ with the receiver parameter and the varargs.
 __all__ = ["ParameterGrammar"]
 
 from javacheck.syntax.grammar_statements import StatementGrammar
-from javacheck.syntax.tree import ClassType, Modifiers, Node, Parameter
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_types import ClassType, Modifiers, Parameter
 
 _THREE_WORDS = 3
 

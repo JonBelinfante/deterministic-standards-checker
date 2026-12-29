@@ -16,13 +16,12 @@ A name followed by a name is a declaration whatever the first name holds
 __all__ = ["LocalGrammar"]
 
 from javacheck.syntax.grammar_patterns import PatternGrammar
-from javacheck.syntax.tree import (
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_stmts import (
     LocalClassStatement,
     LocalVariableStatement,
-    Modifiers,
-    Node,
-    VariableDeclarator,
 )
+from javacheck.syntax.tree_types import Modifiers, VariableDeclarator
 
 _SEMICOLON = ";"
 _FINAL = "final"

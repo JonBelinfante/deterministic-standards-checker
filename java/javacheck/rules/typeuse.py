@@ -15,7 +15,13 @@ from typing import cast, override
 from javacheck import jdk
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree
+from javacheck.syntax import (
+    tree_base,
+    tree_decls,
+    tree_exprs,
+    tree_stmts,
+    tree_types,
+)
 
 _UTIL = "java.util"
 _CONCRETE = dict.fromkeys(
@@ -54,14 +60,19 @@ _GENERIC_PACKAGE = {
     **dict.fromkeys(("Iterable", "Comparable", "Class"), jdk.JAVA_LANG),
 }
 # A type written inside one of these is part of a bigger type.
-_TYPE_PARTS = (tree.TypeSegment, tree.ClassType, tree.ArrayType, tree.Wildcard)
+_TYPE_PARTS = (
+    tree_types.TypeSegment,
+    tree_types.ClassType,
+    tree_types.ArrayType,
+    tree_types.Wildcard,
+)
 # A type written directly in one of these is not judged by TYPE-002.
 _NOT_DECLARED = (
-    tree.Cast,
-    tree.InstanceOf,
-    tree.TypePattern,
-    tree.RecordPattern,
-    tree.MethodReference,
+    tree_exprs.Cast,
+    tree_exprs.InstanceOf,
+    tree_types.TypePattern,
+    tree_types.RecordPattern,
+    tree_exprs.MethodReference,
 )
 type _Seen = tuple[Source, jdk.JdkNames, list[str]]
 
@@ -76,13 +87,16 @@ class _LookupMixin:
         if seen is None or seen[0] is not source:
             unit = source.parsed.unit
             texts = [token.text for token in source.parsed.tokens]
-            unit = cast(tree.CompilationUnit, unit)
+            unit = cast(tree_decls.CompilationUnit, unit)
             seen = (source, jdk.JdkNames(unit, texts), texts)
             self._seen = seen
         return seen[1], seen[2]
 
     def _is_jdk(
-        self, declared: tree.ClassType, wanted: dict[str, str], source: Source
+        self,
+        declared: tree_types.ClassType,
+        wanted: dict[str, str],
+        source: Source,
     ) -> bool:
         # Say whether a class type names a JDK type of the wanted names.
         names, texts = self._names(source)
@@ -95,16 +109,16 @@ class _LookupMixin:
         return names.is_jdk_name(parts[0], package)
 
 
-def _element(declared: tree.Node | None) -> tree.Node | None:
+def _element(declared: tree_base.Node | None) -> tree_base.Node | None:
     # The element type of an array type, or the type itself.
-    if isinstance(declared, tree.ArrayType):
+    if isinstance(declared, tree_types.ArrayType):
         return declared.element
     return declared
 
 
-def _declared_type(node: tree.Node) -> tree.Node | None:
+def _declared_type(node: tree_base.Node) -> tree_base.Node | None:
     # The type of a field, a parameter or a return value.
-    if isinstance(node, tree.MethodDecl):
+    if isinstance(node, tree_decls.MethodDecl):
         return node.return_type
     return getattr(node, "type", None)
 
@@ -113,14 +127,21 @@ class Type001(_LookupMixin, base.NodeRule):
     """JAV-TYPE-001: declare an interface, not a concrete collection."""
 
     rule_id = "JAV-TYPE-001"
-    node_types = (tree.FieldDecl, tree.MethodDecl, tree.Parameter)
+    node_types = (
+        tree_decls.FieldDecl,
+        tree_decls.MethodDecl,
+        tree_types.Parameter,
+    )
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         declared = _element(_declared_type(node))
-        if not isinstance(declared, tree.ClassType):
+        if not isinstance(declared, tree_types.ClassType):
             return base.report(())
         if not self._is_jdk(declared, _CONCRETE, source):
             return base.report(())
@@ -128,7 +149,7 @@ class Type001(_LookupMixin, base.NodeRule):
         return base.report((base.at_node(source, declared, detail),))
 
 
-def _is_judged_context(parents: tuple[tree.Node, ...]) -> bool:
+def _is_judged_context(parents: tuple[tree_base.Node, ...]) -> bool:
     # Say whether a class type is written where TYPE-002 judges it.
     # The compilation unit is a parent of every type, and is not a part.
     outer = next(
@@ -143,13 +164,16 @@ class Type002(_LookupMixin, base.NodeRule):
     """JAV-TYPE-002: write no raw type."""
 
     rule_id = "JAV-TYPE-002"
-    node_types = (tree.ClassType,)
+    node_types = (tree_types.ClassType,)
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
-        declared = cast(tree.ClassType, node)
+        declared = cast(tree_types.ClassType, node)
         if declared.segments[-1].arguments is not None:
             return base.report(())
         if not _is_judged_context(parents):
@@ -160,25 +184,25 @@ class Type002(_LookupMixin, base.NodeRule):
         return base.report((base.at_node(source, declared, detail),))
 
 
-def _has_arguments(declared: tree.Node | None) -> bool:
+def _has_arguments(declared: tree_base.Node | None) -> bool:
     # Say whether a class type is written with type arguments.
-    if not isinstance(declared, tree.ClassType):
+    if not isinstance(declared, tree_types.ClassType):
         return False
     return any(segment.arguments for segment in declared.segments)
 
 
-def _repeating(initializer: tree.Node | None) -> bool:
+def _repeating(initializer: tree_base.Node | None) -> bool:
     # Say whether an initialiser is a new with explicit type arguments.
     return (
-        isinstance(initializer, tree.ClassCreation)
+        isinstance(initializer, tree_exprs.ClassCreation)
         and initializer.body is None
         and _has_arguments(initializer.type)
     )
 
 
-def _initializers(node: tree.Node) -> tuple[tree.Node | None, ...]:
+def _initializers(node: tree_base.Node) -> tuple[tree_base.Node | None, ...]:
     # The initialisers of the variables a declaration declares.
-    if isinstance(node, tree.Resource):
+    if isinstance(node, tree_stmts.Resource):
         return (node.value,) if node.name is not None else ()
     declarators = getattr(node, "declarators", ())
     return tuple(item.initializer for item in declarators)
@@ -188,11 +212,18 @@ class Type003(base.NodeRule):
     """JAV-TYPE-003: a `new` for a declared type uses the diamond."""
 
     rule_id = "JAV-TYPE-003"
-    node_types = (tree.FieldDecl, tree.LocalVariableStatement, tree.Resource)
+    node_types = (
+        tree_decls.FieldDecl,
+        tree_stmts.LocalVariableStatement,
+        tree_stmts.Resource,
+    )
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         if not _has_arguments(getattr(node, "type", None)):
             return base.report(())
@@ -216,20 +247,22 @@ def _next_bracket(
     return None
 
 
-def _after_parameters(node: tree.MethodDecl) -> int:
+def _after_parameters(node: tree_decls.MethodDecl) -> int:
     # The index of the token that closes the parameter list.
     if node.parameters:
         return node.parameters[-1].last + 1
     return node.name + 2
 
 
-def _bracket_finding(node: tree.Node, source: Source) -> base.Finding | None:
+def _bracket_finding(
+    node: tree_base.Node, source: Source
+) -> base.Finding | None:
     # The finding for the brackets after the name of one declaration.
-    if isinstance(node, tree.ForEachStatement):
+    if isinstance(node, tree_stmts.ForEachStatement):
         return _next_bracket(source, node.name + 1, node.name + 1)
     if getattr(node, "dimensions", 0) == 0:
         return None
-    if isinstance(node, tree.MethodDecl):
+    if isinstance(node, tree_decls.MethodDecl):
         return _next_bracket(source, _after_parameters(node), node.last)
     return _next_bracket(source, getattr(node, "name") + 1, node.last)
 
@@ -239,15 +272,18 @@ class Type004(base.NodeRule):
 
     rule_id = "JAV-TYPE-004"
     node_types = (
-        tree.VariableDeclarator,
-        tree.Parameter,
-        tree.MethodDecl,
-        tree.ForEachStatement,
+        tree_types.VariableDeclarator,
+        tree_types.Parameter,
+        tree_decls.MethodDecl,
+        tree_stmts.ForEachStatement,
     )
 
     @override
     def check_node(
-        self, node: tree.Node, parents: tuple[tree.Node, ...], source: Source
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
     ) -> base.Outcome:
         finding = _bracket_finding(node, source)
         return base.report(() if finding is None else (finding,))

@@ -9,7 +9,8 @@ one level (Java decision 008), and so does the body of an enum.
 __all__ = ["BodyGrammar"]
 
 from javacheck.syntax.grammar_files import FileGrammar
-from javacheck.syntax.tree import EnumConstant, Node
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_decls import EnumConstant
 
 _OPEN_BRACE = "{"
 _CLOSE_BRACE = "}"
