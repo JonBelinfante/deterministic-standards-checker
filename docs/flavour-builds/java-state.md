@@ -488,3 +488,4 @@ None yet.
 - 29 Dec 2026: Open item 1 (V-1 sampling and all-library kind lines) accepted by Jon with the limit recorded in the definition of done: application and test rules not shown on real files.
 - 29 Dec 2026: Open item 2 (FUNC-006 and LAY-007) accepted by Jon as written; no rule change.
 - 29 Dec 2026: Open item 3 (DYN-003 cleared by form in a few tests) accepted by Jon as it is.
+- 29 Dec 2026: Open item 4 (mutate cannot run on TYPE-004, STRUCT-007, STRUCT-009) accepted by Jon as a recorded gap; the shared tool is not changed.
