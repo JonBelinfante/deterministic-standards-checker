@@ -7,7 +7,7 @@ REAL ?= ../.agent/real-files/proxy/java
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-real py-run py-corpus py-test py-branch py-bytes py-clauses py-complexity py-docs py-build
+.PHONY: py-real py-run py-corpus py-test py-branch py-bytes py-clauses py-complexity py-docs py-build release-check bump versions release
 
 # The comfort files, relative to their root. tests/test_comfort.py fails if the folder holds any other.
 COMFORT := com/example/comfort
@@ -53,3 +53,19 @@ py-build:
 py-real:
 	$(PYTHON) -B -m tools.parse_files $(REAL)
 	$(PYTHON) -B -m tools.parse_files --rules $(REAL)
+
+# The release check for the single file: built twice (same bytes), and it runs alone on the comfort files.
+release-check:
+	$(PYTHON) -B -m tools.release_check
+
+# Raise the version everywhere it is written, roll the CHANGELOG, write the release record: make bump VERSION=0.2.0 [FIRST=--first].
+bump:
+	$(PYTHON) -B -m tools.bump_version --version $(VERSION) $(FIRST)
+
+# Say whether every place that states the version agrees with javacheck/version.py.
+versions:
+	$(PYTHON) -B -m tools.bump_version --check
+
+# Check, build, tag and publish a release: make release TAG=java-v0.2.0 (add DRY=--dry-run to stop before the tag).
+release:
+	$(PYTHON) -B -m tools.release --tag $(TAG) $(DRY)

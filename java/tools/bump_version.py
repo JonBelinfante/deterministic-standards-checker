@@ -28,7 +28,6 @@ __all__ = [
     "GOLDEN",
     "IN_PACKAGE",
     "IN_PLUGIN",
-    "IN_SNAPSHOT",
     "PLACES",
     "RELEASES",
     "RULES_FILE",
@@ -111,21 +110,12 @@ IN_PLUGIN = re.compile(
 """,
     re.VERBOSE,
 )
-IN_SNAPSHOT = re.compile(
-    r"""
-    (?P<head>"checkerVersion":\ ")
-    (?P<version>\d+\.\d+\.\d+)
-    (?P<tail>")
-""",
-    re.VERBOSE,
-)
 
 # Every place that states the current version: the file, a pattern whose
 # group `version` is the version, and how many matches there must be.
 PLACES: tuple[tuple[str, re.Pattern[str], int], ...] = (
     (VERSION_FILE, IN_PACKAGE, 1),
     ("plugin/.claude-plugin/plugin.json", IN_PLUGIN, 1),
-    ("testdata/comfort/expected.json", IN_SNAPSHOT, 1),
 )
 
 

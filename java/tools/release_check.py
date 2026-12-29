@@ -37,6 +37,7 @@ import sys
 import tempfile
 
 from tools import build_zipapp
+from tools.release_common import reference_files
 
 EXIT_OK = 0
 EXIT_PROBLEM = 1
@@ -103,7 +104,7 @@ def main() -> int:
     Returns:
         The exit code.
     """
-    names = sorted(path.name for path in COMFORT.glob("*.py"))
+    names = reference_files(COMFORT, ".java")
     with tempfile.TemporaryDirectory() as folder:
         base = Path(folder)
         first = build_zipapp.build(base / "one")

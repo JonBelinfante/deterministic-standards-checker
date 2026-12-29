@@ -381,3 +381,4 @@ From `touchpoints --like python` and `touchpoints --like dockerfile`, run on 22 
 | B-1 | done |
 | B-2 | done |
 | A-6 | done |
+| B-3 | done |

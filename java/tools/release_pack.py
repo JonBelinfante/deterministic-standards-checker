@@ -47,14 +47,21 @@ import subprocess
 import sys
 
 from tools.bump_version import TAG_PREFIX
-from tools.release_common import ENCODING, NEWLINE, ROOT, ReleaseError, git
+from tools.release_common import (
+    ENCODING,
+    NEWLINE,
+    ROOT,
+    ReleaseError,
+    git,
+    reference_files,
+)
 
 EXIT_OK = 0
 EXIT_PROBLEM = 1
 CHECKER = "javacheck.pyz"
 CHECKSUM = CHECKER + ".sha256"
 COMFORT = "testdata/comfort"
-SUFFIX = ".py"
+SUFFIX = ".java"
 CHECK_SECONDS = 120
 TRAIL_TAIL = 1500
 
@@ -82,7 +89,7 @@ def write_trail(root: Path, target: Path) -> None:
         ReleaseError: The reference files do not conform.
     """
     comfort = root / COMFORT
-    names = sorted(path.name for path in comfort.glob("*" + SUFFIX))
+    names = reference_files(comfort, SUFFIX)
     done = subprocess.run(
         [
             sys.executable,

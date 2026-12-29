@@ -398,3 +398,100 @@ class TheMarkdownCopy(unittest.TestCase):
             sorted(set(MARKDOWN_PAIR) - found), [],
             "these copies are now the same: remove the entry from "
             "MARKDOWN_PAIR")
+
+
+# The Java copy is the Markdown copy with the flavour's names changed.
+# Its bump_version keeps the facts of the release record in a module of
+# their own, release_facts, to keep each module under 500 lines, so the
+# two are read together. A definition may differ, or be only in the Java
+# copy, when it is written down here with its reason:
+# (module, function) -> reason.
+RELEASE_FACTS = "release_facts.py"
+JAVA_MOVED = {BUMP_VERSION: RELEASE_FACTS}
+JAVA_NAMES = re.compile(
+    r"markdowncheck | javacheck | markdown-v | java-v | markdown | java",
+    re.IGNORECASE | re.VERBOSE,
+)
+JAVA_FILES = (
+    "The reference files of Java are .java files in the folders of their "
+    "packages, so they are found below the comfort folder and named by "
+    "their paths."
+)
+JAVA_PAIR = {
+    (RELEASE, MAIN): (
+        "Java names the program after its file, as the other tools do."
+    ),
+    (RELEASE_CHECK, MAIN): JAVA_FILES,
+    (RELEASE_PACK, "build"): (
+        "Java gathers the facts of the build in build_facts, so that the "
+        "function stays short."
+    ),
+    (RELEASE_PACK, "write_trail"): JAVA_FILES,
+}
+JAVA_ONLY = {
+    (RELEASE_PACK, "build_facts"): (
+        "The facts of the build, taken out of build to keep it short."
+    ),
+    (RELEASE_COMMON, "reference_files"): JAVA_FILES,
+}
+
+
+def java_definitions(flavour: str, module: str) -> dict[str, str]:
+    """Normalise a module for the Markdown and Java comparison.
+
+    Args:
+        flavour: The flavour's folder.
+        module: The file name.
+
+    Returns:
+        The code of each definition, with both flavours' names replaced
+        by one word, by name. For Java the definitions that were moved
+        to another module are included.
+    """
+    names = [module]
+    if flavour == "java" and module in JAVA_MOVED:
+        names.append(JAVA_MOVED[module])
+    found: dict[str, str] = {}
+    for name in names:
+        found.update(definitions(ROOT / flavour / "tools" / name))
+    return {name: JAVA_NAMES.sub("FLAVOUR", code)
+            for name, code in found.items()}
+
+
+def compare_java() -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
+    """Compare the Markdown and Java copies.
+
+    Returns:
+        The definitions that differ, and those only Java has. A
+        definition that only Markdown has is listed as differing.
+    """
+    differ: set[tuple[str, str]] = set()
+    only: set[tuple[str, str]] = set()
+    for module in MARKDOWN_MODULES:
+        markdown = java_definitions("markdown", module)
+        java = java_definitions("java", module)
+        only |= {(module, name) for name in set(java) - set(markdown)}
+        differ |= {(module, name) for name in markdown
+                   if markdown[name] != java.get(name)}
+    return differ, only
+
+
+class TheJavaCopy(unittest.TestCase):
+    def test_the_java_copy_is_the_markdown_copy_with_its_own_names(self):
+        differ, _ = compare_java()
+        self.assertEqual(
+            sorted(differ - set(JAVA_PAIR)), [],
+            "drift: make the same change in both copies, or add the "
+            "reason to JAVA_PAIR")
+        self.assertEqual(
+            sorted(set(JAVA_PAIR) - differ), [],
+            "these copies are now the same: remove the entry from "
+            "JAVA_PAIR")
+
+    def test_what_only_the_java_copy_has_is_written_down(self):
+        _, only = compare_java()
+        self.assertEqual(sorted(only - set(JAVA_ONLY)), [],
+                         "add the function to JAVA_ONLY with its reason")
+        self.assertEqual(sorted(set(JAVA_ONLY) - only), [],
+                         "the Markdown copy has it now: remove it from "
+                         "JAVA_ONLY")

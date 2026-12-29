@@ -1,7 +1,15 @@
 # python-kind: library
 """What the release tools share: the root, the error and git."""
 
-__all__ = ["ENCODING", "NEWLINE", "ROOT", "ReleaseError", "git", "read"]
+__all__ = [
+    "ENCODING",
+    "NEWLINE",
+    "ROOT",
+    "ReleaseError",
+    "git",
+    "read",
+    "reference_files",
+]
 
 from pathlib import Path
 import subprocess
@@ -45,4 +53,20 @@ def git(root: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
         text=True,
         check=False,
         timeout=GIT_SECONDS,
+    )
+
+
+def reference_files(folder: Path, suffix: str) -> list[str]:
+    """List the reference files below a folder.
+
+    Args:
+        folder: The root of the reference files.
+        suffix: The file suffix, with its dot.
+
+    Returns:
+        The paths relative to the folder, with `/`, in order.
+    """
+    return sorted(
+        path.relative_to(folder).as_posix()
+        for path in folder.rglob("*" + suffix)
     )
