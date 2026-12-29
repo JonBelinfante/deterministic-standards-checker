@@ -14,6 +14,7 @@ CMT-002 at the word. The details name things and quote no value.
 __all__ = ["Cmt001", "Cmt002", "Cmt003", "Cmt004", "RULES"]
 
 from collections.abc import Callable, Iterator
+import itertools
 from typing import override
 
 from javacheck import nodes
@@ -152,9 +153,9 @@ def _upper_or_digit(char: str) -> bool:
 def _ticket_end(text: str, index: int) -> int:
     # The index after `(ABC-123):` that starts at index, or -1.
     first = index + 1
-    if not text.startswith("(", index):
-        return -1
-    if not ascii_text.is_upper(text[first : first + 1]):
+    if not text.startswith("(", index) or not ascii_text.is_upper(
+        text[first : first + 1]
+    ):
         return -1
     hyphen = _skip(text, first, _upper_or_digit)
     if not text.startswith("-", hyphen):
@@ -178,6 +179,15 @@ def _words_in(text: str) -> Iterator[tuple[int, int]]:
             index = text.find(word, index + 1)
 
 
+def _unticketed(comment: Comment) -> list[int]:
+    # The offsets of the words in a comment that name no ticket.
+    return [
+        comment.start + index
+        for index, end in sorted(_words_in(comment.text))
+        if _ticket_end(comment.text, end) < 0
+    ]
+
+
 class Cmt002(base.Rule):
     """JAV-CMT-002: a to-do names a ticket."""
 
@@ -185,15 +195,16 @@ class Cmt002(base.Rule):
 
     @override
     def check_source(self, source: Source) -> base.Outcome:
+        offsets = itertools.chain.from_iterable(
+            _unticketed(comment) for comment in source.parsed.comments
+        )
         found = [
             _at_offset(
                 source,
-                comment.start + index,
+                offset,
                 "A TODO, FIXME or XXX does not name a ticket.",
             )
-            for comment in source.parsed.comments
-            for index, end in sorted(_words_in(comment.text))
-            if _ticket_end(comment.text, end) < 0
+            for offset in offsets
         ]
         return base.report(
             sorted(found, key=lambda one: (one.line, one.column))

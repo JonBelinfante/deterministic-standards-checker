@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from typing import cast, override
 
 from javacheck import jdk
-from javacheck.jdk_use import JdkUse, JdkUseCache
+from javacheck.jdk_use import JdkUse, JdkUseCacheMixin
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree
@@ -79,7 +79,7 @@ def _calls(chain: tree.MemberChain, use: JdkUse) -> int:
     return count
 
 
-class Api007(JdkUseCache, base.NodeRule):
+class Api007(JdkUseCacheMixin, base.NodeRule):
     """JAV-API-007: a library does not print to the console."""
 
     rule_id = "JAV-API-007"
@@ -100,7 +100,7 @@ class Api007(JdkUseCache, base.NodeRule):
         return base.report([base.at_node(source, node, detail)] * count)
 
 
-class Api008(JdkUseCache, base.NodeRule):
+class Api008(JdkUseCacheMixin, base.NodeRule):
     """JAV-API-008: no `new` of a boxed primitive class."""
 
     rule_id = "JAV-API-008"

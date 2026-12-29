@@ -1,9 +1,9 @@
 # python-kind: test
-"""Tests of the rules in rules/numbers.py."""
+"""Tests of the rules in rules/magic_numbers.py."""
 
 import unittest
 
-from javacheck.rules import numbers
+from javacheck.rules import magic_numbers
 from javacheck.sources import Source
 from javacheck.syntax import parse
 
@@ -20,7 +20,7 @@ def outcome(body, kind="library"):
     """
     data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode()
     source = Source("A.java", data, parse.parse(data))
-    return numbers.Num001().check(source)
+    return magic_numbers.Num001().check(source)
 
 
 def found(body, **kwargs):
@@ -54,7 +54,7 @@ def in_method(statement, parameters="int n"):
 
 class TheNum001Rule(unittest.TestCase):
     def test_it_is_one_of_the_rules_of_its_module(self):
-        self.assertIn(numbers.Num001, numbers.RULES)
+        self.assertIn(magic_numbers.Num001, magic_numbers.RULES)
 
     def test_a_file_with_no_number_is_not_applicable(self):
         text = "class A { String s = \"7\"; char c = 'x'; }"

@@ -16,7 +16,7 @@ __all__ = [
     "RULES",
 ]
 
-from typing import override
+from typing import NamedTuple, override
 
 from javacheck import complexity, nodes
 from javacheck.publicity import has_annotation
@@ -76,9 +76,25 @@ def _texts(source: Source, node: tree.Node) -> tuple[str, ...]:
     )
 
 
-def _shape(source: Source, parameter: tree.Parameter) -> tuple[object, ...]:
-    # What a parameter declares: its type, its name and its brackets.
-    return (
+class _Shape(NamedTuple):
+    """What a parameter declares: its type, its name and its brackets.
+
+    Attributes:
+        type_texts: The text of each token of the type.
+        is_varargs: Whether the parameter ends in `...`.
+        name: The name of the parameter.
+        dimensions: The number of brackets after the name.
+    """
+
+    type_texts: tuple[str, ...]
+    is_varargs: bool
+    name: str
+    dimensions: int
+
+
+def _shape(source: Source, parameter: tree.Parameter) -> _Shape:
+    # What a parameter declares, as a tuple that compares by position.
+    return _Shape(
         _texts(source, parameter.type),
         parameter.is_varargs,
         source.parsed.tokens[parameter.name].text,

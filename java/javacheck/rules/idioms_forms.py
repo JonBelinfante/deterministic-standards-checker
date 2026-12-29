@@ -189,11 +189,11 @@ def _counting(
     if index is None or len(loop.update) != 1:
         return None
     step = loop.update[0]
-    if not isinstance(step, tree.PostfixExpression):
-        return None
-    if _text(source, step.operator) != "++":
-        return None
-    if _name_of(source, step.operand) != index:
+    if (
+        not isinstance(step, tree.PostfixExpression)
+        or _text(source, step.operator) != "++"
+        or _name_of(source, step.operand) != index
+    ):
         return None
     return _bound_of(source, loop.condition, index)
 
@@ -243,11 +243,11 @@ def _limit(
     source: Source, condition: tree.Node | None, index: str
 ) -> tree.MemberChain | None:
     # The right side of `index < limit`, when that is the condition.
-    if not isinstance(condition, tree.RelationalChain):
-        return None
-    if len(condition.operands) != 2:
-        return None
-    if _text(source, condition.operators[0]) != "<":
+    if (
+        not isinstance(condition, tree.RelationalChain)
+        or len(condition.operands) != 2
+        or _text(source, condition.operators[0]) != "<"
+    ):
         return None
     left, right = condition.operands
     if _name_of(source, left) != index:

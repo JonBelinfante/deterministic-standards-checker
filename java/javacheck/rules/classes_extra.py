@@ -122,7 +122,8 @@ def _uses(tokens: Sequence[Token], declared: set[int]) -> dict[str, list[int]]:
     found: dict[str, list[int]] = {}
     for index, item in enumerate(tokens):
         if item.kind == "ident" and index not in declared:
-            found.setdefault(item.text, []).append(index)
+            name = item.text
+            found.setdefault(name, []).append(index)
     return found
 
 
@@ -175,9 +176,10 @@ def _is_uid(member: tree.Node, tokens: Sequence[Token]) -> bool:
         return False
     if not {"static", "final"} <= modifier_words(member.modifiers, tokens):
         return False
-    if not isinstance(member.type, tree.PrimitiveType):
-        return False
-    if tokens[member.type.name].text != "long":
+    is_long = isinstance(member.type, tree.PrimitiveType) and (
+        tokens[member.type.name].text == "long"
+    )
+    if not is_long:
         return False
     return any(
         tokens[item.name].text == _UID and not item.dimensions

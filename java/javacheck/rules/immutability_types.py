@@ -172,11 +172,11 @@ def _fixed_fields(
     values: dict[str, list[tree.Node | None]] = {}
     for _, declarator in members.declared_fields(decl):
         if declarator.initializer is not None:
-            values.setdefault(tokens[declarator.name].text, []).append(
-                declarator.initializer
-            )
+            held = values.setdefault(tokens[declarator.name].text, [])
+            held.append(declarator.initializer)
     for name, value in _constructor_values(decl, tokens):
-        values.setdefault(name, []).append(value)
+        held = values.setdefault(name, [])
+        held.append(value)
     return frozenset(
         name
         for name, held in values.items()

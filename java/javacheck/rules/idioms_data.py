@@ -126,7 +126,8 @@ def _fields_of(
     # The fields of the declarations, or none when one does not fit.
     if not all(_fits_field(item, source) for item in held):
         return []
-    return [pair for item in held for pair in _declared(item, source)]
+    declared = (_declared(item, source) for item in held)
+    return list(itertools.chain.from_iterable(declared))
 
 
 def _is_static(member: tree.Node, source: Source) -> bool:

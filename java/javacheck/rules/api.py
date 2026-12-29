@@ -11,6 +11,7 @@ the first token of the type name or of the call (Java decision Q177).
 __all__ = ["Api001", "Api002", "Api003", "Api004", "Api005", "Api006", "RULES"]
 
 from collections.abc import Collection, Sequence
+import itertools
 from typing import cast, override
 
 from javacheck import jdk, nodes, standard
@@ -261,9 +262,12 @@ def _own_member(node: tree.Node, parents: tuple[tree.Node, ...]) -> int | None:
             return index
         if isinstance(found, tree.TypeDecl):
             return None
-        if isinstance(found, tree.ClassCreation) and found.body:
-            if any(child is item for item in found.body):
-                return None
+        if (
+            isinstance(found, tree.ClassCreation)
+            and found.body
+            and any(child is item for item in found.body)
+        ):
+            return None
         child = found
     return None
 
@@ -382,10 +386,12 @@ class Api005(_LookupMixin, base.NodeRule):
             names, texts = self._names(source)
             unit = source.parsed.unit
             unit = cast(tree.CompilationUnit, unit)
+            declarations = itertools.chain.from_iterable(
+                _declared_variables(item) for item in nodes.below(unit)
+            )
             found = frozenset(
                 texts[name]
-                for item in nodes.below(unit)
-                for declared, name in _declared_variables(item)
+                for declared, name in declarations
                 if _declares_runtime(declared, names, texts)
             )
             seen = (source, found)
@@ -435,7 +441,7 @@ class Api006(base.NodeRule):
             chain = cast(tree.MemberChain, node)
             count = sum(
                 _is_call(chain.links, index, wanted, texts)
-                for index in range(len(chain.links))
+                for index, _ in enumerate(chain.links)
             )
         detail = "a method that skips the access checks is called"
         return base.report([base.at_node(source, node, detail)] * count)

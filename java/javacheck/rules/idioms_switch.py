@@ -166,8 +166,10 @@ def _pattern_type(label: tree.Node) -> tree.Node | None:
 def _super_names(declaration: tree.TypeDecl, source: Source) -> set[str]:
     # Give the names a type extends or implements.
     parts = []
-    for field in ("extends", "implements"):
-        value = getattr(declaration, field, None)
+    for value in (
+        getattr(declaration, "extends", None),
+        getattr(declaration, "implements", None),
+    ):
         parts.extend([value] if isinstance(value, tree.Node) else value or ())
     return {_type_name(item, source) for item in parts}
 
@@ -215,13 +217,15 @@ def _covers_a_type(
     # Say whether a switch names all of an enum or of a sealed type.
     for declaration in types:
         if isinstance(declaration, tree.EnumDecl):
-            if switch_labels.covers(
+            covered = switch_labels.covers(
                 switch, declaration, partial(_text, source)
-            ):
-                return True
-        elif _is_sealed(declaration, source):
-            if _sealed_covered(switch, declaration, types, source):
-                return True
+            )
+        else:
+            covered = _is_sealed(declaration, source) and _sealed_covered(
+                switch, declaration, types, source
+            )
+        if covered:
+            return True
     return False
 
 

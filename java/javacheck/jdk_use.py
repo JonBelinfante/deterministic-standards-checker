@@ -9,7 +9,7 @@ The module judges nothing: a rule says which names and which package it
 expects.
 """
 
-__all__ = ["JdkUse", "JdkUseCache"]
+__all__ = ["JdkUse", "JdkUseCacheMixin"]
 
 from collections.abc import Collection, Mapping, Sequence
 from typing import cast
@@ -101,7 +101,7 @@ class JdkUse:
         return None
 
 
-class JdkUseCache:
+class JdkUseCacheMixin:
     """Remember the `JdkUse` of the file a rule judged last."""
 
     _seen: tuple[Parsed, JdkUse] | None = None

@@ -104,11 +104,12 @@ class Err005(_LookupMixin, base.NodeRule):
         node = cast(tree.ThrowStatement, node)
         clause = _nearest_catch(parents)
         thrown = node.value
-        if clause is None or not isinstance(thrown, tree.ClassCreation):
-            return base.report(())
-        if thrown.body is not None:
-            return base.report(())
-        if not self._named(thrown.type, _lang_runtime, source):
+        if (
+            clause is None
+            or not isinstance(thrown, tree.ClassCreation)
+            or thrown.body is not None
+            or not self._named(thrown.type, _lang_runtime, source)
+        ):
             return base.report(())
         variable = _text(source, clause.name)
         if _has_argument(thrown.arguments, variable, source):

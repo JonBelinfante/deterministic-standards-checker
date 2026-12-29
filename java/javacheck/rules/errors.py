@@ -64,15 +64,15 @@ def _own_below(
     path = [root]
     pending = [iter(_children(root))]
     while pending:
-        for child in pending[-1]:
-            yield child, tuple(path)
-            path.append(child)
-            below = () if isinstance(child, barrier) else _children(child)
-            pending.append(iter(below))
-            break
-        else:
+        child = next(pending[-1], None)
+        if child is None:
             pending.pop()
             path.pop()
+            continue
+        yield child, tuple(path)
+        path.append(child)
+        below = () if isinstance(child, barrier) else _children(child)
+        pending.append(iter(below))
 
 
 def _only(
@@ -164,11 +164,11 @@ def _throws(body: tree.Block) -> bool:
 
 def _passes(body: tree.Block, variable: str, source: Source) -> bool:
     # Say whether a body of its own passes a variable to a method.
-    for found in _only(_own_below(body, (tree.Lambda,))):
-        if isinstance(found, (tree.UnqualifiedCall, tree.CallLink)):
-            if _has_argument(found.arguments, variable, source):
-                return True
-    return False
+    return any(
+        isinstance(found, (tree.UnqualifiedCall, tree.CallLink))
+        and _has_argument(found.arguments, variable, source)
+        for found in _only(_own_below(body, (tree.Lambda,)))
+    )
 
 
 def _has_argument(
@@ -186,9 +186,9 @@ def _is_main(parents: tuple[tree.Node, ...], source: Source) -> bool:
     if len(parents) < _MOST_PARENTS:
         return False
     method = parents[2]
-    if not isinstance(parents[1], tree.TypeDecl):
-        return False
-    if not isinstance(method, tree.MethodDecl):
+    if not isinstance(parents[1], tree.TypeDecl) or not isinstance(
+        method, tree.MethodDecl
+    ):
         return False
     if any(isinstance(one, _BOUNDARY) for one in parents[3:]):
         return False

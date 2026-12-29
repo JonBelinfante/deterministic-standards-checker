@@ -239,15 +239,19 @@ def _exempt(method: tree.MethodDecl, tokens: Sequence[Token]) -> bool:
 
 def _supertype_nodes(owner: tree.Node) -> list[tree.Node | None]:
     # Give the type nodes a body extends or implements.
-    if isinstance(owner, tree.ClassCreation):
-        return [owner.type]
-    if isinstance(owner, tree.ClassDecl):
-        return [owner.extends, *owner.implements]
-    if isinstance(owner, tree.InterfaceDecl):
-        return list(owner.extends)
-    if isinstance(owner, (tree.EnumDecl, tree.RecordDecl)):
-        return list(owner.implements)
-    return []
+    supertypes: list[tree.Node | None] = []
+    match owner:
+        case tree.ClassCreation():
+            supertypes = [owner.type]
+        case tree.ClassDecl():
+            supertypes = [owner.extends, *owner.implements]
+        case tree.InterfaceDecl():
+            supertypes = list(owner.extends)
+        case tree.EnumDecl() | tree.RecordDecl():
+            supertypes = list(owner.implements)
+        case _:
+            pass
+    return supertypes
 
 
 def _supertype_names(owner: tree.Node, tokens: Sequence[Token]) -> list[str]:
@@ -325,7 +329,8 @@ class Cls006(base.TreeRule):
         declared: dict[str, list[tree.TypeDecl]] = {}
         for found in nodes.below(unit):
             if isinstance(found, tree.TypeDecl):
-                declared.setdefault(tokens[found.name].text, []).append(found)
+                name = tokens[found.name].text
+                declared.setdefault(name, []).append(found)
         findings: list[base.Finding] = []
         for owner in _bodies(unit):
             findings.extend(_missing(owner, declared, source))

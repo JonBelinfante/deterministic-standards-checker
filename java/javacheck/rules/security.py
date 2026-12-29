@@ -1,12 +1,12 @@
 # python-kind: library
 """The rules of secrets, digests, deserialisation and queries.
 
-SEC-001 reads the first argument of three JDK constructors, SEC-002 the
-algorithm of `MessageDigest.getInstance`, SEC-003 a `new` of
-`ObjectInputStream`, and SEC-004 the first argument of the calls that send
-a query. A text block counts as a string literal in all four (Java
-reading 22). A finding is at the first token of the thing the standard
-names: an argument, a call, or the type name after `new`.
+SEC-001 reads the first argument of three JDK constructors, SEC-002
+the algorithm of `MessageDigest.getInstance`, SEC-003 a `new` of
+`ObjectInputStream`, and SEC-004 the first argument of the calls that
+send a query. A text block counts as a string literal in all four
+(Java reading 22). A finding is at the first token of the thing the
+standard names: an argument, a call, or the type name after `new`.
 """
 
 __all__ = ["RULES", "Sec001", "Sec002", "Sec003", "Sec004"]
@@ -15,13 +15,15 @@ from collections.abc import Sequence
 from typing import cast, override
 
 from javacheck import built_text, jdk, names
-from javacheck.jdk_use import JdkUse, JdkUseCache
+from javacheck.jdk_use import JdkUse, JdkUseCacheMixin
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import ascii as ascii_text
 from javacheck.syntax import tree
 
 _STRINGS = ("string", "textblock")
+_BLANKS = " \t"
+_NEWLINE = "\n"
 _SPEC = "javax.crypto.spec"
 _SECRET_SPECS = {
     "SecretKeySpec": _SPEC,
@@ -48,7 +50,7 @@ def _is_text(node: tree.Node) -> bool:
 
 
 def _is_written_secret(argument: tree.Node, use: JdkUse) -> bool:
-    """Say whether an argument is a literal, a call on one, or an array."""
+    # Say whether an argument is a literal, a call on one, or an array.
     if _is_text(argument):
         return True
     if isinstance(argument, tree.ArrayCreation):
@@ -63,8 +65,8 @@ def _is_written_secret(argument: tree.Node, use: JdkUse) -> bool:
     )
 
 
-class Sec001(JdkUseCache, base.NodeRule):
-    """JAV-SEC-001: a key, password or vector is not written in the file."""
+class Sec001(JdkUseCacheMixin, base.NodeRule):
+    """JAV-SEC-001: no key, password or vector written in the file."""
 
     rule_id = "JAV-SEC-001"
     profiles = (base.APPLICATION, base.LIBRARY)
@@ -92,24 +94,25 @@ class Sec001(JdkUseCache, base.NodeRule):
 
 
 def _indent(line: str) -> int:
-    return len(line) - len(line.lstrip(" \t"))
+    return len(line) - len(line.lstrip(_BLANKS))
 
 
 def _text_block_value(spelling: str) -> str:
-    """Give the value of a text block: its lines less the common indent."""
-    body = spelling[3:-3].replace("\r\n", "\n").replace("\r", "\n")
-    lines = body.split("\n")[1:]
-    judged = [x for x in lines[:-1] if x.strip(" \t")] + lines[-1:]
-    margin = min(_indent(x) for x in judged)
-    stripped = "\n".join(x[margin:].rstrip(" \t") for x in lines)
+    # Give the value of a text block: its lines less the common indent.
+    body = spelling[3:-3].replace("\r\n", _NEWLINE).replace("\r", _NEWLINE)
+    lines = body.split(_NEWLINE)[1:]
+    judged = [line for line in lines[:-1] if line.strip(_BLANKS)]
+    margin = min(_indent(line) for line in judged + lines[-1:])
+    stripped = _NEWLINE.join(line[margin:].rstrip(_BLANKS) for line in lines)
     return _join_continuations(stripped)
 
 
 def _join_continuations(text: str) -> str:
-    """Drop each backslash that ends a line, with the line break after it.
-
-    A backslash that is itself escaped (`\\\\`) does not continue the line.
-    """
+    # Drop each backslash that ends a line, with the line break after
+    # it.
+    #
+    # A backslash that is itself escaped (`\\`) does not continue the
+    # line.
     kept: list[str] = []
     index = 0
     while index < len(text):
@@ -117,14 +120,14 @@ def _join_continuations(text: str) -> str:
         if pair == "\\\n":
             index += 2
             continue
-        step = 2 if pair[:1] == "\\" else 1
+        step = 2 if pair.startswith("\\") else 1
         kept.append(text[index:index + step])
         index += step
     return "".join(kept)
 
 
 def _text_value(literal: tree.Literal, spelling: str) -> str:
-    """Give the exact text a string literal or text block holds."""
+    # Give the exact text a string literal or text block holds.
     if literal.kind == "string":
         return spelling[1:-1]
     return _text_block_value(spelling)
@@ -137,7 +140,7 @@ def _weak_digest(argument: tree.Node, use: JdkUse) -> bool:
     return ascii_text.fold(value) in _WEAK_DIGESTS
 
 
-class Sec002(JdkUseCache, base.NodeRule):
+class Sec002(JdkUseCacheMixin, base.NodeRule):
     """JAV-SEC-002: no weak digest in `MessageDigest.getInstance`."""
 
     rule_id = "JAV-SEC-002"
@@ -157,17 +160,18 @@ class Sec002(JdkUseCache, base.NodeRule):
         if start is None or start >= len(chain.links):
             return base.report(())
         link = chain.links[start]
-        if not isinstance(link, tree.CallLink) or not link.arguments:
-            return base.report(())
-        if use.texts[link.name] != "getInstance":
-            return base.report(())
-        if not _weak_digest(link.arguments[0], use):
+        if (
+            not isinstance(link, tree.CallLink)
+            or not link.arguments
+            or use.texts[link.name] != "getInstance"
+            or not _weak_digest(link.arguments[0], use)
+        ):
             return base.report(())
         detail = "a digest that is broken is asked for by name"
         return base.report((base.at_node(source, chain, detail),))
 
 
-class Sec003(JdkUseCache, base.NodeRule):
+class Sec003(JdkUseCacheMixin, base.NodeRule):
     """JAV-SEC-003: no `new ObjectInputStream`."""
 
     rule_id = "JAV-SEC-003"
@@ -194,7 +198,8 @@ class Sec003(JdkUseCache, base.NodeRule):
 def _is_constant_receiver(
     chain: tree.MemberChain, spelling: built_text.Spelling
 ) -> bool:
-    """Say whether what `formatted` is called on is a literal or a constant."""
+    # Say whether what `formatted` is called on is a literal or a
+    # constant.
     before = chain.links[:-1]
     if not before:
         return built_text.is_constant(chain.root, spelling)
@@ -213,7 +218,8 @@ def _all_constant(
 
 
 def _is_built_query(query: tree.Node, use: JdkUse) -> bool:
-    """Say whether a query is a concatenation or a format with a value in it."""
+    # Say whether a query is a concatenation or a format with a value in
+    # it.
     spelling = use.texts.__getitem__
     if not isinstance(query, tree.MemberChain):
         return built_text.has_value_operand(query, spelling)
@@ -227,20 +233,24 @@ def _is_built_query(query: tree.Node, use: JdkUse) -> bool:
             and _all_constant(last.arguments, spelling)
         )
     start = use.prefix(query, ("String",), jdk.JAVA_LANG)
-    if name == "format" and start == len(query.links) - 1:
-        return not _all_constant(last.arguments, spelling)
-    return False
+    return (
+        name == "format"
+        and start == len(query.links) - 1
+        and not _all_constant(last.arguments, spelling)
+    )
 
 
 def _queries(node: tree.Node, use: JdkUse) -> list[tree.Node]:
-    """Give the first argument of each call of a query method in a node."""
+    # Give the first argument of each call of a query method in a node.
     calls: list[tuple[int, Sequence[tree.Node]]] = []
     if isinstance(node, tree.UnqualifiedCall):
         calls.append((node.name, node.arguments))
     else:
-        for link in cast("tree.MemberChain", node).links:
-            if isinstance(link, tree.CallLink):
-                calls.append((link.name, link.arguments))
+        calls.extend(
+            (link.name, link.arguments)
+            for link in cast("tree.MemberChain", node).links
+            if isinstance(link, tree.CallLink)
+        )
     return [
         arguments[0]
         for name, arguments in calls
@@ -248,7 +258,7 @@ def _queries(node: tree.Node, use: JdkUse) -> list[tree.Node]:
     ]
 
 
-class Sec004(JdkUseCache, base.NodeRule):
+class Sec004(JdkUseCacheMixin, base.NodeRule):
     """JAV-SEC-004: a query is not built from a value."""
 
     rule_id = "JAV-SEC-004"

@@ -108,13 +108,11 @@ def _call_path(chain: tree.MemberChain, texts: Sequence[str]) -> list[str]:
         return []
     parts = [texts[root.name]]
     for link in chain.links:
-        if isinstance(link, tree.FieldLink):
-            parts.append(texts[link.name])
-        elif isinstance(link, tree.CallLink):
-            parts.append(texts[link.name])
-            return parts
-        else:
+        if not isinstance(link, (tree.FieldLink, tree.CallLink)):
             return []
+        parts.append(texts[link.name])
+        if isinstance(link, tree.CallLink):
+            return parts
     return []
 
 

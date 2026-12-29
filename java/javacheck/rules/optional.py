@@ -13,6 +13,7 @@ is at the first token of the statement or of the expression.
 __all__ = ["Opt001", "Opt002", "Opt003", "Opt004", "Opt005", "RULES"]
 
 from collections.abc import Iterator
+import itertools
 from typing import cast, override
 
 from javacheck import jdk, nodes, standard
@@ -251,8 +252,7 @@ def _is_built_from(later: list[str], earlier: list[str]) -> bool:
 def _has_built_test(run: list[list[str]]) -> bool:
     return any(
         _is_built_from(later, earlier)
-        for index, later in enumerate(run)
-        for earlier in run[:index]
+        for earlier, later in itertools.combinations(run, 2)
     )
 
 

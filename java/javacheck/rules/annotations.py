@@ -27,12 +27,9 @@ def _leading(node: tree.Node) -> Iterator[tree.Annotation]:
     modifiers = getattr(node, "modifiers", None)
     if modifiers is None:
         return
-    if modifiers.words:
-        stop = min(modifiers.words)
-    elif isinstance(node, tree.MethodDecl):
+    if not modifiers.words and isinstance(node, tree.MethodDecl):
         return
-    else:
-        stop = node.last + 1
+    stop = min(modifiers.words) if modifiers.words else node.last + 1
     for annotation in modifiers.annotations:
         if annotation.first < stop:
             yield annotation

@@ -13,6 +13,7 @@ __all__ = ["Lambda001", "Lambda002", "RULES"]
 
 from collections import Counter
 from collections.abc import Sequence
+import itertools
 from typing import cast, override
 
 from javacheck import jdk, nodes
@@ -48,11 +49,9 @@ def _jdk_methods() -> dict[str, tuple[str, str]]:
         " LongBinaryOperator LongUnaryOperator ToLongBiFunction"
         " ToLongFunction",
     }
-    found = {
-        name: (_FUNCTION, method)
-        for method, names in groups.items()
-        for name in names.split(" ")
-    }
+    found: dict[str, tuple[str, str]] = {}
+    for method, names in groups.items():
+        found.update((name, (_FUNCTION, method)) for name in names.split(" "))
     found["Runnable"] = (jdk.JAVA_LANG, "run")
     found["Callable"] = ("java.util.concurrent", "call")
     found["Comparator"] = ("java.util", "compare")
@@ -63,7 +62,14 @@ _JDK = _jdk_methods()
 
 
 class _Facts:
-    """What a file says about its names, made once for each file."""
+    """What a file says about its names, made once for each file.
+
+    Attributes:
+        texts: The text of each token of the file.
+        names: The JDK names the file's imports and package give.
+        declared: The types the file declares, by simple name.
+        methods: How many methods of each name the file declares.
+    """
 
     def __init__(self, source: Source) -> None:
         unit = source.parsed.unit
@@ -162,9 +168,13 @@ def _pattern_names(node: tree.Node) -> tuple[int, ...]:
     # Give the name tokens a node declares as parameters or locals.
     if isinstance(node, tree.LocalVariableStatement):
         return tuple(item.name for item in node.declarators)
-    if isinstance(node, (tree.Parameter, tree.TypePattern, tree.CatchClause)):
-        return (node.name,)
-    if isinstance(node, tree.ForEachStatement):
+    named = (
+        tree.Parameter,
+        tree.TypePattern,
+        tree.CatchClause,
+        tree.ForEachStatement,
+    )
+    if isinstance(node, named):
         return (node.name,)
     if isinstance(node, tree.Resource) and node.name is not None:
         return (node.name,)
@@ -216,17 +226,19 @@ def _statements_of(scope: tree.Node) -> Sequence[tree.Node]:
     if isinstance(scope, tree.Block):
         return scope.statements
     if isinstance(scope, (tree.SwitchStatement, tree.SwitchExpression)):
-        return [item for case in scope.cases for item in case.body]
+        return list(
+            itertools.chain.from_iterable(case.body for case in scope.cases)
+        )
     return scope.init if isinstance(scope, tree.ForStatement) else ()
 
 
 def _patterns_in(parts: Sequence[tree.Node]) -> tuple[int, ...]:
     # Give the names of the pattern variables written in some nodes.
+    below = itertools.chain.from_iterable(
+        (part, *nodes.below(part)) for part in parts
+    )
     return tuple(
-        found.name
-        for part in parts
-        for found in (part, *nodes.below(part))
-        if isinstance(found, tree.TypePattern)
+        found.name for found in below if isinstance(found, tree.TypePattern)
     )
 
 

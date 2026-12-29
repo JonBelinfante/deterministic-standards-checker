@@ -100,6 +100,26 @@ def _is_entry_point(method: tree.MethodDecl, tokens: Sequence[Token]) -> bool:
     )
 
 
+def _no_type() -> base.Outcome:
+    # The outcome for a file with no top-level type.
+    return base.report(
+        [base.Finding(1, 1, "the file declares no top-level type, so no main")]
+    )
+
+
+def _no_main(top: tree.TypeDecl, source: Source) -> base.Outcome:
+    # The outcome for a top-level type with no method named main.
+    return base.report(
+        [
+            base.at_token(
+                source,
+                source.parsed.tokens[top.name],
+                "the top-level type declares no method named main",
+            )
+        ]
+    )
+
+
 class Struct004(base.TreeRule):
     """JAV-STRUCT-004: an application has one `main` entry point."""
 
@@ -121,13 +141,7 @@ class Struct004(base.TreeRule):
             is wrong or comes after the first.
         """
         if not unit.types:
-            return base.report(
-                [
-                    base.Finding(
-                        1, 1, "the file declares no top-level type, so no main"
-                    )
-                ]
-            )
+            return _no_type()
         top = unit.types[0]
         mains = [
             method
@@ -135,15 +149,7 @@ class Struct004(base.TreeRule):
             if _name_of(method, source) == MAIN
         ]
         if not mains:
-            return base.report(
-                [
-                    base.at_token(
-                        source,
-                        source.parsed.tokens[top.name],
-                        "the top-level type declares no method named main",
-                    )
-                ]
-            )
+            return _no_main(top, source)
         found: list[base.Finding] = []
         for position, method in enumerate(mains):
             found.extend(self._faults(method, position, source))

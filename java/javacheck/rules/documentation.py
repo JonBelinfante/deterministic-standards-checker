@@ -315,7 +315,7 @@ def _thrown_names(node: tree.Node, source: Source) -> list[str]:
         "".join(
             tokens[index].text for index in range(item.first, item.last + 1)
         )
-        for item in getattr(node, _THROWS, ())
+        for item in getattr(node, "throws", ())
     ]
 
 

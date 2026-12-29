@@ -178,8 +178,15 @@ def _is_listed(declared: tree.Node, unit: tree.Node, source: Source) -> bool:
     # Say whether a type is a primitive or a listed JDK type.
     if isinstance(declared, tree.PrimitiveType):
         return True
-    if not isinstance(declared, tree.ClassType):
-        return False
+    return isinstance(declared, tree.ClassType) and _is_listed_class(
+        declared, unit, source
+    )
+
+
+def _is_listed_class(
+    declared: tree.ClassType, unit: tree.Node, source: Source
+) -> bool:
+    # Say whether a class type is a listed JDK type.
     texts = [token.text for token in source.parsed.tokens]
     parts = [texts[segment.name] for segment in declared.segments]
     package = _PACKAGE_OF.get(parts[-1])
@@ -271,9 +278,12 @@ class Name006(base.NodeRule):
 def _is_type_variable_name(name: str) -> bool:
     # Say whether a name is a capital and a digit, or class-style ending
     # in T.
-    if len(name) <= _SHORT_VARIABLE and name[0] in ascii_sets.UPPER:
-        if len(name) == 1 or name[1] in ascii_sets.DIGITS:
-            return True
+    if (
+        len(name) <= _SHORT_VARIABLE
+        and name[0] in ascii_sets.UPPER
+        and (len(name) == 1 or name[1] in ascii_sets.DIGITS)
+    ):
+        return True
     return name.endswith("T") and names.is_upper_camel(name)
 
 

@@ -64,15 +64,15 @@ def _own_below(
     path = [root]
     pending = [iter(_children(root))]
     while pending:
-        for child in pending[-1]:
-            yield child, tuple(path)
-            path.append(child)
-            below = () if isinstance(child, barrier) else _children(child)
-            pending.append(iter(below))
-            break
-        else:
+        child = next(pending[-1], None)
+        if child is None:
             pending.pop()
             path.pop()
+            continue
+        yield child, tuple(path)
+        path.append(child)
+        below = () if isinstance(child, barrier) else _children(child)
+        pending.append(iter(below))
 
 
 def _is_named_call(call: tree.Node, name: str, source: Source) -> bool:
@@ -220,8 +220,7 @@ class _Scan:
 def _scan(member: tree.Node, source: Source) -> _Scan:
     found = _Scan([], [], [], [])
     for node, parents in _own_below(member):
-        for one in _declared(node, parents, source):
-            found.variables.append(one)
+        found.variables.extend(_declared(node, parents, source))
         if isinstance(node, tree.LocalVariableStatement):
             _note_initialisers(found, node, source)
         if isinstance(node, tree.Assignment):

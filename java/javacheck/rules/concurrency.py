@@ -75,9 +75,9 @@ def _is_runtime(
     names: jdk.JdkNames,
 ) -> bool:
     # Say whether a name and its dots are the JDK class `Runtime`.
-    if not isinstance(root, tree.NameExpression):
-        return False
-    if not all(isinstance(link, tree.FieldLink) for link in links):
+    if not isinstance(root, tree.NameExpression) or not all(
+        isinstance(link, tree.FieldLink) for link in links
+    ):
         return False
     parts = [texts[root.name]]
     parts.extend(texts[cast(tree.FieldLink, link).name] for link in links)
@@ -112,7 +112,16 @@ def _in_factory(
 
 
 class _Facts:
-    """What a file says about its threads, made once for each file."""
+    """What a file says about its threads, made once for each file.
+
+    Attributes:
+        texts: The text of each token of the file.
+        names: The JDK names the file's imports and package give.
+        exempt: The first tokens of the threads that a shutdown hook
+            call is given.
+        hook_classes: The simple names of the classes that a shutdown
+            hook call creates with no body.
+    """
 
     def __init__(self, source: Source) -> None:
         unit = source.parsed.unit

@@ -70,9 +70,10 @@ def _target(source: Source, node: tree.Node) -> tuple[str, bool] | None:
     # Anything else gives None, among it `+=` as a part of a bigger
     # expression, another operator and a longer name.
     found = node.expression
-    if not isinstance(found, tree.Assignment):
-        return None
-    if _text(source, found.operator) != "+=":
+    if (
+        not isinstance(found, tree.Assignment)
+        or _text(source, found.operator) != "+="
+    ):
         return None
     written = shapes.target_of(found.target, partial(_text, source))
     if written is None:
@@ -118,16 +119,21 @@ def _holds(
     source: Source, parent: tree.Node, child: tree.Node, name: str
 ) -> bool:
     # Say whether a parent declares the name for the child inside it.
-    if isinstance(parent, tree.Block):
-        return _in_front(source, parent.statements, child, name)
-    if isinstance(parent, tree.SwitchCase):
-        return _in_front(source, parent.body, child, name)
-    if isinstance(parent, tree.ForStatement):
-        return any(_declares(source, item, name) for item in parent.init)
-    if isinstance(parent, tree.TryStatement):
-        return _by_resource(source, parent, child, name)
-    named = (tree.ForEachStatement, tree.CatchClause)
-    return isinstance(parent, named) and _text(source, parent.name) == name
+    holds: bool
+    match parent:
+        case tree.Block():
+            holds = _in_front(source, parent.statements, child, name)
+        case tree.SwitchCase():
+            holds = _in_front(source, parent.body, child, name)
+        case tree.ForStatement():
+            holds = any(_declares(source, one, name) for one in parent.init)
+        case tree.TryStatement():
+            holds = _by_resource(source, parent, child, name)
+        case tree.ForEachStatement() | tree.CatchClause():
+            holds = _text(source, parent.name) == name
+        case _:
+            holds = False
+    return holds
 
 
 def _bound_by_pattern(

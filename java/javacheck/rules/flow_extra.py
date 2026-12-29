@@ -9,6 +9,7 @@ __all__ = ["Flow008", "Flow009", "Flow010", "Flow011", "RULES"]
 
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from functools import partial
+import itertools
 from typing import override
 
 from javacheck import declared_types, jdk, nodes, shapes, switch_labels
@@ -192,12 +193,10 @@ def _only_texts(switch: tree.Node) -> bool:
     # literals.
     #
     # A `case null` label is not counted.
-    found = [
-        label
-        for case in switch.cases
-        for label in case.labels
-        if not _is_null(label)
-    ]
+    labels = itertools.chain.from_iterable(
+        case.labels for case in switch.cases
+    )
+    found = [label for label in labels if not _is_null(label)]
     return bool(found) and all(
         isinstance(label, tree.Literal) and label.kind in _TEXTS
         for label in found
@@ -326,7 +325,12 @@ def _read_idiom(condition: tree.Node) -> list[tree.Assignment]:
     comparisons = _comparisons(condition)
     if not comparisons:
         return []
-    operands = [_inner(item) for part in comparisons for item in part.operands]
+    operands = [
+        _inner(item)
+        for item in itertools.chain.from_iterable(
+            part.operands for part in comparisons
+        )
+    ]
     return [item for item in operands if isinstance(item, tree.Assignment)]
 
 
@@ -349,6 +353,15 @@ def _faulty(node: tree.Node, condition: tree.Node) -> list[tree.Assignment]:
     ]
 
 
+def _owned_conditions(
+    unit: tree.CompilationUnit,
+) -> Iterator[tuple[tree.Node, tree.Node]]:
+    # Each node of a unit, paired with each condition it holds.
+    for item in nodes.below(unit):
+        for condition in _conditions(item):
+            yield item, condition
+
+
 class Flow010(base.TreeRule):
     """JAV-FLOW-010: a branch or loop condition has no assignment."""
 
@@ -359,16 +372,11 @@ class Flow010(base.TreeRule):
         self, unit: tree.CompilationUnit, source: Source
     ) -> base.Outcome:
         tokens = source.parsed.tokens
-        owners = [
-            (item, condition)
-            for item in nodes.below(unit)
-            for condition in _conditions(item)
-        ]
-        found = {
-            assignment.first
-            for item, condition in owners
-            for assignment in _faulty(item, condition)
-        }
+        owners = list(_owned_conditions(unit))
+        faulty = itertools.chain.from_iterable(
+            _faulty(item, condition) for item, condition in owners
+        )
+        found = {assignment.first for assignment in faulty}
         detail = "this condition contains an assignment"
         return _outcome(
             judged=bool(owners),

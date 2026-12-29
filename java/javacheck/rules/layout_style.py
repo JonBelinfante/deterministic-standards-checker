@@ -9,6 +9,7 @@ literal suffix is read from the raw token.
 __all__ = ["Lay007", "Lay008", "Lay009", "Lay010", "Lay011", "RULES"]
 
 from collections.abc import Iterator
+import itertools
 from typing import override
 
 from javacheck import nodes
@@ -122,10 +123,9 @@ def _groups(
             yield found.first, found.statements
         elif isinstance(found, SWITCHES):
             colon = tuple(
-                statement
-                for case in found.cases
-                if not case.is_arrow
-                for statement in case.body
+                itertools.chain.from_iterable(
+                    case.body for case in found.cases if not case.is_arrow
+                )
             )
             if colon:
                 yield _switch_open(found, source), colon
@@ -158,9 +158,10 @@ class Lay008(base.NodeRule):
         if any(isinstance(parent, BODIES) for parent in parents):
             return base.Outcome()
         offsets = sorted(
-            offset
-            for opening, statements in _groups(node, source)
-            for offset in _offenders(opening, statements, source)
+            itertools.chain.from_iterable(
+                _offenders(opening, statements, source)
+                for opening, statements in _groups(node, source)
+            )
         )
         lines = source.parsed.decoded.lines
         found: dict[int, base.Finding] = {}

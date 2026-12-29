@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from typing import cast, override
 
 from javacheck import built_text, declared_types, jdk, names
-from javacheck.jdk_use import JdkUse, JdkUseCache
+from javacheck.jdk_use import JdkUse, JdkUseCacheMixin
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree
@@ -50,7 +50,7 @@ def _without_locale(node: tree.Node, use: JdkUse) -> int:
     )
 
 
-class Api009(JdkUseCache, base.NodeRule):
+class Api009(JdkUseCacheMixin, base.NodeRule):
     """JAV-API-009: `toLowerCase` and `toUpperCase` take a locale."""
 
     rule_id = "JAV-API-009"
@@ -137,7 +137,7 @@ def _bytes_without_set(
     return _is_string_receiver(chain, use, types)
 
 
-class Api010(JdkUseCache, base.NodeRule):
+class Api010(JdkUseCacheMixin, base.NodeRule):
     """JAV-API-010: a character set is named where text meets bytes."""
 
     rule_id = "JAV-API-010"
@@ -185,9 +185,11 @@ def _is_locale_name(expression: tree.Node, use: JdkUse) -> bool:
     if not isinstance(expression, tree.MemberChain):
         return False
     root, links = expression.root, expression.links
-    if len(links) != 1 or not isinstance(root, tree.NameExpression):
-        return False
-    if use.texts[root.name] != "Locale":
+    if (
+        len(links) != 1
+        or not isinstance(root, tree.NameExpression)
+        or use.texts[root.name] != "Locale"
+    ):
         return False
     link = links[0]
     if isinstance(link, tree.FieldLink):
@@ -238,7 +240,7 @@ def _formats(chain: tree.MemberChain, use: JdkUse) -> list[tree.Node | None]:
     return found
 
 
-class Api011(JdkUseCache, base.NodeRule):
+class Api011(JdkUseCacheMixin, base.NodeRule):
     """JAV-API-011: a format is not built from a value."""
 
     rule_id = "JAV-API-011"
