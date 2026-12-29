@@ -491,3 +491,4 @@ None yet.
 - 29 Dec 2026: Open item 4 (mutate cannot run on TYPE-004, STRUCT-007, STRUCT-009) accepted by Jon as a recorded gap; the shared tool is not changed.
 - 29 Dec 2026: Open item 5 (LAMBDA-005 position with a bracketed receiver): Jon chose the built behaviour (first token inside the brackets) after the built rule was found to differ from the opening-bracket reading. Recorded as Java decision 015. No code change.
 - 29 Dec 2026: Open item 6 (package-annotation reading, IMM-001 and CONC-001) accepted by Jon as built. Recorded in Java decision 015.
+- 29 Dec 2026: Open item 7 (GitHub CI has never run: AC1, AC15, AC24 and the changelog check) accepted by Jon as open. Closes with a green java-test.yml run after Jon pushes.
