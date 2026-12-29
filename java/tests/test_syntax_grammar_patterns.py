@@ -4,7 +4,7 @@
 import unittest
 
 from javacheck.syntax import tree
-from tests.patterns import read, refused
+from tests.test_patterns import read, refused
 
 
 def cases(text):
@@ -116,7 +116,7 @@ class Lambdas(unittest.TestCase):
 
     def test_a_name_after_a_bracket_is_not_a_lambda(self):
         self.assertIsInstance(read("(a) -b"), tree.AdditiveChain)
-        refused(self, "(a, b)")
+        refused("(a, b)")
 
     def test_refused(self):
         for text in (
@@ -143,10 +143,10 @@ class Lambdas(unittest.TestCase):
             "(String... ) -> 1",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_a_trailing_token_is_left(self):
-        refused(self, "x -> y z")
+        refused("x -> y z")
 
 
 class MethodReferences(unittest.TestCase):
@@ -213,7 +213,7 @@ class MethodReferences(unittest.TestCase):
             "a::<A>",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Patterns(unittest.TestCase):
@@ -280,7 +280,7 @@ class Patterns(unittest.TestCase):
             "Point(1)",
         ):
             with self.subTest(text=text):
-                refused(self, text, "parse_pattern")
+                refused(text, "parse_pattern")
 
     def test_after_instanceof(self):
         for text, pattern in (
@@ -306,5 +306,5 @@ class Patterns(unittest.TestCase):
         found = read("a instanceof String s && s.isEmpty()")
         self.assertIsInstance(found, tree.AndChain)
         self.assertIsInstance(found.operands[0].test, tree.TypePattern)
-        refused(self, "a instanceof int i")
-        refused(self, "a instanceof")
+        refused("a instanceof int i")
+        refused("a instanceof")

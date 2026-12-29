@@ -9,16 +9,16 @@ from javacheck.syntax import parse
 
 
 def places(rule, body, kind="library", package="package com.example;\n"):
-    """Give the places.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        kind: The kind.
-        package: The package.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
+        package: The package line before the body.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     data = f"// java-kind: {kind}\n\n{package}{body}\n".encode("utf-8")
     source = Source("A.java", data, parse.parse(data))
@@ -29,15 +29,15 @@ def places(rule, body, kind="library", package="package com.example;\n"):
 
 
 def found(rule, body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        **kwargs: The kwargs.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return places(rule, body, **kwargs)[1]
 
@@ -387,6 +387,8 @@ class TheName009Rule(unittest.TestCase):
         body = "class Aa { void run(int[] xs) { for (int i : xs) { } } }"
         self.assertEqual(found(naming.Name009, body), [(4, 42)])
 
+
+class TheName009RuleSecond(unittest.TestCase):
     def test_a_counter_inside_the_body_of_a_for_is_judged(self):
         body = "class Aa { void run() { for (;;) { int i = 0; } } }"
         self.assertEqual(found(naming.Name009, body), [(4, 40)])

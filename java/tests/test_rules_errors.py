@@ -9,15 +9,15 @@ from javacheck.syntax import parse
 
 
 def run(rule, body, kind="library"):
-    """Run the value.
+    """Run a rule on a file made of a header and a body.
 
     Args:
-        rule: The rule.
-        body: The body.
-        kind: The kind.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The outcome of the rule.
     """
     head = "" if kind is None else f"// java-kind: {kind}\n\n"
     data = f"{head}package com.example;\n{body}\n".encode("utf-8")
@@ -26,15 +26,15 @@ def run(rule, body, kind="library"):
 
 
 def found(rule, body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        **kwargs: The kwargs.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return [
         (finding.line, finding.column)
@@ -43,27 +43,30 @@ def found(rule, body, **kwargs):
 
 
 def method(inner, head="void m()"):
-    """Give the method.
+    """Wrap code as a method of a class.
 
     Args:
-        inner: The inner.
-        head: The head.
+        inner: The statements inside the method.
+        head: The head of the declaration.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return f"class A {{\n  {head} {{\n{inner}\n  }}\n}}"
 
 
 class TheModules(unittest.TestCase):
     def test_each_rule_is_one_of_the_rules_of_its_module(self):
-        for module, names in (
-            (errors, ("Err001", "Err002", "Err003", "Err004")),
-            (errors_flow, ("Err005", "Err007")),
-            (errors_resources, ("Err006",)),
+        for module, rules in (
+            (
+                errors,
+                (errors.Err001, errors.Err002, errors.Err003, errors.Err004),
+            ),
+            (errors_flow, (errors_flow.Err005, errors_flow.Err007)),
+            (errors_resources, (errors_resources.Err006,)),
         ):
-            for name in names:
-                self.assertIn(getattr(module, name), module.RULES)
+            for rule in rules:
+                self.assertIn(rule, module.RULES)
 
     def test_a_file_with_no_declaration_is_not_applicable(self):
         for rule in (

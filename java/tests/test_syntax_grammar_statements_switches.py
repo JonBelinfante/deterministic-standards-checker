@@ -7,7 +7,7 @@ import unittest
 
 from javacheck.syntax import tree
 from javacheck.syntax.cursor import RefusalError
-from tests.statements import grammar, read, refused
+from tests.test_statements import grammar, read, refused
 
 
 def without_braces(opener, count):
@@ -88,8 +88,8 @@ class Switches(unittest.TestCase):
         self.assertEqual(len(found.statements), 3)
 
     def test_the_switch_ends_the_statement(self):
-        refused(self, "switch (x) { }.f();")
-        refused(self, "switch (x) { default: } b")
+        refused("switch (x) { }.f();")
+        refused("switch (x) { default: } b")
         self.assertIsInstance(read("switch (x) { }"), tree.SwitchStatement)
 
     def test_refused(self):
@@ -103,7 +103,7 @@ class Switches(unittest.TestCase):
             "switch (x) { case 1 -> 1 + 2; }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Spans(unittest.TestCase):
@@ -146,7 +146,7 @@ class Limits(unittest.TestCase):
                 if ok:
                     self.assertIsInstance(read(text), tree.Block)
                 else:
-                    refused(self, text, kind="nesting")
+                    refused(text, kind="nesting")
 
     def test_bodies_without_braces(self):
         openers = (
@@ -165,7 +165,7 @@ class Limits(unittest.TestCase):
                 if ok:
                     read(text)
                 else:
-                    refused(self, text, kind="nesting")
+                    refused(text, kind="nesting")
 
     def test_mixed_levels_at_the_limit(self):
         # The levels: block, if body, while body, for body, label body
@@ -181,7 +181,7 @@ class Limits(unittest.TestCase):
     def test_a_header_adds_a_level_of_its_own(self):
         deep = "(" * 63 + "a" + ")" * 63
         read(f"if ({deep}) ;")
-        refused(self, f"if (({deep})) ;", kind="nesting")
+        refused(f"if (({deep})) ;", kind="nesting")
 
     def test_long_flat_runs(self):
         read("{" + "a();" * 5000 + "}")

@@ -15,7 +15,7 @@ import unittest
 from javacheck.syntax.errors import KINDS
 from javacheck.syntax.lexer import lex
 from javacheck.syntax.parse import Parsed, parse
-from tests.syntax_fixtures import FIXTURES
+from tests.test_syntax_fixtures import FIXTURES
 
 CASES = 10_000
 COMFORT = sorted(

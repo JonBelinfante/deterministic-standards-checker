@@ -112,9 +112,8 @@ class TheCaseStyles(unittest.TestCase):
                 any(char in string.digits for char in row[0]) for row in STYLES
             )
         )
-        self.assertTrue(
-            any(ord(char) >= 0x80 for row in STYLES for char in row[0])
-        )
+        written = "".join(row[0] for row in STYLES)
+        self.assertTrue(any(ord(char) >= 0x80 for char in written))
 
     def test_each_name_has_the_styles_in_its_row(self):
         checks = (

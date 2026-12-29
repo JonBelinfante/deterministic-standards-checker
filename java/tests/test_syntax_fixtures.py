@@ -63,7 +63,8 @@ FIXTURES = {
     "types": (
         "public sealed interface Shape permits Circle, Square { double area();"
         " }\n"
-        "record Circle(double r) implements Shape { public Circle { if (r < 0) throw new Error(); }\n"
+        "record Circle(double r) implements Shape { public Circle { if (r < 0)"
+        " throw new Error(); }\n"
         "    public double area() { return Math.PI * r * r; } }\n"
         "non-sealed class Square implements Shape { public double area() { ret"
         "urn 1; } }\n"

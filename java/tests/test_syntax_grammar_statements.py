@@ -6,7 +6,7 @@ import unittest
 
 from javacheck.syntax import tree
 from javacheck.syntax.cursor import RefusalError
-from tests.statements import grammar, read, refused
+from tests.test_statements import grammar, read, refused
 
 
 def stmt(text):
@@ -36,7 +36,7 @@ class Blocks(unittest.TestCase):
     def test_unclosed_and_stray(self):
         for text in ("{", "{ a();", "}", "{ else }"):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_the_empty_statement(self):
         found = read(";")
@@ -91,11 +91,11 @@ class Expressions(unittest.TestCase):
             '"s";',
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_missing_semicolon(self):
-        refused(self, "a()")
-        refused(self, "a() b();")
+        refused("a()")
+        refused("a() b();")
 
 
 class Locals(unittest.TestCase):
@@ -133,7 +133,7 @@ class Locals(unittest.TestCase):
             "final static int x;",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_var(self):
         found = read("var x = 1;")
@@ -198,7 +198,7 @@ class Locals(unittest.TestCase):
             "int _;",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_a_declaration_is_not_a_sub_statement(self):
         for text in (
@@ -210,7 +210,7 @@ class Locals(unittest.TestCase):
             "for (;;) record R(int a) { }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class ContextualWords(unittest.TestCase):
@@ -277,8 +277,8 @@ class ContextualWords(unittest.TestCase):
                 self.assertEqual(found.first, 0)
 
     def test_yield_refused(self):
-        refused(self, "yield;")
-        refused(self, "yield 1")
+        refused("yield;")
+        refused("yield 1")
 
     def test_other_contextual_words_as_names(self):
         for text in ("sealed = 1;", "permits.f();", "when(1);", "non = 1;"):
@@ -337,7 +337,7 @@ class LocalTypes(unittest.TestCase):
             "public class C { }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Conditions(unittest.TestCase):
@@ -391,7 +391,7 @@ class Conditions(unittest.TestCase):
             "if (a;",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_a_long_else_if_chain(self):
         count = 5000

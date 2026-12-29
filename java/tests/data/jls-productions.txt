@@ -1,7 +1,7 @@
 # The productions of the Java 21 syntactic grammar that the parser reads (JLS 21, chapter 19, with the lexical
 # productions of chapter 3 tested in test_syntax_lexer and test_syntax_escapes). Names only, written by hand.
 # Each line: Name, the accepted case, the refused case, as module.Class.test under tests/test_syntax_.
-# The snippets are in tests/syntax_cases.py. A production the parser refuses by design is listed at the end.
+# The snippets are in tests/test_syntax_cases.py. A production the parser refuses by design is listed at the end.
 PrimitiveType accepted=grammar_matrix.Matrix.test_accepted_PrimitiveType refused=grammar_matrix.Matrix.test_refused_PrimitiveType
 NumericType accepted=grammar_matrix.Matrix.test_accepted_NumericType refused=grammar_matrix.Matrix.test_refused_NumericType
 IntegralType accepted=grammar_matrix.Matrix.test_accepted_IntegralType refused=grammar_matrix.Matrix.test_refused_IntegralType

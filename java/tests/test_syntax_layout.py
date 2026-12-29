@@ -12,7 +12,7 @@ import unittest
 
 from javacheck.syntax.lexer import lex
 from javacheck.syntax.parse import parse
-from tests.syntax_fixtures import FIXTURES
+from tests.test_syntax_fixtures import FIXTURES
 from tests.test_syntax_lossless import FIXTURES as LOSSLESS
 
 TEXTS = {

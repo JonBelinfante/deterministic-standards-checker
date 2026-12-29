@@ -10,13 +10,13 @@ from tests.test_syntax_tree import DEPTH, KINDS, deep, leaf, make
 
 
 def spans(root):
-    """Give the spans.
+    """List the first and last token of each node below a root.
 
     Args:
-        root: The root.
+        root: The node to start from.
 
     Returns:
-        The result.
+        The spans, in document order.
     """
     return [(found.first, found.last) for found in nodes.below(root)]
 
@@ -65,23 +65,26 @@ class TheParents(unittest.TestCase):
 
 
 class TheKinds(unittest.TestCase):
+    def _check_walk(self, kind, full):
+        built = make(kind, full)
+        found = list(nodes.walk(built))
+        for item, parents in found:
+            self.assertIsInstance(item, Node)
+            self.assertIs(parents[0], built)
+        self.assertEqual(
+            [
+                item
+                for item, _ in found
+                if len(item_parents(found, item)) == 1
+            ],
+            list(tree.child_nodes(built)),
+        )
+
     def test_every_kind_is_walked_bare_and_full(self):
         for kind in KINDS:
             for full in (False, True):
                 with self.subTest(kind=kind.__name__, full=full):
-                    built = make(kind, full)
-                    found = list(nodes.walk(built))
-                    for item, parents in found:
-                        self.assertIsInstance(item, Node)
-                        self.assertIs(parents[0], built)
-                    self.assertEqual(
-                        [
-                            item
-                            for item, _ in found
-                            if len(item_parents(found, item)) == 1
-                        ],
-                        list(tree.child_nodes(built)),
-                    )
+                    self._check_walk(kind, full)
 
     def test_a_full_node_of_each_kind_has_the_nodes_it_holds_below_it(self):
         for kind in KINDS:
@@ -93,14 +96,14 @@ class TheKinds(unittest.TestCase):
 
 
 def item_parents(found, item):
-    """Give the item parents.
+    """Find the parents given for an item in a walk.
 
     Args:
-        found: The found.
-        item: The item.
+        found: The nodes found.
+        item: The node looked for.
 
     Returns:
-        The result.
+        The parents of the item.
     """
     return next(parents for other, parents in found if other is item)
 
@@ -125,14 +128,14 @@ class TheDepth(unittest.TestCase):
 
 
 def reference(root, parents=()):
-    """Every node below the root with its parents, by recursion.
+    """Walk a tree by recursion, to check the iterative walk.
 
     Args:
-        root: The root.
-        parents: The parents.
+        root: The node to start from.
+        parents: The parents already above the root.
 
     Returns:
-        The result.
+        Each node below the root with its parents.
     """
     found = []
     for child in tree.child_nodes(root):
@@ -142,10 +145,10 @@ def reference(root, parents=()):
 
 
 def mixed():
-    """A tree that goes down, comes back up and goes down again.
+    """Build a tree that goes down, comes back up and goes down again.
 
     Returns:
-        The result.
+        The root of the tree.
     """
     first = tree.Parenthesized(1, 3, tree.Parenthesized(2, 2, leaf(2)))
     second = tree.Block(4, 9, (leaf(5), tree.Parenthesized(6, 8, leaf(7))))
@@ -154,11 +157,11 @@ def mixed():
 
 
 def _same_parents(test, found, wanted):
-    """Give the same parents.
+    """Check that a walk gives the nodes and parents wanted.
 
     Args:
-        test: The test.
-        found: The found.
+        test: The test case that reports the failure.
+        found: The nodes found.
         wanted: The wanted.
     """
     test.assertEqual(len(found), len(wanted))

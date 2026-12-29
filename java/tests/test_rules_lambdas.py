@@ -14,15 +14,15 @@ IMPORTS = (
 
 
 def outcome(rule, body, kind="library"):
-    """Give the outcome.
+    """Run a rule on a file made of a header and a body.
 
     Args:
-        rule: The rule.
-        body: The body.
-        kind: The kind.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The outcome of the rule.
     """
     data = (
         f"// java-kind: {kind}\n\npackage " f"com.example;\n{IMPORTS}{body}\n"
@@ -32,15 +32,15 @@ def outcome(rule, body, kind="library"):
 
 
 def found(rule, body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        **kwargs: The kwargs.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return [
         (finding.line, finding.column)
@@ -55,17 +55,17 @@ def anonymous(
     kind="Function<String, String>",
     method="apply",
 ):
-    """Give the anonymous.
+    """Wrap a body in an anonymous class returned by a method.
 
     Args:
-        inner: The inner.
-        head: The head.
-        params: The params.
-        kind: The kind.
-        method: The method.
+        inner: The statements of the method of the anonymous class.
+        head: The members before the method that returns it.
+        params: The parameters of the method that returns it.
+        kind: The interface the anonymous class implements.
+        method: The name of the method it implements.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return (
         f"class A {{\n{head}\n{kind} m({params}) {{\n"
@@ -74,7 +74,25 @@ def anonymous(
     )
 
 
-class TheLambda001Rule(unittest.TestCase):
+class _TheLambda001RuleSetup(unittest.TestCase):
+    """The helpers shared by the tests of TheLambda001Rule."""
+
+    def in_method(self, statements):
+        return (
+            "class A {\nFunction<String, String> m(Object o, int n) {\n"
+            f"{statements}\n}}\n}}"
+        )
+
+    def maker(self, name="s"):
+        return (
+            "return new Function<String, String>() {\n"
+            f"public String apply(String {name}) {{ return {name}; }}\n}};"
+        )
+
+
+class TheLambda001Rule(_TheLambda001RuleSetup):
+    """The first part of the tests of TheLambda001Rule."""
+
     def test_it_is_one_of_the_rules_of_its_module(self):
         self.assertIn(lambdas.Lambda001, lambdas.RULES)
 
@@ -130,6 +148,10 @@ class TheLambda001Rule(unittest.TestCase):
         self.assertEqual(
             found(lambdas.Lambda001, anonymous(inner, params="String b")), []
         )
+
+
+class TheLambda001RuleSecond(_TheLambda001RuleSetup):
+    """The second part of the tests of TheLambda001Rule."""
 
     def test_a_loop_variable_of_the_enclosing_method_clashes(self):
         body = (
@@ -211,7 +233,8 @@ class TheLambda001Rule(unittest.TestCase):
         run = "public Object call() { return null; }"
         plain = (
             "class A "
-            f"{{\nObject m() {{\nreturn new Callable<Object>() {{\n{run}\n}};\n}}\n}}"
+            f"{{\nObject m() {{\nreturn new Callable<Object>() {{\n{run}\n"
+            "};\n}\n}"
         )
         self.assertEqual(found(lambdas.Lambda001, plain), [])
         imported = "import java.util.concurrent.Callable;\n" + plain
@@ -224,23 +247,15 @@ class TheLambda001Rule(unittest.TestCase):
         )
         self.assertEqual(found(lambdas.Lambda001, body), [])
 
-    def in_method(self, statements):
-        return (
-            "class A {\nFunction<String, String> m(Object o, int n) {\n"
-            f"{statements}\n}}\n}}"
-        )
-
-    def maker(self, name="s"):
-        return (
-            "return new Function<String, String>() {\n"
-            f"public String apply(String {name}) {{ return {name}; }}\n}};"
-        )
-
     def test_a_pattern_variable_in_scope_clashes(self):
         body = self.in_method(
             f"if (o instanceof String s) {{\n{self.maker()}\n}}\nreturn null;"
         )
         self.assertEqual(found(lambdas.Lambda001, body), [])
+
+
+class TheLambda001RuleThird(_TheLambda001RuleSetup):
+    """The third part of the tests of TheLambda001Rule."""
 
     def test_a_pattern_variable_that_has_closed_does_not_clash(self):
         body = self.in_method(
@@ -251,7 +266,8 @@ class TheLambda001Rule(unittest.TestCase):
     def test_a_pattern_variable_of_a_case_label_clashes(self):
         cases = (
             "switch (o) "
-            f"{{\ncase String s -> {{\n{self.maker()}\n}}\ndefault -> {{ return null; }}\n}}"
+            f"{{\ncase String s -> {{\n{self.maker()}\n}}\n"
+            "default -> { return null; }\n}"
         )
         self.assertEqual(found(lambdas.Lambda001, self.in_method(cases)), [])
 
@@ -293,7 +309,8 @@ class TheLambda001Rule(unittest.TestCase):
     ):
         body = (
             "class A {\nvoid m(String s) {\nclass Local {\n"
-            f"Function<String, String> build() {{\n{self.maker()}\n}}\n}}\n}}\n}}"
+            f"Function<String, String> build() {{\n{self.maker()}\n"
+            "}\n}\n}\n}"
         )
         self.assertEqual(len(found(lambdas.Lambda001, body)), 1)
 
@@ -347,7 +364,8 @@ class TheLambda001Rule(unittest.TestCase):
     ):
         outer = (
             "Object m(String s) {\nreturn new Object() {\nObject n() {\n"
-            "return new Runnable() { public void run() { String s = null; } };\n}\n};\n}"
+            "return new Runnable() { public void run() { String s = null; } };"
+            "\n}\n};\n}"
         )
         self.assertEqual(
             len(found(lambdas.Lambda001, f"class A {{\n{outer}\n}}")), 1
@@ -359,6 +377,10 @@ class TheLambda001Rule(unittest.TestCase):
             "return new A.H() { public void a() { } };\n}\n}"
         )
         self.assertEqual(found(lambdas.Lambda001, body), [])
+
+
+class TheLambda001RuleFourth(_TheLambda001RuleSetup):
+    """The fourth part of the tests of TheLambda001Rule."""
 
     def test_a_qualified_jdk_name_that_is_not_the_package_is_not_judged(self):
         body = (
@@ -385,7 +407,8 @@ class TheLambda001Rule(unittest.TestCase):
     ):
         body = (
             "class A {\nvoid m(int x) {\nnew Object() {\nvoid f() {\n"
-            "Runnable r = new Runnable() {\npublic void run() { int x = 1; }\n};\n}\n};\n}\n}"
+            "Runnable r = new Runnable() {\n"
+            "public void run() { int x = 1; }\n};\n}\n};\n}\n}"
         )
         self.assertEqual(len(found(lambdas.Lambda001, body)), 1)
 
@@ -449,114 +472,3 @@ class TheLambda001Rule(unittest.TestCase):
             "if (o instanceof String s) { n++; }\nreturn null;"
         )
         self.assertEqual(len(found(lambdas.Lambda001, body)), 1)
-
-
-class TheLambda002Rule(unittest.TestCase):
-    def test_it_is_one_of_the_rules_of_its_module(self):
-        self.assertIn(lambdas.Lambda002, lambdas.RULES)
-
-    def test_a_file_with_no_lambda_is_not_applicable(self):
-        self.assertFalse(outcome(lambdas.Lambda002, "class A { }").applicable)
-
-    def wrap(self, lambda_text, extra=""):
-        return (
-            "class A "
-            f"{{\n{extra}\nObject m() {{\nreturn {lambda_text};\n}}\n}}"
-        )
-
-    def test_a_call_on_a_type_is_reported_at_the_first_token(self):
-        body = self.wrap(
-            "(Function<String, Integer>) x -> Integer.parseInt(x)"
-        )
-        self.assertEqual(found(lambdas.Lambda002, body), [(9, 36)])
-
-    def test_this_receiver_is_a_look_alike_and_is_not_judged(self):
-        body = self.wrap("(Function<String, String>) x -> this.check(x)")
-        self.assertEqual(found(lambdas.Lambda002, body), [])
-
-    def test_an_overloaded_name_is_not_judged_whatever_the_form(self):
-        extra = "int p(int a) { return a; }\nint p(long a) { return 0; }"
-        plain = self.wrap("(Function<Integer, Integer>) x -> p(x)", extra)
-        typed = self.wrap("(Function<Integer, Integer>) x -> A.p(x)", extra)
-        self.assertEqual(found(lambdas.Lambda002, plain), [])
-        self.assertEqual(found(lambdas.Lambda002, typed), [])
-
-    def test_a_constructor_declared_twice_does_not_exempt_a_creation(self):
-        extra = "A(int a) { }\nA(long a) { }"
-        body = self.wrap("(Function<Integer, A>) x -> new A(x)", extra)
-        self.assertEqual(len(found(lambdas.Lambda002, body)), 1)
-
-    def test_a_creation_of_an_inner_class_through_an_outer_is_not_judged(self):
-        body = self.wrap("(Function<String, Object>) x -> this.new Inner(x)")
-        self.assertEqual(found(lambdas.Lambda002, body), [])
-
-    def test_a_call_with_two_links_is_not_judged(self):
-        body = self.wrap("(Function<String, Object>) x -> Type.sub.run(x)")
-        self.assertEqual(found(lambdas.Lambda002, body), [])
-
-    def test_a_lambda_in_brackets_is_judged_at_its_own_token(self):
-        body = self.wrap(
-            "((Function<String, Integer>) (x) -> Integer.parseInt(x))"
-        )
-        self.assertEqual(found(lambdas.Lambda002, body), [(9, 37)])
-
-    def test_a_block_body_is_not_an_expression_lambda(self):
-        body = self.wrap(
-            "(Function<String, Integer>) x -> { return Integer.parseInt(x); }"
-        )
-        self.assertEqual(found(lambdas.Lambda002, body), [])
-
-    def test_a_receiver_that_is_a_field_is_not_a_type(self):
-        body = self.wrap(
-            "(Function<String, Object>) x -> System.out.println(x)"
-        )
-        self.assertEqual(found(lambdas.Lambda002, body), [])
-
-    def test_a_qualified_type_receiver_is_judged(self):
-        body = self.wrap("(Function<String, Object>) x -> Outer.Inner.make(x)")
-        self.assertEqual(len(found(lambdas.Lambda002, body)), 1)
-
-    def test_a_qualified_type_in_a_creation_is_judged(self):
-        body = self.wrap("(Function<String, Object>) x -> new Outer.Inner(x)")
-        self.assertEqual(len(found(lambdas.Lambda002, body)), 1)
-
-    def test_a_lower_case_first_name_is_not_judged(self):
-        body = self.wrap("(Function<String, Object>) x -> pkg.Inner.make(x)")
-        self.assertEqual(found(lambdas.Lambda002, body), [])
-
-    def test_a_different_number_of_arguments_is_not_judged(self):
-        body = self.wrap("(Function<String, Object>) x -> Type.make(x, x)")
-        self.assertEqual(found(lambdas.Lambda002, body), [])
-
-    def test_a_creation_with_a_class_body_is_not_judged(self):
-        body = self.wrap("(Function<String, Object>) x -> new Item(x) { }")
-        self.assertEqual(found(lambdas.Lambda002, body), [])
-
-    def test_a_body_that_is_not_a_call_is_not_judged(self):
-        body = self.wrap("(Function<String, Object>) x -> x")
-        self.assertEqual(found(lambdas.Lambda002, body), [])
-
-    def test_an_unqualified_call_of_a_method_declared_once_is_judged(self):
-        extra = "int p(int a) { return a; }"
-        body = self.wrap("(Function<Integer, Integer>) x -> p(x)", extra)
-        self.assertEqual(len(found(lambdas.Lambda002, body)), 1)
-
-    def test_a_call_in_the_middle_of_the_chain_is_not_judged(self):
-        body = self.wrap(
-            "(Function<String, Object>) x -> Type.make().Inner.use(x)"
-        )
-        self.assertEqual(found(lambdas.Lambda002, body), [])
-
-    def test_a_creation_of_a_type_that_starts_in_lower_case_is_not_judged(
-        self,
-    ):
-        for name in ("java.util.ArrayList<>", "box"):
-            body = self.wrap(f"(Function<String, Object>) x -> new {name}(x)")
-            self.assertEqual(found(lambdas.Lambda002, body), [], name)
-
-    def test_a_creation_through_an_object_is_not_judged(self):
-        for outer in ("Outer", "holder"):
-            body = self.wrap(
-                f"(Function<String, Object>) x -> {outer}.new Inner(x)"
-            )
-            self.assertEqual(found(lambdas.Lambda002, body), [], outer)

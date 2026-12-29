@@ -17,37 +17,37 @@ from javacheck.syntax.tree import (
 
 
 def comment(text):
-    """Give the comment.
+    """Make a comment from its text.
 
     Args:
-        text: The text.
+        text: The snippet to wrap.
 
     Returns:
-        The result.
+        The comment.
     """
     return lex(text).comments[0]
 
 
 def read(body):
-    """Read the value.
+    """Read the Javadoc comment made from a body.
 
     Args:
-        body: The body.
+        body: The text between the comment markers.
 
     Returns:
-        The result.
+        The parts of the comment.
     """
     return javadoc.read(comment(body))
 
 
 def _attach(text):
-    """Give the attach.
+    """Lex and parse a text and attach its Javadoc.
 
     Args:
-        text: The text.
+        text: The snippet to wrap.
 
     Returns:
-        The result.
+        The unit, the lexed text and the attachment.
     """
     lexed = lex(text)
     assert lexed.error is None, text
@@ -58,46 +58,47 @@ def _attach(text):
 
 
 def declared(unit, kind):
-    """Give the declared.
+    """List the nodes of a kind in a unit.
 
     Args:
-        unit: The unit.
-        kind: The kind.
+        unit: The compilation unit.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The nodes of that kind.
     """
     return [found for found in nodes.below(unit) if isinstance(found, kind)]
 
 
-class FirstSentence(unittest.TestCase):
-    # comment text, expected first sentence
-    TABLE = [
-        ("/** Does it. More. */", "Does it."),
-        ("/** Does it */", "Does it"),
-        ("/**\n * Does it\n * over lines. Next.\n */", "Does it over lines."),
-        ("/** Version 1.2 is fine. */", "Version 1.2 is fine."),
-        ("/** Ends at tab.\tNext */", "Ends at tab."),
-        ("/** Ends at line.\r\n * Next */", "Ends at line."),
-        (
-            "/** Ends at carriage return.\r * Next */",
-            "Ends at carriage return.",
-        ),
-        ("/** {@inheritDoc} */", "{@inheritDoc}"),
-        ("/** See {@link a.B}. Next. */", "See {@link a.B}."),
-        ("/** A {@code x. y} z. Next. */", "A {@code x. y} z."),
-        ("/** An {@unclosed. Next */", "An {@unclosed."),
-        ("/** Stops at tag\n * @return it */", "Stops at tag"),
-        ("/** @return it */", ""),
-        ("/** */", ""),
-        ("/***/", ""),
-        ("/**\n *\n */", ""),
-        ("/** ***Stars*** */", "Stars***"),
-        ("/** Odd\u00e9 text. */", "Odd\u00e9 text."),
-    ]
+# comment text, expected first sentence
+FIRST_SENTENCES = [
+    ("/** Does it. More. */", "Does it."),
+    ("/** Does it */", "Does it"),
+    ("/**\n * Does it\n * over lines. Next.\n */", "Does it over lines."),
+    ("/** Version 1.2 is fine. */", "Version 1.2 is fine."),
+    ("/** Ends at tab.\tNext */", "Ends at tab."),
+    ("/** Ends at line.\r\n * Next */", "Ends at line."),
+    (
+        "/** Ends at carriage return.\r * Next */",
+        "Ends at carriage return.",
+    ),
+    ("/** {@inheritDoc} */", "{@inheritDoc}"),
+    ("/** See {@link a.B}. Next. */", "See {@link a.B}."),
+    ("/** A {@code x. y} z. Next. */", "A {@code x. y} z."),
+    ("/** An {@unclosed. Next */", "An {@unclosed."),
+    ("/** Stops at tag\n * @return it */", "Stops at tag"),
+    ("/** @return it */", ""),
+    ("/** */", ""),
+    ("/***/", ""),
+    ("/**\n *\n */", ""),
+    ("/** ***Stars*** */", "Stars***"),
+    ("/** Odd\u00e9 text. */", "Odd\u00e9 text."),
+]
 
+
+class FirstSentence(unittest.TestCase):
     def test_the_first_sentence(self):
-        for text, expected in self.TABLE:
+        for text, expected in FIRST_SENTENCES:
             with self.subTest(text=text):
                 self.assertEqual(read(text).first_sentence, expected)
 
@@ -298,7 +299,7 @@ class References(unittest.TestCase):
 
 class Attaching(unittest.TestCase):
     def test_a_comment_before_each_kind_of_declaration(self):
-        unit, lexed, found = _attach(
+        unit, _, found = _attach(
             "/** P. */ package a;\n"
             "/** C. */ public class A {\n"
             "  /** F. */ int f;\n"
@@ -316,8 +317,9 @@ class Attaching(unittest.TestCase):
             MethodDecl,
             EnumConstant,
         ):
-            for item in declared(unit, kind):
-                names.append(found.comment_of(item).text)
+            names += [
+                found.comment_of(item).text for item in declared(unit, kind)
+            ]
         self.assertEqual(
             sorted(names),
             [
@@ -355,7 +357,7 @@ class Attaching(unittest.TestCase):
     def test_comment_between_annotation_and_modifiers_belongs_to_declaration(
         self,
     ):
-        unit, lexed, found = _attach(
+        unit, _, found = _attach(
             "class A {\n  @Deprecated /** M. */ public void m() {}\n}"
         )
         (method,) = declared(unit, MethodDecl)
@@ -365,7 +367,7 @@ class Attaching(unittest.TestCase):
     def test_two_comments_around_annotation_nearer_belongs_and_other_dangles(
         self,
     ):
-        unit, lexed, found = _attach(
+        unit, _, found = _attach(
             "class A {\n  /** A. */ @Deprecated /** B. */ public "
             "void m() {}\n}"
         )
@@ -386,7 +388,7 @@ class Attaching(unittest.TestCase):
             "class A {\n  void m(/** P. */ int a) {}\n}",
         ):
             with self.subTest(text=text):
-                _, _, found = _attach(text)
+                found = _attach(text)[2]
                 self.assertEqual(len(found.dangling), 1)
 
     def test_a_comment_before_a_local_class_is_attached(self):
@@ -397,7 +399,7 @@ class Attaching(unittest.TestCase):
         self.assertEqual(found.comment_of(local).text, "/** L. */")
 
     def test_a_comment_only_file_has_nothing(self):
-        _, _, found = _attach("/** Alone. */")
+        found = _attach("/** Alone. */")[2]
         self.assertEqual(
             [comment.text for comment in found.dangling], ["/** Alone. */"]
         )
@@ -416,10 +418,10 @@ class Attaching(unittest.TestCase):
         )
 
     def test_dangling_comments_are_in_the_order_of_the_file(self):
-        _, _, found = _attach(
+        found = _attach(
             "class A {\n  /** One. */\n  void m() { /** Two. */ "
             "}\n}\n/** Three. */"
-        )
+        )[2]
         self.assertEqual(
             [comment.text for comment in found.dangling],
             ["/** Two. */", "/** Three. */"],
@@ -448,7 +450,7 @@ class OrdinaryComments(unittest.TestCase):
             "/*** */ class A {}",
         ):
             with self.subTest(text=text):
-                unit, lexed, found = _attach(text)
+                unit, _, found = _attach(text)
                 expected = "javadoc" if text.startswith("/*** ") else None
                 if expected:
                     self.assertIsNotNone(found.comment_of(unit.types[0]))

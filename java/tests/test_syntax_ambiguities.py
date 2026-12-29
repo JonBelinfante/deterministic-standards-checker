@@ -7,7 +7,7 @@ and which snippets that look the same are something else or refused.
 
 import unittest
 
-from tests.syntax_walk import (
+from tests.test_syntax_walk import (
     EXPRESSION,
     FILE,
     MEMBER,

@@ -4,7 +4,7 @@
 import unittest
 
 from javacheck.syntax import tree
-from tests.expressions import grammar, read, refused, shape
+from tests.test_expressions import grammar, read, refused, shape
 
 
 class Literals(unittest.TestCase):
@@ -33,7 +33,7 @@ class Literals(unittest.TestCase):
     def test_nothing_is_not_an_expression(self):
         for text in ("", ")", ";", "class", "_", "int", "+"):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Names(unittest.TestCase):
@@ -55,8 +55,8 @@ class Names(unittest.TestCase):
         self.assertEqual((found.first, found.last), (0, 4))
 
     def test_a_bare_super_refuses(self):
-        refused(self, "super")
-        refused(self, "super + 1")
+        refused("super")
+        refused("super + 1")
 
     def test_qualified_this_and_super(self):
         found = read("Outer.this.x")
@@ -65,14 +65,14 @@ class Names(unittest.TestCase):
         self.assertEqual(shape(read("a.b.C.this")), "N0.F2.F4.this")
 
     def test_this_after_a_call_refuses(self):
-        refused(self, "f().this")
-        refused(self, "f().class")
-        refused(self, "a.b().class")
-        refused(self, "a.@")
+        refused("f().this")
+        refused("f().class")
+        refused("a.b().class")
+        refused("a.@")
 
     def test_a_dot_and_a_keyword_that_is_not_a_link_refuses(self):
-        refused(self, "a.if")
-        refused(self, "a.")
+        refused("a.if")
+        refused("a.")
 
     def test_explicit_constructor_calls(self):
         found = read("this(1, 2)")
@@ -90,7 +90,7 @@ class Names(unittest.TestCase):
         self.assertIsInstance(found.qualifier, tree.MemberChain)
 
     def test_a_constructor_call_ends_the_chain(self):
-        refused(self, "a.super(x).y")
+        refused("a.super(x).y")
 
 
 class Calls(unittest.TestCase):
@@ -121,9 +121,9 @@ class Calls(unittest.TestCase):
         )
         found = read("super.<T>m()")
         self.assertEqual(len(found.links[0].type_arguments), 1)
-        refused(self, "<T>m()")
-        refused(self, "a.<T>m")
-        refused(self, "a.<T>")
+        refused("<T>m()")
+        refused("a.<T>m")
+        refused("a.<T>")
 
     def test_a_call_on_a_call(self):
         found = read("f(1).g(2).h()")
@@ -150,7 +150,7 @@ class Calls(unittest.TestCase):
             "f(a,,b)",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_parse_arguments_alone(self):
         parser = grammar("(a, 1)")
@@ -160,9 +160,9 @@ class Calls(unittest.TestCase):
     def test_an_index(self):
         found = read("a[0][b + 1]")
         self.assertEqual(len(found.links), 2)
-        refused(self, "a[]")
-        refused(self, "a[0")
-        refused(self, "a[0,1]")
+        refused("a[]")
+        refused("a[0")
+        refused("a[0,1]")
 
     def test_a_dot_new(self):
         found = read("outer.new Inner(1)")
@@ -173,8 +173,8 @@ class Calls(unittest.TestCase):
         self.assertEqual(link.creation.first, 2)
         found = read("a.new B<>() {}.c")
         self.assertEqual(len(found.links), 2)
-        refused(self, "a.new int[3]")
-        refused(self, "a.new")
+        refused("a.new int[3]")
+        refused("a.new")
 
     def test_a_long_postfix_run(self):
         found = read("a++ ++")
@@ -193,9 +193,9 @@ class Brackets(unittest.TestCase):
         self.assertEqual(
             shape(read("((a))")), "(Parenthesized (Parenthesized N2))"
         )
-        refused(self, "()")
-        refused(self, "(a")
-        refused(self, "(a b)")
+        refused("()")
+        refused("(a")
+        refused("(a b)")
 
     def test_a_parenthesised_name_is_followed_by_links(self):
         found = read("(a).b(c)[0]")
@@ -241,7 +241,7 @@ class Brackets(unittest.TestCase):
 
     def test_a_cast_to_an_array_type_is_a_reference_cast(self):
         self.assertIsInstance(read("(int[]) x"), tree.Cast)
-        refused(self, "(int[]) - x")
+        refused("(int[]) - x")
 
     def test_a_generic_cast(self):
         found = read("(List<String>) x")
@@ -253,8 +253,8 @@ class Brackets(unittest.TestCase):
         self.assertEqual(len(found.types), 3)
         self.assertIsInstance(read("(a & b) + c"), tree.AdditiveChain)
         self.assertIsInstance(read("(a & b)"), tree.Parenthesized)
-        refused(self, "(int & A) x")
-        refused(self, "(A & int) x")
+        refused("(int & A) x")
+        refused("(A & int) x")
 
     def test_an_annotated_cast(self):
         self.assertIsInstance(read("(@A Foo) x"), tree.Cast)
@@ -277,9 +277,9 @@ class Brackets(unittest.TestCase):
         self.assertIsInstance(found.operand.operand, tree.Lambda)
 
     def test_a_lambda_is_not_an_operand_of_an_operator(self):
-        refused(self, "a + x -> y")
-        refused(self, "-x -> y")
-        refused(self, "a + (x) -> y")
+        refused("a + x -> y")
+        refused("-x -> y")
+        refused("a + (x) -> y")
 
     def test_lambdas_where_an_expression_starts(self):
         for text in ("x -> y", "(x, y) -> z", "() -> 1", "a = x -> y"):
@@ -290,5 +290,5 @@ class Brackets(unittest.TestCase):
         self.assertIsInstance(found.when_false, tree.Lambda)
 
     def test_a_bracket_not_closed_looks_for_a_lambda_and_refuses(self):
-        refused(self, "((a)")
-        refused(self, "(a, b")
+        refused("((a)")
+        refused("(a, b")

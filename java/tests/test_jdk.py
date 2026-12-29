@@ -7,59 +7,106 @@ from javacheck import jdk
 from javacheck.syntax import tree
 
 
+class _Tokens:
+    """Makes the nodes of a unit, each identifier its own token.
+
+    Attributes:
+        texts: The text of each token, in the order made.
+    """
+
+    def __init__(self):
+        self.texts = []
+
+    def token(self, text):
+        """Make a token.
+
+        Args:
+            text: The text of the token.
+
+        Returns:
+            The index of the token.
+        """
+        self.texts.append(text)
+        return len(self.texts) - 1
+
+    def name(self, dotted):
+        """Make a qualified name, one token for each part.
+
+        Args:
+            dotted: The name, with its parts divided by dots.
+
+        Returns:
+            The qualified name node.
+        """
+        return tree.QualifiedName(
+            0, 0, tuple(self.token(part) for part in dotted.split("."))
+        )
+
+    def import_of(self, dotted, static, wildcard):
+        """Make an import declaration.
+
+        Args:
+            dotted: The dotted name imported.
+            static: Whether it is `import static`.
+            wildcard: Whether it ends in `.*`.
+
+        Returns:
+            The import node.
+        """
+        return tree.ImportDecl(0, 0, static, self.name(dotted), wildcard)
+
+    def class_of(self, simple, parameters):
+        """Make a class with type parameters.
+
+        Args:
+            simple: The simple name of the class.
+            parameters: The names of its type parameters.
+
+        Returns:
+            The class node.
+        """
+        return tree.ClassDecl(
+            0,
+            0,
+            None,
+            self.token(simple),
+            tuple(
+                tree.TypeParameter(0, 0, (), self.token(part), ())
+                for part in parameters
+            ),
+            (),
+            None,
+            (),
+            (),
+        )
+
+
 def build(
     imports=(), declared=(), parameters=(), static_imports=(), wildcards=()
 ):
-    """A unit and token texts: every identifier is its own token.
+    """Build a unit of imports and classes, and the names over it.
+
+    Every identifier is its own token, numbered in the order it is made.
 
     Args:
-        imports: The imports.
-        declared: The declared.
-        parameters: The parameters.
-        static_imports: The static imports.
-        wildcards: The wildcards.
+        imports: Dotted names imported by name.
+        declared: Simple names of classes the file declares.
+        parameters: Names of the type parameters of each declared class.
+        static_imports: Dotted names imported with `import static`.
+        wildcards: Dotted names imported with `.*`.
 
     Returns:
-        The result.
+        The JDK names of the unit, over the tokens it made.
     """
-    texts = []
-
-    def token(text):
-        texts.append(text)
-        return len(texts) - 1
-
-    def name(dotted):
-        return tree.QualifiedName(
-            0, 0, tuple(token(part) for part in dotted.split("."))
-        )
-
-    decls = []
-    for dotted in imports:
-        decls.append(tree.ImportDecl(0, 0, False, name(dotted), False))
-    for dotted in static_imports:
-        decls.append(tree.ImportDecl(0, 0, True, name(dotted), False))
-    for dotted in wildcards:
-        decls.append(tree.ImportDecl(0, 0, False, name(dotted), True))
-    types = []
-    for simple in declared:
-        types.append(
-            tree.ClassDecl(
-                0,
-                0,
-                None,
-                token(simple),
-                tuple(
-                    tree.TypeParameter(0, 0, (), token(part), ())
-                    for part in parameters
-                ),
-                (),
-                None,
-                (),
-                (),
-            )
-        )
+    made = _Tokens()
+    decls = (
+        [made.import_of(dotted, False, False) for dotted in imports]
+        + [made.import_of(dotted, True, False) for dotted in static_imports]
+        + [made.import_of(dotted, False, True) for dotted in wildcards]
+    )
+    types = [made.class_of(simple, parameters) for simple in declared]
     unit = tree.CompilationUnit(0, 0, None, tuple(decls), tuple(types), ())
-    return jdk.JdkNames(unit, texts)
+    return jdk.JdkNames(unit, made.texts)
 
 
 # imports, declared, name, package, expected

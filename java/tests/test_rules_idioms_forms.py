@@ -11,15 +11,15 @@ KIND = b"// java-kind: library\n"
 
 
 def places(rule, body, kind=KIND):
-    """The lines and columns where a rule finds fault with a class.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        kind: The kind.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     data = kind + b"class A {\n" + body.encode("utf-8") + "\n}\n".encode()
     outcome = rule().check(Source("A.java", data, parse.parse(data)))
@@ -27,13 +27,13 @@ def places(rule, body, kind=KIND):
 
 
 def method(statements):
-    """Give the method.
+    """Wrap code as a method of a class.
 
     Args:
-        statements: The statements.
+        statements: The statements to place in the body.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return (
         "    boolean f(Object x, Object y, boolean flag) {\n"
@@ -111,6 +111,8 @@ class TheIdiom004Rule(unittest.TestCase):
         )
         self.assertEqual(test004(text), [(4, 8)])
 
+
+class TheIdiom004RuleSecond(unittest.TestCase):
     def test_a_test_with_a_cast_in_the_body_and_the_and_operand_is_one_finding(
         self,
     ):
@@ -153,7 +155,8 @@ class TheIdiom004Rule(unittest.TestCase):
     def test_the_detail_names_no_value(self):
         data = (
             KIND
-            + b"class A { boolean f(Object qzv9) { return qzv9 instanceof String && ((String) qzv9).isEmpty(); } }\n"
+            + b"class A { boolean f(Object qzv9) { return qzv9 instanceof "
+            b"String && ((String) qzv9).isEmpty(); } }\n"
         )
         found = idioms_forms.Idiom004().check(
             Source("A.java", data, parse.parse(data))
@@ -219,7 +222,7 @@ class TheIdiom005Rule(unittest.TestCase):
         self.assertEqual(test005('"" + "" + "a\\n"'), [])
 
     def test_a_character_is_not_a_literal_of_the_concatenation(self):
-        self.assertEqual(test005('"a\\n" + \'\\n\' + "b\\n"'), [])
+        self.assertEqual(test005("\"a\\n\" + '\\n' + \"b\\n\""), [])
 
     def test_a_subtraction_is_not_a_concatenation(self):
         self.assertEqual(test005('"a\\n" + "b\\n" + "c\\n" - 1'), [])
@@ -365,6 +368,8 @@ class TheIdiom010Rule(unittest.TestCase):
             [],
         )
 
+
+class TheIdiom010RuleSecond(unittest.TestCase):
     def test_a_step_of_another_name_passes(self):
         self.assertEqual(
             test010(

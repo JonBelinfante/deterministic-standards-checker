@@ -6,7 +6,7 @@ import unittest
 from javacheck.syntax import tree
 from javacheck.syntax.lexer import lex
 from tests.test_syntax_grammar_declarations import names
-from tests.units import member, only, refused, refused_member
+from tests.test_units import member, only, refused, refused_member
 
 
 class Enums(unittest.TestCase):
@@ -85,7 +85,7 @@ class Enums(unittest.TestCase):
             "enum A {",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Records(unittest.TestCase):
@@ -163,7 +163,7 @@ class Records(unittest.TestCase):
             "record A(this) { }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_a_static_initialiser_is_allowed(self):
         found = only("record A() { static { } }")
@@ -218,7 +218,7 @@ class AnnotationTypes(unittest.TestCase):
             "@interface var { }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Fields(unittest.TestCase):
@@ -257,7 +257,7 @@ class Fields(unittest.TestCase):
             "int x[;",
         ):
             with self.subTest(text=text):
-                refused_member(self, text)
+                refused_member(text)
 
 
 class Methods(unittest.TestCase):
@@ -332,8 +332,8 @@ class Methods(unittest.TestCase):
         )
 
     def test_a_receiver_only_comes_first(self):
-        refused_member(self, "void f(int x, A this) { }")
-        refused_member(self, "void f(A... this) { }")
+        refused_member("void f(int x, A this) { }")
+        refused_member("void f(A... this) { }")
 
     def test_what_is_refused(self):
         for text in (
@@ -361,7 +361,7 @@ class Methods(unittest.TestCase):
             "void f(final) { }",
         ):
             with self.subTest(text=text):
-                refused_member(self, text)
+                refused_member(text)
 
     def test_generic_methods(self):
         found = member("<T, U extends Comparable<U>> T f() { return null; }")

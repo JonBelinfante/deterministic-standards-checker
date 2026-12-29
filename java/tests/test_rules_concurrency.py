@@ -9,16 +9,16 @@ from javacheck.syntax import parse
 
 
 def outcome(rule, body, kind="library", imports=""):
-    """Give the outcome.
+    """Run a rule on a file made of a header and a body.
 
     Args:
-        rule: The rule.
-        body: The body.
-        kind: The kind.
-        imports: The imports.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
+        imports: The import lines.
 
     Returns:
-        The result.
+        The outcome of the rule.
     """
     data = (
         f"// java-kind: {kind}\n\npackage "
@@ -29,15 +29,15 @@ def outcome(rule, body, kind="library", imports=""):
 
 
 def found(rule, body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        **kwargs: The kwargs.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return [
         (finding.line, finding.column)
@@ -46,14 +46,14 @@ def found(rule, body, **kwargs):
 
 
 def in_method(code, name="m"):
-    """Give the in method.
+    """Wrap code as the body of a method of a class.
 
     Args:
-        code: The code.
-        name: The name.
+        code: The code to place in the body.
+        name: The name of the method.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return f"class A {{\nvoid {name}() {{\n{code}\n}}\n}}"
 
@@ -100,6 +100,8 @@ class TheConc001Rule(unittest.TestCase):
             found(concurrency.Conc001, in_method("outer.new Thread();")), []
         )
 
+
+class TheConc001RuleSecond(unittest.TestCase):
     def test_a_declared_type_parameter_named_thread_is_not_judged(self):
         body = "class A<Thread> { Object m() { return new Thread(); } }"
         self.assertEqual(found(concurrency.Conc001, body), [])
@@ -177,14 +179,14 @@ FORMAT = "import java.text.SimpleDateFormat;"
 
 
 def in_class(code, header="class A"):
-    """Give the in class.
+    """Wrap code as the body of a class.
 
     Args:
-        code: The code.
-        header: The header.
+        code: The code to place in the body.
+        header: The package line before the body.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return f"{header} {{\n{code}\n}}"
 
@@ -243,6 +245,8 @@ class TheConc003Rule(unittest.TestCase):
                     found(concurrency.Conc003, body, imports=FORMAT), []
                 )
 
+
+class TheConc003RuleSecond(unittest.TestCase):
     def test_the_right_type_with_a_call_initialiser_is_one_finding_at_the_name(
         self,
     ):
@@ -334,6 +338,8 @@ class TheConc004Rule(unittest.TestCase):
         code = "while (x) { Runnable r = () -> lock.wait(); }"
         self.assertEqual(len(found(concurrency.Conc004, in_method(code))), 1)
 
+
+class TheConc004RuleSecond(unittest.TestCase):
     def test_a_call_in_an_anonymous_class_is_cut_off_from_the_loop(self):
         code = "while (x) { new Object() { void n() { lock.wait(); } }; }"
         self.assertEqual(len(found(concurrency.Conc004, in_method(code))), 1)

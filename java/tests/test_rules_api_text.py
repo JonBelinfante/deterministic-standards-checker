@@ -11,15 +11,15 @@ IO = "import java.io.{};\n"
 
 
 def run(rule, body, kind="library"):
-    """Run the value.
+    """Run a rule on a file made of a header and a body.
 
     Args:
-        rule: The rule.
-        body: The body.
-        kind: The kind.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The outcome of the rule.
     """
     head = "" if kind is None else f"// java-kind: {kind}\n\n"
     data = f"{head}package com.example;\n{body}\n".encode("utf-8")
@@ -28,15 +28,15 @@ def run(rule, body, kind="library"):
 
 
 def found(rule, body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        **kwargs: The kwargs.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return [
         (finding.line, finding.column)
@@ -45,28 +45,28 @@ def found(rule, body, **kwargs):
 
 
 def cls(members, imports=""):
-    """Give the cls.
+    """Wrap members in a class.
 
     Args:
-        members: The members.
-        imports: The imports.
+        members: The member declarations, as text.
+        imports: The import lines.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return imports + "class A {\n" + members + "\n}"
 
 
 def expr(text, imports="", fields=""):
-    """Give the expr.
+    """Wrap an expression as the return value of a method.
 
     Args:
-        text: The text.
-        imports: The imports.
-        fields: The fields.
+        text: The snippet to wrap.
+        imports: The import lines.
+        fields: The field declarations, as text.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return cls(
         fields
@@ -158,6 +158,8 @@ class TheApi010Rule(unittest.TestCase):
             found(api_text.Api010, expr("s.trim().getBytes()")), []
         )
 
+
+class TheApi010RuleSecond(unittest.TestCase):
     def test_a_receiver_that_is_a_call_is_not_judged(self):
         self.assertEqual(found(api_text.Api010, expr("f().getBytes()")), [])
 
@@ -267,6 +269,8 @@ class TheApi011Rule(unittest.TestCase):
         body = expr('String.format(f().ROOT, "a" + s)')
         self.assertEqual(found(api_text.Api011, body), [])
 
+
+class TheApi011RuleSecond(unittest.TestCase):
     def test_a_new_of_another_class_is_a_format(self):
         body = expr('String.format(new Other(s), "a" + s)')
         self.assertEqual(found(api_text.Api011, body), [])

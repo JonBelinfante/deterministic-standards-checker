@@ -10,125 +10,125 @@ WORDS = ["x", "y", "add", "remove", "list", "item", "a", "b"]
 
 
 def spelling(index):
-    """Give the spelling.
+    """Spell a token of the fixed word list.
 
     Args:
-        index: The index.
+        index: The index of the token.
 
     Returns:
-        The result.
+        The word at that index.
     """
     return WORDS[index]
 
 
 def at(word):
-    """Give the at.
+    """Find the token index of a word of the fixed word list.
 
     Args:
-        word: The word.
+        word: The word to find.
 
     Returns:
-        The result.
+        The index of the word.
     """
     return WORDS.index(word)
 
 
 def name(word):
-    """Give the name.
+    """Make a `NameExpression` node.
 
     Args:
-        word: The word.
+        word: The name to use.
 
     Returns:
-        The result.
+        The `NameExpression` node.
     """
     return t.NameExpression(0, 0, at(word))
 
 
 def value():
-    """Give the value.
+    """Make a `ThisExpression` node.
 
     Returns:
-        The result.
+        The `ThisExpression` node.
     """
     return t.ThisExpression(0, 0)
 
 
 def empty():
-    """Give the empty.
+    """Make an `EmptyStatement` node.
 
     Returns:
-        The result.
+        The `EmptyStatement` node.
     """
     return t.EmptyStatement(0, 0)
 
 
 def block(*statements):
-    """Give the block.
+    """Make a `Block` node.
 
     Args:
-        *statements: The statements.
+        *statements: The statements of the body.
 
     Returns:
-        The result.
+        The `Block` node.
     """
     return t.Block(0, 0, tuple(statements))
 
 
 def branch(body=None):
-    """Give the branch.
+    """Make an `IfBranch` node.
 
     Args:
-        body: The body.
+        body: The body statement.
 
     Returns:
-        The result.
+        The `IfBranch` node.
     """
     return t.IfBranch(0, 0, value(), body or block())
 
 
 def chain(count, otherwise=None):
-    """Give the chain.
+    """Make an `IfChain` node.
 
     Args:
-        count: The count.
-        otherwise: The otherwise.
+        count: How many parameters it has.
+        otherwise: The statement after else, or None.
 
     Returns:
-        The result.
+        The `IfChain` node.
     """
     return t.IfChain(0, 0, tuple(branch() for _ in range(count)), otherwise)
 
 
 def ret(has_value=True):
-    """Give the ret.
+    """Make a `ReturnStatement` node.
 
     Args:
-        has_value: The has value.
+        has_value: Whether the return has a value.
 
     Returns:
-        The result.
+        The `ReturnStatement` node.
     """
     return t.ReturnStatement(0, 0, value() if has_value else None)
 
 
 def throw():
-    """Give the throw.
+    """Make a `ThrowStatement` node.
 
     Returns:
-        The result.
+        The `ThrowStatement` node.
     """
     return t.ThrowStatement(0, 0, value())
 
 
 def assign(word="x"):
-    """Give the assign.
+    """Make an `ExpressionStatement` node.
 
     Args:
-        word: The word.
+        word: The name to use.
 
     Returns:
-        The result.
+        The `ExpressionStatement` node.
     """
     return t.ExpressionStatement(
         0, 0, t.Assignment(0, 0, name(word), 0, value())
@@ -136,70 +136,70 @@ def assign(word="x"):
 
 
 def arrow(*body, labels=(), default=False):
-    """Give the arrow.
+    """Make a `SwitchCase` node.
 
     Args:
-        *body: The body.
-        labels: The labels.
-        default: The default.
+        *body: The body statement.
+        labels: The labels of the case.
+        default: Whether the case is the default.
 
     Returns:
-        The result.
+        The `SwitchCase` node.
     """
     return t.SwitchCase(0, 0, tuple(labels), None, True, tuple(body), default)
 
 
 def colon(*body, labels=(), default=False):
-    """Give the colon.
+    """Make a `SwitchCase` node.
 
     Args:
-        *body: The body.
-        labels: The labels.
-        default: The default.
+        *body: The body statement.
+        labels: The labels of the case.
+        default: Whether the case is the default.
 
     Returns:
-        The result.
+        The `SwitchCase` node.
     """
     return t.SwitchCase(0, 0, tuple(labels), None, False, tuple(body), default)
 
 
 def brk(label=None):
-    """Give the brk.
+    """Make a `BreakStatement` node.
 
     Args:
-        label: The label.
+        label: The label of the break, or None.
 
     Returns:
-        The result.
+        The `BreakStatement` node.
     """
     return t.BreakStatement(0, 0, label)
 
 
 def switch(*cases, expression=False):
-    """Give the switch.
+    """Make a switch statement, or a switch expression.
 
     Args:
-        *cases: The cases.
-        expression: The expression.
+        *cases: The cases of the switch.
+        expression: Whether to make a switch expression.
 
     Returns:
-        The result.
+        The switch node.
     """
     kind = t.SwitchExpression if expression else t.SwitchStatement
     return kind(0, 0, value(), tuple(cases))
 
 
 def call(word, link="add", arguments=1, type_arguments=None):
-    """Give the call.
+    """Make an `ExpressionStatement` node.
 
     Args:
-        word: The word.
-        link: The link.
-        arguments: The arguments.
-        type_arguments: The type arguments.
+        word: The name to use.
+        link: The name of the method called.
+        arguments: The arguments of the creation.
+        type_arguments: The type arguments of the call, or None.
 
     Returns:
-        The result.
+        The `ExpressionStatement` node.
     """
     link = t.CallLink(
         0,
@@ -214,26 +214,26 @@ def call(word, link="add", arguments=1, type_arguments=None):
 
 
 def loop(body):
-    """Give the loop.
+    """Make an enhanced for statement around a body.
 
     Args:
-        body: The body.
+        body: The body of the loop.
 
     Returns:
-        The result.
+        The loop node.
     """
     return t.ForEachStatement(0, 0, None, value(), at("item"), value(), body)
 
 
 def guard(*branches, otherwise=None):
-    """Give the guard.
+    """Make an `IfChain` node.
 
     Args:
-        *branches: The branches.
-        otherwise: The otherwise.
+        *branches: How many branches the statement has.
+        otherwise: The statement after else, or None.
 
     Returns:
-        The result.
+        The `IfChain` node.
     """
     return t.IfChain(
         0,
@@ -279,6 +279,48 @@ class TheTarget(unittest.TestCase):
         for node, expected in rows:
             with self.subTest(node=node):
                 self.assertEqual(shapes.target_of(node, spelling), expected)
+
+
+CALL_STATEMENT = t.ExpressionStatement(
+    0, 0, t.UnqualifiedCall(0, 0, at("x"), ())
+)
+ARM_LOOK_ALIKES = {
+    "not a switch": chain(2),
+    "no arm": switch(),
+    "a return with no value": switch(arrow(ret(False))),
+    "only throws": switch(arrow(throw()), arrow(throw())),
+    "a return and an assignment": switch(
+        arrow(ret()), arrow(assign())
+    ),
+    "two targets": switch(arrow(assign("x")), arrow(assign("y"))),
+    "a call": switch(arrow(CALL_STATEMENT)),
+    "an array element": switch(
+        arrow(
+            t.ExpressionStatement(
+                0,
+                0,
+                t.Assignment(
+                    0,
+                    0,
+                    t.MemberChain(
+                        0, 0, name("a"), (t.IndexLink(0, 0, value()),)
+                    ),
+                    0,
+                    value(),
+                ),
+            )
+        )
+    ),
+    "two statements": switch(arrow(block(assign(), assign()))),
+    "an empty arm": switch(colon(), colon(ret())),
+    "falls through": switch(colon(assign()), colon(assign(), brk())),
+    "a labelled break": switch(
+        colon(assign(), brk(0)), colon(assign())
+    ),
+    "a return before a break": switch(colon(ret(), brk())),
+    "a throw before a break": switch(colon(throw(), brk())),
+    "an empty arrow block": switch(arrow(block())),
+}
 
 
 class TheSwitchArms(unittest.TestCase):
@@ -327,49 +369,74 @@ class TheSwitchArms(unittest.TestCase):
         self.assertEqual(self.arms(node).kind, "assign")
 
     def test_look_alikes_are_none(self):
-        other = t.ExpressionStatement(
-            0, 0, t.UnqualifiedCall(0, 0, at("x"), ())
-        )
-        rows = {
-            "not a switch": chain(2),
-            "no arm": switch(),
-            "a return with no value": switch(arrow(ret(False))),
-            "only throws": switch(arrow(throw()), arrow(throw())),
-            "a return and an assignment": switch(
-                arrow(ret()), arrow(assign())
-            ),
-            "two targets": switch(arrow(assign("x")), arrow(assign("y"))),
-            "a call": switch(arrow(other)),
-            "an array element": switch(
-                arrow(
-                    t.ExpressionStatement(
-                        0,
-                        0,
-                        t.Assignment(
-                            0,
-                            0,
-                            t.MemberChain(
-                                0, 0, name("a"), (t.IndexLink(0, 0, value()),)
-                            ),
-                            0,
-                            value(),
-                        ),
-                    )
-                )
-            ),
-            "two statements": switch(arrow(block(assign(), assign()))),
-            "an empty arm": switch(colon(), colon(ret())),
-            "falls through": switch(colon(assign()), colon(assign(), brk())),
-            "a labelled break": switch(
-                colon(assign(), brk(0)), colon(assign())
-            ),
-            "a return before a break": switch(colon(ret(), brk())),
-            "a throw before a break": switch(colon(throw(), brk())),
-            "an empty arrow block": switch(arrow(block())),
-        }
-        for label, node in rows.items():
+        for label, node in ARM_LOOK_ALIKES.items():
             with self.subTest(label):
                 self.assertIsNone(self.arms(node))
+
+
+LOOP_LOOK_ALIKES = {
+    "a while loop": t.WhileStatement(0, 0, value(), call("list")),
+    "a for loop": t.ForStatement(0, 0, (), None, (), call("list")),
+    "not a loop": call("list"),
+    "another method": loop(call("list", link="remove")),
+    "two arguments": loop(call("list", arguments=2)),
+    "no argument": loop(call("list", arguments=0)),
+    "type arguments": loop(call("list", type_arguments=(value(),))),
+    "two statements": loop(block(call("list"), call("list"))),
+    "an empty body": loop(block()),
+    "an empty statement": loop(empty()),
+    "a return": loop(ret()),
+    "an else if": loop(guard(call("list"), call("list"))),
+    "an else": loop(guard(call("list"), otherwise=call("list"))),
+    "an if with two statements": loop(
+        guard(block(call("list"), call("list")))
+    ),
+    "an if with nothing": loop(guard(block())),
+    "an if around something else": loop(
+        guard(call("list", link="remove"))
+    ),
+    "a chained call": loop(
+        t.ExpressionStatement(
+            0,
+            0,
+            t.MemberChain(
+                0,
+                0,
+                name("a"),
+                (
+                    t.CallLink(0, 0, None, at("add"), (value(),)),
+                    t.CallLink(0, 0, None, at("add"), (value(),)),
+                ),
+            ),
+        )
+    ),
+    "a call on a field": loop(
+        t.ExpressionStatement(
+            0,
+            0,
+            t.MemberChain(
+                0, 0, name("a"), (t.FieldLink(0, 0, at("b")),)
+            ),
+        )
+    ),
+    "a call on this": loop(
+        t.ExpressionStatement(
+            0,
+            0,
+            t.MemberChain(
+                0,
+                0,
+                value(),
+                (t.CallLink(0, 0, None, at("add"), (value(),)),),
+            ),
+        )
+    ),
+    "a plain call": loop(
+        t.ExpressionStatement(
+            0, 0, t.UnqualifiedCall(0, 0, at("add"), (value(),))
+        )
+    ),
+}
 
 
 class TheAddLoop(unittest.TestCase):
@@ -393,69 +460,6 @@ class TheAddLoop(unittest.TestCase):
                     )
 
     def test_look_alikes_are_none(self):
-        rows = {
-            "a while loop": t.WhileStatement(0, 0, value(), call("list")),
-            "a for loop": t.ForStatement(0, 0, (), None, (), call("list")),
-            "not a loop": call("list"),
-            "another method": loop(call("list", link="remove")),
-            "two arguments": loop(call("list", arguments=2)),
-            "no argument": loop(call("list", arguments=0)),
-            "type arguments": loop(call("list", type_arguments=(value(),))),
-            "two statements": loop(block(call("list"), call("list"))),
-            "an empty body": loop(block()),
-            "an empty statement": loop(empty()),
-            "a return": loop(ret()),
-            "an else if": loop(guard(call("list"), call("list"))),
-            "an else": loop(guard(call("list"), otherwise=call("list"))),
-            "an if with two statements": loop(
-                guard(block(call("list"), call("list")))
-            ),
-            "an if with nothing": loop(guard(block())),
-            "an if around something else": loop(
-                guard(call("list", link="remove"))
-            ),
-            "a chained call": loop(
-                t.ExpressionStatement(
-                    0,
-                    0,
-                    t.MemberChain(
-                        0,
-                        0,
-                        name("a"),
-                        (
-                            t.CallLink(0, 0, None, at("add"), (value(),)),
-                            t.CallLink(0, 0, None, at("add"), (value(),)),
-                        ),
-                    ),
-                )
-            ),
-            "a call on a field": loop(
-                t.ExpressionStatement(
-                    0,
-                    0,
-                    t.MemberChain(
-                        0, 0, name("a"), (t.FieldLink(0, 0, at("b")),)
-                    ),
-                )
-            ),
-            "a call on this": loop(
-                t.ExpressionStatement(
-                    0,
-                    0,
-                    t.MemberChain(
-                        0,
-                        0,
-                        value(),
-                        (t.CallLink(0, 0, None, at("add"), (value(),)),),
-                    ),
-                )
-            ),
-            "a plain call": loop(
-                t.ExpressionStatement(
-                    0, 0, t.UnqualifiedCall(0, 0, at("add"), (value(),))
-                )
-            ),
-        }
-        for label, node in rows.items():
+        for label, node in LOOP_LOOK_ALIKES.items():
             with self.subTest(label):
                 self.assertIsNone(self.found(node))

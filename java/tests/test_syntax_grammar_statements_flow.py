@@ -4,7 +4,7 @@
 import unittest
 
 from javacheck.syntax import tree
-from tests.statements import read, refused
+from tests.test_statements import read, refused
 
 
 class Loops(unittest.TestCase):
@@ -14,9 +14,9 @@ class Loops(unittest.TestCase):
         self.assertEqual((found.first, found.last), (0, 7))
         self.assertIsInstance(read("while (a) { }").body, tree.Block)
         self.assertIsInstance(read("while (a) ;").body, tree.EmptyStatement)
-        refused(self, "while a b();")
-        refused(self, "while (a)")
-        refused(self, "while () b();")
+        refused("while a b();")
+        refused("while (a)")
+        refused("while () b();")
 
     def test_do(self):
         found = read("do a(); while (b);")
@@ -30,7 +30,7 @@ class Loops(unittest.TestCase):
             "do a(); (b);",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_for_with_three_parts(self):
         found = read("for (int i = 0, j = 1; i < n; i++, j--) f();")
@@ -114,7 +114,7 @@ class Loops(unittest.TestCase):
             "for (int i;; i < 1) ;",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Labels(unittest.TestCase):
@@ -138,7 +138,7 @@ class Labels(unittest.TestCase):
     def test_refused(self):
         for text in ("a:", "1: ;", "a: int x;", "this: ;", "a : : ;"):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Jumps(unittest.TestCase):
@@ -158,7 +158,7 @@ class Jumps(unittest.TestCase):
             "continue this;",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_return(self):
         found = read("return;")
@@ -171,15 +171,15 @@ class Jumps(unittest.TestCase):
             read("return switch (a) { default -> 1; };").value,
             tree.SwitchExpression,
         )
-        refused(self, "return a")
-        refused(self, "return return;")
+        refused("return a")
+        refused("return return;")
 
     def test_throw(self):
         found = read("throw new E();")
         self.assertIsInstance(found, tree.ThrowStatement)
         self.assertEqual((found.first, found.last), (0, 5))
-        refused(self, "throw;")
-        refused(self, "throw a")
+        refused("throw;")
+        refused("throw a")
 
     def test_assert(self):
         found = read("assert a;")
@@ -190,7 +190,7 @@ class Jumps(unittest.TestCase):
         self.assertEqual(found.last, 4)
         for text in ("assert;", "assert a", "assert a : ;", "assert : b;"):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_synchronized(self):
         found = read("synchronized (a) { b(); }")
@@ -204,7 +204,7 @@ class Jumps(unittest.TestCase):
             "synchronized (a)",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Tries(unittest.TestCase):
@@ -288,4 +288,4 @@ class Tries(unittest.TestCase):
             "try (A a = f() { }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)

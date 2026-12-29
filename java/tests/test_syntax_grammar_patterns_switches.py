@@ -6,7 +6,7 @@ import unittest
 
 from javacheck.syntax import tree
 from javacheck.syntax.cursor import RefusalError
-from tests.patterns import grammar, read, refused
+from tests.test_patterns import grammar, read, refused
 from tests.test_syntax_grammar_patterns import cases
 
 
@@ -205,7 +205,7 @@ class SwitchLabels(unittest.TestCase):
             "switch (x) { case 1: a }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Limits(unittest.TestCase):
@@ -219,11 +219,11 @@ class Limits(unittest.TestCase):
                 if ok:
                     read(text)
                 else:
-                    refused(self, text, kind="nesting")
+                    refused(text, kind="nesting")
 
     def test_bracketed_lambdas_at_the_limit(self):
         read("(a) -> " * 64 + "1")
-        refused(self, "(a) -> " * 65 + "1", kind="nesting")
+        refused("(a) -> " * 65 + "1", kind="nesting")
 
     def test_switches_cost_two_levels_each(self):
         for count, ok in ((32, True), (33, False)):
@@ -232,12 +232,11 @@ class Limits(unittest.TestCase):
                 if ok:
                     read(text)
                 else:
-                    refused(self, text, kind="nesting")
+                    refused(text, kind="nesting")
 
     def test_record_patterns_at_the_limit(self):
         read("P(" * 64 + "int a" + ")" * 64, "parse_pattern")
-        refused(
-            self, "P(" * 65 + "int a" + ")" * 65, "parse_pattern", "nesting"
+        refused("P(" * 65 + "int a" + ")" * 65, "parse_pattern", "nesting"
         )
 
     def test_a_flat_run_of_cases_and_parameters(self):

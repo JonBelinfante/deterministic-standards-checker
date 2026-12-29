@@ -5,18 +5,18 @@ import unittest
 
 from javacheck import nodes, publicity
 from javacheck.syntax import tree
-from tests.declarations import Builder
+from tests.test_declarations import Builder
 
 
 def names(builder, found):
-    """Give the names.
+    """Name the declarations found.
 
     Args:
-        builder: The builder.
-        found: The found.
+        builder: The builder that made the tokens.
+        found: The nodes found.
 
     Returns:
-        The result.
+        The names.
     """
     out = []
     for item in found:
@@ -28,32 +28,33 @@ def names(builder, found):
 
 
 def api(builder, *types):
-    """Give the api.
+    """Give the names of the public API of the given types.
 
     Args:
-        builder: The builder.
+        builder: The builder that made the tokens.
         *types: The types.
 
     Returns:
-        The result.
+        The names.
     """
     unit = builder.unit(*types)
     return names(builder, publicity.public_api(unit, builder.tokens))
 
 
-class TopLevel(unittest.TestCase):
-    # words of the type, expected to be public API
-    TABLE = [
-        (("public",), True),
-        ((), False),
-        (("protected",), False),
-        (("private",), False),
-        (("public", "final"), True),
-        (("abstract",), False),
-    ]
+# words of the type, expected to be public API
+TOP_LEVEL_WORDS = [
+    (("public",), True),
+    ((), False),
+    (("protected",), False),
+    (("private",), False),
+    (("public", "final"), True),
+    (("abstract",), False),
+]
 
+
+class TopLevel(unittest.TestCase):
     def test_a_top_level_type_must_be_public(self):
-        for words, expected in self.TABLE:
+        for words, expected in TOP_LEVEL_WORDS:
             with self.subTest(words=words):
                 builder = Builder()
                 self.assertEqual(
@@ -62,38 +63,46 @@ class TopLevel(unittest.TestCase):
                 )
 
     def test_a_type_of_each_kind(self):
-        for make in ("cls", "interface", "annotation_type", "enum", "record"):
-            with self.subTest(kind=make):
+        for make in (
+            Builder.cls,
+            Builder.interface,
+            Builder.annotation_type,
+            Builder.enum,
+            Builder.record,
+        ):
+            with self.subTest(kind=make.__name__):
                 builder = Builder()
                 self.assertEqual(
-                    api(builder, getattr(builder, make)("T", "public")), ["T"]
+                    api(builder, make(builder, "T", "public")), ["T"]
                 )
 
 
-class Members(unittest.TestCase):
-    # words of a class member, expected to be public API
-    TABLE = [
-        (("public",), True),
-        (("protected",), True),
-        ((), False),
-        (("private",), False),
-        (("public", "static"), True),
-        (("protected", "final"), True),
-    ]
+MEMBER_MAKERS = {
+    "method": lambda builder, words: builder.method("m", *words),
+    "field": lambda builder, words: builder.field("m", words=words),
+    "constructor": lambda builder, words: builder.constructor("m", *words),
+    "compact": lambda builder, words: builder.compact("m", *words),
+}
 
+
+# words of a class member, expected to be public API
+MEMBER_WORDS = [
+    (("public",), True),
+    (("protected",), True),
+    ((), False),
+    (("private",), False),
+    (("public", "static"), True),
+    (("protected", "final"), True),
+]
+
+
+class Members(unittest.TestCase):
     def test_each_kind_of_member_of_a_public_class(self):
-        for words, expected in self.TABLE:
+        for words, expected in MEMBER_WORDS:
             for make in ("method", "field", "constructor", "compact"):
                 with self.subTest(words=words, kind=make):
                     builder = Builder()
-                    member = {
-                        "method": lambda: builder.method("m", *words),
-                        "field": lambda: builder.field("m", words=words),
-                        "constructor": lambda: builder.constructor(
-                            "m", *words
-                        ),
-                        "compact": lambda: builder.compact("m", *words),
-                    }[make]()
+                    member = MEMBER_MAKERS[make](builder, words)
                     self.assertEqual(
                         api(
                             builder,
@@ -210,8 +219,8 @@ class Nested(unittest.TestCase):
 
 class Interfaces(unittest.TestCase):
     def test_a_member_of_an_interface_is_public_without_the_modifier(self):
-        for make in ("interface", "annotation_type"):
-            with self.subTest(kind=make):
+        for make in (Builder.interface, Builder.annotation_type):
+            with self.subTest(kind=make.__name__):
                 builder = Builder()
                 members = [
                     builder.method("plain"),
@@ -224,7 +233,7 @@ class Interfaces(unittest.TestCase):
                 ]
                 found = api(
                     builder,
-                    getattr(builder, make)("T", "public", members=members),
+                    make(builder, "T", "public", members=members),
                 )
                 self.assertEqual(
                     found, ["T", "plain", "shown", "LIMIT", "Inner"]

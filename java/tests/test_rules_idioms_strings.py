@@ -11,14 +11,14 @@ LIBRARY = b"// java-kind: library\n"
 
 
 def places(body, kind=LIBRARY):
-    """The lines and columns where IDIOM-011 faults a class.
+    """Run a rule and list where it reports.
 
     Args:
-        body: The body.
-        kind: The kind.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     data = kind + b"class A {\n" + body.encode("utf-8") + "\n}\n".encode()
     source = Source("A.java", data, parse.parse(data))
@@ -27,15 +27,15 @@ def places(body, kind=LIBRARY):
 
 
 def looping(statements, header='String text = "";', loop="for (;;)"):
-    """A method with a String local, then a loop over the statements.
+    """Wrap statements in a loop of a method.
 
     Args:
-        statements: The statements.
-        header: The header.
-        loop: The loop.
+        statements: The statements to place in the body.
+        header: The package line before the body.
+        loop: The loop header, as text.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return (
         "    void m(String part) {\n        "
@@ -99,6 +99,8 @@ class TheIdiom011Rule(unittest.TestCase):
         )
         self.assertEqual(places(body), [])
 
+
+class TheIdiom011RuleSecond(unittest.TestCase):
     def test_a_variable_declared_in_a_colon_case_is_inside(self):
         body = looping(
             'switch (part) { case "a": String text = ""; text += part; '

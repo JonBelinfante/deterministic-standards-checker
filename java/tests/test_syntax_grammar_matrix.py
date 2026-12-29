@@ -2,10 +2,10 @@
 """The grammar matrix: each production has a case in and a case out.
 
 `tests/data/jls-productions.txt` lists the productions by name. Each
-one has an accepted and a refused snippet in `tests/syntax_cases.py`;
-here each snippet is read through the one entry point. A production in
-the file with no case, a case for no listed production, or a test named
-in the file that does not exist fails.
+one has an accepted and a refused snippet in
+`tests/test_syntax_cases.py`; here each snippet is read through the one
+entry point. A production in the file with no case, a case for no listed
+production, or a test named in the file that does not exist fails.
 """
 
 import inspect
@@ -14,7 +14,7 @@ import unittest
 
 from javacheck.syntax.parse import parse
 from tests import test_syntax_grammar_declarations
-from tests.syntax_cases import ROWS, WRAPS
+from tests.test_syntax_cases import ROWS, WRAPS
 
 PRODUCTIONS = Path(__file__).parent / "data" / "jls-productions.txt"
 FLOOR = 200

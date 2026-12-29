@@ -9,15 +9,15 @@ from javacheck.syntax import parse, tree
 
 
 def outcome(rule, body, kind="library"):
-    """Give the outcome.
+    """Run a rule on a file made of a header and a body.
 
     Args:
-        rule: The rule.
-        body: The body.
-        kind: The kind.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The outcome of the rule.
     """
     data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode()
     source = Source("A.java", data, parse.parse(data))
@@ -25,15 +25,15 @@ def outcome(rule, body, kind="library"):
 
 
 def found(rule, body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        **kwargs: The kwargs.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return [
         (finding.line, finding.column)
@@ -42,27 +42,27 @@ def found(rule, body, **kwargs):
 
 
 def in_method(statements, parameters="boolean a, int n, String s"):
-    """Give the in method.
+    """Wrap code as the body of a method of a class.
 
     Args:
-        statements: The statements.
-        parameters: The parameters.
+        statements: The statements to place in the body.
+        parameters: The parameters of the method, as text.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return f"class A {{\nboolean m({parameters}) {{\n{statements}\n}}\n}}"
 
 
 def in_void(statements, parameters="boolean a, int n, String s"):
-    """Give the in void.
+    """Wrap statements as the body of a void method of a class.
 
     Args:
-        statements: The statements.
-        parameters: The parameters.
+        statements: The statements to place in the body.
+        parameters: The parameters of the method, as text.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return f"class A {{\nvoid m({parameters}) {{\n{statements}\n}}\n}}"
 
@@ -298,60 +298,72 @@ class TheFlow006Rule(unittest.TestCase):
         self.assertEqual(found(flow.Flow006, body), [(6, 1)])
 
 
+def chain(tests):
+    """Write a method with one if-else-if chain over the given tests.
+
+    Args:
+        tests: The condition of each branch, as text.
+
+    Returns:
+        The source of a class with the chain in a method.
+    """
+    parts = [f"if ({test}) {{ n++; }}" for test in tests]
+    return in_void(" else ".join(parts))
+
+
 class TheFlow007Rule(unittest.TestCase):
+
     def test_it_is_one_of_the_rules_of_its_module(self):
         self.assertIn(flow.Flow007, flow.RULES)
 
     def test_a_file_with_no_if_is_not_applicable(self):
         self.assertFalse(outcome(flow.Flow007, "class A { }").applicable)
 
-    @staticmethod
-    def chain(tests):
-        parts = [f"if ({test}) {{ n++; }}" for test in tests]
-        return in_void(" else ".join(parts))
-
     def test_four_branches_on_a_name_are_reported_at_the_first_if(self):
-        body = self.chain(f"n == {index}" for index in range(4))
+        body = chain(f"n == {index}" for index in range(4))
         self.assertEqual(found(flow.Flow007, body), [(6, 1)])
 
     def test_three_branches_pass(self):
-        body = self.chain(f"n == {index}" for index in range(3))
+        body = chain(f"n == {index}" for index in range(3))
         self.assertEqual(found(flow.Flow007, body), [])
 
     def test_bracketed_operands_count(self):
-        body = self.chain(f"((n) == ({index}))" for index in range(4))
+        body = chain(f"((n) == ({index}))" for index in range(4))
         self.assertEqual(found(flow.Flow007, body), [(6, 1)])
 
     def test_a_minus_sign_before_an_integer_counts(self):
-        body = self.chain(["n == -1", "-2 == n", "n == 3", "n == 4"])
+        body = chain(["n == -1", "-2 == n", "n == 3", "n == 4"])
         self.assertEqual(found(flow.Flow007, body), [(6, 1)])
 
     def test_a_plus_sign_or_a_minus_before_a_name_does_not_count(self):
         for test in ("n == +1", "n == -n", "n == -'a'"):
-            body = self.chain([test, "n == 2", "n == 3", "n == 4"])
+            body = chain([test, "n == 2", "n == 3", "n == 4"])
             self.assertEqual(found(flow.Flow007, body), [], test)
 
     def test_two_operators_in_one_test_are_not_the_pattern(self):
-        body = self.chain(["n == 1 == a", "n == 2", "n == 3", "n == 4"])
+        body = chain(["n == 1 == a", "n == 2", "n == 3", "n == 4"])
         self.assertEqual(found(flow.Flow007, body), [])
 
+
+class TheFlow007RuleSecond(unittest.TestCase):
+
     def test_not_equal_is_not_counted(self):
-        body = self.chain(["n != 1", "n == 2", "n == 3", "n == 4"])
+        body = chain(["n != 1", "n == 2", "n == 3", "n == 4"])
         self.assertEqual(found(flow.Flow007, body), [])
 
     def test_a_test_that_is_no_comparison_clears_the_chain(self):
-        body = self.chain(["a", "n == 2", "n == 3", "n == 4"])
+        body = chain(["a", "n == 2", "n == 3", "n == 4"])
         self.assertEqual(found(flow.Flow007, body), [])
 
     def test_equals_with_a_type_argument_or_two_arguments_is_not_counted(self):
         for call in ('s.<String>equals("b")', 's.equals("b", "c")'):
-            body = self.chain(
+            body = chain(
                 ['s.equals("a")', call, 's.equals("c")', 's.equals("d")']
             )
             self.assertEqual(found(flow.Flow007, body), [], call)
 
     def test_another_method_name_is_not_counted(self):
-        body = self.chain(
+        body = chain(
             [
                 's.equals("a")',
                 's.contains("b")',
@@ -362,13 +374,13 @@ class TheFlow007Rule(unittest.TestCase):
         self.assertEqual(found(flow.Flow007, body), [])
 
     def test_equals_with_a_name_and_a_name_is_not_counted(self):
-        body = self.chain(
+        body = chain(
             ['s.equals("a")', "s.equals(s)", 's.equals("c")', 's.equals("d")']
         )
         self.assertEqual(found(flow.Flow007, body), [])
 
     def test_equals_chained_twice_is_not_counted(self):
-        body = self.chain(
+        body = chain(
             [
                 's.equals("a")',
                 's.trim().equals("b")',
@@ -379,7 +391,7 @@ class TheFlow007Rule(unittest.TestCase):
         self.assertEqual(found(flow.Flow007, body), [])
 
     def test_a_text_block_is_not_a_string_literal_here(self):
-        body = self.chain(
+        body = chain(
             [
                 's.equals("a")',
                 's.equals("""\n x\n """)',
@@ -392,7 +404,7 @@ class TheFlow007Rule(unittest.TestCase):
     def test_a_string_test_and_a_number_test_of_two_names_are_not_one_pattern(
         self,
     ):
-        body = self.chain(
+        body = chain(
             ['s.equals("a")', "n == 2", 's.equals("c")', 's.equals("d")']
         )
         self.assertEqual(found(flow.Flow007, body), [])

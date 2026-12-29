@@ -1,5 +1,5 @@
 # python-kind: test
-"""The rule bases: guards, walks, helpers and depth (C-3)."""
+"""The rule bases: guards, positions and helpers (C-3)."""
 
 import dataclasses
 import unittest
@@ -7,7 +7,6 @@ import unittest
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import parse, tree
-from tests.test_syntax_tree import DEPTH, deep, leaf, make
 
 BODY = (
     "class A {\n"
@@ -27,38 +26,38 @@ STATES = {
 
 
 def source_of(data):
-    """Give the source of.
+    """Make a source from bytes.
 
     Args:
-        data: The data.
+        data: The bytes of the file.
 
     Returns:
-        The result.
+        The source of the file.
     """
     return Source("A.java", data, parse.parse(data))
 
 
 def source_with(kind):
-    """Give the source with.
+    """Make a source whose first line names a kind.
 
     Args:
-        kind: The kind.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The source of the file.
     """
     head = b"" if kind is None else f"// java-kind: {kind}\n".encode("utf-8")
     return source_of(head + BODY.encode("utf-8"))
 
 
 def with_unit(unit):
-    """Give the with unit.
+    """Make a parsed source whose tree is the given unit.
 
     Args:
-        unit: The unit.
+        unit: The compilation unit.
 
     Returns:
-        The result.
+        The source with that tree.
     """
     # A parsed file whose tree is the given one.
     source = source_of(STATES["parsed"])
@@ -68,37 +67,37 @@ def with_unit(unit):
 
 
 class Marks(base.Rule):
-    """A helper class for the tests: marks."""
+    """A rule on the plain base: one finding for any file."""
 
     # Says one finding for any file it is asked to judge.
     rule_id = "JAV-FAKE-001"
 
     def check_source(self, source):
-        """Check source.
+        """Report one finding, whatever the file.
 
         Args:
-            source: The source.
+            source: The file being judged.
 
         Returns:
-            The result.
+            One finding at line 1, column 1.
         """
         return base.report([base.Finding(1, 1, "marked")])
 
 
 class Tokens(base.TokenRule):
-    """A helper class for the tests: tokens."""
+    """A token rule: a finding at each `class` and the comment count."""
 
     rule_id = "JAV-FAKE-002"
 
     def check_tokens(self, found, source):
-        """Check tokens.
+        """Report each `class` token, and the number of comments.
 
         Args:
-            found: The found.
-            source: The source.
+            found: The tokens and comments of the file.
+            source: The file being judged.
 
         Returns:
-            The result.
+            A finding at each `class` token, and one with the count.
         """
         words = [
             base.at_token(source, token, "a class")
@@ -111,79 +110,79 @@ class Tokens(base.TokenRule):
 
 
 class Whole(base.TreeRule):
-    """A helper class for the tests: whole."""
+    """A tree rule: one finding at the compilation unit."""
 
     rule_id = "JAV-FAKE-003"
 
     def check_tree(self, unit, source):
-        """Check tree.
+        """Report the compilation unit.
 
         Args:
-            unit: The unit.
-            source: The source.
+            unit: The root of the tree.
+            source: The file being judged.
 
         Returns:
-            The result.
+            One finding at the unit.
         """
         return base.report([base.at_node(source, unit, "the unit")])
 
 
 class Calls(base.NodeRule):
-    """A helper class for the tests: calls."""
+    """A node rule over methods and constructors: names the parents."""
 
     rule_id = "JAV-FAKE-004"
     node_types = (tree.MethodDecl, tree.ConstructorDecl)
 
     def check_node(self, node, parents, source):
-        """Check node.
+        """Report a node with the kinds of the nodes above it.
 
         Args:
-            node: The node.
-            parents: The parents.
-            source: The source.
+            node: The method or constructor.
+            parents: The nodes above it, outermost first.
+            source: The file being judged.
 
         Returns:
-            The result.
+            A finding whose detail lists the kinds of the parents.
         """
         shown = [type(item).__name__ for item in parents]
         return base.report([base.at_node(source, node, ",".join(shown))])
 
 
 class Types(base.TypeRule):
-    """A helper class for the tests: types."""
+    """A type rule: gives the depth of each type."""
 
     rule_id = "JAV-FAKE-005"
 
     def check_type(self, declaration, enclosing, source):
-        """Check type.
+        """Report a type with the number of types around it.
 
         Args:
-            declaration: The declaration.
-            enclosing: The enclosing.
-            source: The source.
+            declaration: The type declaration.
+            enclosing: The types around it.
+            source: The file being judged.
 
         Returns:
-            The result.
+            A finding whose detail is the depth.
         """
         depth = str(len(enclosing))
         return base.report([base.at_node(source, declaration, depth)])
 
 
 class Members(base.MemberRule):
-    """A helper class for the tests: members."""
+    """A member rule: gives the kind of each member and its depth."""
 
     rule_id = "JAV-FAKE-006"
 
     def check_member(self, member, enclosing, source):
-        """Check member.
+        """Report a member with its kind and the types around it.
 
         Args:
-            member: The member.
-            enclosing: The enclosing.
-            source: The source.
+            member: The method, constructor or initialiser.
+            enclosing: The types around it.
+            source: The file being judged.
 
         Returns:
-            The result.
+            A finding whose detail is the kind and the depth.
         """
         shown = type(member).__name__ + str(len(enclosing))
         return base.report([base.at_node(source, member, shown)])
@@ -318,9 +317,8 @@ class TheFinalCheck(unittest.TestCase):
             base.TypeRule,
             base.MemberRule,
         ):
-            with self.subTest(base=cls.__name__):
-                with self.assertRaises(TypeError):
-                    cls()
+            with self.subTest(base=cls.__name__), self.assertRaises(TypeError):
+                cls()
 
     def test_the_short_identifier_has_no_prefix(self):
         self.assertEqual(Marks().short_id, "FAKE-001")
@@ -392,142 +390,3 @@ class TheHelpers(unittest.TestCase):
             "MemberRule",
         ):
             self.assertIn(name, base.__all__)
-
-
-class TheWalks(unittest.TestCase):
-    def test_a_node_rule_sees_the_nodes_of_its_types_with_their_parents(self):
-        found = Calls().check(source_of(STATES["parsed"]))
-        shown = [item.detail for item in found.findings]
-        self.assertEqual(
-            shown,
-            [
-                "CompilationUnit,ClassDecl",
-                "CompilationUnit,ClassDecl",
-                "CompilationUnit,ClassDecl,MethodDecl,Block,LocalClassStateme"
-                "nt,ClassDecl",
-                "CompilationUnit,ClassDecl,ClassDecl",
-            ],
-        )
-
-    def test_a_node_rule_with_no_node_of_its_types_is_not_applicable(self):
-        data = b"// java-kind: library\nclass A { int x; }\n"
-        self.assertEqual(Calls().check(source_of(data)), base.Outcome())
-
-    def test_a_node_rule_with_no_types_judges_nothing(self):
-        class Nothing(Calls):
-            node_types = ()
-
-        self.assertFalse(
-            Nothing().check(source_of(STATES["parsed"])).applicable
-        )
-
-    def test_a_type_rule_sees_each_type_with_the_types_around_it(self):
-        found = Types().check(source_of(STATES["parsed"]))
-        self.assertEqual(
-            [item.detail for item in found.findings], ["0", "1", "1"]
-        )
-
-    def test_a_local_type_has_the_class_around_it(self):
-        found = Types().check(source_of(STATES["parsed"]))
-        self.assertEqual(found.findings[1].line, 6)
-
-    def test_a_type_rule_on_a_file_with_no_type_is_not_applicable(self):
-        self.assertFalse(
-            Types().check(source_of(b"// java-kind: library\n")).applicable
-        )
-
-    def test_a_member_rule_sees_methods_constructors_and_initialisers(self):
-        found = Members().check(source_of(STATES["parsed"]))
-        self.assertEqual(
-            [item.detail for item in found.findings],
-            [
-                "ConstructorDecl1",
-                "Initializer1",
-                "MethodDecl1",
-                "MethodDecl2",
-                "MethodDecl2",
-            ],
-        )
-
-    def test_a_field_is_not_a_member_for_the_member_rule(self):
-        data = b"// java-kind: library\nclass A { int x; }\n"
-        self.assertFalse(Members().check(source_of(data)).applicable)
-
-    def test_a_compact_constructor_is_a_member(self):
-        data = b"// java-kind: library\nrecord P(int a) { P { } }\n"
-        found = Members().check(source_of(data))
-        self.assertEqual(
-            [item.detail for item in found.findings],
-            ["CompactConstructorDecl1"],
-        )
-
-    def test_a_member_rule_sees_a_method_of_an_enum_and_an_interface(self):
-        data = (
-            b"// java-kind: library\nenum E { A; void f() { } }\n"
-            b"interface I { void g(); }\n"
-        )
-        found = Members().check(source_of(data))
-        self.assertEqual(len(found.findings), 2)
-
-    def test_the_hook_outcome_of_each_node_is_combined(self):
-        class Quiet(Calls):
-            def check_node(self, node, parents, source):
-                return base.Outcome()
-
-        self.assertEqual(
-            Quiet().check(source_of(STATES["parsed"])), base.Outcome()
-        )
-
-    def test_a_node_rule_hook_with_no_finding_is_applicable(self):
-        class Clean(Calls):
-            def check_node(self, node, parents, source):
-                return base.report([])
-
-        self.assertEqual(
-            Clean().check(source_of(STATES["parsed"])), base.Outcome(True, ())
-        )
-
-
-class TheDepth(unittest.TestCase):
-    def test_a_tree_10000_levels_deep_is_judged_by_every_base(self):
-        source = with_unit(deep(DEPTH, leaf()))
-        self.assertEqual(Whole().check(source).findings[0].detail, "the unit")
-        self.assertEqual(Tokens().check(source).applicable, True)
-        self.assertFalse(Calls().check(source).applicable)
-        self.assertFalse(Types().check(source).applicable)
-        self.assertFalse(Members().check(source).applicable)
-
-    def test_a_node_rule_reaches_the_deepest_node(self):
-        class Deepest(base.NodeRule):
-            rule_id = "JAV-FAKE-007"
-            node_types = (tree.EmptyStatement,)
-
-            def check_node(self, node, parents, source):
-                return base.report([base.Finding(1, 1, str(len(parents)))])
-
-        found = Deepest().check(with_unit(deep(DEPTH, leaf())))
-        self.assertEqual(
-            [item.detail for item in found.findings], [str(DEPTH)]
-        )
-
-    def test_a_type_and_a_member_at_the_bottom_of_a_deep_tree_are_found(self):
-        cls = dataclasses.replace(make(tree.ClassDecl, False), members=())
-        method = make(tree.MethodDecl, False)
-        cls = dataclasses.replace(cls, members=(method,))
-        source = with_unit(deep(DEPTH, cls))
-        self.assertEqual(Types().check(source).findings[0].detail, "0")
-        self.assertEqual(
-            Members().check(source).findings[0].detail, "MethodDecl1"
-        )
-
-    def test_every_type_of_a_chain_of_nested_types_is_visited(self):
-        built = dataclasses.replace(make(tree.ClassDecl, False), members=())
-        for _ in range(300):
-            built = dataclasses.replace(
-                make(tree.ClassDecl, False), members=(built,)
-            )
-        unit = make(tree.CompilationUnit, False)
-        unit = dataclasses.replace(unit, types=(built,))
-        found = Types().check(with_unit(unit))
-        self.assertEqual(len(found.findings), 301)
-        self.assertEqual(found.findings[-1].detail, "300")

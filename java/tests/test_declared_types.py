@@ -8,13 +8,13 @@ from javacheck.syntax import parse
 
 
 def _types_of(text):
-    """Give the types of.
+    """Read the declared types of a snippet.
 
     Args:
-        text: The text.
+        text: The snippet to wrap.
 
     Returns:
-        The result.
+        The types declared for each name.
     """
     parsed = parse.parse(f"// java-kind: library\n\n{text}\n".encode())
     unit = parsed.unit
@@ -63,6 +63,9 @@ class TheDeclarations(unittest.TestCase):
         )
         self.assertEqual(found["a"], ("Long",))
 
+
+
+class TheOtherDeclarations(unittest.TestCase):
     def test_a_catch_parameter_joins_its_types(self):
         found = _types_of(
             "class A { void m() { try { } catch (E | F e) { } } }"
@@ -118,27 +121,28 @@ class TheDeclarations(unittest.TestCase):
         self.assertEqual(_types_of("class A { }"), {})
 
 
-class TheOneType(unittest.TestCase):
-    TYPES = {
-        "same": ("Integer", "Integer"),
-        "differ": ("Integer", "Long"),
-        "unwritten": ("Integer", ""),
-        "only_unwritten": ("",),
-    }
+TYPES = {
+    "same": ("Integer", "Integer"),
+    "differ": ("Integer", "Long"),
+    "unwritten": ("Integer", ""),
+    "only_unwritten": ("",),
+}
 
+
+class TheOneType(unittest.TestCase):
     def test_equal_declarations_give_their_type(self):
         self.assertEqual(
-            declared_types.one_type(self.TYPES, "same"), "Integer"
+            declared_types.one_type(TYPES, "same"), "Integer"
         )
 
     def test_different_declarations_give_none(self):
-        self.assertIsNone(declared_types.one_type(self.TYPES, "differ"))
+        self.assertIsNone(declared_types.one_type(TYPES, "differ"))
 
     def test_a_declaration_with_no_text_gives_none(self):
-        self.assertIsNone(declared_types.one_type(self.TYPES, "unwritten"))
+        self.assertIsNone(declared_types.one_type(TYPES, "unwritten"))
         self.assertIsNone(
-            declared_types.one_type(self.TYPES, "only_unwritten")
+            declared_types.one_type(TYPES, "only_unwritten")
         )
 
     def test_an_undeclared_name_gives_none(self):
-        self.assertIsNone(declared_types.one_type(self.TYPES, "missing"))
+        self.assertIsNone(declared_types.one_type(TYPES, "missing"))

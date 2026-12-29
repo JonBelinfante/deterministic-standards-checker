@@ -11,10 +11,10 @@ class Grammar(PatternGrammar):
     """The pattern grammar, with stand-ins for the statement grammar."""
 
     def parse_block(self):
-        """Parse block.
+        """Read a block of the statements this stand-in knows.
 
         Returns:
-            The result.
+            The block node.
         """
         first = self.expect("{")
         found = []
@@ -23,10 +23,10 @@ class Grammar(PatternGrammar):
         return tree.Block(first, self.expect("}"), tuple(found))
 
     def parse_block_statement(self):
-        """Parse block statement.
+        """Read a throw, a yield, a break or an expression statement.
 
         Returns:
-            The result.
+            The statement node.
         """
         first = self.pos
         if self.at("throw"):
@@ -40,10 +40,10 @@ class Grammar(PatternGrammar):
         return tree.ExpressionStatement(first, self.expect(";"), value)
 
     def parse_class_body(self):
-        """Parse class body.
+        """Read an empty class body, which is all the tests need.
 
         Returns:
-            The result.
+            No members.
         """
         self.expect("{")
         self.expect("}")
@@ -51,47 +51,59 @@ class Grammar(PatternGrammar):
 
 
 def grammar(text):
-    """Give the grammar.
+    """Lex a text and give the pattern grammar over its tokens.
 
     Args:
-        text: The text.
+        text: Java source that must lex without an error.
 
     Returns:
-        The result.
+        The grammar, ready to parse.
     """
     lexed = lex(text)
-    assert lexed.error is None, text
+    if lexed.error is not None:
+        raise AssertionError(text)
     return Grammar(lexed.tokens)
 
 
+PRODUCTIONS = {
+    "parse_expression": Grammar.parse_expression,
+    "parse_pattern": Grammar.parse_pattern,
+}
+
+
 def read(text, method="parse_expression"):
-    """Read the value.
+    """Read a text with one production, to its last token.
 
     Args:
-        text: The text.
-        method: The method.
+        text: Java source that must lex without an error.
+        method: The name of the production, a key of `PRODUCTIONS`.
 
     Returns:
-        The result.
+        The node read.
     """
     parser = grammar(text)
-    found = getattr(parser, method)()
-    assert parser.pos == len(parser.tokens), (text, parser.pos)
+    found = PRODUCTIONS[method](parser)
+    if parser.pos != len(parser.tokens):
+        raise AssertionError((text, parser.pos))
     return found
 
 
-def refused(test, text, method="parse_expression", kind="syntax"):
-    """Give the refused.
+def refused(text, method="parse_expression", kind="syntax"):
+    """Check that a production refuses a text, and with which kind.
 
     Args:
-        test: The test.
-        text: The text.
-        method: The method.
-        kind: The kind.
+        text: Java source that the production must refuse.
+        method: The name of the production, a key of `PRODUCTIONS`.
+        kind: The kind of refusal expected.
     """
     parser = grammar(text)
-    with test.assertRaises(RefusalError) as caught:
-        getattr(parser, method)()
+    try:
+        PRODUCTIONS[method](parser)
         if parser.pos != len(parser.tokens):
             raise RefusalError("syntax")
-    test.assertEqual(caught.exception.kind, kind)
+    except RefusalError as caught:
+        found = caught.kind
+    else:
+        raise AssertionError(f"not refused: {text!r}")
+    if found != kind:
+        raise AssertionError(f"{text!r} refused as {found!r}, not {kind!r}")

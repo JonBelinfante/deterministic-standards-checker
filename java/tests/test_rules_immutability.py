@@ -11,15 +11,15 @@ UTIL = "import java.util.{};\n"
 
 
 def run(rule, body, kind="library"):
-    """Run the value.
+    """Run a rule on a file made of a header and a body.
 
     Args:
-        rule: The rule.
-        body: The body.
-        kind: The kind.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The outcome of the rule.
     """
     data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode(
         "utf-8"
@@ -29,15 +29,15 @@ def run(rule, body, kind="library"):
 
 
 def found(rule, body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        **kwargs: The kwargs.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return [
         (finding.line, finding.column)
@@ -283,6 +283,8 @@ class TheImm005Rule(unittest.TestCase):
         )
         self.assertEqual(found(immutability_types.Imm005, body), [])
 
+
+class TheImm005RuleSecond(unittest.TestCase):
     def test_a_factory_of_a_method_call_chain_fails(self):
         body = UTIL.format("List") + (
             "class A {\n  private final List<String> xs = a().List.of();\n"

@@ -47,46 +47,46 @@ class TheValues(unittest.TestCase):
 
 
 class TheRefusals(unittest.TestCase):
-    def refused(self, text, line):
+    def _refused(self, text, line):
         with self.assertRaises(ConfigError) as raised:
             parse(text)
         self.assertIn(f"config line {line}:", str(raised.exception))
         return str(raised.exception)
 
     def test_a_rule_identifier(self):
-        self.refused("JAV-STRUCT-010 = 3", 1)
-        self.refused("STRUCT-010 = 3", 1)
+        self._refused("JAV-STRUCT-010 = 3", 1)
+        self._refused("STRUCT-010 = 3", 1)
 
     def test_another_name(self):
-        self.refused("\nmax_line_length = 100", 2)
-        self.refused("MAX_FILE_LINES = 5", 1)
+        self._refused("\nmax_line_length = 100", 2)
+        self._refused("MAX_FILE_LINES = 5", 1)
 
     def test_a_repeated_name(self):
-        self.refused("max_file_lines = 5\nmax_file_lines = 6", 2)
+        self._refused("max_file_lines = 5\nmax_file_lines = 6", 2)
 
     def test_a_malformed_line(self):
-        self.refused("max_file_lines 5", 1)
-        self.refused("# ok\nnonsense", 2)
-        self.refused("= 5", 1)
+        self._refused("max_file_lines 5", 1)
+        self._refused("# ok\nnonsense", 2)
+        self._refused("= 5", 1)
 
     def test_a_missing_value(self):
-        self.refused("max_file_lines =", 1)
+        self._refused("max_file_lines =", 1)
 
     def test_a_value_below_one(self):
-        self.refused("max_class_fields = 0", 1)
-        self.refused("max_class_fields = 000", 1)
+        self._refused("max_class_fields = 0", 1)
+        self._refused("max_class_fields = 000", 1)
 
     def test_a_value_that_is_not_a_whole_number(self):
         for value in ["-3", "+3", "2.5", "1e3", "abc", "5 6", "\u0663"]:
             with self.subTest(value=value):
-                self.refused(f"max_file_lines = {value}", 1)
+                self._refused(f"max_file_lines = {value}", 1)
 
     def test_a_value_too_long_to_read(self):
-        self.refused("max_file_lines = " + "9" * 5000, 1)
+        self._refused("max_file_lines = " + "9" * 5000, 1)
 
     def test_text_that_is_not_valid(self):
-        self.refused("max_file_lines = 5\ud800", 1)
+        self._refused("max_file_lines = 5\ud800", 1)
 
     def test_the_value_is_not_printed_back(self):
-        message = self.refused("max_file_lines = secret", 1)
+        message = self._refused("max_file_lines = secret", 1)
         self.assertNotIn("secret", message)

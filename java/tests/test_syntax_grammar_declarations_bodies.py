@@ -8,7 +8,14 @@ from javacheck.syntax import tree
 from javacheck.syntax.cursor import RefusalError
 from javacheck.syntax.lexer import lex
 from tests.test_syntax_grammar_declarations import names
-from tests.units import grammar, member, only, refused, refused_member, unit
+from tests.test_units import (
+    grammar,
+    member,
+    only,
+    refused,
+    refused_member,
+    unit,
+)
 
 
 class Constructors(unittest.TestCase):
@@ -44,14 +51,14 @@ class Constructors(unittest.TestCase):
         )
 
     def test_the_name_is_the_name_of_the_type(self):
-        refused(self, "class A { B() { } }")
-        refused(self, "class A { B(); }")
-        refused(self, "class A { void f() { } g() { } }")
-        refused(self, "class A { a() { } }")
+        refused("class A { B() { } }")
+        refused("class A { B(); }")
+        refused("class A { void f() { } g() { } }")
+        refused("class A { a() { } }")
 
     def test_no_constructor_where_the_kind_has_none(self):
         for kind in ("interface", "annotation"):
-            refused_member(self, "A() { }", kind)
+            refused_member("A() { }", kind)
 
     def test_an_anonymous_body_has_none(self):
         parser = grammar("new A() { B() { } }")
@@ -81,7 +88,7 @@ class Constructors(unittest.TestCase):
             "static { super(); }",
         ):
             with self.subTest(text=text):
-                refused_member(self, text)
+                refused_member(text)
 
     def test_a_statement_before_the_call_is_newer_than_java_21(self):
         for text in ("A() { f(); this(1); }", "A() { this(); super(); }"):
@@ -129,14 +136,14 @@ class Constructors(unittest.TestCase):
             "A() { <T>; }",
         ):
             with self.subTest(text=text):
-                refused_member(self, text)
+                refused_member(text)
 
     def test_a_compact_constructor_is_a_record_only(self):
         for kind in ("class", "enum", "interface", "anonymous"):
-            refused_member(self, "A { }", kind)
+            refused_member("A { }", kind)
 
     def test_a_compact_constructor_has_no_call(self):
-        refused(self, "record A() { A { this(); } }")
+        refused("record A() { A { this(); } }")
 
 
 class Initialisers(unittest.TestCase):
@@ -156,10 +163,10 @@ class Initialisers(unittest.TestCase):
         self.assertIsInstance(member("{ }", "anonymous"), tree.Initializer)
         self.assertIsInstance(member("{ }", "enum"), tree.Initializer)
         self.assertTrue(member("static { }", "record").is_static)
-        refused_member(self, "{ }", "record")
+        refused_member("{ }", "record")
         for kind in ("interface", "annotation"):
-            refused_member(self, "{ }", kind)
-            refused_member(self, "static { }", kind)
+            refused_member("{ }", kind)
+            refused_member("static { }", kind)
 
     def test_a_static_member_that_is_not_one(self):
         self.assertIsInstance(member("static int x;"), tree.FieldDecl)
@@ -243,7 +250,7 @@ class Annotations(unittest.TestCase):
             "@A(x = 1 y = 2) class B { }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 def anonymous_method(depth):
@@ -291,19 +298,17 @@ class Nesting(unittest.TestCase):
     def test_the_limit_for_member_classes(self):
         text = "class A { " * 64 + "}" * 64
         self.assertEqual(len(unit(text).types), 1)
-        refused(self, "class A { " * 65 + "}" * 65, "nesting")
+        refused("class A { " * 65 + "}" * 65, "nesting")
 
     def test_the_limit_for_enums(self):
         text = "enum A { ; " + "class B { " * 63 + "}" * 63 + " }"
         self.assertEqual(len(unit(text).types), 1)
-        refused(
-            self,
-            "enum A { ; " + "class B { " * 64 + "}" * 64 + " }",
+        refused("enum A { ; " + "class B { " * 64 + "}" * 64 + " }",
             "nesting",
         )
 
     def test_a_constant_body_is_a_level_and_so_are_its_arguments(self):
-        refused(self, "enum A { B { " * 65 + "}" * 65 + " }", "nesting")
+        refused("enum A { B { " * 65 + "}" * 65 + " }", "nesting")
 
     def test_a_method_body_adds_a_level(self):
         text = (
@@ -319,16 +324,16 @@ class Nesting(unittest.TestCase):
             + "}  }" * 32
             + " } }"
         )
-        refused(self, text, "nesting")
+        refused(text, "nesting")
 
     def test_an_anonymous_body_counts_as_three_levels(self):
         # Java decision 008 (Q99): the class body, its block and the
         # member in it. In a method: 2 levels of the outer class and
         # method, then 4 for each anonymous class.
         self.assertEqual(len(unit(anonymous_method(15)).types), 1)
-        refused(self, anonymous_method(16), "nesting")
+        refused(anonymous_method(16), "nesting")
         self.assertEqual(len(unit(anonymous_field(21)).types), 1)
-        refused(self, anonymous_field(22), "nesting")
+        refused(anonymous_field(22), "nesting")
 
 
 class Random(unittest.TestCase):

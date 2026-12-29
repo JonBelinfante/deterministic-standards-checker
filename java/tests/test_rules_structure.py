@@ -11,26 +11,26 @@ KIND = b"// java-kind: library\n"
 
 
 def source_of(data):
-    """Give the source of.
+    """Make a source from bytes.
 
     Args:
-        data: The data.
+        data: The bytes of the file.
 
     Returns:
-        The result.
+        The source of the file.
     """
     return Source("A.java", data, parse.parse(data))
 
 
 def places(rule, data):
-    """Give the places.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        data: The data.
+        rule: The rule class to check with.
+        data: The bytes of the file.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     outcome = rule().check(source_of(data))
     return outcome.applicable, [
@@ -39,13 +39,13 @@ def places(rule, data):
 
 
 def newer(body):
-    """Give the newer.
+    """Wrap a body in a file that uses a newer form.
 
     Args:
-        body: The body.
+        body: The Java source after the header.
 
     Returns:
-        The result.
+        The source of the file.
     """
     return places(structure.Struct002, KIND + body.encode("utf-8"))
 
@@ -138,6 +138,8 @@ class TheStruct002Rule(unittest.TestCase):
     def test_a_compact_source_field_is_reported_at_its_first_name(self):
         self.assertEqual(newer("int a = 1, b = 2;\n"), (True, [(2, 5)]))
 
+
+class TheStruct002RuleSecond(unittest.TestCase):
     def test_only_the_first_top_level_member_is_reported(self):
         self.assertEqual(newer("int a;\nvoid main() { }\n")[1], [(2, 5)])
 

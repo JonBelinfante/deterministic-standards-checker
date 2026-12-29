@@ -9,15 +9,15 @@ from javacheck.syntax import parse
 
 
 def outcome(rule, body, kind="library"):
-    """Give the outcome.
+    """Run a rule on a file made of a header and a body.
 
     Args:
-        rule: The rule.
-        body: The body.
-        kind: The kind.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The outcome of the rule.
     """
     kind_line = "" if kind is None else f"// java-kind: {kind}\n"
     data = (
@@ -29,15 +29,15 @@ def outcome(rule, body, kind="library"):
 
 
 def found(rule, body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        **kwargs: The kwargs.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return [
         (finding.line, finding.column)
@@ -45,9 +45,15 @@ def found(rule, body, **kwargs):
     ]
 
 
-class TheCls007Rule(unittest.TestCase):
+class _TheCls007RuleSetup(unittest.TestCase):
+    """The helpers shared by the tests of TheCls007Rule."""
+
     def check(self, body, **kwargs):
         return found(classes_extra.Cls007, body, **kwargs)
+
+
+class TheCls007Rule(_TheCls007RuleSetup):
+    """The first part of the tests of TheCls007Rule."""
 
     def test_it_is_one_of_the_rules_of_its_module(self):
         self.assertIn(classes_extra.Cls007, classes_extra.RULES)
@@ -95,6 +101,10 @@ class TheCls007Rule(unittest.TestCase):
     def test_a_field_whose_initialiser_ends_in_its_own_name_is_reported(self):
         body = "class A { private int count = this.count; }"
         self.assertEqual(self.check(body), [(5, 23)])
+
+
+class TheCls007RuleSecond(_TheCls007RuleSetup):
+    """The second part of the tests of TheCls007Rule."""
 
     def test_a_field_read_only_in_its_own_initialiser_is_reported(self):
         body = "class A { private int n = n + 1; }"
@@ -144,6 +154,10 @@ class TheCls007Rule(unittest.TestCase):
         self.assertEqual(
             self.check("class A { private int readObject; }"), [(5, 23)]
         )
+
+
+class TheCls007RuleThird(_TheCls007RuleSetup):
+    """The third part of the tests of TheCls007Rule."""
 
     def test_an_annotated_member_is_not_judged(self):
         body = (

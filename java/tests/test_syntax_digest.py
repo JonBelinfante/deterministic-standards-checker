@@ -15,7 +15,7 @@ import unittest
 
 from javacheck.syntax.parse import parse
 from javacheck.syntax.tree_base import Node
-from tests.syntax_fixtures import FIXTURES
+from tests.test_syntax_fixtures import FIXTURES
 
 DIGESTS = {
     "empty": (

@@ -9,16 +9,16 @@ from javacheck.syntax import parse
 
 
 def run(rule, body, kind="library", header="package com.example;\n"):
-    """Run the value.
+    """Run a rule on a file made of a header and a body.
 
     Args:
-        rule: The rule.
-        body: The body.
-        kind: The kind.
-        header: The header.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
+        header: The package line before the body.
 
     Returns:
-        The result.
+        The outcome of the rule.
     """
     data = f"// java-kind: {kind}\n\n{header}{body}\n".encode("utf-8")
     source = Source("A.java", data, parse.parse(data))
@@ -26,15 +26,15 @@ def run(rule, body, kind="library", header="package com.example;\n"):
 
 
 def found(rule, body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        **kwargs: The kwargs.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return [
         (finding.line, finding.column)
@@ -43,13 +43,13 @@ def found(rule, body, **kwargs):
 
 
 def member(text):
-    """Give the member.
+    """Wrap a member in a class.
 
     Args:
-        text: The text.
+        text: The snippet to wrap.
 
     Returns:
-        The result.
+        The source of a class holding the member.
     """
     return "class A {\n" + text + "\n}"
 
@@ -99,6 +99,10 @@ class TheAnn001Rule(unittest.TestCase):
     def test_a_constructor_with_no_modifier_is_judged(self):
         body = member("  @Inject A() { }")
         self.assertEqual(found(self.rule, body), [(5, 3)])
+
+
+class TheAnn001RuleSecond(unittest.TestCase):
+    rule = annotations.Ann001
 
     def test_a_method_with_no_modifier_is_not_judged(self):
         body = member("  @Nullable String f() { return null; }")

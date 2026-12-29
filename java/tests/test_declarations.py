@@ -5,43 +5,48 @@ from javacheck.syntax import tree
 from javacheck.syntax.tokens import Token
 
 
-class Builder:
-    """Makes tokens and the nodes that point at them."""
+class MemberBuilder:
+    """Makes tokens and the nodes that point at them.
+
+    Attributes:
+        tokens: The tokens made so far.
+        count: The number of spans handed out so far.
+    """
 
     def __init__(self):
         self.tokens = []
         self.count = 0
 
     def word(self, text):
-        """Give the word.
+        """Add an identifier token and give its place.
 
         Args:
-            text: The text.
+            text: The text of the identifier.
 
         Returns:
-            The result.
+            The index of the new token.
         """
         self.tokens.append(Token("ident", text, 0, 0))
         return len(self.tokens) - 1
 
     def span(self):
-        """Give the span.
+        """Hand out the next span, so that no two nodes share one.
 
         Returns:
-            The result.
+            A pair of equal numbers, new at each call.
         """
         self.count += 1
         return self.count, self.count
 
     def modifiers(self, *words, annotations=()):
-        """Give the modifiers.
+        """Make the modifiers of a declaration.
 
         Args:
-            *words: The words.
-            annotations: The annotations.
+            *words: The keywords, such as `public`.
+            annotations: The names of the annotations.
 
         Returns:
-            The result.
+            The modifiers node, or None when there are none.
         """
         if not words and not annotations:
             return None
@@ -50,83 +55,83 @@ class Builder:
         return tree.Modifiers(*self.span(), notes, found, found)
 
     def annotation(self, name):
-        """Give the annotation.
+        """Make an annotation without arguments.
 
         Args:
-            name: The name.
+            name: The dotted name of the annotation.
 
         Returns:
-            The result.
+            The annotation node.
         """
         parts = tuple(self.word(part) for part in name.split("."))
         return tree.Annotation(
             *self.span(), tree.QualifiedName(*self.span(), parts), (), False
         )
 
-    def type(self):
-        """Give the type.
+    def primitive(self):
+        """Make the node of the type `int`, which every member uses.
 
         Returns:
-            The result.
+            A primitive type node.
         """
         return tree.PrimitiveType(*self.span(), (), self.word("int"))
 
     def declarator(self, name):
-        """Give the declarator.
+        """Make the declarator of one variable.
 
         Args:
-            name: The name.
+            name: The name of the variable.
 
         Returns:
-            The result.
+            The declarator node, with no dimensions and no initialiser.
         """
         return tree.VariableDeclarator(*self.span(), self.word(name), 0, None)
 
     def field(self, *names, words=()):
-        """Give the field.
+        """Make a field declaration of type `int`.
 
         Args:
-            *names: The names.
-            words: The words.
+            *names: The names of the variables.
+            words: The modifier keywords.
 
         Returns:
-            The result.
+            The field node.
         """
         return tree.FieldDecl(
             *self.span(),
             self.modifiers(*words),
-            self.type(),
+            self.primitive(),
             tuple(self.declarator(name) for name in names),
         )
 
     def parameter(self, name):
-        """Give the parameter.
+        """Make a parameter of type `int`.
 
         Args:
-            name: The name.
+            name: The name of the parameter.
 
         Returns:
-            The result.
+            The parameter node.
         """
         return tree.Parameter(
-            *self.span(), None, self.type(), False, self.word(name), 0
+            *self.span(), None, self.primitive(), False, self.word(name), 0
         )
 
     def method(
         self, name, *words, params=0, statements=1, annotations=(), body=True
     ):
-        """Give the method.
+        """Make a method declaration of type `int`.
 
         Args:
-            name: The name.
-            *words: The words.
-            params: The params.
-            statements: The statements.
-            annotations: The annotations.
-            body: The body.
+            name: The name of the method.
+            *words: The modifier keywords.
+            params: How many parameters it has.
+            statements: How many empty statements its body holds.
+            annotations: The names of the annotations.
+            body: Whether the method has a body.
 
         Returns:
-            The result.
+            The method node.
         """
         block = tree.Block(
             *self.span(),
@@ -138,7 +143,7 @@ class Builder:
             *self.span(),
             self.modifiers(*words, annotations=annotations),
             (),
-            self.type(),
+            self.primitive(),
             self.word(name),
             tuple(self.parameter(f"p{index}") for index in range(params)),
             0,
@@ -148,14 +153,14 @@ class Builder:
         )
 
     def constructor(self, name, *words):
-        """Give the constructor.
+        """Make a constructor with an empty body.
 
         Args:
-            name: The name.
-            *words: The words.
+            name: The name of the constructor.
+            *words: The modifier keywords.
 
         Returns:
-            The result.
+            The constructor node.
         """
         return tree.ConstructorDecl(
             *self.span(),
@@ -168,14 +173,14 @@ class Builder:
         )
 
     def compact(self, name, *words):
-        """Give the compact.
+        """Make the compact constructor of a record.
 
         Args:
-            name: The name.
-            *words: The words.
+            name: The name of the record.
+            *words: The modifier keywords.
 
         Returns:
-            The result.
+            The compact constructor node.
         """
         return tree.CompactConstructorDecl(
             *self.span(),
@@ -185,31 +190,51 @@ class Builder:
         )
 
     def constant(self, name, members=None):
-        """Give the constant.
+        """Make a constant of an enum.
 
         Args:
-            name: The name.
-            members: The members.
+            name: The name of the constant.
+            members: The members of its body, or None.
 
         Returns:
-            The result.
+            The enum constant node.
         """
         return tree.EnumConstant(
             *self.span(), (), self.word(name), None, members
         )
 
-    def decl(self, kind, name, *words, members=(), **more):
-        """Give the decl.
+    def unit(self, *types):
+        """Make a compilation unit with no package and no imports.
 
         Args:
-            kind: The kind.
-            name: The name.
-            *words: The words.
-            members: The members.
-            **more: The more.
+            *types: The type declarations of the file.
 
         Returns:
-            The result.
+            The compilation unit node.
+        """
+        return tree.CompilationUnit(*self.span(), None, (), tuple(types), ())
+
+
+class Builder(MemberBuilder):
+    """Makes the declarations of types, on top of the members.
+
+    Attributes:
+        tokens: The tokens made so far.
+        count: The number of spans handed out so far.
+    """
+
+    def decl(self, kind, name, *words, members=(), **more):
+        """Make a type declaration of the given node class.
+
+        Args:
+            kind: The node class to build.
+            name: The name of the type.
+            *words: The modifier keywords.
+            members: The member declarations.
+            **more: The other fields of the node class.
+
+        Returns:
+            The type declaration node.
         """
         return kind(
             *self.span(),
@@ -221,15 +246,15 @@ class Builder:
         )
 
     def cls(self, name, *words, members=()):
-        """Give the cls.
+        """Make a class declaration with no parent and no interfaces.
 
         Args:
-            name: The name.
-            *words: The words.
-            members: The members.
+            name: The name of the class.
+            *words: The modifier keywords.
+            members: The member declarations.
 
         Returns:
-            The result.
+            The class node.
         """
         return self.decl(
             tree.ClassDecl,
@@ -242,15 +267,15 @@ class Builder:
         )
 
     def interface(self, name, *words, members=()):
-        """Give the interface.
+        """Make an interface declaration with no parents.
 
         Args:
-            name: The name.
-            *words: The words.
-            members: The members.
+            name: The name of the interface.
+            *words: The modifier keywords.
+            members: The member declarations.
 
         Returns:
-            The result.
+            The interface node.
         """
         return self.decl(
             tree.InterfaceDecl,
@@ -262,31 +287,31 @@ class Builder:
         )
 
     def annotation_type(self, name, *words, members=()):
-        """Give the annotation type.
+        """Make an annotation type declaration.
 
         Args:
-            name: The name.
-            *words: The words.
-            members: The members.
+            name: The name of the annotation type.
+            *words: The modifier keywords.
+            members: The member declarations.
 
         Returns:
-            The result.
+            The annotation type node.
         """
         return self.decl(
             tree.AnnotationTypeDecl, name, *words, members=members
         )
 
     def enum(self, name, *words, constants=(), members=()):
-        """Give the enum.
+        """Make an enum declaration with no interfaces.
 
         Args:
-            name: The name.
-            *words: The words.
-            constants: The constants.
-            members: The members.
+            name: The name of the enum.
+            *words: The modifier keywords.
+            constants: The enum constants.
+            members: The member declarations.
 
         Returns:
-            The result.
+            The enum node.
         """
         return self.decl(
             tree.EnumDecl,
@@ -298,16 +323,16 @@ class Builder:
         )
 
     def record(self, name, *words, components=(), members=()):
-        """Give the record.
+        """Make a record declaration with no interfaces.
 
         Args:
-            name: The name.
-            *words: The words.
-            components: The components.
-            members: The members.
+            name: The name of the record.
+            *words: The modifier keywords.
+            components: The names of the components.
+            members: The member declarations.
 
         Returns:
-            The result.
+            The record node.
         """
         return self.decl(
             tree.RecordDecl,
@@ -319,14 +344,3 @@ class Builder:
             ),
             implements=(),
         )
-
-    def unit(self, *types):
-        """Give the unit.
-
-        Args:
-            *types: The types.
-
-        Returns:
-            The result.
-        """
-        return tree.CompilationUnit(*self.span(), None, (), tuple(types), ())

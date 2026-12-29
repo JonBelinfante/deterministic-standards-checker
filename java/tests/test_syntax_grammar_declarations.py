@@ -5,7 +5,7 @@ import unittest
 
 from javacheck.syntax import tree
 from javacheck.syntax.cursor import RefusalError
-from tests.units import member, only, refused, refused_member, unit
+from tests.test_units import member, only, refused, refused_member, unit
 
 
 def names(found):
@@ -127,7 +127,7 @@ class TheFile(unittest.TestCase):
             "class A { } }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Newer(unittest.TestCase):
@@ -164,7 +164,7 @@ class Newer(unittest.TestCase):
             "A b c;",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_import_module(self):
         with self.assertRaises(RefusalError) as caught:
@@ -198,7 +198,7 @@ class Modules(unittest.TestCase):
             "@A open module m { }",
         ):
             with self.subTest(text=text):
-                refused(self, text, "module")
+                refused(text, "module")
 
     def test_what_looks_like_one_is_not(self):
         for text in (
@@ -247,7 +247,7 @@ class Modifiers(unittest.TestCase):
             "non-sealed non-sealed class A { }",
         ):
             with self.subTest(text=text):
-                refused_member(self, text)
+                refused_member(text)
 
     def test_sealed_and_permits(self):
         found = only("public sealed class A permits B, C.D { }")
@@ -279,7 +279,7 @@ class Modifiers(unittest.TestCase):
             "non-/**/sealed class A { }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_sealed_and_non_as_names(self):
         found = member("sealed x;")
@@ -342,15 +342,15 @@ class Classes(unittest.TestCase):
             "class A implements B<> { }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_names_that_a_type_may_not_have(self):
         for word in ("var", "yield", "record", "sealed", "permits"):
             for kind in ("class", "interface", "enum", "@interface"):
                 with self.subTest(word=word, kind=kind):
-                    refused(self, f"{kind} {word} {{ }}")
+                    refused(f"{kind} {word} {{ }}")
             with self.subTest(word=word, kind="record"):
-                refused(self, f"record {word}() {{ }}")
+                refused(f"record {word}() {{ }}")
 
     def test_contextual_words_as_names_of_members(self):
         found = only("class A { int var; int yield; int record; int sealed; }")
@@ -407,4 +407,4 @@ class Interfaces(unittest.TestCase):
             "interface A extends { }",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)

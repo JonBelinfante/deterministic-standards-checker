@@ -55,11 +55,12 @@ class _Raises(_Fake):
     raises = True
 
 
-class _Limits(_Fake):
-    seen: list[dict[str, int]] = []
+_SEEN: list[dict[str, int]] = []
 
+
+class _Limits(_Fake):
     def check_source(self, source):
-        self.seen.append(self.limits.as_dict())
+        _SEEN.append(self.limits.as_dict())
         return base.report(())
 
 
@@ -93,7 +94,7 @@ class _Folder(unittest.TestCase):
 
 
 class TheExitCodes(_Folder):
-    """A helper class for the tests: theexitcodes."""
+    """The exit code of each way a check can end."""
 
     def test_a_file_that_conforms_is_exit_0(self):
         code, text, _ = self.check(rules=[_Fake()])
@@ -111,14 +112,14 @@ class TheExitCodes(_Folder):
         self.assertIn("no.java", err)
 
     def test_a_root_that_is_not_a_directory_is_exit_2(self):
-        code, _, _ = _run(
+        code = _run(
             "check",
             "--root",
             str(self.folder / "A.java"),
             "A.java",
             rules=[],
             data=DATA,
-        )
+        )[0]
         self.assertEqual(code, 2)
 
     def test_a_usage_error_is_exit_2(self):
@@ -137,7 +138,7 @@ class TheExitCodes(_Folder):
 
 
 class TheFormat(_Folder):
-    """A helper class for the tests: theformat."""
+    """The text and JSON reports."""
 
     def test_json_is_an_object_with_the_thresholds(self):
         code, text, _ = self.check("--format", "json", rules=[_Fake()])
@@ -153,7 +154,7 @@ class TheFormat(_Folder):
         )
 
     def test_text_is_the_default(self):
-        _, text, _ = self.check(rules=[_Fake()])
+        text = self.check(rules=[_Fake()])[1]
         self.assertIn("thresholds: max_class_fields 10", text)
 
 
@@ -189,19 +190,19 @@ class TheCommands(unittest.TestCase):
 
 
 class TheConfiguration(_Folder):
-    """A helper class for the tests: theconfiguration."""
+    """The configuration file and its effect on the verdict."""
 
     def test_a_config_changes_the_limits_in_the_verdict(self):
         path = self.write("c.cfg", b"# tune\nmax_file_lines = 700\n")
-        _, text, _ = self.check("--config", path, rules=[_Fake()])
+        text = self.check("--config", path, rules=[_Fake()])[1]
         self.assertIn("max_file_lines 700", text)
 
     def test_the_rules_are_built_with_the_limits(self):
         path = self.write("c.cfg", b"max_class_fields = 3\n")
-        _Limits.seen.clear()
+        _SEEN.clear()
         families = (types.SimpleNamespace(RULES=(_Limits,)),)
         with mock.patch.object(registry, "FAMILIES", families):
-            code, _, _ = _run(
+            code = _run(
                 "check",
                 "--root",
                 str(self.folder),
@@ -209,16 +210,16 @@ class TheConfiguration(_Folder):
                 path,
                 "A.java",
                 data=DATA,
-            )
+            )[0]
         self.assertEqual(code, 0)
-        self.assertEqual(_Limits.seen[0]["max_class_fields"], 3)
+        self.assertEqual(_SEEN[0]["max_class_fields"], 3)
 
     def test_without_a_config_the_rules_get_the_defaults(self):
-        _Limits.seen.clear()
+        _SEEN.clear()
         families = (types.SimpleNamespace(RULES=(_Limits,)),)
         with mock.patch.object(registry, "FAMILIES", families):
             _run("check", "--root", str(self.folder), "A.java", data=DATA)
-        self.assertEqual(_Limits.seen[0]["max_class_fields"], 10)
+        self.assertEqual(_SEEN[0]["max_class_fields"], 10)
 
     def test_a_rule_identifier_cannot_switch_a_rule_off(self):
         for line in (

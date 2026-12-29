@@ -5,418 +5,104 @@ import unittest
 
 from javacheck import complexity
 from javacheck.syntax import tree
-
-NAME = tree.NameExpression(0, 0, 0)
-TYPE = tree.ClassType(0, 0, ())
-PARAM = tree.Parameter(0, 0, None, TYPE, False, 0, 0)
-
-
-def block(*statements):
-    """Give the block.
-
-    Args:
-        *statements: The statements.
-
-    Returns:
-        The result.
-    """
-    return tree.Block(0, 0, statements)
-
-
-def stmt(expression=NAME):
-    """Give the stmt.
-
-    Args:
-        expression: The expression.
-
-    Returns:
-        The result.
-    """
-    return tree.ExpressionStatement(0, 0, expression)
-
-
-def branch(body=None):
-    """Give the branch.
-
-    Args:
-        body: The body.
-
-    Returns:
-        The result.
-    """
-    return tree.IfBranch(0, 0, NAME, body or block())
-
-
-def if_(body=None, branches=1, otherwise=None):
-    """Give the if.
-
-    Args:
-        body: The body.
-        branches: The branches.
-        otherwise: The otherwise.
-
-    Returns:
-        The result.
-    """
-    return tree.IfChain(
-        0, 0, tuple(branch(body) for _ in range(branches)), otherwise
-    )
-
-
-def for_(body=None):
-    """Give the for.
-
-    Args:
-        body: The body.
-
-    Returns:
-        The result.
-    """
-    return tree.ForStatement(0, 0, (), None, (), body or block())
-
-
-def foreach(body=None):
-    """Give the foreach.
-
-    Args:
-        body: The body.
-
-    Returns:
-        The result.
-    """
-    return tree.ForEachStatement(0, 0, None, TYPE, 0, NAME, body or block())
-
-
-def while_(body=None):
-    """Give the while.
-
-    Args:
-        body: The body.
-
-    Returns:
-        The result.
-    """
-    return tree.WhileStatement(0, 0, NAME, body or block())
-
-
-def do_(body=None):
-    """Give the do.
-
-    Args:
-        body: The body.
-
-    Returns:
-        The result.
-    """
-    return tree.DoStatement(0, 0, body or block(), NAME)
-
-
-def sync(body=None):
-    """Give the sync.
-
-    Args:
-        body: The body.
-
-    Returns:
-        The result.
-    """
-    return tree.SynchronizedStatement(0, 0, NAME, body or block())
-
-
-def catch(body=None):
-    """Give the catch.
-
-    Args:
-        body: The body.
-
-    Returns:
-        The result.
-    """
-    return tree.CatchClause(0, 0, None, (TYPE,), 0, body or block())
-
-
-def try_(body=None, catches=0, final=None):
-    """Give the try.
-
-    Args:
-        body: The body.
-        catches: The catches.
-        final: The final.
-
-    Returns:
-        The result.
-    """
-    inner = body or block()
-    return tree.TryStatement(
-        0, 0, (), inner, tuple(catch() for _ in range(catches)), final
-    )
-
-
-def case(labels=(NAME,), guard=None, body=(), default=False):
-    """Give the case.
-
-    Args:
-        labels: The labels.
-        guard: The guard.
-        body: The body.
-        default: The default.
-
-    Returns:
-        The result.
-    """
-    return tree.SwitchCase(0, 0, labels, guard, True, body, default)
-
-
-def switch(*cases):
-    """Give the switch.
-
-    Args:
-        *cases: The cases.
-
-    Returns:
-        The result.
-    """
-    return tree.SwitchStatement(0, 0, NAME, cases)
-
-
-def switch_expression(*cases):
-    """Give the switch expression.
-
-    Args:
-        *cases: The cases.
-
-    Returns:
-        The result.
-    """
-    return tree.SwitchExpression(0, 0, NAME, cases)
-
-
-def lambda_(*statements):
-    """Give the lambda.
-
-    Args:
-        *statements: The statements.
-
-    Returns:
-        The result.
-    """
-    return tree.Lambda(0, 0, (), True, block(*statements))
-
-
-def conditional():
-    """Give the conditional.
-
-    Returns:
-        The result.
-    """
-    return tree.Conditional(0, 0, NAME, NAME, NAME)
-
-
-def and_(operators):
-    """Give the and.
-
-    Args:
-        operators: The operators.
-
-    Returns:
-        The result.
-    """
-    return tree.AndChain(0, 0, (NAME,) * (operators + 1), (0,) * operators)
-
-
-def or_(operators):
-    """Give the or.
-
-    Args:
-        operators: The operators.
-
-    Returns:
-        The result.
-    """
-    return tree.OrChain(0, 0, (NAME,) * (operators + 1), (0,) * operators)
-
-
-def method(*statements, count=0):
-    """Give the method.
-
-    Args:
-        *statements: The statements.
-        count: The count.
-
-    Returns:
-        The result.
-    """
-    return tree.MethodDecl(
-        0,
-        0,
-        None,
-        (),
-        TYPE,
-        0,
-        (PARAM,) * count,
-        0,
-        (),
-        block(*statements),
-        None,
-    )
-
-
-def abstract_method():
-    """Give the abstract method.
-
-    Returns:
-        The result.
-    """
-    return tree.MethodDecl(0, 0, None, (), TYPE, 0, (), 0, (), None, None)
-
-
-def constructor(*statements, count=0):
-    """Give the constructor.
-
-    Args:
-        *statements: The statements.
-        count: The count.
-
-    Returns:
-        The result.
-    """
-    return tree.ConstructorDecl(
-        0, 0, None, (), 0, (PARAM,) * count, (), block(*statements)
-    )
-
-
-def compact(*statements):
-    """Give the compact.
-
-    Args:
-        *statements: The statements.
-
-    Returns:
-        The result.
-    """
-    return tree.CompactConstructorDecl(0, 0, None, 0, block(*statements))
-
-
-def initializer(*statements, is_static=False):
-    """Give the initializer.
-
-    Args:
-        *statements: The statements.
-        is_static: The is static.
-
-    Returns:
-        The result.
-    """
-    return tree.Initializer(0, 0, is_static, block(*statements))
-
-
-def class_with(*members):
-    """Give the class with.
-
-    Args:
-        *members: The members.
-
-    Returns:
-        The result.
-    """
-    return tree.ClassDecl(0, 0, None, 0, (), members, None, (), ())
-
-
-def local_class(*members):
-    """Give the local class.
-
-    Args:
-        *members: The members.
-
-    Returns:
-        The result.
-    """
-    return tree.LocalClassStatement(0, 0, class_with(*members))
-
-
-def anonymous(arguments=(), members=()):
-    """Give the anonymous.
-
-    Args:
-        arguments: The arguments.
-        members: The members.
-
-    Returns:
-        The result.
-    """
-    return tree.ClassCreation(0, 0, None, TYPE, arguments, members)
-
-
-def returning():
-    """Give the returning.
-
-    Returns:
-        The result.
-    """
-    return tree.ReturnStatement(0, 0, None)
+from tests.test_complexity_builders import (
+    NAME,
+    PARAM,
+    TYPE,
+    abstract_method,
+    and_,
+    anonymous,
+    block,
+    case,
+    catch,
+    compact,
+    conditional,
+    constructor,
+    do_,
+    for_,
+    foreach,
+    if_,
+    initializer,
+    lambda_,
+    local_class,
+    method,
+    nested,
+    or_,
+    returning,
+    stmt,
+    switch,
+    switch_expression,
+    sync,
+    try_,
+    while_,
+)
+
+
+# What each construct adds: its name, the statements of a method, and
+# the complexity of that method.
+CONSTRUCTS = [
+    ("nothing", [], 1),
+    ("a plain statement", [stmt()], 1),
+    ("if", [if_()], 2),
+    ("if and else", [if_(otherwise=block())], 2),
+    ("if, else if and else", [if_(branches=2, otherwise=block())], 3),
+    ("for", [for_()], 2),
+    ("enhanced for", [foreach()], 2),
+    ("while", [while_()], 2),
+    ("do", [do_()], 2),
+    ("catch", [try_(catches=1)], 2),
+    ("two catch clauses", [try_(catches=2)], 3),
+    ("try with no catch", [try_()], 1),
+    ("finally", [try_(final=block())], 1),
+    (
+        "break and continue",
+        [
+            tree.BreakStatement(0, 0, None),
+            tree.ContinueStatement(0, 0, None),
+        ],
+        1,
+    ),
+    ("synchronized", [sync()], 1),
+    ("?:", [stmt(conditional())], 2),
+    ("one &&", [stmt(and_(1))], 2),
+    ("three &&", [stmt(and_(3))], 4),
+    ("one ||", [stmt(or_(1))], 2),
+    ("two ||", [stmt(or_(2))], 3),
+    (
+        "switch with a plain default",
+        [switch(case((), default=True))],
+        2,
+    ),
+    ("switch with one label", [switch(case())], 3),
+    (
+        "a label of several constants",
+        [switch(case((NAME, NAME, NAME)))],
+        3,
+    ),
+    ("two labels in two cases", [switch(case(), case())], 4),
+    (
+        "case null, default",
+        [switch(case((NAME, tree.DefaultLabel(0, 0))))],
+        3,
+    ),
+    (
+        "a label and the default",
+        [switch(case(), case((), default=True))],
+        3,
+    ),
+    ("a guard", [switch(case(guard=NAME))], 4),
+    ("a switch expression", [stmt(switch_expression(case()))], 3),
+    (
+        "a switch expression with a guard",
+        [stmt(switch_expression(case(guard=NAME)))],
+        4,
+    ),
+]
 
 
 class TheComplexity(unittest.TestCase):
     def test_each_construct_of_the_text_counts_as_it_says(self):
-        rows = [
-            ("nothing", [], 1),
-            ("a plain statement", [stmt()], 1),
-            ("if", [if_()], 2),
-            ("if and else", [if_(otherwise=block())], 2),
-            ("if, else if and else", [if_(branches=2, otherwise=block())], 3),
-            ("for", [for_()], 2),
-            ("enhanced for", [foreach()], 2),
-            ("while", [while_()], 2),
-            ("do", [do_()], 2),
-            ("catch", [try_(catches=1)], 2),
-            ("two catch clauses", [try_(catches=2)], 3),
-            ("try with no catch", [try_()], 1),
-            ("finally", [try_(final=block())], 1),
-            (
-                "break and continue",
-                [
-                    tree.BreakStatement(0, 0, None),
-                    tree.ContinueStatement(0, 0, None),
-                ],
-                1,
-            ),
-            ("synchronized", [sync()], 1),
-            ("?:", [stmt(conditional())], 2),
-            ("one &&", [stmt(and_(1))], 2),
-            ("three &&", [stmt(and_(3))], 4),
-            ("one ||", [stmt(or_(1))], 2),
-            ("two ||", [stmt(or_(2))], 3),
-            (
-                "switch with a plain default",
-                [switch(case((), default=True))],
-                2,
-            ),
-            ("switch with one label", [switch(case())], 3),
-            (
-                "a label of several constants",
-                [switch(case((NAME, NAME, NAME)))],
-                3,
-            ),
-            ("two labels in two cases", [switch(case(), case())], 4),
-            (
-                "case null, default",
-                [switch(case((NAME, tree.DefaultLabel(0, 0))))],
-                3,
-            ),
-            (
-                "a label and the default",
-                [switch(case(), case((), default=True))],
-                3,
-            ),
-            ("a guard", [switch(case(guard=NAME))], 4),
-            ("a switch expression", [stmt(switch_expression(case()))], 3),
-            (
-                "a switch expression with a guard",
-                [stmt(switch_expression(case(guard=NAME)))],
-                4,
-            ),
-        ]
-        for name, statements, expected in rows:
+        for name, statements, expected in CONSTRUCTS:
             with self.subTest(name):
                 self.assertEqual(
                     complexity.complexity(method(*statements)), expected
@@ -481,23 +167,6 @@ class TheComplexity(unittest.TestCase):
     def test_a_node_that_is_not_a_unit_is_refused(self):
         with self.assertRaises(TypeError):
             complexity.complexity(block())
-
-
-def nested(build, levels, inner=None):
-    """Give the nested.
-
-    Args:
-        build: The build.
-        levels: The levels.
-        inner: The inner.
-
-    Returns:
-        The result.
-    """
-    body = inner or block()
-    for _ in range(levels):
-        body = block(build(body))
-    return body
 
 
 class TheNesting(unittest.TestCase):

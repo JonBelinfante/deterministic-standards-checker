@@ -9,16 +9,16 @@ from javacheck.syntax import parse
 
 
 def outcome(rule, body, kind="test", imports=""):
-    """Give the outcome.
+    """Run a rule on a file made of a header and a body.
 
     Args:
-        rule: The rule.
-        body: The body.
-        kind: The kind.
-        imports: The imports.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
+        imports: The import lines.
 
     Returns:
-        The result.
+        The outcome of the rule.
     """
     data = (
         f"// java-kind: {kind}\n\npackage "
@@ -29,15 +29,15 @@ def outcome(rule, body, kind="test", imports=""):
 
 
 def found(rule, body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        body: The body.
-        **kwargs: The kwargs.
+        rule: The rule class to check with.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return [
         (finding.line, finding.column)
@@ -46,25 +46,25 @@ def found(rule, body, **kwargs):
 
 
 def annotated(annotation):
-    """Give the annotated.
+    """Wrap an annotation on a test class.
 
     Args:
-        annotation: The annotation.
+        annotation: The annotation, as text.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return f"class A {{\n{annotation}\nvoid m() {{}}\n}}"
 
 
 def in_method(code):
-    """Give the in method.
+    """Wrap code as the body of a method of a class.
 
     Args:
-        code: The code.
+        code: The code to place in the body.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return f"class A {{\nvoid m() {{\n{code}\n}}\n}}"
 
@@ -124,6 +124,8 @@ class TheTest001Rule(unittest.TestCase):
                 body = annotated(f"@Disabled({text})")
                 self.assertEqual(found(testfiles.Test001, body), [(6, 1)])
 
+
+class TheTest001RuleSecond(unittest.TestCase):
     def test_other_escapes_pass(self):
         for text in ('"\\\\"', '"\\""', '"\\u0041"', '"\\0"'):
             with self.subTest(text=text):

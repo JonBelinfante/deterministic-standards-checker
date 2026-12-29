@@ -11,15 +11,15 @@ KIND = b"// java-kind: library\n"
 
 
 def places(rule, text, kind=KIND):
-    """Give the places.
+    """Run a rule and list where it reports.
 
     Args:
-        rule: The rule.
-        text: The text.
-        kind: The kind.
+        rule: The rule class to check with.
+        text: The snippet to wrap.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     data = kind + text.encode("utf-8")
     outcome = rule().check(Source("A.java", data, parse.parse(data)))
@@ -31,21 +31,22 @@ def holder(
     ctor="this.name = name;",
     params="String name",
     methods="String name() { return name; }",
+    *,
     head="final class A",
     extra="",
 ):
-    """Give the holder.
+    """Write the source of a class that holds one value.
 
     Args:
-        fields: The fields.
-        ctor: The ctor.
-        params: The params.
-        methods: The methods.
-        head: The head.
-        extra: The extra.
+        fields: The field declarations of the class.
+        ctor: The body of the constructor.
+        params: The parameters of the constructor.
+        methods: The method declarations of the class.
+        head: The declaration of the class, up to its opening brace.
+        extra: More members, put after the constructor.
 
     Returns:
-        The result.
+        The source of a class that holds a value.
     """
     return (
         head
@@ -114,6 +115,8 @@ class TheIdiom008Rule(unittest.TestCase):
         self.assertEqual(test008(holder(extra="{ }\n")), [])
         self.assertEqual(len(test008(holder(extra="static { }\n"))), 1)
 
+
+class TheIdiom008RuleSecond(unittest.TestCase):
     def test_an_accessor_with_a_parameter_or_without_a_body_passes(self):
         self.assertEqual(
             test008(holder(methods="String name(int n) { return name; }")), []
@@ -190,16 +193,16 @@ def loop(
     body="names.add(s);",
     between="",
 ):
-    """Give the loop.
+    """Write a loop that fills a list from the items.
 
     Args:
-        declaration: The declaration.
-        header: The header.
-        body: The body.
-        between: The between.
+        declaration: The declaration before the loop.
+        header: The package line before the body.
+        body: The Java source after the header.
+        between: The text between the declaration and the loop.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return (
         "class A {\n  List<String> f(List<String> items) {\n"
@@ -262,6 +265,8 @@ class TheIdiom009Rule(unittest.TestCase):
         self.assertEqual(test009(loop(body="{ }")), [])
         self.assertEqual(test009(loop(body="{ { names.add(s); } }")), [])
 
+
+class TheIdiom009RuleSecond(unittest.TestCase):
     def test_a_braced_body_and_a_braced_if_are_judged(self):
         self.assertEqual(
             len(test009(loop(body="{ if (s.isEmpty()) { names.add(s); } }"))),

@@ -5,31 +5,31 @@ import unittest
 
 from javacheck import members
 from javacheck.syntax import tree
-from tests.declarations import Builder
+from tests.test_declarations import Builder
 
 
 def text(builder, node):
-    """Give the text.
+    """Read the text of a node.
 
     Args:
-        builder: The builder.
-        node: The node.
+        builder: The builder that made the tokens.
+        node: The node to look at.
 
     Returns:
-        The result.
+        The text of the first token of the node.
     """
     return builder.tokens[node.name].text
 
 
 def method_names(builder, found):
-    """Give the method names.
+    """Name the methods found.
 
     Args:
-        builder: The builder.
-        found: The found.
+        builder: The builder that made the tokens.
+        found: The nodes found.
 
     Returns:
-        The result.
+        The method names.
     """
     return [text(builder, method) for method in found]
 
@@ -62,15 +62,16 @@ class Methods(unittest.TestCase):
 
     def test_every_kind_of_type_is_read(self):
         for make, extra in (
-            ("cls", {}),
-            ("interface", {}),
-            ("annotation_type", {}),
-            ("enum", {}),
-            ("record", {}),
+            (Builder.cls, {}),
+            (Builder.interface, {}),
+            (Builder.annotation_type, {}),
+            (Builder.enum, {}),
+            (Builder.record, {}),
         ):
-            with self.subTest(kind=make):
+            with self.subTest(kind=make.__name__):
                 builder = Builder()
-                decl = getattr(builder, make)(
+                decl = make(
+                    builder,
                     "T",
                     members=[
                         builder.method("a"),
@@ -143,22 +144,23 @@ class ByName(unittest.TestCase):
         )
 
 
-class OverloadRuns(unittest.TestCase):
-    # members of a class as method names (None is another member), the
-    # runs expected as sizes per name
-    TABLE = [
-        (["a", "a"], {"a": [2]}),
-        (["a", "b", "a"], {"a": [1, 1], "b": [1]}),
-        (["a", None, "a"], {"a": [1, 1]}),
-        (["a", "a", None, "a"], {"a": [2, 1]}),
-        (["a", "b", "b", "a", "a"], {"a": [1, 2], "b": [2]}),
-        (["a"], {"a": [1]}),
-        ([None, "a", "a", None], {"a": [2]}),
-        (["a", "a", "a"], {"a": [3]}),
-    ]
+# members of a class as method names (None is another member), the
+# runs expected as sizes per name
+OVERLOAD_RUNS = [
+    (["a", "a"], {"a": [2]}),
+    (["a", "b", "a"], {"a": [1, 1], "b": [1]}),
+    (["a", None, "a"], {"a": [1, 1]}),
+    (["a", "a", None, "a"], {"a": [2, 1]}),
+    (["a", "b", "b", "a", "a"], {"a": [1, 2], "b": [2]}),
+    (["a"], {"a": [1]}),
+    ([None, "a", "a", None], {"a": [2]}),
+    (["a", "a", "a"], {"a": [3]}),
+]
 
+
+class OverloadRuns(unittest.TestCase):
     def test_a_run_is_methods_of_one_name_with_no_other_member_between(self):
-        for layout, expected in self.TABLE:
+        for layout, expected in OVERLOAD_RUNS:
             with self.subTest(layout=layout):
                 builder = Builder()
                 items = [
@@ -262,10 +264,11 @@ class Fields(unittest.TestCase):
                 )
 
     def test_a_field_of_an_interface_or_annotation_type_is_a_constant(self):
-        for make in ("interface", "annotation_type"):
-            with self.subTest(kind=make):
+        for make in (Builder.interface, Builder.annotation_type):
+            with self.subTest(kind=make.__name__):
                 builder = Builder()
-                decl = getattr(builder, make)(
+                decl = make(
+                    builder,
                     "T",
                     members=[
                         builder.field("A"),
@@ -316,10 +319,15 @@ class Constants(unittest.TestCase):
             ],
             ["ONE", "TWO"],
         )
-        for make in ("cls", "interface", "annotation_type", "record"):
-            with self.subTest(kind=make):
+        for make in (
+            Builder.cls,
+            Builder.interface,
+            Builder.annotation_type,
+            Builder.record,
+        ):
+            with self.subTest(kind=make.__name__):
                 self.assertEqual(
-                    members.enum_constants(getattr(builder, make)("T")), ()
+                    members.enum_constants(make(builder, "T")), ()
                 )
 
     def test_an_enum_with_no_constants(self):
@@ -336,10 +344,15 @@ class Constants(unittest.TestCase):
             ],
             ["a", "b"],
         )
-        for make in ("cls", "interface", "annotation_type", "enum"):
-            with self.subTest(kind=make):
+        for make in (
+            Builder.cls,
+            Builder.interface,
+            Builder.annotation_type,
+            Builder.enum,
+        ):
+            with self.subTest(kind=make.__name__):
                 self.assertEqual(
-                    members.record_components(getattr(builder, make)("T")), ()
+                    members.record_components(make(builder, "T")), ()
                 )
         self.assertEqual(
             members.record_components(builder.record("Empty")), ()
@@ -400,33 +413,34 @@ class Accessors(unittest.TestCase):
         )
 
 
-class BeanAccessors(unittest.TestCase):
-    # name, statements, has a body, expected
-    TABLE = [
-        ("getX", 1, True, True),
-        ("isX", 1, True, True),
-        ("setX", 1, True, True),
-        ("getName", 1, True, True),
-        ("getName", 2, True, False),
-        ("getName", 0, True, False),
-        ("getName", 1, False, False),
-        ("get", 1, True, False),
-        ("is", 1, True, False),
-        ("set", 1, True, False),
-        ("getaway", 1, True, False),
-        ("isbn", 1, True, False),
-        ("settle", 1, True, False),
-        ("get2", 1, True, True),
-        ("get_x", 1, True, False),
-        ("name", 1, True, False),
-        ("hasX", 1, True, False),
-        ("GetX", 1, True, False),
-        ("getÉ", 1, True, False),
-        ("getX", 2, True, False),
-    ]
+# name, statements, has a body, expected
+BEAN_ACCESSORS = [
+    ("getX", 1, True, True),
+    ("isX", 1, True, True),
+    ("setX", 1, True, True),
+    ("getName", 1, True, True),
+    ("getName", 2, True, False),
+    ("getName", 0, True, False),
+    ("getName", 1, False, False),
+    ("get", 1, True, False),
+    ("is", 1, True, False),
+    ("set", 1, True, False),
+    ("getaway", 1, True, False),
+    ("isbn", 1, True, False),
+    ("settle", 1, True, False),
+    ("get2", 1, True, True),
+    ("get_x", 1, True, False),
+    ("name", 1, True, False),
+    ("hasX", 1, True, False),
+    ("GetX", 1, True, False),
+    ("getÉ", 1, True, False),
+    ("getX", 2, True, False),
+]
 
+
+class BeanAccessors(unittest.TestCase):
     def test_a_table_of_names_and_bodies(self):
-        for name, statements, body, expected in self.TABLE:
+        for name, statements, body, expected in BEAN_ACCESSORS:
             with self.subTest(name=name, statements=statements, body=body):
                 builder = Builder()
                 method = builder.method(name, statements=statements, body=body)

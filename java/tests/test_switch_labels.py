@@ -13,10 +13,10 @@ def read(body):
     """Parse a method body after an enum and give the file's parts.
 
     Args:
-        body: The body.
+        body: The statements of the method.
 
     Returns:
-        The result.
+        The enum, the first switch and the spelling function.
     """
     text = f"{ENUM}class A {{ void m(Color c, String s) {{\n{body}\n}} }}\n"
     parsed = parse.parse(f"// java-kind: library\n\n{text}".encode())
@@ -31,65 +31,65 @@ def read(body):
 
 
 def spelling_of(parsed):
-    """Give the spelling of.
+    """Make a function that spells a token of a parsed file.
 
     Args:
-        parsed: The parsed.
+        parsed: The parsed file.
 
     Returns:
-        The result.
+        The function.
     """
     return lambda index: parsed.tokens[index].text
 
 
 def first_label(switch):
-    """Give the first label.
+    """Take the first label of a switch.
 
     Args:
-        switch: The switch.
+        switch: The switch node.
 
     Returns:
-        The result.
+        The first label of the first case.
     """
     return switch.cases[0].labels[0]
 
 
 class TheDefault(unittest.TestCase):
     def test_a_default_case_is_a_default(self):
-        _, switch, _ = read("switch (c) { case RED -> {} default -> {} }")
+        switch = read("switch (c) { case RED -> {} default -> {} }")[1]
         self.assertTrue(switch_labels.has_default(switch))
 
     def test_a_default_beside_null_is_a_default(self):
-        _, switch, _ = read("switch (c) { case null, default -> {} }")
+        switch = read("switch (c) { case null, default -> {} }")[1]
         self.assertTrue(switch_labels.has_default(switch))
 
     def test_a_colon_default_is_a_default(self):
-        _, switch, _ = read("switch (c) { case RED: break; default: break; }")
+        switch = read("switch (c) { case RED: break; default: break; }")[1]
         self.assertTrue(switch_labels.has_default(switch))
 
     def test_no_default_is_no_default(self):
-        _, switch, _ = read("switch (c) { case RED -> {} }")
+        switch = read("switch (c) { case RED -> {} }")[1]
         self.assertFalse(switch_labels.has_default(switch))
 
     def test_a_switch_expression_is_read_too(self):
-        _, switch, _ = read(
+        switch = read(
             "int x = switch (c) { case RED -> 1; default -> 2; };"
-        )
+        )[1]
         self.assertTrue(switch_labels.has_default(switch))
 
 
 class TheLabels(unittest.TestCase):
     def test_the_labels_of_every_case_are_given_in_order(self):
-        _, switch, _ = read(
+        switch = read(
             "switch (c) { case RED, GREEN -> {} case BLUE -> {} }"
-        )
+        )[1]
         self.assertEqual(len(list(switch_labels.labels(switch))), 3)
 
     def test_the_labels_of_a_guarded_case_are_left_out(self):
-        _, switch, _ = read(
+        switch = read(
             "switch (s) { case String t when t.isEmpty() -> {} "
             "case String u -> {} }"
-        )
+        )[1]
         self.assertEqual(len(list(switch_labels.labels(switch))), 1)
 
 

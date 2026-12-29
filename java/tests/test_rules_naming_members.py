@@ -9,14 +9,14 @@ from javacheck.syntax import parse
 
 
 def places(body, kind="library"):
-    """Give the places.
+    """Run a rule and list where it reports.
 
     Args:
-        body: The body.
-        kind: The kind.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode(
         "utf-8"
@@ -29,14 +29,14 @@ def places(body, kind="library"):
 
 
 def found(body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        body: The body.
-        **kwargs: The kwargs.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return places(body, **kwargs)[1]
 
@@ -119,6 +119,8 @@ class TheName011Rule(unittest.TestCase):
         body = "class A { void onClick(int a) { } void newItem(int a) { } }"
         self.assertEqual(found(body), [])
 
+
+class TheName011RuleSecond(unittest.TestCase):
     def test_a_method_with_no_parameters_and_a_result_is_not_judged(self):
         self.assertEqual(found("class A { int total() { return 1; } }"), [])
         self.assertEqual(found("class A { void total() { } }"), [(4, 16)])

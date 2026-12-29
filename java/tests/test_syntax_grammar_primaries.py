@@ -8,7 +8,7 @@ import unittest
 from javacheck.syntax import tree
 from javacheck.syntax.cursor import NESTING_LIMIT, RefusalError
 from javacheck.syntax.lexer import lex
-from tests.expressions import Grammar, grammar, read, refused
+from tests.test_expressions import Grammar, grammar, read, refused
 
 
 class Types(unittest.TestCase):
@@ -43,7 +43,7 @@ class Types(unittest.TestCase):
             "List<String>",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_method_references(self):
         for text in (
@@ -91,15 +91,15 @@ class Creators(unittest.TestCase):
         self.assertEqual(found.type.segments[0].arguments, ())
         found = read("new <T> A<>()")
         self.assertEqual(len(found.type_arguments), 1)
-        refused(self, "new A<>")
-        refused(self, "new A<,>()")
+        refused("new A<>")
+        refused("new A<,>()")
 
     def test_an_anonymous_class(self):
         found = read("new A() {}")
         self.assertEqual((found.body, found.last), ((), 5))
         found = read("new A() {}.b()")
         self.assertEqual(len(found.links), 1)
-        refused(self, "new A() {")
+        refused("new A() {")
 
     def test_an_annotated_creation(self):
         found = read("new @A B()")
@@ -118,7 +118,7 @@ class Creators(unittest.TestCase):
             "new <T> int[]{}",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_a_size_may_have_annotations_before_its_bracket(self):
         # JLS 15.10.1: DimExpr is {Annotation} [ Expression ].
@@ -132,7 +132,7 @@ class Creators(unittest.TestCase):
             "new int @A [3 +]",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_array_with_sizes(self):
         found = read("new int[3]")
@@ -180,7 +180,7 @@ class Creators(unittest.TestCase):
             "new int[]{1 2}",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_a_creation_is_followed_by_links(self):
         found = read("new int[3].length")
@@ -204,9 +204,9 @@ class Creators(unittest.TestCase):
         self.assertEqual(found.elements, ())
         found = read("{}", "parse_array_initializer")
         self.assertEqual(found.elements, ())
-        refused(self, "{,,}", "parse_array_initializer")
-        refused(self, "{1", "parse_array_initializer")
-        refused(self, "1", "parse_array_initializer")
+        refused("{,,}", "parse_array_initializer")
+        refused("{1", "parse_array_initializer")
+        refused("1", "parse_array_initializer")
 
     def test_variable_initialiser(self):
         self.assertIsInstance(
@@ -264,10 +264,10 @@ class Nesting(unittest.TestCase):
             if name == "type":
                 continue
             with self.subTest(form=name):
-                refused(self, make(NESTING_LIMIT + 1), kind="nesting")
+                refused(make(NESTING_LIMIT + 1), kind="nesting")
 
     def test_a_cast_to_a_type_nested_too_deep_is_a_bracket_that_fails(self):
-        refused(self, self.forms()["type"](NESTING_LIMIT + 1))
+        refused(self.forms()["type"](NESTING_LIMIT + 1))
 
     def test_a_comparison_run_is_not_a_type_and_is_not_refused_as_nesting(
         self,

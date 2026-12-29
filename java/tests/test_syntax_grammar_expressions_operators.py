@@ -4,7 +4,7 @@
 import unittest
 
 from javacheck.syntax import tree
-from tests.expressions import grammar, read, refused, shape
+from tests.test_expressions import grammar, read, refused, shape
 
 
 class Operators(unittest.TestCase):
@@ -87,11 +87,11 @@ class Operators(unittest.TestCase):
         self.assertEqual(read("a >= b").operators, (1,))
         self.assertIsInstance(read("a > b"), tree.RelationalChain)
         self.assertIsInstance(read("a >> b > c"), tree.RelationalChain)
-        refused(self, "a >>>> b")
-        refused(self, "a > = b")
-        refused(self, "a >> = b")
-        refused(self, "a > > b")
-        refused(self, "a >")
+        refused("a >>>> b")
+        refused("a > = b")
+        refused("a >> = b")
+        refused("a > > b")
+        refused("a >")
 
     def test_a_missing_operand_refuses(self):
         for text in (
@@ -104,7 +104,7 @@ class Operators(unittest.TestCase):
             "a ?",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
 
 class Instanceof(unittest.TestCase):
@@ -138,9 +138,9 @@ class Instanceof(unittest.TestCase):
         self.assertIsInstance(found.test, tree.RecordPattern)
 
     def test_instanceof_refuses(self):
-        refused(self, "a instanceof")
-        refused(self, "a instanceof int")
-        refused(self, "a instanceof 1")
+        refused("a instanceof")
+        refused("a instanceof int")
+        refused("a instanceof 1")
 
 
 class Assignments(unittest.TestCase):
@@ -214,7 +214,7 @@ class Assignments(unittest.TestCase):
             "(int) a = 1",
         ):
             with self.subTest(text=text):
-                refused(self, text)
+                refused(text)
 
     def test_conditional_alone_has_no_assignment(self):
         parser = grammar("a = 1")

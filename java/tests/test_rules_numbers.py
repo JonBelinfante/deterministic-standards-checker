@@ -9,14 +9,14 @@ from javacheck.syntax import parse
 
 
 def outcome(body, kind="library"):
-    """Give the outcome.
+    """Run a rule on a file made of a header and a body.
 
     Args:
-        body: The body.
-        kind: The kind.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
 
     Returns:
-        The result.
+        The outcome of the rule.
     """
     data = f"// java-kind: {kind}\n\npackage com.example;\n{body}\n".encode()
     source = Source("A.java", data, parse.parse(data))
@@ -24,14 +24,14 @@ def outcome(body, kind="library"):
 
 
 def found(body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        body: The body.
-        **kwargs: The kwargs.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return [
         (finding.line, finding.column)
@@ -40,14 +40,14 @@ def found(body, **kwargs):
 
 
 def in_method(statement, parameters="int n"):
-    """Give the in method.
+    """Wrap code as the body of a method of a class.
 
     Args:
-        statement: The statement.
-        parameters: The parameters.
+        statement: The statement to place in the method.
+        parameters: The parameters of the method, as text.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return f"class A {{ void m({parameters}) {{\n{statement}\n}} }}"
 
@@ -110,6 +110,8 @@ class TheNum001Rule(unittest.TestCase):
         self.assertEqual(found(in_method("final int x = 7;")), [])
         self.assertEqual(len(found(in_method("int x = 7;"))), 1)
 
+
+class TheNum001RuleSecond(unittest.TestCase):
     def test_the_innermost_declaration_decides(self):
         text = "class A { static final Runnable R = () -> { int x = 7; }; }"
         self.assertEqual(len(found(text)), 1)

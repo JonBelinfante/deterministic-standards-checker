@@ -11,27 +11,27 @@ IMPORTS = "import java.util.Arrays;\nimport java.util.stream.Stream;\n"
 
 
 def tail(count):
-    """Give the tail.
+    """Write a chain of stream calls to repeat.
 
     Args:
-        count: The count.
+        count: How many times to repeat the part.
 
     Returns:
-        The result.
+        The text of the calls.
     """
     return "".join(f".map(f{index})" for index in range(count))
 
 
 def outcome(body, kind="library", imports=IMPORTS):
-    """Give the outcome.
+    """Run a rule on a file made of a header and a body.
 
     Args:
-        body: The body.
-        kind: The kind.
-        imports: The imports.
+        body: The Java source after the header.
+        kind: The `java-kind` of the file.
+        imports: The import lines.
 
     Returns:
-        The result.
+        The outcome of the rule.
     """
     data = (
         f"// java-kind: {kind}\n\npackage " f"com.example;\n{imports}{body}\n"
@@ -41,14 +41,14 @@ def outcome(body, kind="library", imports=IMPORTS):
 
 
 def found(body, **kwargs):
-    """Give the found.
+    """Run a rule and list where it reports.
 
     Args:
-        body: The body.
-        **kwargs: The kwargs.
+        body: The Java source after the header.
+        **kwargs: The other options of `run`.
 
     Returns:
-        The result.
+        The line and column of each finding.
     """
     return [
         (finding.line, finding.column)
@@ -57,13 +57,13 @@ def found(body, **kwargs):
 
 
 def method(expression):
-    """Give the method.
+    """Wrap code as a method of a class.
 
     Args:
-        expression: The expression.
+        expression: The expression, as text.
 
     Returns:
-        The result.
+        The source of the class.
     """
     return f"class A {{\nObject m() {{\nreturn {expression};\n}}\n}}"
 
@@ -122,6 +122,8 @@ class TheLambda005Rule(unittest.TestCase):
         self.assertEqual(found(method(f"(stream()){tail(7)}")), [(8, 9)])
         self.assertEqual(found(method(f"(Stream).of(1){tail(7)}")), [(8, 9)])
 
+
+class TheLambda005RuleSecond(unittest.TestCase):
     def test_a_chain_in_brackets_is_judged_as_one(self):
         self.assertEqual(found(method(f"(v.stream(){tail(7)})")), [(8, 9)])
         self.assertEqual(found(method(f"(v.stream(){tail(6)}).x")), [])
@@ -170,7 +172,8 @@ class TheLambda005Rule(unittest.TestCase):
     def test_two_chains_are_two_findings(self):
         text = (
             "class A "
-            f"{{\nvoid m() {{\nx(v.stream(){tail(7)}, w.stream(){tail(7)});\n}}\n}}"
+            f"{{\nvoid m() {{\nx(v.stream(){tail(7)}, w.stream(){tail(7)});\n"
+            "}\n}"
         )
         self.assertEqual(len(found(text)), 2)
 

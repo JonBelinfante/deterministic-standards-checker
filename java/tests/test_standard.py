@@ -7,6 +7,7 @@ spells out (the 43 interfaces, the verbs) is compared with the pinned
 lists of `docs/java-standard.md`.
 """
 
+import inspect
 import json
 from pathlib import Path
 import re
@@ -25,13 +26,13 @@ STANDARD = (DOCS / "java-standard.md").read_text(encoding="utf-8")
 
 
 def quoted(short: str) -> list[str]:
-    """The code spans of a rule's text, in order.
+    """List the code spans of a rule's text.
 
     Args:
-        short: The short.
+        short: The short identifier of the rule.
 
     Returns:
-        The result.
+        The code spans, in order.
     """
     return re.findall(r"`([^`]+)`", RULES[f"JAV-{short}"])
 
@@ -182,9 +183,8 @@ class TheListsAgreeWithTheRuleTexts(unittest.TestCase):
         )
 
     def test_no_list_repeats_a_name(self):
-        for name in standard.__all__:
-            value = getattr(standard, name)
-            if isinstance(value, tuple):
+        for name, value in inspect.getmembers(standard):
+            if name in standard.__all__ and isinstance(value, tuple):
                 with self.subTest(name=name):
                     self.assertEqual(len(set(value)), len(value))
 
@@ -219,16 +219,18 @@ class TheListsAgreeWithThePinnedLists(unittest.TestCase):
 
     def test_the_other_pinned_lists_are_those_of_the_standard(self):
         pairs = [
-            ("Concrete JDK collections", ". IMM-004", "CONCRETE_COLLECTIONS"),
-            ("Raw types", "\n", "RAW_TYPES"),
-            ("Optional types", "\n", "OPTIONAL_TYPES"),
-            ("Exception types", "\n", "EXCEPTION_TYPES"),
+            (
+                "Concrete JDK collections",
+                ". IMM-004",
+                standard.CONCRETE_COLLECTIONS,
+            ),
+            ("Raw types", "\n", standard.RAW_TYPES),
+            ("Optional types", "\n", standard.OPTIONAL_TYPES),
+            ("Exception types", "\n", standard.EXCEPTION_TYPES),
         ]
-        for label, stop, name in pairs:
-            with self.subTest(name=name):
-                self.assertEqual(
-                    tuple(pinned(label, stop)), getattr(standard, name)
-                )
+        for label, stop, listed in pairs:
+            with self.subTest(label=label):
+                self.assertEqual(tuple(pinned(label, stop)), listed)
 
     def test_the_modifier_order_is_that_of_the_pinned_list(self):
         listed = pinned("Modifier order", "\n")
