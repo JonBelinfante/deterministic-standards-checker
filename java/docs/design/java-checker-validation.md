@@ -7,7 +7,7 @@ This is the V-1 record of the validation of `javacheck` 0.1.0 (standard version 
 - Each file was copied to a temporary folder outside `.agent`, with the folders below the repository name kept (so STRUCT-008 and STRUCT-009 judge the real file name and folders). One line was added at the top: `// java-kind: library`. No file contains `static void main(` and none lies in a folder named `test` or `tests`, so all 207 were judged as libraries. The rules for an application or a test file were not exercised. The added line moves every line number of a finding down by one against the original.
 - The checker was run on each file on its own, in JSON format. The temporary copies are deleted at the end.
 - A first run with renamed copies gave 194 STRUCT-008 and 205 STRUCT-009 findings. They came from the renaming, not from the checker, so the run was repeated with the real paths. Only the second run is reported.
-- Review was by sampling. For each of the 55 rules with a finding, a sample of its findings was read against the rule text, in the source. The whole set was then checked by independent probes for some rules, to look for misses (below). The rules for complexity, nesting, overloads, NUM-001, NAME-011, NAME-009 and DOC-001 to DOC-007 were sampled, not recounted.
+- Review was by sampling. For each of the 54 rules with a finding, a sample of its findings was read against the rule text, in the source. The whole set was then checked by independent probes for some rules, to look for misses (below). The rules for complexity, nesting, overloads, NUM-001, NAME-011, NAME-009 and DOC-001 to DOC-007 were sampled, not recounted.
 
 ## Result
 

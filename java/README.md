@@ -13,8 +13,8 @@ source without preview features. It never runs the file, never compiles it, neve
 Pass or fail only: there is no warning tier. No compiler and no Java tool is run, by the checker or by its tests, and the
 checker has its own lexer and parser (Java decisions 001 and 007).
 
-This flavour is built and not yet released. There is no tag, no download and no installed plugin: the Claude plugin
-(`java-standard`) is not built yet. Run the checker from a clone of this repository, as below.
+This flavour is built and not yet released. There is no tag and no download. The Claude plugin
+(`java-standard`) is built (`java/plugin/`, `make plugin-build`) but has not been run live in Claude Code. Run the checker from a clone of this repository, as below.
 
 ## Use
 

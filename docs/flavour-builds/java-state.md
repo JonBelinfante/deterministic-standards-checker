@@ -2,9 +2,9 @@
 
 Where the build is now. Overwritten as it moves; the history is in java-journal.md.
 
-**Phase:** S, the standard.
-**Next action:** Jon decides the open items in `java/docs/design/java-standard-decisions.md` (A1 to A7, B1 to B10, C1 to C19, D1 to D17), one at a time. Then the drafter writes the approved standard and `rules-approved.json`; then the architect.
-**Waiting on Jon:** the standard's open decisions. Four proposed drops (OPT-004, CLS-003, LAMBDA-003, LAMBDA-004) are his; 17 narrowed rules need a re-test after his answers.
+**Phase:** sign-off. All 135 rules, acceptance, release preparation, V-1 and V-2 are done.
+**Next action:** Jon decides the open items in `docs/flavour-builds/java-remaining-work.md`, one at a time, and signs `java/docs/definition-of-done.md`. Then the squash decision. A release only when Jon asks.
+**Waiting on Jon:** the open items, the sign-off and the squash decision.
 
 ## Readings
 None yet.
@@ -484,3 +484,4 @@ None yet.
 - 29 Dec 2026: V-1 done (Jon approved opening the held-back files, 29 Dec). 207 held-back files (87 gson, 120 helidon): exit 0 on 21, exit 1 on 186, none 2 or 3; 2,354 findings in 55 rules; no parse failure except the two module-info.java files (STRUCT-001 by design); deterministic across orders. Review was by sampling, not every finding, and all files judged as library, so application and test rules were not exercised. For Jon: FUNC-006 flags return value ? A : B; and LAY-007 flags a Unicode escape in a Javadoc comment (as the texts say). Report: java/docs/design/java-checker-validation.md.
 - 29 Dec 2026: Jon asked to stop and reconvene after V-1. V-2 (definition of done) agent stopped before it wrote anything to main. Next: V-2, dod-auditor, then Jon's sign-off items, squash decision, release (only when Jon asks).
 - 29 Dec 2026: V-2 done. java/docs/definition-of-done.md written (29 rows met, 6 not applicable, 6 open; draft, unsigned). Open for Jon: AC1, AC15, AC24 and the changelog check need a green GitHub run; V-1 sampling and all-library kind lines; FUNC-006 and LAY-007; DYN-003 by form; mutate on TYPE-004, STRUCT-007, STRUCT-009; java-v* in the GitHub tag rule; LAMBDA-005 and package-annotation readings. Stale documents found: SECURITY.md line 15, java/README.md and CLAUDE.md (say plugin not built), test-strategy header, this file's header, validation report (55 rules vs 54 table rows). Next: dod_evidence check, then Jon's sign-off items, squash decision, release (only when Jon asks).
+- 29 Dec 2026: Stale documents fixed (Jon: yes): SECURITY.md versions, java/README.md and CLAUDE.md (plugin built, V-1 done, definition of done drafted), test-strategy header and K-9 note, this header, validation report (54 rules with findings, not 55; the V-1 line above repeats 55).

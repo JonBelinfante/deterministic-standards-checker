@@ -12,7 +12,7 @@
 
 ## Supported versions
 
-The latest release of each checker is supported: Bash `v1.1.0`, Docker Compose `compose-v1.1.0`, Dockerfile `dockerfile-v1.1.0` and Python `python-v1.0.0`. The Markdown and Java checkers are in development and have no release. A fix is made as a new release of the checker it affects.
+The latest release of each checker is supported: Bash `v1.2.0`, Docker Compose `compose-v1.1.0`, Dockerfile `dockerfile-v1.1.0`, Python `python-v1.1.0` and Markdown `markdown-v0.4.0`. The Java checker is built and has no release. A fix is made as a new release of the checker it affects.
 
 ## Reporting a vulnerability
 

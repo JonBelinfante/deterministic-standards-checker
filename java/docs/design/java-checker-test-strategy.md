@@ -20,7 +20,7 @@
 
 <!-- tocstop -->
 
-Version 0.1, 22 December 2026. Written before any code, as a proposal for Jon. Nothing here is approved. Owner and approver: Jon Belinfante.
+Version 0.1, 22 December 2026. Written before any code, as a proposal for Jon; Jon approved it on 22 December 2026. Owner and approver: Jon Belinfante.
 
 This follows the Python and Markdown test strategies. The design is [java-checker-solution-design.md](java-checker-solution-design.md) and the rules are in [java-standard.md](../java-standard.md). Pass or fail only: there are no warnings in the tests. All tests use `unittest`, run with `python3.12 -B -m unittest discover -s tests -t .` (`make py-test`). A test either runs or is deleted; none skips itself.
 
@@ -118,7 +118,7 @@ No compiler or Java tool is run (Java decision 007). The parser is judged by wha
 
 ## 6. The sample corpus as a test
 
-The corpus is in `java/corpus/`, as the [corpus plan](java-checker-corpus-plan.md) describes: 182 files in five sets (215 with the 33 files proposed for Part 2, delivery plan K-9, which need Jon's agreement), with the author's intent in `corpus/intent.json`. `tools/make_corpus.py` runs the checker with `--root corpus` and writes `corpus/expected.json`. `tests/test_corpus.py` fails if the record differs from what the tool writes, or if a file does not behave as its intent says: a good or near-miss file has no finding; a failing file breaks its named rule; a poor or legacy file fails, with the rules its entry lists.
+The corpus is in `java/corpus/`, as the [corpus plan](java-checker-corpus-plan.md) describes: 182 files in five sets (215 with the 33 files for Part 2, delivery plan K-9, which Jon agreed on 28 December 2026), with the author's intent in `corpus/intent.json`. `tools/make_corpus.py` runs the checker with `--root corpus` and writes `corpus/expected.json`. `tests/test_corpus.py` fails if the record differs from what the tool writes, or if a file does not behave as its intent says: a good or near-miss file has no finding; a failing file breaks its named rule; a poor or legacy file fails, with the rules its entry lists.
 
 The comfort files in `testdata/comfort/` must conform (`tests/test_comfort.py`, `make py-run`).
 
