@@ -49,6 +49,7 @@ py-docs:
 py-build:
 	$(PYTHON) -B -m tools.build_zipapp dist
 
-# Parse every .java file under REAL and list the failures. Reads only; writes nothing.
+# Parse every .java file under REAL and list the failures, then run every rule on a copy of each with a kind line added and list each file that gives exit 3. Reads only; writes nothing under REAL.
 py-real:
 	$(PYTHON) -B -m tools.parse_files $(REAL)
+	$(PYTHON) -B -m tools.parse_files --rules $(REAL)

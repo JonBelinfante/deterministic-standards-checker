@@ -5,53 +5,10 @@ import contextlib
 import io
 import os
 from pathlib import Path
-import tempfile
-import unittest
 from unittest import mock
 
+from tests.test_parse_files_support import GOOD, MAKEFILE, Fixtures, run
 from tools import parse_files
-
-GOOD = b"// java-kind: library\nclass A { }\n"
-MAKEFILE = Path(__file__).resolve().parent.parent / "Makefile"
-
-
-def run(folder):
-    """Run the value.
-
-    Args:
-        folder: The folder.
-
-    Returns:
-        The result.
-    """
-    out, err = io.StringIO(), io.StringIO()
-    with contextlib.redirect_stderr(err):
-        code = parse_files.run(Path(folder), out)
-    return code, out.getvalue(), err.getvalue()
-
-
-class Fixtures(unittest.TestCase):
-    def setUp(self):
-        holder = tempfile.TemporaryDirectory()
-        self.addCleanup(holder.cleanup)
-        self.top = Path(holder.name)
-        self.root = self.top / "root"
-        self.root.mkdir()
-
-    def put(self, name, data):
-        path = self.root / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
-        return path
-
-    def snapshot(self):
-        return sorted(
-            (
-                path.relative_to(self.top).as_posix(),
-                path.read_bytes() if path.is_file() else None,
-            )
-            for path in self.top.rglob("*")
-        )
 
 
 class Counts(Fixtures):
@@ -181,6 +138,8 @@ class Entry(Fixtures):
     def test_the_make_target_runs_the_tool(self):
         text = MAKEFILE.read_text(encoding="utf-8")
         self.assertIn(
-            "py-real:\n\t$(PYTHON) -B -m tools.parse_files $(REAL)", text
+            "py-real:\n\t$(PYTHON) -B -m tools.parse_files $(REAL)\n"
+            "\t$(PYTHON) -B -m tools.parse_files --rules $(REAL)\n",
+            text,
         )
         self.assertIn(".agent/real-files/proxy/java", text)
