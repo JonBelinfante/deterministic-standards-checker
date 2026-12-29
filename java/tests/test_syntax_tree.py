@@ -2,6 +2,8 @@
 """The tree: every node kind is built, immutable, compared flat."""
 
 import dataclasses
+import inspect
+from operator import attrgetter
 import types
 import typing
 import unittest
@@ -12,22 +14,22 @@ from javacheck.syntax.tree import Node, child_nodes
 DEPTH = 10_000
 KINDS = sorted(
     (
-        getattr(tree, name)
-        for name in tree.__all__
-        if name not in ("Node", "child_nodes")
+        kind
+        for name, kind in inspect.getmembers(tree, inspect.isclass)
+        if name in tree.__all__ and name != "Node"
     ),
     key=lambda kind: kind.__name__,
 )
 
 
 def leaf(first=0):
-    """Give the leaf.
+    """Build an empty statement that starts and ends at one token.
 
     Args:
-        first: The first.
+        first: The index of the token.
 
     Returns:
-        The result.
+        A node with no children, to stand where a test needs a child.
     """
     return tree.EmptyStatement(first, first)
 
@@ -36,11 +38,11 @@ def value_for(hint, full):
     """A value of a type hint: the smallest, or one with each part.
 
     Args:
-        hint: The hint.
-        full: The full.
+        hint: The type hint of a field.
+        full: True for a value with each part, False for the smallest.
 
     Returns:
-        The result.
+        A value that fits the hint.
     """
     args = typing.get_args(hint)
     if type(None) in args and isinstance(hint, types.UnionType):
@@ -50,26 +52,37 @@ def value_for(hint, full):
         args = typing.get_args(hint)
     if isinstance(hint, types.UnionType):
         hint = args[0]
+    return plain_value(hint, args, full)
+
+
+def plain_value(hint, args, full):
+    """A value of a hint that is not an optional or a union.
+
+    Args:
+        hint: The type hint of a field.
+        args: The arguments of the hint, or of the union it came from.
+        full: True for a value with each part, False for the smallest.
+
+    Returns:
+        A tuple, a number, a string or a node of the hinted kind.
+    """
+    scalars = {bool: full, int: 5 if full else 4, str: "x"}
     if typing.get_origin(hint) is tuple:
         return (value_for(args[0], full),) if full else ()
-    if hint is bool:
-        return full
-    if hint is int:
-        return 5 if full else 4
-    if hint is str:
-        return "x"
-    return make(hint, full) if hint is not Node else leaf()
+    if hint in scalars:
+        return scalars[hint]
+    return leaf() if hint is Node else make(hint, full)
 
 
 def make(kind, full):
-    """Make the value.
+    """Build a node of a kind, with each field set or the smallest.
 
     Args:
-        kind: The kind.
-        full: The full.
+        kind: The node class.
+        full: True for a node with each part, False for the smallest.
 
     Returns:
-        The result.
+        A node that spans tokens 1 to 3.
     """
     hints = typing.get_type_hints(kind)
     given = {
@@ -122,9 +135,10 @@ class TheKinds(unittest.TestCase):
         for kind in KINDS:
             built = make(kind, True)
             for field in dataclasses.fields(kind):
-                with self.subTest(kind=kind.__name__, field=field.name):
-                    with self.assertRaises(dataclasses.FrozenInstanceError):
-                        setattr(built, field.name, None)
+                with self.subTest(
+                    kind=kind.__name__, field=field.name
+                ), self.assertRaises(dataclasses.FrozenInstanceError):
+                    built.__setattr__(field.name, None)
             with self.subTest(kind=kind.__name__, extra=True):
                 with self.assertRaises(dataclasses.FrozenInstanceError):
                     built.more = 1
@@ -151,7 +165,7 @@ class TheKinds(unittest.TestCase):
                     new = (
                         0
                         if field.name == "first"
-                        else change(getattr(base, field.name))
+                        else change(attrgetter(field.name)(base))
                     )
                     other = dataclasses.replace(base, **{field.name: new})
                     self.assertNotEqual(base, other)
@@ -186,30 +200,29 @@ class TheKinds(unittest.TestCase):
         self.assertNotEqual(leaf(), ())
 
 
+CHANGES = (
+    (bool, lambda value: not value),
+    (int, lambda value: value + 7),
+    (str, lambda value: value + "y"),
+    (tuple, lambda value: value + (leaf(9),)),
+)
+
+
 def change(value):
-    """Give the change.
+    """Give another value of the same kind of field.
 
     Args:
-        value: The value.
+        value: The value of a field.
 
     Returns:
-        The result.
+        A value that differs from it and fits the same field.
     """
-    if isinstance(value, bool):
-        return not value
-    if isinstance(value, int):
-        return value + 7
-    if isinstance(value, str):
-        return value + "y"
-    if isinstance(value, tuple):
-        return value + (leaf(9),)
-    if value is None:
-        return leaf(9)
-    return (
-        leaf(9)
-        if not isinstance(value, tree.EmptyStatement)
-        else tree.Block(1, 3, ())
-    )
+    for kind, alter in CHANGES:
+        if isinstance(value, kind):
+            return alter(value)
+    if isinstance(value, tree.EmptyStatement):
+        return tree.Block(1, 3, ())
+    return leaf(9)
 
 
 class TheSpan(unittest.TestCase):
@@ -288,19 +301,31 @@ class TheShapes(unittest.TestCase):
 
 
 def deep(depth, bottom):
-    """Give the deep.
+    """Wrap a node in parentheses, many levels deep.
 
     Args:
-        depth: The depth.
-        bottom: The bottom.
+        depth: The number of levels.
+        bottom: The node at the bottom.
 
     Returns:
-        The result.
+        The outermost node.
     """
     built = bottom
     for level in range(depth):
         built = tree.Parenthesized(0, 100 + level, built)
     return built
+
+
+def deep_block(extra):
+    """A block of a deep tree followed by more nodes.
+
+    Args:
+        extra: A tuple of nodes after the deep one.
+
+    Returns:
+        The block.
+    """
+    return tree.Block(0, 9, (deep(DEPTH, leaf()),) + extra)
 
 
 class TheDepth(unittest.TestCase):
@@ -311,12 +336,8 @@ class TheDepth(unittest.TestCase):
         self.assertNotEqual(deep(DEPTH, leaf(0)), deep(DEPTH, leaf(1)))
 
     def test_they_differ_in_a_tuple_at_the_top_of_a_deep_tree(self):
-
-        def top(extra):
-            return tree.Block(0, 9, (deep(DEPTH, leaf()),) + extra)
-
-        self.assertEqual(top(()), top(()))
-        self.assertNotEqual(top(()), top((leaf(),)))
+        self.assertEqual(deep_block(()), deep_block(()))
+        self.assertNotEqual(deep_block(()), deep_block((leaf(),)))
 
     def test_a_different_depth_is_unequal(self):
         self.assertNotEqual(deep(DEPTH, leaf()), deep(DEPTH + 1, leaf()))

@@ -16,16 +16,50 @@ from javacheck.syntax.lexer import lex
 
 
 def cursor(text, **kwargs):
-    """Give the cursor.
+    """Lex a text and give a cursor over its tokens.
 
     Args:
-        text: The text.
-        **kwargs: The kwargs.
+        text: The Java text to lex.
+        **kwargs: The options of the cursor, such as `poll`.
 
     Returns:
-        The result.
+        A cursor at the first token.
     """
     return Cursor(lex(text).tokens, **kwargs)
+
+
+def refuse_nesting():
+    """Refuse the way a production does when nesting is too deep.
+
+    Raises:
+        RefusalError: Always, of kind nesting.
+    """
+    raise RefusalError("nesting")
+
+
+def hostile_runs(size):
+    """Read a hostile file of this many tokens, the way a parser might.
+
+    Args:
+        size: The number of tokens in the file.
+
+    Returns:
+        The result of the first speculation, and how many times the
+        production ran.
+    """
+    reading = cursor("a " * size)
+    runs = []
+
+    def level():
+        runs.append(reading.pos)
+        if reading.pos >= size:
+            raise RefusalError()
+        reading.advance()
+        if reading.speculate("one", level) is None:
+            reading.speculate("two", level)
+        raise RefusalError()
+
+    return reading.speculate("one", level), len(runs)
 
 
 class Reading(unittest.TestCase):
@@ -213,32 +247,17 @@ class Speculation(unittest.TestCase):
 
     def test_a_nesting_refusal_is_not_remembered(self):
         reading = cursor("a")
-
-        def production():
-            raise RefusalError("nesting")
-
         with self.assertRaises(RefusalError):
-            reading.memoised("p", production)
+            reading.memoised("p", refuse_nesting)
         self.assertEqual(reading.memo, {})
 
     def test_a_hostile_file_costs_a_number_of_steps_that_grows_slowly(self):
         # Each level tries two ways to read the rest, as a hostile file
         # makes a backtracking parser do. Without the memo this is 2**n.
         for size in (20, 40, 80):
-            reading = cursor("a " * size)
-            runs = []
-
-            def level():
-                runs.append(reading.pos)
-                if reading.pos >= size:
-                    raise RefusalError()
-                reading.advance()
-                if reading.speculate("one", level) is None:
-                    reading.speculate("two", level)
-                raise RefusalError()
-
-            self.assertIsNone(reading.speculate("one", level))
-            self.assertLessEqual(len(runs), 3 * size)
+            result, runs = hostile_runs(size)
+            self.assertIsNone(result)
+            self.assertLessEqual(runs, 3 * size)
 
 
 class Polling(unittest.TestCase):
@@ -264,7 +283,7 @@ class Polling(unittest.TestCase):
         now[0] = 11
 
         def production():
-            while True:
+            while reading.pos < 200:
                 reading.advance()
 
         with self.assertRaises(TimeLimitError):

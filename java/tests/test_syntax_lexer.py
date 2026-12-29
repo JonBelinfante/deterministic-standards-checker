@@ -1,38 +1,40 @@
 # python-kind: test
-"""The lexer: every token class, every error and the limit of 64."""
+"""The lexer: names, numbers, characters and strings."""
 
-import random
 import unittest
 
-from javacheck.syntax.errors import KINDS
 from javacheck.syntax.lexer import lex
-from javacheck.syntax.tokens import KEYWORDS, TOKEN_KINDS
+from javacheck.syntax.tokens import KEYWORDS
 
 
 def kinds(text):
-    """Give the kinds.
+    """Lex a text and list its tokens as kind and text.
 
     Args:
-        text: The text.
+        text: The Java text to lex.
 
     Returns:
-        The result.
+        A list of `(kind, text)` pairs, one for each token.
     """
     return [(token.kind, token.text) for token in lex(text).tokens]
 
 
-def _one(text):
-    """Give the one.
+def lex_one(text):
+    """Lex a text that must make exactly one token and give the token.
 
     Args:
-        text: The text.
+        text: The Java text to lex.
 
     Returns:
-        The result.
+        The one token of the text.
+
+    Raises:
+        AssertionError: When the lexer gives an error, or any number of
+            tokens but one.
     """
     result = lex(text)
-    assert result.error is None, (text, result.error)
-    assert len(result.tokens) == 1, (text, result.tokens)
+    if result.error is not None or len(result.tokens) != 1:
+        raise AssertionError((text, result.error, result.tokens))
     return result.tokens[0]
 
 
@@ -49,7 +51,7 @@ class Names(unittest.TestCase):
             "\u4e2d",
         ):
             with self.subTest(name=name):
-                self.assertEqual(_one(name).kind, "ident")
+                self.assertEqual(lex_one(name).kind, "ident")
 
     def test_a_digit_cannot_start_a_name(self):
         self.assertEqual(kinds("a1 b"), [("ident", "a1"), ("ident", "b")])
@@ -57,14 +59,14 @@ class Names(unittest.TestCase):
     def test_every_keyword(self):
         for word in sorted(KEYWORDS):
             with self.subTest(word=word):
-                self.assertEqual(_one(word).kind, "keyword")
+                self.assertEqual(lex_one(word).kind, "keyword")
 
     def test_contextual_words_are_names(self):
         for word in ("var", "record", "sealed", "permits", "yield", "when"):
-            self.assertEqual(_one(word).kind, "ident")
+            self.assertEqual(lex_one(word).kind, "ident")
 
     def test_a_keyword_prefix_is_a_name(self):
-        self.assertEqual(_one("classy").kind, "ident")
+        self.assertEqual(lex_one("classy").kind, "ident")
 
     def test_non_sealed_is_three_tokens(self):
         self.assertEqual(
@@ -104,7 +106,7 @@ class Numbers(unittest.TestCase):
             "2147483648",
         ):
             with self.subTest(text=text):
-                token = _one(text)
+                token = lex_one(text)
                 self.assertEqual((token.kind, token.text), ("int", text))
 
     def test_floats(self):
@@ -134,7 +136,7 @@ class Numbers(unittest.TestCase):
             "0x1_0p1",
         ):
             with self.subTest(text=text):
-                token = _one(text)
+                token = lex_one(text)
                 self.assertEqual((token.kind, token.text), ("float", text))
 
     def test_a_dot_after_a_name_is_a_separator(self):
@@ -182,10 +184,10 @@ class Numbers(unittest.TestCase):
                 self.assertEqual(lex(text).error, "lexical")
 
     def test_a_literal_of_64_characters_is_read(self):
-        token = _one("1" * 64)
+        token = lex_one("1" * 64)
         self.assertEqual(len(token.text), 64)
-        self.assertEqual(_one("0x" + "f" * 62).kind, "int")
-        self.assertEqual(_one("1." + "0" * 61 + "f").kind, "float")
+        self.assertEqual(lex_one("0x" + "f" * 62).kind, "int")
+        self.assertEqual(lex_one("1." + "0" * 61 + "f").kind, "float")
 
     def test_a_literal_of_65_characters_is_a_limit(self):
         result = lex("1" * 65)
@@ -194,7 +196,7 @@ class Numbers(unittest.TestCase):
         self.assertEqual(lex("1." + "0" * 62 + "f").error, "literal")
 
     def test_a_long_string_is_not_limited(self):
-        self.assertEqual(_one('"' + "a" * 200 + '"').kind, "string")
+        self.assertEqual(lex_one('"' + "a" * 200 + '"').kind, "string")
 
     def test_a_malformed_literal_is_not_a_limit(self):
         self.assertEqual(lex("1" * 70 + "z").error, "lexical")
@@ -222,7 +224,7 @@ class Characters(unittest.TestCase):
             "'\\u0041'",
         ):
             with self.subTest(text=text):
-                self.assertEqual(_one(text).kind, "char")
+                self.assertEqual(lex_one(text).kind, "char")
 
     def test_malformed_characters(self):
         for text in (
@@ -245,9 +247,9 @@ class Characters(unittest.TestCase):
                 self.assertIn(lex(text).error, ("lexical",))
 
     def test_octal_escape_lengths(self):
-        self.assertEqual(_one("'\\7'").kind, "char")
-        self.assertEqual(_one('"\\377x"').kind, "string")
-        self.assertEqual(_one('"\\477"').kind, "string")
+        self.assertEqual(lex_one("'\\7'").kind, "char")
+        self.assertEqual(lex_one('"\\377x"').kind, "string")
+        self.assertEqual(lex_one('"\\477"').kind, "string")
         self.assertEqual(len(lex('"\\3777"').tokens), 1)
 
 
@@ -262,12 +264,12 @@ class Strings(unittest.TestCase):
             '"\\0"',
             '"\\u0041"',
             '"\\123"',
-            '"\'"',
-            '"\\\'"',
+            "\"'\"",
+            "\"\\'\"",
             '"\u00e9\U0001f600"',
         ):
             with self.subTest(text=text):
-                self.assertEqual(_one(text).kind, "string")
+                self.assertEqual(lex_one(text).kind, "string")
 
     def test_malformed_strings(self):
         for text in ('"', '"a', '"a\nb"', '"a\rb"', '"\\q"', '"\\', '"\\\n"'):
@@ -289,7 +291,7 @@ class Strings(unittest.TestCase):
             '"""\n""\\""""',
         ):
             with self.subTest(text=text):
-                token = _one(text)
+                token = lex_one(text)
                 self.assertEqual(token.kind, "textblock")
                 self.assertEqual(token.text, text)
 
@@ -313,368 +315,3 @@ class Strings(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual(lex(text).error, "lexical")
-
-
-class Symbols(unittest.TestCase):
-    def test_separators(self):
-        for text in (
-            "(",
-            ")",
-            "{",
-            "}",
-            "[",
-            "]",
-            ";",
-            ",",
-            ".",
-            "...",
-            "@",
-            "::",
-        ):
-            with self.subTest(text=text):
-                token = _one(text)
-                self.assertEqual((token.kind, token.text), ("sep", text))
-
-    def test_operators(self):
-        for text in (
-            "=",
-            "<",
-            "!",
-            "~",
-            "?",
-            ":",
-            "->",
-            "==",
-            "<=",
-            ">=",
-            "!=",
-            "&&",
-            "||",
-            "++",
-            "--",
-            "+",
-            "-",
-            "*",
-            "/",
-            "&",
-            "|",
-            "^",
-            "%",
-            "<<",
-            "+=",
-            "-=",
-            "*=",
-            "/=",
-            "&=",
-            "|=",
-            "^=",
-            "%=",
-            "<<=",
-            ">>=",
-            ">>>=",
-        ):
-            with self.subTest(text=text):
-                token = _one(text)
-                self.assertEqual((token.kind, token.text), ("op", text))
-
-    def test_longest_match(self):
-        self.assertEqual(
-            [token.text for token in lex("a<<=b->c::d...e").tokens],
-            ["a", "<<=", "b", "->", "c", "::", "d", "...", "e"],
-        )
-        self.assertEqual(
-            [token.text for token in lex("a>==b").tokens],
-            ["a", ">=", "=", "b"],
-        )
-
-    def test_a_dot_not_followed_by_a_digit_is_a_separator(self):
-        self.assertEqual(kinds(".a"), [("sep", "."), ("ident", "a")])
-
-    def test_a_lone_hash_is_a_lexical_error(self):
-        for text in ("#", "`", "\\", "a \\ b"):
-            with self.subTest(text=text):
-                self.assertEqual(lex(text).error, "lexical")
-
-
-class Greater(unittest.TestCase):
-    def test_a_run_of_greater_signs_is_single_tokens(self):
-        tokens = lex("a>>>b").tokens
-        self.assertEqual(
-            [token.text for token in tokens], ["a", ">", ">", ">", "b"]
-        )
-        self.assertEqual(
-            [token.adjacent for token in tokens],
-            [False, True, True, True, False],
-        )
-
-    def test_a_space_breaks_adjacency(self):
-        tokens = lex("> >").tokens
-        self.assertEqual([token.adjacent for token in tokens], [False, False])
-
-    def test_a_comment_breaks_adjacency(self):
-        for text in ("> /**/ >", ">/**/>", ">// x\n>"):
-            with self.subTest(text=text):
-                self.assertFalse(lex(text).tokens[0].adjacent)
-
-    def test_the_last_greater_sign_of_the_text_is_not_adjacent(self):
-        self.assertFalse(lex(">").tokens[0].adjacent)
-
-    def test_greater_then_another_token_is_adjacent(self):
-        self.assertTrue(lex(">)").tokens[0].adjacent)
-        self.assertTrue(lex("> ").tokens[0].adjacent is False)
-
-    def test_other_tokens_are_never_adjacent(self):
-        self.assertFalse(lex("a>b").tokens[0].adjacent)
-        self.assertFalse(lex("<<").tokens[0].adjacent)
-
-    def test_ge_and_shift_assign_are_whole(self):
-        self.assertEqual(
-            [token.text for token in lex("a>=b").tokens], ["a", ">=", "b"]
-        )
-        self.assertEqual(
-            [token.text for token in lex("a>>>=b").tokens], ["a", ">>>=", "b"]
-        )
-
-    def test_an_escaped_greater_sign_is_adjacent(self):
-        tokens = lex(">\\u003e").tokens
-        self.assertEqual([token.text for token in tokens], [">", ">"])
-        self.assertTrue(tokens[0].adjacent)
-
-
-class Comments(unittest.TestCase):
-    def test_kinds(self):
-        text = "// a\n/// b\n/* c */\n/** d */\n/**/\n/***/\n/** */"
-        result = lex(text)
-        self.assertEqual(
-            [(comment.kind, comment.text) for comment in result.comments],
-            [
-                ("line", "// a"),
-                ("line", "/// b"),
-                ("block", "/* c */"),
-                ("javadoc", "/** d */"),
-                ("block", "/**/"),
-                ("javadoc", "/***/"),
-                ("javadoc", "/** */"),
-            ],
-        )
-        self.assertEqual(result.tokens, ())
-
-    def test_a_line_comment_ends_at_cr_or_lf(self):
-        for end in ("\n", "\r", "\r\n"):
-            result = lex("a // x" + end + "b")
-            self.assertEqual(result.comments[0].text, "// x")
-            self.assertEqual(
-                [token.text for token in result.tokens], ["a", "b"]
-            )
-
-    def test_a_line_comment_may_end_the_text(self):
-        self.assertEqual(lex("// x").comments[0].end, 4)
-
-    def test_a_block_comment_spans_lines(self):
-        result = lex("/* a\n b */ c")
-        self.assertEqual(result.comments[0].text, "/* a\n b */")
-        self.assertEqual(result.tokens[0].start, 11)
-
-    def test_comment_markers_in_a_string_are_text(self):
-        result = lex('"// x /* y */"')
-        self.assertEqual(result.comments, ())
-        self.assertEqual(len(result.tokens), 1)
-
-    def test_a_slash_is_an_operator_otherwise(self):
-        self.assertEqual(
-            kinds("a/b/=c"),
-            [
-                ("ident", "a"),
-                ("op", "/"),
-                ("ident", "b"),
-                ("op", "/="),
-                ("ident", "c"),
-            ],
-        )
-
-    def test_an_unclosed_block_comment_is_lexical(self):
-        for text in ("/*", "/* x", "/**", "/*/"):
-            with self.subTest(text=text):
-                self.assertEqual(lex(text).error, "lexical")
-
-    def test_control_characters_are_allowed_inside_comments_and_literals(self):
-        for text in ("// \x00\x9f\x7f", "/* \x01 */", '"\x01\x85"', "'\x7f'"):
-            with self.subTest(text=text):
-                self.assertIsNone(lex(text).error)
-
-
-class Controls(unittest.TestCase):
-    def test_a_control_character_outside_is_an_error(self):
-        for char in (
-            "\x00",
-            "\x01",
-            "\x08",
-            "\x0b",
-            "\x1a",
-            "\x1f",
-            "\x7f",
-            "\x80",
-            "\x9f",
-        ):
-            with self.subTest(char=hex(ord(char))):
-                result = lex("a " + char)
-                self.assertEqual(
-                    (result.error, result.error_at), ("control", 2)
-                )
-
-    def test_white_space_is_not_a_control_error(self):
-        self.assertEqual(
-            kinds("a\tb\x0cc\rd\ne\r\nf"),
-            [("ident", letter) for letter in "abcdef"],
-        )
-
-    def test_a_control_from_an_escape_is_an_error(self):
-        self.assertEqual(lex("a \\u0000").error, "control")
-
-
-class Escapes(unittest.TestCase):
-    def test_a_malformed_escape(self):
-        result = lex("a \\u12")
-        self.assertEqual((result.error, result.error_at), ("escape", 2))
-        self.assertEqual([token.text for token in result.tokens], ["a"])
-
-    def test_a_malformed_escape_inside_a_string_is_an_escape_error(self):
-        self.assertEqual(lex('"\\u00zz"').error, "escape")
-        self.assertEqual(lex("/* \\uxyz */").error, "escape")
-
-    def test_a_malformed_escape_after_a_clean_prefix(self):
-        self.assertEqual(lex("int x; \\u").error, "escape")
-
-    def test_positions_are_raw(self):
-        result = lex("a \\u0062 c")
-        token = result.tokens[1]
-        self.assertEqual((token.text, token.start, token.end), ("b", 2, 8))
-        self.assertEqual(result.tokens[2].start, 9)
-
-    def test_an_escaped_keyword_and_name(self):
-        self.assertEqual(_one("\\u0069nt").kind, "keyword")
-        self.assertEqual(_one("\\u0061b").text, "ab")
-
-    def test_an_escaped_space_is_white_space(self):
-        self.assertEqual(len(lex("a\\u0020b").tokens), 2)
-
-    def test_an_escape_can_end_a_comment(self):
-        result = lex("/* a *\\u002f b")
-        self.assertEqual(result.comments[0].text, "/* a *\\u002f")
-        self.assertEqual(result.tokens[0].text, "b")
-
-    def test_an_escaped_line_end_ends_a_line_comment(self):
-        result = lex("// a\\u000a b")
-        self.assertEqual(result.comments[0].end, 4)
-        self.assertEqual(result.tokens[0].text, "b")
-
-    def test_an_escaped_quote_ends_a_string(self):
-        self.assertEqual(_one('"a\\u0022').kind, "string")
-
-    def test_an_escaped_backslash_starts_a_string_escape(self):
-        self.assertEqual(_one('"\\u005cn"').kind, "string")
-
-
-class Results(unittest.TestCase):
-    def test_empty_text(self):
-        result = lex("")
-        self.assertEqual(
-            (result.tokens, result.comments, result.error, result.error_at),
-            ((), (), None, None),
-        )
-
-    def test_only_white_space(self):
-        self.assertEqual(lex(" \n\t").tokens, ())
-
-    def test_tokens_before_an_error_are_kept(self):
-        result = lex("a b #")
-        self.assertEqual([token.text for token in result.tokens], ["a", "b"])
-        self.assertEqual(result.error_at, 4)
-
-    def test_an_error_is_a_state_for_every_kind(self):
-        for text in ("#", "1" * 65, "\x00", "\\u"):
-            self.assertIn(lex(text).error, KINDS)
-
-    def test_token_kinds_are_named(self):
-        text = 'a if 1 1.5 \'c\' "s" """\n""" + ( '
-        for token in lex(text).tokens:
-            self.assertIn(token.kind, TOKEN_KINDS)
-
-    def test_a_class(self):
-        text = (
-            "package p;\npublic final class A { int f(int a) { return "
-            "a >> 1; } }\n"
-        )
-        result = lex(text)
-        self.assertIsNone(result.error)
-        self.assertEqual(result.tokens[0].text, "package")
-        self.assertEqual(result.tokens[-1].text, "}")
-
-
-class Random(unittest.TestCase):
-    PIECES = (
-        "a",
-        "Z9",
-        "$",
-        "_",
-        "0x",
-        "1.",
-        "e+",
-        "'",
-        '"',
-        '"""',
-        "\n",
-        "\r",
-        " ",
-        "\t",
-        "/*",
-        "*/",
-        "//",
-        "\\",
-        "\\u",
-        "\\u00",
-        "u",
-        ">",
-        ">>",
-        "<",
-        "(",
-        ")",
-        ".",
-        "...",
-        "1_",
-        "L",
-        "\x00",
-        "\x85",
-        "\u00e9",
-        "\U0001f600",
-        "0b",
-        "p",
-        "-",
-        "=",
-        "#",
-    )
-
-    def test_random_text_gives_a_result_or_a_named_error(self):
-        rng = random.Random(20261223)
-        for _ in range(3000):
-            text = "".join(
-                rng.choice(self.PIECES) for _ in range(rng.randint(0, 14))
-            )
-            result = lex(text)
-            self.assertTrue(
-                result.error is None or result.error in KINDS, text
-            )
-            self.assertEqual(
-                result.error is None, result.error_at is None, text
-            )
-            for token in result.tokens:
-                self.assertLess(token.start, token.end)
-                self.assertIn(token.kind, TOKEN_KINDS)
-
-    def test_random_bytes_of_ascii(self):
-        rng = random.Random(7)
-        for _ in range(500):
-            text = "".join(
-                chr(rng.randint(0, 255)) for _ in range(rng.randint(0, 40))
-            )
-            self.assertTrue(lex(text).error in (None, *KINDS))

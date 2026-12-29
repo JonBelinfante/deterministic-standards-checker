@@ -19,7 +19,7 @@ import unittest
 from javacheck import catalogue, cli, config, deadline, nodes
 from javacheck.rules import registry
 from javacheck.syntax import cursor, lexer
-from tests import test_syntax_parse
+from tests import test_syntax_parse_limits
 
 NAME = "com/example/Tiny.java"
 KIND = b"// java-kind: library\n"
@@ -150,7 +150,7 @@ class TheNesting(unittest.TestCase):
         self.assertEqual(_judged(self.parentheses(64)), (1, [(STRUCT, 1, 1)]))
 
     def test_each_construct_is_read_at_its_limit_and_refused_one_over(self):
-        table = test_syntax_parse.TheLimitsAreHeldOnEveryPython.LIMITS
+        table = test_syntax_parse_limits.TheLimitsAreHeldOnEveryPython.LIMITS
         for name, (build, most) in table.items():
             with self.subTest(construct=name):
                 read = KIND + build(most).encode("ascii")
@@ -162,7 +162,7 @@ class TheNesting(unittest.TestCase):
                 )
 
     def test_deeper_nesting_never_raises_and_is_one_finding(self):
-        table = test_syntax_parse.TheLimitsAreHeldOnEveryPython.LIMITS
+        table = test_syntax_parse_limits.TheLimitsAreHeldOnEveryPython.LIMITS
         for name, (build, _) in table.items():
             for depth in (100, 1000):
                 with self.subTest(construct=name, depth=depth):

@@ -32,10 +32,10 @@ def plain(text):
     """The text with every line end as LF.
 
     Args:
-        text: The text.
+        text: The Java text.
 
     Returns:
-        The result.
+        The text with CR LF and a lone CR changed to LF.
     """
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
@@ -44,11 +44,13 @@ def spread(text, gap):
     """Put something between tokens where that cannot change them.
 
     Args:
-        text: The text.
-        gap: The gap.
+        text: The Java text.
+        gap: A function from the index of a token to the white space or
+            comment put after it.
 
     Returns:
-        The result.
+        The text with the gaps put in, or the text itself when it does
+        not lex or has fewer than two tokens.
     """
     lexed = lex(text)
     if lexed.error is not None or len(lexed.tokens) < 2:
@@ -80,10 +82,10 @@ def cased(text):
     """The same file with each of the three line ends.
 
     Args:
-        text: The text.
+        text: The Java text.
 
     Returns:
-        The result.
+        A dict from LF, CRLF and CR to the text with that line end.
     """
     return {
         "LF": plain(text),
@@ -96,10 +98,11 @@ def facts(result):
     """What must not move: kinds, texts, adjacency and the tree.
 
     Args:
-        result: The result.
+        result: What `parse` gave for a file.
 
     Returns:
-        The result.
+        The tokens as kind, text and adjacency, and the unit without
+        its comments.
     """
     tokens = [
         (
@@ -113,17 +116,20 @@ def facts(result):
     return tokens, unit
 
 
+def _same_under_layout(case, name, changed, original):
+    # Check that a change of layout leaves the tokens and tree alone;
+    # `case` is the test case that reports a difference, and `name` says
+    # what the text is.
+    before, after = parse(original.encode("utf-8")), parse(
+        changed.encode("utf-8")
+    )
+    case.assertEqual((before.state, after.state), ("parsed", "parsed"), name)
+    case.assertEqual(facts(before)[0], facts(after)[0], name)
+    case.assertEqual(facts(before)[1], facts(after)[1], name)
+    case.assertEqual(before.profile, after.profile, name)
+
+
 class Layout(unittest.TestCase):
-    def check(self, name, changed, original):
-        before, after = parse(original.encode("utf-8")), parse(
-            changed.encode("utf-8")
-        )
-        self.assertEqual(
-            (before.state, after.state), ("parsed", "parsed"), name
-        )
-        self.assertEqual(facts(before)[0], facts(after)[0], name)
-        self.assertEqual(facts(before)[1], facts(after)[1], name)
-        self.assertEqual(before.profile, after.profile, name)
 
     def test_the_fixtures_all_parse(self):
         for name, text in FIXTURES.items():
@@ -144,7 +150,7 @@ class Layout(unittest.TestCase):
                 continue
             for what, gap in GAPS.items():
                 with self.subTest(name=name, what=what):
-                    self.check(name, spread(text, gap), text)
+                    _same_under_layout(self, name, spread(text, gap), text)
 
     def test_every_line_end(self):
         for name, text in TEXTS.items():
@@ -152,7 +158,7 @@ class Layout(unittest.TestCase):
                 continue
             for end, changed in cased(text).items():
                 with self.subTest(name=name, end=end):
-                    self.check(name, changed, plain(text))
+                    _same_under_layout(self, name, changed, plain(text))
 
     def test_layout_and_line_ends_together(self):
         for name, text in TEXTS.items():
@@ -162,7 +168,7 @@ class Layout(unittest.TestCase):
                 spread(plain(text), GAPS["a mix"])
             ).items():
                 with self.subTest(name=name, end=end):
-                    self.check(name, changed, plain(text))
+                    _same_under_layout(self, name, changed, plain(text))
 
     def test_the_positions_do_move(self):
         text = FIXTURES["statements"]
@@ -210,6 +216,6 @@ class Layout(unittest.TestCase):
         text = "class A { List<List<A>> x; int y = a >> b >>> c; }"
         for what, gap in GAPS.items():
             with self.subTest(what=what):
-                self.check(what, spread(text, gap), text)
+                _same_under_layout(self, what, spread(text, gap), text)
         split = parse(b"class A { int y = a > > b; }")
         self.assertEqual(split.state, "not-parsed")

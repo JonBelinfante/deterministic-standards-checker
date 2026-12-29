@@ -2,12 +2,13 @@
 """The one entry point: the four states of a file, no exception."""
 
 import random
-import sys
 import unittest
 
 from javacheck.syntax import errors
 from javacheck.syntax.parse import Parsed, parse
 from javacheck.syntax.tree import CompilationUnit
+from tests.test_syntax_random import change_up_to
+
 
 OK = (
     b"// java-kind: library\npackage a.b;\n\nimport java.util.List;\n\npublic "
@@ -16,21 +17,33 @@ OK = (
 
 
 def failed(text, kind, state="not-parsed"):
-    """Give the failed.
+    """Say whether a text parses to a given state and error kind.
 
     Args:
-        text: The text.
-        kind: The kind.
-        state: The state.
+        text: The Java text, as text or as bytes.
+        kind: The kind of error expected, or None for no error.
+        state: The state expected.
 
     Returns:
-        The result.
+        True when the parse gave that state and that error kind.
     """
     result = parse(text if isinstance(text, bytes) else text.encode("utf-8"))
     return (result.state, result.error.kind if result.error else None) == (
         state,
         kind,
     )
+
+
+def parentheses(depth):
+    """A class whose field is a number in this many parentheses.
+
+    Args:
+        depth: The number of parentheses around the number.
+
+    Returns:
+        The Java text.
+    """
+    return "class A { int x = " + "(" * depth + "1" + ")" * depth + "; }"
 
 
 class Parsed4(unittest.TestCase):
@@ -138,13 +151,11 @@ class NotParsed(unittest.TestCase):
     def test_a_control_character_in_a_comment_or_literal_is_read(self):
         for char in ("\x01", "\x85", "\u202e"):
             with self.subTest(char=repr(char)):
-                self.assertEqual(
-                    parse(
-                        "class A "
-                        f'{{ String s = "{char}"; /* {char} */ // {char}\n}}'.encode()
-                    ).state,
-                    "parsed",
+                text = (
+                    "class A "
+                    f'{{ String s = "{char}"; /* {char} */ // {char}\n}}'
                 )
+                self.assertEqual(parse(text.encode()).state, "parsed")
 
     def test_the_characters_next_to_the_bidirectional_ones_are_names(self):
         for char in (
@@ -185,14 +196,9 @@ class NotParsed(unittest.TestCase):
     def test_nesting_of_sixty_four_levels_is_read_and_one_more_is_refused(
         self,
     ):
-        def parens(depth):
-            return (
-                "class A { int x = " + "(" * depth + "1" + ")" * depth + "; }"
-            )
-
-        self.assertEqual(parse(parens(63).encode()).state, "parsed")
-        self.assertTrue(failed(parens(64), "nesting"))
-        self.assertTrue(failed(parens(65), "nesting"))
+        self.assertEqual(parse(parentheses(63).encode()).state, "parsed")
+        self.assertTrue(failed(parentheses(64), "nesting"))
+        self.assertTrue(failed(parentheses(65), "nesting"))
 
     def test_a_module_declaration(self):
         for text in (
@@ -245,222 +251,6 @@ class Newer(unittest.TestCase):
         self.assertEqual(
             parse(b"// java-kind: test\nvoid main() { }").profile, "test"
         )
-
-
-class TheLimitsAreHeldOnEveryPython(unittest.TestCase):
-    LIMITS = {
-        # name: (builder, the most levels of it that are read; one more
-        # is refused as nesting) The class body takes one level, so a
-        # construct inside it has 63 left.
-        "parentheses": (
-            lambda depth: "class A { int x = "
-            + "(" * depth
-            + "1"
-            + ")" * depth
-            + "; }",
-            63,
-        ),
-        "blocks": (
-            lambda depth: "class A { void f() { "
-            + "{" * depth
-            + "}" * depth
-            + " } }",
-            62,
-        ),
-        "calls": (
-            lambda depth: "class A { int x = "
-            + "f(" * depth
-            + "1"
-            + ")" * depth
-            + "; }",
-            63,
-        ),
-        "generic arguments": (
-            lambda depth: "class A { "
-            + "L<" * depth
-            + "X"
-            + ">" * depth
-            + " x; }",
-            63,
-        ),
-        "member classes": (
-            lambda depth: "class A { "
-            + "class B { " * depth
-            + "}" * depth
-            + " }",
-            63,
-        ),
-        "local classes": (
-            lambda depth: "class A { void f() { "
-            + "class B { void f() { " * depth
-            + "}  }" * depth
-            + " } }",
-            31,
-        ),
-        "lambdas": (
-            lambda depth: "class A { Object o = " + "() -> " * depth + "1; }",
-            63,
-        ),
-        "array initialisers": (
-            lambda depth: "class A { Object o = "
-            + "{" * depth
-            + "}" * depth
-            + "; }",
-            63,
-        ),
-        "indexes": (
-            lambda depth: "class A { int x = "
-            + "a[" * depth
-            + "1"
-            + "]" * depth
-            + "; }",
-            63,
-        ),
-        "switch statements": (
-            lambda depth: "class A { void f(int a) { "
-            + "switch (a) { case 1: " * depth
-            + ";"
-            + "}" * depth
-            + " } }",
-            31,
-        ),
-        "switch expressions": (
-            lambda depth: "class A { int f(int a) { return "
-            + "switch (a) { default -> " * depth
-            + "1"
-            + "; }" * depth
-            + "; } }",
-            31,
-        ),
-        "conditionals": (
-            lambda depth: "class A { int x = "
-            + "a ? 1 : (" * depth
-            + "1"
-            + ")" * depth
-            + "; }",
-            31,
-        ),
-        "try": (
-            lambda depth: "class A { void f() { "
-            + "try {" * depth
-            + "} finally { }" * depth
-            + " } }",
-            62,
-        ),
-        "anonymous classes in a method": (
-            lambda depth: "class X { void f() { "
-            + "new A() { void f() { " * depth
-            + "}  }; " * depth
-            + " } }",
-            15,
-        ),
-        "anonymous classes in a field": (
-            lambda depth: "class X { Object o = "
-            + "new A() { Object o = " * depth
-            + "null; "
-            + "}; " * depth
-            + "}",
-            21,
-        ),
-    }
-
-    @staticmethod
-    def from_a_deep_caller(frames, text):
-        if frames == 0:
-            return parse(text.encode())
-        return TheLimitsAreHeldOnEveryPython.from_a_deep_caller(
-            frames - 1, text
-        )
-
-    def test_each_construct_is_read_at_the_limit_and_refused_one_over(self):
-        # Java decision 008: 64 levels, with the caller 300 frames deep,
-        # on every Python.
-        for name, (build, most) in self.LIMITS.items():
-            with self.subTest(construct=name, version=sys.version_info[:2]):
-                self.assertEqual(
-                    self.from_a_deep_caller(300, build(most)).state, "parsed"
-                )
-                over = self.from_a_deep_caller(300, build(most + 1))
-                self.assertEqual(
-                    (over.state, over.error.kind), ("not-parsed", "nesting")
-                )
-
-    def test_a_hundred_levels_of_anything_never_raise(self):
-        for name, (build, _) in self.LIMITS.items():
-            for depth in (1, 100, 101, 200):
-                with self.subTest(construct=name, depth=depth):
-                    result = self.from_a_deep_caller(300, build(depth))
-                    self.assertIn(result.state, ("parsed", "not-parsed"))
-                    if result.state == "not-parsed":
-                        self.assertEqual(result.error.kind, "nesting")
-
-    def test_a_switch_counts_as_two_levels(self):
-        def switches(depth):
-            return (
-                "class A { void f(int a) { "
-                + "switch (a) { case 1: " * depth
-                + ";"
-                + "}" * depth
-                + " } }"
-            )
-
-        self.assertEqual(parse(switches(31).encode()).state, "parsed")
-        self.assertTrue(failed(switches(32), "nesting"))
-
-    def test_an_anonymous_body_counts_as_three_levels(self):
-        def field(depth):
-            return (
-                "class X { Object o = "
-                + "new A() { Object o = " * depth
-                + "null; "
-                + "}; " * depth
-                + "}"
-            )
-
-        self.assertEqual(parse(field(21).encode()).state, "parsed")
-        self.assertTrue(failed(field(22), "nesting"))
-
-    def test_loops_have_no_limit(self):
-        chain = "class A { int x = 1" + " + 1" * 5000 + "; }"
-        self.assertEqual(parse(chain.encode()).state, "parsed")
-        branches = (
-            "class A { void f() { if (a) { } "
-            + "else if (a) { } " * 5000
-            + " } }"
-        )
-        self.assertEqual(parse(branches.encode()).state, "parsed")
-        members = "class A { int x = a" + ".b()" * 5000 + "; }"
-        self.assertEqual(parse(members.encode()).state, "parsed")
-
-    def test_a_recursion_error_is_the_nesting_error(self):
-        # The same file is read with little room left on the stack: the
-        # answer is a state, not a raise.
-        text = (
-            "class A { int x = " + "f(" * 63 + "1" + ")" * 63 + "; }"
-        ).encode()
-
-        def used():
-            count, frame = 0, sys._getframe()
-            while frame is not None:
-                count, frame = count + 1, frame.f_back
-            return count
-
-        def deep(count):
-            if count == 0:
-                return parse(text)
-            return deep(count - 1)
-
-        room = sys.getrecursionlimit() - used()
-        result = deep(room - 20)
-        self.assertEqual(
-            (result.state, result.error.kind), ("not-parsed", "nesting")
-        )
-        self.assertEqual(deep(0).state, "parsed")
-
-    def test_no_code_changes_the_recursion_limit(self):
-        before = sys.getrecursionlimit()
-        parse(b"class A { }")
-        self.assertEqual(sys.getrecursionlimit(), before)
 
 
 class ThePoll(unittest.TestCase):
@@ -596,8 +386,7 @@ class NeverRaises(unittest.TestCase):
         )
         for _ in range(1500):
             data = bytearray(base)
-            for _ in range(generator.randint(1, 4)):
-                data[generator.randrange(len(data))] = generator.randrange(256)
+            change_up_to(data, generator, 4)
             result = parse(bytes(data))
             self.assertIn(
                 result.state, ("parsed", "newer", "not-parsed", "not-utf8")
@@ -606,9 +395,10 @@ class NeverRaises(unittest.TestCase):
     def test_every_prefix_of_a_file(self):
         text = (
             OK
-            + b"class B<T extends Number> { T f(T a) { return a == null ? a : (T) a; } }\n"
+            + b"class B<T extends Number> "
+            + b"{ T f(T a) { return a == null ? a : (T) a; } }\n"
         )
-        for size in range(len(text)):
+        for size, _ in enumerate(text):
             self.assertIn(
                 parse(text[:size]).state,
                 ("parsed", "newer", "not-parsed", "not-utf8"),

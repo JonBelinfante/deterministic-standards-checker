@@ -17,7 +17,7 @@ class TheNames(unittest.TestCase):
 
     def test_an_unknown_kind_is_refused(self):
         with self.assertRaises(ValueError):
-            errors.ParseError("anything else")
+            raise errors.ParseError("anything else")
 
     def test_the_error_holds_no_value_from_the_file(self):
         self.assertEqual(

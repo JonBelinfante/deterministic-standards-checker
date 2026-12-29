@@ -9,6 +9,7 @@ text is pinned. Nothing in the text depends on the interpreter: no
 
 import dataclasses
 import hashlib
+from operator import attrgetter
 import sys
 import unittest
 
@@ -57,10 +58,10 @@ def scalar(value):
     """A plain field as text that is the same on every interpreter.
 
     Args:
-        value: The value.
+        value: None, a bool, a number or a string.
 
     Returns:
-        The result.
+        The value as text; a string also tells its length.
     """
     if value is None or isinstance(value, (bool, int)):
         return str(value)
@@ -71,10 +72,10 @@ def tree_lines(root):
     """The tree as lines, by a loop: a node, its fields, each tuple.
 
     Args:
-        root: The root.
+        root: The root node of the tree.
 
     Returns:
-        The result.
+        The lines of text, one for each node, tuple and field.
     """
     lines, pending = [], [("", root, 0)]
     while pending:
@@ -84,7 +85,7 @@ def tree_lines(root):
             lines.append(f"{pad}{type(value).__name__}")
             names = [field.name for field in dataclasses.fields(value)]
             pending.extend(
-                (f"{name}=", getattr(value, name), depth + 1)
+                (f"{name}=", attrgetter(name)(value), depth + 1)
                 for name in reversed(names)
             )
         elif isinstance(value, tuple):
@@ -99,10 +100,10 @@ def canonical(data):
     """Tokens, comments and tree of a file as text.
 
     Args:
-        data: The data.
+        data: The bytes of the file.
 
     Returns:
-        The result.
+        The state, tokens, comments and tree, one fact on each line.
     """
     result = parse(data)
     lines = [
@@ -125,13 +126,13 @@ def canonical(data):
 
 
 def digest(data):
-    """Give the digest.
+    """Hash the canonical text of a file.
 
     Args:
-        data: The data.
+        data: The bytes of the file.
 
     Returns:
-        The result.
+        The SHA-256 of the canonical text, in hexadecimal.
     """
     return hashlib.sha256(canonical(data).encode("utf-8")).hexdigest()
 

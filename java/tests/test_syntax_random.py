@@ -131,13 +131,8 @@ PIECES = (
 
 
 def _hold_together(test, data, result):
-    """Assert every property that any result of `parse` must have.
-
-    Args:
-        test: The test.
-        data: The data.
-        result: The result.
-    """
+    # Assert every property that any result of `parse` must have: `test`
+    # is the test case that reports, `data` the bytes that were parsed.
     test.assertIsInstance(result, Parsed)
     test.assertIn(result.state, STATES)
     test.assertEqual(result.error is None, result.state == "parsed", data)
@@ -159,11 +154,12 @@ def mutate(text, generator):
     """Delete, double or swap a token, or give the text back.
 
     Args:
-        text: The text.
-        generator: The generator.
+        text: The Java text.
+        generator: The random generator that picks the token and edit.
 
     Returns:
-        The result.
+        The changed text, or the text itself when it does not lex or has
+        fewer than two tokens.
     """
     lexed = lex(text)
     tokens = lexed.tokens
@@ -183,6 +179,38 @@ def mutate(text, generator):
         + text[token.start : token.end]
         + text[after.end :]
     )
+
+
+def mutate_up_to(text, generator, most):
+    """Mutate the text once, twice or up to this many times.
+
+    Args:
+        text: The text to change.
+        generator: The random generator that picks each change.
+        most: The most changes to make; at least one is made.
+
+    Returns:
+        The changed text.
+    """
+    for _ in range(generator.randint(1, most)):
+        text = mutate(text, generator)
+    return text
+
+
+def change_up_to(data, generator, most):
+    """Overwrite one to this many bytes of the data with random bytes.
+
+    Args:
+        data: The bytearray to change, which must not be empty.
+        generator: The random generator that picks each place and byte.
+        most: The most bytes to overwrite; at least one is.
+
+    Returns:
+        The same bytearray, changed.
+    """
+    for _ in range(generator.randint(1, most)):
+        data[generator.randrange(len(data))] = generator.randrange(256)
+    return data
 
 
 SOURCES = tuple(FIXTURES.values()) + tuple(
@@ -232,9 +260,7 @@ class Random(unittest.TestCase):
         generator = random.Random(11)
         refused = 0
         for _ in range(CASES):
-            text = generator.choice(SOURCES)
-            for _ in range(generator.randint(1, 3)):
-                text = mutate(text, generator)
+            text = mutate_up_to(generator.choice(SOURCES), generator, 3)
             data = text.encode("utf-8")
             result = parse(data)
             _hold_together(self, data, result)
@@ -246,8 +272,7 @@ class Random(unittest.TestCase):
         sources = [text.encode("utf-8") for text in SOURCES if text]
         for _ in range(CASES):
             data = bytearray(generator.choice(sources))
-            for _ in range(generator.randint(1, 4)):
-                data[generator.randrange(len(data))] = generator.randrange(256)
+            change_up_to(data, generator, 4)
             _hold_together(self, bytes(data), parse(bytes(data)))
 
     def test_the_same_bytes_give_the_same_result(self):

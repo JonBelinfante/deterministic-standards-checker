@@ -1,18 +1,19 @@
 # python-kind: test
 """The grammar of creators and types, the limits of nesting and size."""
 
+import contextlib
 import random
 import unittest
 
 from javacheck.syntax import tree
 from javacheck.syntax.cursor import NESTING_LIMIT, RefusalError
 from javacheck.syntax.lexer import lex
-from tests.expressions import Grammar, grammar, read, refused, shape
+from tests.expressions import Grammar, grammar, read, refused
 
 
 class Types(unittest.TestCase):
     def test_class_literals(self):
-        for text, count in (
+        for text, _ in (
             ("String.class", 1),
             ("a.b.C.class", 1),
             ("int.class", 0),
@@ -387,8 +388,9 @@ class Random(unittest.TestCase):
             if lexed.error is not None:
                 continue
             parser = Grammar(lexed.tokens)
-            try:
+            found = None
+            with contextlib.suppress(RefusalError):
                 found = parser.parse_expression()
-            except RefusalError:
+            if found is None:
                 continue
             self.assertEqual((found.first, found.last), (0, parser.pos - 1))
