@@ -7,7 +7,7 @@ REAL ?= ../.agent/real-files/proxy/java
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-real py-run py-corpus py-test py-branch py-bytes py-clauses py-complexity py-docs py-build release-check bump versions release plugin-build
+.PHONY: py-real py-run py-corpus py-test py-branch py-bytes py-clauses py-complexity py-docs py-build release-check py-own py-release bump versions release plugin-build
 
 # The comfort files, relative to their root. tests/test_comfort.py fails if the folder holds any other.
 COMFORT := com/example/comfort
@@ -57,6 +57,16 @@ py-real:
 # The release check for the single file: built twice (same bytes), and it runs alone on the comfort files.
 release-check:
 	$(PYTHON) -B -m tools.release_check
+
+# The Python standard on the checker's own Python (Java decision 012): every .py file of javacheck/, tools/ and tests/, judged by the Python checker in ../python.
+py-own:
+	cd ../python && $(PYTHON) -B -m pythoncheck check --root $(abspath ..) $$(cd .. && find java/javacheck java/tools java/tests -name '*.py' | LC_ALL=C sort | sed "s|^|$(abspath ..)/|")
+
+# The whole test pyramid, in order, as the release gate. There is no oracle step (Java decision 007). The standard's tables and the corpus record must be unchanged.
+py-release: py-test py-branch py-complexity py-run py-build release-check plugin-build py-own
+	$(PYTHON) -B -m tools.standard_docs --check
+	$(PYTHON) -B -m tools.make_corpus --check
+	@echo "py-release: every level passed on this machine. Still to check by hand: other platforms (CI covers Ubuntu and macOS on 3.12 to 3.14)."
 
 # Raise the version everywhere it is written, roll the CHANGELOG, write the release record: make bump VERSION=0.2.0 [FIRST=--first].
 bump:
