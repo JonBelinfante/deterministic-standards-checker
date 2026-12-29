@@ -15,7 +15,7 @@
 
 <!-- tocstop -->
 
-Draft for Jon's sign-off. Checker 0.1.0, Java standard version 1, not yet released (no tag). Evidence gathered on 29 December 2026, on commit `02f8cfdf`, with `python3 -B -m tools.agent_tools.dod_evidence java`. Owner and approver: Jon Belinfante.
+Signed by Jon on 29 December 2026. Checker 0.1.0, Java standard version 1, not yet released (no tag). Evidence gathered on 29 December 2026, on commit `02f8cfdf`, with `python3 -B -m tools.agent_tools.dod_evidence java`. Owner and approver: Jon Belinfante.
 
 ## Objective
 
@@ -155,5 +155,5 @@ These are open items for Jon. None is a pass.
 | --- | --- |
 | Verified against | checker 0.1.0, Java standard version 1, commit `02f8cfdf`, 29 December 2026 (not yet released) |
 | Result | every requirement is Met or Not applicable, except AC1, AC15, AC18, AC24 and two lines of section 17, which are Open |
-| Owner's decision on the open items | |
-| Signed | Jon Belinfante, date: |
+| Owner's decision on the open items | Decided by Jon on 29 December 2026: items 1 to 4, 6 and 8 accepted, item 5 kept as built (Java decision 015), item 7 accepted as open until a green GitHub run, item 9 done. Section 5 records each answer. |
+| Signed | Jon Belinfante, 29 December 2026 (signed with the AC1, AC15, AC18, AC24 and section 17 lines still Open, as accepted in item 7) |

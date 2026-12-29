@@ -2,9 +2,9 @@
 
 Where the build is now. Overwritten as it moves; the history is in java-journal.md.
 
-**Phase:** sign-off. All 135 rules, acceptance, release preparation, V-1 and V-2 are done.
-**Next action:** Jon decides the open items in `docs/flavour-builds/java-remaining-work.md`, one at a time, and signs `java/docs/definition-of-done.md`. Then the squash decision. A release only when Jon asks.
-**Waiting on Jon:** the open items, the sign-off and the squash decision.
+**Phase:** signed off (29 Dec 2026). All 135 rules, acceptance, release preparation, V-1, V-2 and the definition of done are done.
+**Next action:** Jon decides whether to squash the checkpoints on `build/java` and whether anything leaves the branch. A release only when Jon asks.
+**Waiting on Jon:** the squash decision.
 
 ## Readings
 None yet.
@@ -494,3 +494,4 @@ None yet.
 - 29 Dec 2026: Open item 7 (GitHub CI has never run: AC1, AC15, AC24 and the changelog check) accepted by Jon as open. Closes with a green java-test.yml run after Jon pushes.
 - 29 Dec 2026: Open item 8 (clause-author model): Jon left it at opus. No change.
 - 29 Dec 2026: Open item 9: java-v* added to the GitHub ruleset Release tags are fixed (id 28353725) at Jon's request, via gh api; protections (deletion, update, non-fast-forward) and enforcement unchanged. All nine open items are decided.
+- 29 Dec 2026: Jon signed java/docs/definition-of-done.md, with the GitHub-dependent rows (AC1, AC15, AC18, AC24, section 17) still Open as accepted. Next: Jon's squash decision; release only when Jon asks.
