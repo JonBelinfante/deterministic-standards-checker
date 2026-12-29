@@ -31,6 +31,7 @@ __all__ = [
     "SUFFIX",
     "TRAIL_TAIL",
     "build",
+    "build_facts",
     "built_files",
     "main",
     "pack_text",
@@ -163,6 +164,31 @@ def built_files(out: Path, version: str) -> list[Path]:
     return needed
 
 
+def build_facts(root: Path, needed: list[Path]) -> dict[str, object]:
+    """Gather what only the build knows.
+
+    Args:
+        root: The project folder.
+        needed: The built files, with the checksum files among them.
+
+    Returns:
+        The name and checksum of each file, the commit, the Python
+        version and the platform.
+    """
+    files = [
+        (path.name, sha256_of(path))
+        for path in needed
+        if path.suffix != ".sha256"
+    ]
+    commit = git(root, "rev-parse", "HEAD").stdout.strip()
+    return {
+        "files": files,
+        "commit": commit,
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+    }
+
+
 def build(
     root: Path, version: str, out: Path, records: Path | None = None
 ) -> list[Path]:
@@ -187,19 +213,7 @@ def build(
     if not record_path.is_file():
         message = f"{record_path} is missing: run tools.bump_version first"
         raise ReleaseError(message)
-    needed = built_files(out, version)
-    files = [
-        (path.name, sha256_of(path))
-        for path in needed
-        if path.suffix != ".sha256"
-    ]
-    commit = git(root, "rev-parse", "HEAD").stdout.strip()
-    facts = {
-        "files": files,
-        "commit": commit,
-        "python": platform.python_version(),
-        "platform": platform.platform(),
-    }
+    facts = build_facts(root, built_files(out, version))
     trail = out / f"comfort-trail-{version}.json"
     write_trail(root, trail)
     pack = out / f"release-pack-{version}.md"

@@ -1,23 +1,23 @@
 # python-kind: library
 """The naming rule of the methods of a type: a verb comes first.
 
-The verbs are the pinned list of the standard (`javacheck.standard`);
-the first word of a name is cut by `javacheck.names`, which reads only
-ASCII (Java decision 013).
+The verbs are the pinned list of `javacheck.standard_verbs`; the first
+word of a name is cut by `javacheck.names`, which reads only ASCII (Java
+decision 013).
 """
 
 __all__ = ["Name011", "RULES"]
 
 from typing import override
 
-from javacheck import members, names, standard
+from javacheck import members, names, standard_verbs
 from javacheck.publicity import has_annotation
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree
 from javacheck.syntax.tokens import Token
 
-_VERBS = frozenset(standard.VERBS)
+_VERBS = frozenset(standard_verbs.VERBS)
 _FREE_WORDS = frozenset(("on", "new"))
 _BUILDER = "Builder"
 _VOID = "void"

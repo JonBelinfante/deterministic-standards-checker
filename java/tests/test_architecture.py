@@ -63,7 +63,12 @@ class ThePackage(unittest.TestCase):
 
 class TheLayers(unittest.TestCase):
     def test_the_foundation_imports_nothing_outside_itself(self):
-        for name in ("standard.py", "exits.py", "version.py"):
+        for name in (
+            "standard.py",
+            "standard_verbs.py",
+            "exits.py",
+            "version.py",
+        ):
             self.assertEqual(CHECKER[name], ())
 
     def test_the_facts_import_only_the_foundation_and_each_other(self):

@@ -104,9 +104,9 @@ def _octal_ok(
 ) -> tuple[int, str] | None:
     # A leading 0 makes an integer octal, so it holds no 8 or 9.
     digits = text[index:whole]
-    if kind == _INT_KIND and len(digits) > 1 and digits[0] == "0":
-        if "8" in digits or "9" in digits:
-            return None
+    leading_zero = kind == _INT_KIND and len(digits) > 1 and digits[0] == "0"
+    if leading_zero and ("8" in digits or "9" in digits):
+        return None
     return end, kind
 
 

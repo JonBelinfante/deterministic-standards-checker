@@ -23,7 +23,7 @@ KINDS = {
 }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, init=False)
 class ParseError:
     """A file that cannot be read as an ordinary Java 21 file.
 
@@ -33,14 +33,18 @@ class ParseError:
 
     kind: str
 
-    def __post_init__(self) -> None:
-        """Refuse a kind that is not named.
+    def __init__(self, kind: str) -> None:
+        """Make an error of a named kind.
+
+        Args:
+            kind: One of the keys of KINDS.
 
         Raises:
             ValueError: The kind is not one of KINDS.
         """
-        if self.kind not in KINDS:
+        if kind not in KINDS:
             raise ValueError("unknown kind of parse error")
+        object.__setattr__(self, "kind", kind)
 
 
 def describe(error: ParseError) -> str:

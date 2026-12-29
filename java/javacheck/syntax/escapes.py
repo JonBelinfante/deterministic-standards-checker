@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from javacheck.syntax.ascii import HEX_DIGITS
 
 _ESCAPE_DIGITS = 4
+_HEX_BASE = 16
 
 
 @dataclass(frozen=True)
@@ -49,7 +50,7 @@ def _escape(raw: str, start: int) -> tuple[str, int] | None:
         digit not in HEX_DIGITS for digit in digits
     ):
         return None
-    return chr(int(digits, 16)), index + _ESCAPE_DIGITS
+    return chr(int(digits, _HEX_BASE)), index + _ESCAPE_DIGITS
 
 
 def translate(raw: str) -> Translated:

@@ -121,6 +121,16 @@ def _between_blocks(blanks: int) -> str | None:
     return BLANK_BETWEEN_BLOCKS if blanks > 1 else None
 
 
+def _pair_fault(
+    previous: ImportFact, current: ImportFact, blanks: int
+) -> str | None:
+    if previous.is_static != current.is_static:
+        return _between_blocks(blanks)
+    if blanks:
+        return BLANK_INSIDE_BLOCK
+    return UNSORTED if current.name < previous.name else None
+
+
 def _order_fault(
     previous: ImportFact | None,
     current: ImportFact,
@@ -132,21 +142,15 @@ def _order_fault(
         return OTHER_AFTER_STATIC
     if previous is None:
         return None
-    if previous.is_static != current.is_static:
-        return _between_blocks(blanks)
-    if blanks:
-        return BLANK_INSIDE_BLOCK
-    return UNSORTED if current.name < previous.name else None
+    return _pair_fault(previous, current, blanks)
 
 
 def _identifiers_outside(
     unit: CompilationUnit, tokens: Sequence[Token]
 ) -> set[str]:
-    inside = {
-        index
-        for item in unit.imports
-        for index in range(item.first, item.last + 1)
-    }
+    inside: set[int] = set()
+    for item in unit.imports:
+        inside.update(range(item.first, item.last + 1))
     return {
         token.text
         for index, token in enumerate(tokens)
@@ -155,13 +159,12 @@ def _identifiers_outside(
 
 
 def _identifiers_in_javadoc(comments: Sequence[Comment]) -> set[str]:
-    return {
-        name
-        for comment in comments
-        if comment.kind == "javadoc"
-        for reference in javadoc.read(comment).references
-        for name in reference.identifiers
-    }
+    names: set[str] = set()
+    for comment in comments:
+        if comment.kind == "javadoc":
+            for reference in javadoc.read(comment).references:
+                names.update(reference.identifiers)
+    return names
 
 
 def _parts(item: ImportDecl, tokens: Sequence[Token]) -> tuple[str, ...]:

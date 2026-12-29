@@ -142,6 +142,14 @@ def _arm(case: SwitchCase) -> Arm:
     return Arm(one, breaks)
 
 
+def _head_of(root: Node, spelling: Spelling) -> str | None:
+    if isinstance(root, ThisExpression):
+        return "this"
+    if isinstance(root, NameExpression):
+        return spelling(root.name)
+    return None
+
+
 def target_of(expression: Node, spelling: Spelling) -> str | None:
     """Spell the variable or field an assignment writes.
 
@@ -156,15 +164,12 @@ def target_of(expression: Node, spelling: Spelling) -> str | None:
     """
     if isinstance(expression, NameExpression):
         return spelling(expression.name)
-    if not isinstance(expression, MemberChain):
+    if not isinstance(expression, MemberChain) or not all(
+        isinstance(link, FieldLink) for link in expression.links
+    ):
         return None
-    if not all(isinstance(link, FieldLink) for link in expression.links):
-        return None
-    if isinstance(expression.root, ThisExpression):
-        head = "this"
-    elif isinstance(expression.root, NameExpression):
-        head = spelling(expression.root.name)
-    else:
+    head = _head_of(expression.root, spelling)
+    if head is None:
         return None
     return ".".join(
         [head] + [spelling(link.name) for link in expression.links]

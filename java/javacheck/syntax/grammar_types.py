@@ -1,121 +1,35 @@
 # python-kind: library
-"""The grammar of names, annotations, types and type parameters.
+"""The grammar of types: class types, arrays and the primitive types.
 
-A mixin on the cursor. The element values of an annotation are
-expressions, which belong to a later part of the grammar: this one calls
-`self.parse_conditional()`, and the parser that composes the mixins
-provides it. A `>` closes one generic argument list, because the lexer
-gives `>>` and `>>>` as adjacent single `>` tokens (design, 4.10).
+A mixin on the argument grammar, which reads the type arguments and the
+type parameters, and on the annotation grammar below it. A `>` closes
+one generic argument list, because the lexer gives `>>` and `>>>` as
+adjacent single `>` tokens (design, 4.10).
 """
 
 __all__ = ["PRIMITIVES", "TypeGrammar"]
 
-from javacheck.syntax.cursor import Cursor
+from javacheck.syntax.grammar_arguments import ArgumentGrammar
 from javacheck.syntax.tree import (
     Annotation,
-    AnnotationArgument,
     ArrayType,
     ClassType,
-    ElementArray,
     Node,
     PrimitiveType,
-    QualifiedName,
-    TypeParameter,
     TypeSegment,
-    Wildcard,
 )
 
 _AT = "@"
 _COMMA = ","
 _LESS_THAN = "<"
-_GREATER_THAN = ">"
 
 PRIMITIVES = frozenset(
     ("boolean", "byte", "short", "int", "long", "char", "float", "double")
 )
 
 
-class TypeGrammar(Cursor):
-    """The productions for names, annotations and types."""
-
-    def parse_qualified_name(self) -> QualifiedName:
-        """Read a dotted name, such as `java.util.List`.
-
-        Returns:
-            The name. A dot not followed by an identifier is left.
-        """
-        first = self.expect_name()
-        parts = [first]
-        while self.at(".") and self.at_name(None, 1):
-            self.advance()
-            parts.append(self.advance())
-        return QualifiedName(first, parts[-1], tuple(parts))
-
-    def parse_annotations(self) -> tuple[Annotation, ...]:
-        """Read the annotations at the cursor, which may be none.
-
-        Returns:
-            The annotations. `@interface` is not one.
-        """
-        found = []
-        while self.at(_AT) and self.at_name(None, 1):
-            found.append(self.parse_annotation())
-        return tuple(found)
-
-    def parse_annotation(self) -> Annotation:
-        """Read one annotation: a marker, a single value or pairs.
-
-        Returns:
-            The annotation.
-        """
-        first = self.expect(_AT)
-        name = self.parse_qualified_name()
-        if not self.at("("):
-            return Annotation(first, name.last, name, (), False)
-        self.advance()
-        arguments = self.nested(self._annotation_arguments)
-        last = self.expect(")")
-        return Annotation(first, last, name, arguments, True)
-
-    def _annotation_arguments(self) -> tuple[AnnotationArgument, ...]:
-        if self.at(")"):
-            return ()
-        found = [self._annotation_argument()]
-        while self.accept(_COMMA):
-            found.append(self._annotation_argument())
-        return tuple(found)
-
-    def _annotation_argument(self) -> AnnotationArgument:
-        start = self.pos
-        name = None
-        if self.at_name() and self.at("=", 1):
-            name = self.advance()
-            self.advance()
-        value = self.parse_element_value()
-        return AnnotationArgument(start, value.last, name, value)
-
-    def parse_element_value(self) -> Node:
-        """Read the value of an annotation element.
-
-        Returns:
-            An annotation, an ElementArray or a conditional expression.
-        """
-        if self.at(_AT):
-            return self.parse_annotation()
-        if self.at("{"):
-            return self.nested(self._element_array)
-        return self.parse_conditional()
-
-    def _element_array(self) -> ElementArray:
-        first = self.expect("{")
-        values = []
-        if not self.accept(_COMMA):
-            while not self.at("}"):
-                values.append(self.parse_element_value())
-                if not self.accept(_COMMA):
-                    break
-        last = self.expect("}")
-        return ElementArray(first, last, tuple(values))
+class TypeGrammar(ArgumentGrammar):
+    """The productions for types."""
 
     def parse_type(self, *, allow_diamond: bool = False) -> Node:
         """Read a primitive or reference type, with its array brackets.
@@ -238,79 +152,3 @@ class TypeGrammar(Cursor):
             else None
         )
         return TypeSegment(start, self.pos - 1, annotations, name, arguments)
-
-    def parse_type_arguments(
-        self, *, allow_diamond: bool = False
-    ) -> tuple[Node, ...]:
-        """Read `<` type arguments `>`; a `>` ends one list only.
-
-        Args:
-            allow_diamond: True where `<>` may stand, after `new`.
-
-        Returns:
-            The arguments: types and wildcards. Empty for the diamond.
-        """
-        self.expect(_LESS_THAN)
-        return self.nested(
-            lambda: self._arguments(allow_diamond=allow_diamond)
-        )
-
-    def _arguments(self, *, allow_diamond: bool) -> tuple[Node, ...]:
-        if self.at(_GREATER_THAN) and allow_diamond:
-            self.advance()
-            return ()
-        found = [self._argument()]
-        while self.accept(_COMMA):
-            found.append(self._argument())
-        self.expect(_GREATER_THAN)
-        return tuple(found)
-
-    def _argument(self) -> Node:
-        start = self.pos
-        annotations = self.parse_annotations()
-        if self.at("?"):
-            return self._wildcard(start, annotations)
-        found = self._finish_type(start, annotations, diamond=False)
-        if isinstance(found, PrimitiveType):
-            raise self.fail()
-        return found
-
-    def _wildcard(
-        self, start: int, annotations: tuple[Annotation, ...]
-    ) -> Wildcard:
-        self.advance()
-        if self.at("extends") or self.at("super"):
-            word = self.peek().text
-            self.advance()
-            bound = self.parse_reference_type()
-            return Wildcard(start, self.pos - 1, annotations, word, bound)
-        return Wildcard(start, self.pos - 1, annotations, None, None)
-
-    def parse_type_parameters(self) -> tuple[TypeParameter, ...]:
-        """Read `<` type parameters `>`, as after a class name.
-
-        Returns:
-            At least one type parameter.
-        """
-        self.expect(_LESS_THAN)
-        return self.nested(self._type_parameters)
-
-    def _type_parameters(self) -> tuple[TypeParameter, ...]:
-        found = [self._type_parameter()]
-        while self.accept(_COMMA):
-            found.append(self._type_parameter())
-        self.expect(_GREATER_THAN)
-        return tuple(found)
-
-    def _type_parameter(self) -> TypeParameter:
-        start = self.pos
-        annotations = self.parse_annotations()
-        name = self.expect_name()
-        bounds: list[Node] = []
-        if self.accept("extends"):
-            bounds.append(self.parse_class_type())
-            while self.accept("&"):
-                bounds.append(self.parse_class_type())
-        return TypeParameter(
-            start, self.pos - 1, annotations, name, tuple(bounds)
-        )

@@ -167,8 +167,8 @@ def integral_value(text: str) -> int | None:
     if not text or len(text) > MAX_LITERAL or fold(text[:2]) == "0x":
         return None
     body = text[:-1] if text[-1] in "fFdD" else text
-    mantissa, _, exponent = fold(body).partition("e")
-    whole, _, fraction = mantissa.partition(".")
+    mantissa, exponent = fold(body).partition("e")[::2]
+    whole, fraction = mantissa.partition(".")[::2]
     digits = (whole + fraction).replace(_UNDERSCORE, "")
     scale = _exponent_of(exponent)
     if scale is None or any(char not in DIGITS for char in digits):

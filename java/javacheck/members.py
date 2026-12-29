@@ -67,10 +67,11 @@ def methods_by_name(
         that name in order. The number of keys is the number of
         distinct method names.
     """
-    found: dict[str, list[MethodDecl]] = {}
+    found: dict[str, tuple[MethodDecl, ...]] = {}
     for method in methods(decl):
-        found.setdefault(tokens[method.name].text, []).append(method)
-    return {name: tuple(group) for name, group in found.items()}
+        name = tokens[method.name].text
+        found[name] = (*found.get(name, ()), method)
+    return found
 
 
 def overload_runs(
@@ -108,6 +109,12 @@ def overload_runs(
     }
 
 
+def _with_declarators(
+    member: FieldDecl,
+) -> tuple[tuple[FieldDecl, VariableDeclarator], ...]:
+    return tuple((member, declarator) for declarator in member.declarators)
+
+
 def declared_fields(
     decl: TypeDecl,
 ) -> tuple[tuple[FieldDecl, VariableDeclarator], ...]:
@@ -120,12 +127,11 @@ def declared_fields(
         A pair of the declaration and the declarator for each name,
         in order. `int a, b;` gives two pairs.
     """
-    return tuple(
-        (member, declarator)
-        for member in decl.members
-        if isinstance(member, FieldDecl)
-        for declarator in member.declarators
-    )
+    pairs: tuple[tuple[FieldDecl, VariableDeclarator], ...] = ()
+    for member in decl.members:
+        if isinstance(member, FieldDecl):
+            pairs += _with_declarators(member)
+    return pairs
 
 
 def instance_fields(

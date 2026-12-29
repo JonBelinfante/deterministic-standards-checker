@@ -22,7 +22,7 @@ import argparse
 from collections.abc import Callable, Sequence
 from pathlib import Path
 import sys
-from typing import TextIO
+from typing import NamedTuple, TextIO
 
 from javacheck import catalogue, config, deadline, sources, verdict, version
 from javacheck.exits import (
@@ -38,21 +38,28 @@ from javacheck.rules import base, registry
 PROGRAM = "javacheck"
 
 
-def make_parser() -> argparse.ArgumentParser:
-    """Make the parser of the command line.
+class Setup(NamedTuple):
+    """What a command needs besides its arguments.
 
-    Returns:
-        The parser of the command line.
+    Attributes:
+        data: The catalogue.
+        rules: The rules, built with the limits.
+        limits: The thresholds in force.
+        clock: A function that gives the time in nanoseconds, or None.
     """
-    parser = argparse.ArgumentParser(
-        prog=PROGRAM, description="Check Java files against the Java standard."
-    )
-    commands = parser.add_subparsers(
-        dest="command", required=True, metavar="COMMAND"
-    )
-    check = commands.add_parser(
-        "check", help="check files against the Java standard"
-    )
+
+    data: catalogue.Catalogue
+    rules: Sequence[base.Rule]
+    limits: config.Thresholds
+    clock: Callable[[], int] | None
+
+
+def add_check_arguments(check: argparse.ArgumentParser) -> None:
+    """Add the options and the files of the `check` command.
+
+    Args:
+        check: The parser of the `check` command.
+    """
     check.add_argument(
         "--root",
         required=True,
@@ -74,6 +81,25 @@ def make_parser() -> argparse.ArgumentParser:
         nargs="+",
         metavar="FILE",
         help="a file to check, relative to the root",
+    )
+
+
+def make_parser() -> argparse.ArgumentParser:
+    """Make the parser of the command line.
+
+    Returns:
+        The parser of the command line.
+    """
+    parser = argparse.ArgumentParser(
+        prog=PROGRAM, description="Check Java files against the Java standard."
+    )
+    commands = parser.add_subparsers(
+        dest="command", required=True, metavar="COMMAND"
+    )
+    add_check_arguments(
+        commands.add_parser(
+            "check", help="check files against the Java standard"
+        )
     )
     commands.add_parser("rules", help="list the rules of the standard")
     explain = commands.add_parser(
@@ -106,22 +132,12 @@ def explain(data: catalogue.Catalogue, rule_id: str, out: TextIO) -> None:
     out.write(f"Principles: {'; '.join(names)}\n")
 
 
-def check(
-    args: argparse.Namespace,
-    data: catalogue.Catalogue,
-    rules: Sequence[base.Rule],
-    limits: config.Thresholds,
-    clock: Callable[[], int] | None,
-    out: TextIO,
-) -> int:
+def check(args: argparse.Namespace, setup: Setup, out: TextIO) -> int:
     """Check the named files and write the verdict.
 
     Args:
         args: The args.
-        data: The data.
-        rules: The rules, built with the limits.
-        limits: The thresholds in force.
-        clock: A function that gives the time in nanoseconds.
+        setup: The catalogue, the rules, the limits and the clock.
         out: Where the report is written.
 
     Returns:
@@ -130,15 +146,15 @@ def check(
     root = Path(args.root)
     if not root.is_dir():
         raise sources.InputError(f"--root {args.root} is not a directory")
-    factory = deadline.factory(clock)
+    factory = deadline.factory(setup.clock)
     declared = sources.load(root, args.files, factory)
-    results = Orchestrator(data, rules, factory).check(declared)
+    results = Orchestrator(setup.data, setup.rules, factory).check(declared)
     result = verdict.build(
-        data,
+        setup.data,
         results,
-        len(rules),
+        len(setup.rules),
         tuple(item.path for item in declared),
-        limits,
+        setup.limits,
     )
     json_format = args.format == "json"
     render = verdict.render_json if json_format else verdict.render_text
@@ -146,22 +162,12 @@ def check(
     return EXIT_CONFORMS if result.conforms else EXIT_DOES_NOT_CONFORM
 
 
-def run(
-    args: argparse.Namespace,
-    data: catalogue.Catalogue,
-    rules: Sequence[base.Rule],
-    limits: config.Thresholds,
-    clock: Callable[[], int] | None,
-    out: TextIO,
-) -> int:
+def run(args: argparse.Namespace, setup: Setup, out: TextIO) -> int:
     """Run the command that was asked for.
 
     Args:
         args: The args.
-        data: The data.
-        rules: The rules.
-        limits: The thresholds in force.
-        clock: A function that gives the time in nanoseconds.
+        setup: The catalogue, the rules, the limits and the clock.
         out: Where the report is written.
 
     Returns:
@@ -170,12 +176,12 @@ def run(
     if args.command == "version":
         out.write(f"{PROGRAM} {version.__version__}\n")
     elif args.command == "rules":
-        for info in sorted(data.rules, key=lambda rule: rule.id):
+        for info in sorted(setup.data.rules, key=lambda rule: rule.id):
             out.write(f"{info.id}  {info.text}\n")
     elif args.command == "explain":
-        explain(data, args.rule, out)
+        explain(setup.data, args.rule, out)
     else:
-        return check(args, data, rules, limits, clock, out)
+        return check(args, setup, out)
     return EXIT_CONFORMS
 
 
@@ -301,6 +307,6 @@ def main(
     try:
         limits = read_limits(args)
         found, made = defaults(data, rules, limits)
-        return run(args, found, made, limits, clock, out)
+        return run(args, Setup(found, made, limits, clock), out)
     except FAULTS as error:
         return fault_exit(error, err)

@@ -288,7 +288,7 @@ def main() -> int:
     Returns:
         The exit code.
     """
-    parser = argparse.ArgumentParser(prog="release")
+    parser = argparse.ArgumentParser(prog=Path(__file__).stem)
     parser.add_argument("--tag", required=True)
     parser.add_argument("--dry-run", action="store_true")
     arguments = parser.parse_args()

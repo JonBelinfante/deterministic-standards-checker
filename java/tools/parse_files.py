@@ -91,6 +91,29 @@ def failure(data: bytes) -> tuple[str, str] | None:
     return result.state, result.error.kind
 
 
+def _scan(folder: Path, files: Sequence[Path], out: TextIO) -> int | None:
+    # Parse each file and print each failure. Give the number of files
+    # that failed, or None when a file cannot be read.
+    failed = 0
+    for path in files:
+        try:
+            found = failure(path.read_bytes())
+        except OSError as error:
+            print(
+                f"{path.relative_to(folder).as_posix()}: {error.strerror}",
+                file=sys.stderr,
+            )
+            return None
+        if found is not None:
+            failed += 1
+            print(
+                f"{path.relative_to(folder).as_posix()}: "
+                f"{found[0]}: {found[1]}",
+                file=out,
+            )
+    return failed
+
+
 def run(folder: Path, out: TextIO) -> int:
     """Parse the files under a folder and print the report.
 
@@ -105,23 +128,9 @@ def run(folder: Path, out: TextIO) -> int:
         print(f"{folder}: not a folder", file=sys.stderr)
         return EXIT_USAGE
     files, links = find(folder)
-    failed = 0
-    for path in files:
-        try:
-            found = failure(path.read_bytes())
-        except OSError as error:
-            print(
-                f"{path.relative_to(folder).as_posix()}: {error.strerror}",
-                file=sys.stderr,
-            )
-            return EXIT_USAGE
-        if found is not None:
-            failed += 1
-            print(
-                f"{path.relative_to(folder).as_posix()}: "
-                f"{found[0]}: {found[1]}",
-                file=out,
-            )
+    failed = _scan(folder, files, out)
+    if failed is None:
+        return EXIT_USAGE
     for path in links:
         print(
             f"{path.relative_to(folder).as_posix()}: skipped: symbolic link",

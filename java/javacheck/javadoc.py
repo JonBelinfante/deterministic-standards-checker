@@ -325,7 +325,7 @@ def _target(text: str) -> str:
 
 def _identifiers(text: str) -> tuple[str, ...]:
     runs: list[str] = []
-    current = ""
+    current: list[str] = []
     for char in text + _SPACE:
         if (
             ascii_sets.is_letter(char)
@@ -333,11 +333,11 @@ def _identifiers(text: str) -> tuple[str, ...]:
             or char in "_$"
             or ord(char) > _ASCII_MAX
         ):
-            current += char
+            current.append(char)
             continue
         if current and not ascii_sets.is_digit(current[0]):
-            runs.append(current)
-        current = ""
+            runs.append("".join(current))
+        current = []
     return tuple(runs)
 
 

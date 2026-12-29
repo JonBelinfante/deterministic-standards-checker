@@ -23,6 +23,7 @@ __all__ = [
     "EXIT_BROKEN",
     "EXIT_OK",
     "FIELD_NAME",
+    "FIELD_VERSION",
     "INDENT",
     "MARKETPLACE",
     "NAME",
@@ -65,6 +66,7 @@ EXIT_OK = 0
 EXIT_BROKEN = 1
 INDENT = 2
 FIELD_NAME = "name"
+FIELD_VERSION = "version"
 BIN = "bin"
 SKILL = "skills/java-standard"
 
@@ -135,7 +137,7 @@ def version() -> str:
         The version.
     """
     path = SOURCE / ".claude-plugin" / "plugin.json"
-    return json.loads(path.read_text(encoding=ENCODING))["version"]
+    return json.loads(path.read_text(encoding=ENCODING))[FIELD_VERSION]
 
 
 def marketplace() -> dict[str, object]:
@@ -155,7 +157,7 @@ def marketplace() -> dict[str, object]:
                     "Write Java to the house standard and check "
                     "it with a deterministic checker."
                 ),
-                "version": version(),
+                FIELD_VERSION: version(),
             }
         ],
     }

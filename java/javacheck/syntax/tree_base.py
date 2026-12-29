@@ -11,15 +11,38 @@ the hash reads the kind and the two indexes (design, sections 4.10 and
 
 __all__ = ["Node", "child_nodes", "node"]
 
+from collections.abc import Callable
 from dataclasses import dataclass, fields
+from functools import wraps
+from operator import attrgetter
 
 # The field names of each class, in declaration order, which is the
-# order of the source text.
-_NAMES: dict[type["Node"], tuple[str, ...]] = {}
+# order of the source text, and the function that reads them all.
+_NAMES: dict[type[object], tuple[str, ...]] = {}
+_READERS: dict[type[object], Callable[[object], tuple[object, ...]]] = {}
+
+
+def _checked(build: Callable[..., None]) -> Callable[..., None]:
+    # Wrap the constructor of a data class so that it refuses indexes
+    # that cannot belong to a node: one is negative, or the last is
+    # before the first. Only a node that may be empty, the unit of a
+    # file with no token, ends one before it starts.
+    @wraps(build)
+    def construct(self: "Node", *args: object, **kwargs: object) -> None:
+        build(self, *args, **kwargs)
+        floor = self.first - 1 if self.may_be_empty else self.first
+        if self.first < 0 or self.last < floor:
+            raise ValueError("a node must span tokens in order")
+
+    return construct
 
 
 def node(kind: type[object]) -> type[object]:
     """Make a class a frozen node, with the equality of the base.
+
+    The constructor refuses a node whose indexes cannot belong to it:
+    a negative first index, or a last index before the first (one
+    before it for a node that may be empty).
 
     Args:
         kind: The class to decorate.
@@ -27,18 +50,29 @@ def node(kind: type[object]) -> type[object]:
     Returns:
         The class as a frozen data class.
     """
-    return dataclass(frozen=True, eq=False, repr=False)(kind)
+    made = dataclass(frozen=True, eq=False, repr=False)(kind)
+    made.__init__ = _checked(made.__init__)
+    return made
 
 
-def _names(kind: type["Node"]) -> tuple[str, ...]:
+def _names(kind: type[object]) -> tuple[str, ...]:
     if kind not in _NAMES:
         _NAMES[kind] = tuple(field.name for field in fields(kind))
     return _NAMES[kind]
 
 
+def _values(value: object) -> tuple[object, ...]:
+    # Read every field of a node, in order. A node has at least two
+    # fields, so the reader always gives a tuple.
+    kind = type(value)
+    if kind not in _READERS:
+        _READERS[kind] = attrgetter(*_names(kind))
+    return _READERS[kind](value)
+
+
 def _parts(value: object) -> tuple[object, ...]:
     if isinstance(value, Node):
-        return tuple(getattr(value, name) for name in _names(type(value)))
+        return _values(value)
     return value if isinstance(value, tuple) else ()
 
 
@@ -54,18 +88,6 @@ class Node:
     first: int
     last: int
     may_be_empty = False
-
-    def __post_init__(self) -> None:
-        """Refuse indexes that cannot belong to a node.
-
-        Raises:
-            ValueError: An index is negative or the last is before the
-                first. Only a node that may be empty, the unit of a
-                file with no token, ends one before it starts.
-        """
-        floor = self.first - 1 if self.may_be_empty else self.first
-        if self.first < 0 or self.last < floor:
-            raise ValueError("a node must span tokens in order")
 
     def __eq__(self, other: object) -> bool:
         """Compare two trees with a loop and no recursion.
@@ -106,10 +128,11 @@ class Node:
         Returns:
             The text, which is short whatever the depth of the tree.
         """
+        pairs = zip(_names(type(self)), _values(self), strict=True)
         shown = [
-            f"{name}={getattr(self, name)!r}"
-            for name in _names(type(self))
-            if not isinstance(getattr(self, name), (Node, tuple))
+            f"{name}={held!r}"
+            for name, held in pairs
+            if not isinstance(held, (Node, tuple))
         ]
         return f"{type(self).__name__}({', '.join(shown)})"
 

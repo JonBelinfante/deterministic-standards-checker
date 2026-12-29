@@ -1,8 +1,10 @@
 # python-kind: library
-"""The grammar of primary expressions: names, literals, calls, creators.
+"""The grammar of primary expressions: names, literals and calls.
 
-A mixin on the type grammar. A primary and the dots, calls and indexes
-after it are one `MemberChain`, read in a loop. The operators are in
+A mixin on the link grammar. It reads a literal, a name, a bracket, a
+creator, a call and the type forms that start a method reference or
+`.class`; the links after a primary are in `grammar_links`, and the
+creators in `grammar_creators`. The operators are in
 `grammar_expressions`, which calls `parse_chain`; this part calls
 `self.parse_expression`.
 
@@ -21,22 +23,14 @@ __all__ = ["PrimaryGrammar"]
 from collections.abc import Callable
 
 from javacheck.syntax.cursor import RefusalError
-from javacheck.syntax.grammar_types import PRIMITIVES, TypeGrammar
+from javacheck.syntax.grammar_links import LinkGrammar
+from javacheck.syntax.grammar_types import PRIMITIVES
+from javacheck.syntax.tokens import Token
 from javacheck.syntax.tree import (
-    ArrayCreation,
-    ArrayInitializer,
-    ArrayType,
-    CallLink,
-    ClassCreation,
     ClassType,
     ConstructorCall,
-    FieldLink,
-    IndexLink,
-    KeywordLink,
     Literal,
-    MemberChain,
     NameExpression,
-    NewLink,
     Node,
     Parenthesized,
     PrimitiveType,
@@ -54,54 +48,15 @@ _DOUBLE_COLON = "::"
 _CLOSE_PAREN = ")"
 _OPEN_BRACKET = "["
 _CLOSE_BRACKET = "]"
-_OPEN_BRACE = "{"
 _DOT = "."
 _CLASS = "class"
-_COMMA = ","
-_CLOSE_BRACE = "}"
 
 _LITERAL_KINDS = frozenset(("int", "float", "char", "string", "textblock"))
 _LITERAL_WORDS = frozenset(("true", "false", "null"))
-_SYMBOL_PRIMARIES = {
-    _OPEN_PAREN: "_parenthesised",
-    _LESS_THAN: "_generic_constructor_call",
-    _AT: "_annotated_type",
-}
-_KEYWORD_PRIMARIES = {
-    "new": "_creation",
-    _THIS: "_this_or_super",
-    _SUPER: "_this_or_super",
-    "switch": "_switch",
-    "void": "_type_primary",
-    **{word: "_type_primary" for word in PRIMITIVES},
-}
-_TYPE_ROOTS = (NameExpression, ClassType, ArrayType, PrimitiveType)
 
 
-class PrimaryGrammar(TypeGrammar):
-    """The productions for primaries, links, creators, initialisers."""
-
-    def parse_chain(self) -> Node:
-        """Read a primary and the links after it.
-
-        Returns:
-            The primary alone, or a MemberChain. A method reference or a
-            qualified `super(...)` ends the chain and is returned.
-        """
-        root = self.parse_primary()
-        links: list[Node] = []
-        while True:
-            if self.at(_DOUBLE_COLON):
-                return self.parse_method_reference(_joined(root, links))
-            if self.at(_DOT):
-                link = self._dot_link(root, links)
-            elif self.at(_OPEN_BRACKET):
-                link = self._index_link()
-            else:
-                return _joined(root, links)
-            if isinstance(link, ConstructorCall):
-                return link
-            links.append(link)
+class PrimaryGrammar(LinkGrammar):
+    """The productions for primaries."""
 
     def parse_primary(self) -> Node:
         """Read a literal, a name, a call, a creator or a bracket.
@@ -118,11 +73,13 @@ class PrimaryGrammar(TypeGrammar):
             return self._literal()
         if token.kind == "ident":
             return self._name()
-        if token.kind in ("sep", "op") and token.text in _SYMBOL_PRIMARIES:
-            return getattr(self, _SYMBOL_PRIMARIES[token.text])()
-        if token.kind == "keyword" and token.text in _KEYWORD_PRIMARIES:
-            return getattr(self, _KEYWORD_PRIMARIES[token.text])()
-        raise self.fail()
+        if token.kind == "sep" and token.text == _OPEN_PAREN:
+            # A later grammar overrides this production.
+            return self._parenthesised()
+        reader = _reader_of(token)
+        if reader is None:
+            raise self.fail()
+        return reader(self)
 
     def _parenthesised(self) -> Node:
         first = self.advance()
@@ -226,213 +183,25 @@ class PrimaryGrammar(TypeGrammar):
             return found
         raise self.fail()
 
-    def _dot_link(self, root: Node, links: list[Node]) -> Node:
-        dot = self.pos
-        if self.at_name(None, 1):
-            self.advance()
-            name = self.advance()
-            if not self.at(_OPEN_PAREN):
-                return FieldLink(dot, name, name)
-            arguments = self.nested(self._argument_list)
-            return CallLink(dot, self.pos - 1, None, name, arguments)
-        if self.at(_LESS_THAN, 1):
-            self.advance()
-            type_arguments = self.parse_type_arguments()
-            if self.at(_SUPER) and self.at(_OPEN_PAREN, 1):
-                keyword = self.advance()
-                arguments = self.nested(self._argument_list)
-                return ConstructorCall(
-                    root.first,
-                    self.pos - 1,
-                    keyword,
-                    _joined(root, links),
-                    arguments,
-                    type_arguments,
-                )
-            name = self.expect_name()
-            arguments = self.nested(self._argument_list)
-            return CallLink(dot, self.pos - 1, type_arguments, name, arguments)
-        if self.at("new", 1):
-            self.advance()
-            creation = self._creation()
-            if not isinstance(creation, ClassCreation):
-                raise self.fail()
-            return NewLink(dot, creation.last, creation)
-        return self._dot_keyword(dot, root, links)
 
-    def _dot_keyword(self, dot: int, root: Node, links: list[Node]) -> Node:
-        word = self.peek(1).text
-        if self.peek(1).kind != "keyword" or word not in (
-            _THIS,
-            _CLASS,
-            _SUPER,
-        ):
-            raise self.fail()
-        if word == _SUPER and self.at(_OPEN_PAREN, 2):
-            self.advance()
-            keyword = self.advance()
-            arguments = self.nested(self._argument_list)
-            qualifier = _joined(root, links)
-            return ConstructorCall(
-                root.first, self.pos - 1, keyword, qualifier, arguments
-            )
-        if not (
-            isinstance(root, _TYPE_ROOTS)
-            and all(isinstance(link, FieldLink) for link in links)
-        ):
-            raise self.fail()
-        self.advance()
-        return KeywordLink(dot, self.advance(), word)
-
-    def _index_link(self) -> Node:
-        first = self.advance()
-        index = self.nested(self.parse_expression)
-        return IndexLink(first, self.expect(_CLOSE_BRACKET), index)
-
-    def _argument_list(self) -> tuple[Node, ...]:
-        # Read `(`, the arguments and `)`; it runs inside `nested`.
-        self.expect(_OPEN_PAREN)
-        found: list[Node] = []
-        if not self.at(_CLOSE_PAREN):
-            found.append(self.parse_expression())
-            while self.accept(_COMMA):
-                found.append(self.parse_expression())
-        self.expect(_CLOSE_PAREN)
-        return tuple(found)
-
-    def parse_arguments(self) -> tuple[Node, ...]:
-        """Read the arguments of a call, in brackets.
-
-        Returns:
-            The arguments, none or more.
-        """
-        return self.nested(self._argument_list)
-
-    def _creation(self) -> Node:
-        first = self.advance()
-        type_arguments = (
-            self.parse_type_arguments() if self.at(_LESS_THAN) else None
-        )
-        found = self.parse_type(allow_diamond=True)
-        array = self._array_creation(first, found, type_arguments)
-        if array is not None:
-            return array
-        if isinstance(found, PrimitiveType) or not self.at(_OPEN_PAREN):
-            raise self.fail()
-        arguments = self.nested(self._argument_list)
-        body = self._anonymous_body()
-        return ClassCreation(
-            first, self.pos - 1, type_arguments, found, arguments, body
-        )
-
-    def _array_creation(
-        self, first: int, found: Node, type_arguments: tuple[Node, ...] | None
-    ) -> Node | None:
-        # Read the rest of `new T[...]`, or give None when the type is
-        # not an array's.
-        starts_array = (
-            isinstance(found, ArrayType)
-            or self.at(_OPEN_BRACKET)
-            or self.at(_AT)
-        )
-        if not starts_array or _has_diamond(found):
-            if starts_array:
-                raise self.fail()  # JLS 15.10.1: an array creator has no diamond
-            return None
-        if type_arguments is not None:
-            return None
-        if isinstance(found, ArrayType):
-            return self._array_with_initializer(first, found)
-        return self._array_with_sizes(first, found)
-
-    def _anonymous_body(self) -> tuple[Node, ...] | None:
-        if not self.at(_OPEN_BRACE):
-            return None
-        # Java decision 008: an anonymous body counts as three levels.
-        return self.nested(lambda: self.nested(self.parse_class_body))
-
-    def _array_with_initializer(self, first: int, found: ArrayType) -> Node:
-        if not self.at(_OPEN_BRACE):
-            raise self.fail()
-        initializer = self.parse_array_initializer()
-        return ArrayCreation(
-            first,
-            initializer.last,
-            found.element,
-            (),
-            found.dimensions,
-            initializer,
-        )
-
-    def _array_with_sizes(self, first: int, element: Node) -> Node:
-        sizes: list[Node] = []
-        while self.at(_OPEN_BRACKET) or self.at(_AT):
-            size = self.speculate("size", self._size)
-            if size is None:
-                break
-            sizes.append(size)
-        count, _ = self.parse_dimensions()
-        if not sizes or self.at(_OPEN_BRACKET) or self.at(_AT):
-            raise self.fail()
-        return ArrayCreation(
-            first,
-            self.pos - 1,
-            element,
-            tuple(sizes),
-            len(sizes) + count,
-            None,
-        )
-
-    def _size(self) -> Node:
-        # Read one annotated size of an array creation: `@A [1]`.
-        self.parse_annotations()
-        self.expect(_OPEN_BRACKET)
-        if self.at(_CLOSE_BRACKET):
-            raise self.fail()
-        size = self.nested(self.parse_expression)
-        self.expect(_CLOSE_BRACKET)
-        return size
-
-    def parse_array_initializer(self) -> ArrayInitializer:
-        """Read the braces round the elements of an array.
-
-        Returns:
-            The initialiser. A trailing comma is allowed.
-        """
-        return self.nested(self._array_initializer)
-
-    def _array_initializer(self) -> ArrayInitializer:
-        first = self.expect(_OPEN_BRACE)
-        elements: list[Node] = []
-        if self.at(_COMMA) and self.at(_CLOSE_BRACE, 1):
-            self.advance()
-        while not self.at(_CLOSE_BRACE):
-            elements.append(self.parse_variable_initializer())
-            if not self.accept(_COMMA):
-                break
-        return ArrayInitializer(
-            first, self.expect(_CLOSE_BRACE), tuple(elements)
-        )
-
-    def parse_variable_initializer(self) -> Node:
-        """Read what follows `=` in a declaration, or an array element.
-
-        Returns:
-            An ArrayInitializer or an expression.
-        """
-        if self.at(_OPEN_BRACE):
-            return self.parse_array_initializer()
-        return self.parse_expression()
+_SYMBOL_PRIMARIES = {
+    _LESS_THAN: PrimaryGrammar._generic_constructor_call,
+    _AT: PrimaryGrammar._annotated_type,
+}
+_KEYWORD_PRIMARIES = {
+    "new": PrimaryGrammar._creation,
+    _THIS: PrimaryGrammar._this_or_super,
+    _SUPER: PrimaryGrammar._this_or_super,
+    "switch": PrimaryGrammar._switch,
+    "void": PrimaryGrammar._type_primary,
+    **dict.fromkeys(PRIMITIVES, PrimaryGrammar._type_primary),
+}
 
 
-def _has_diamond(found: Node) -> bool:
-    element = found.element if isinstance(found, ArrayType) else found
-    return isinstance(element, ClassType) and any(
-        segment.arguments == () for segment in element.segments
-    )
-
-
-def _joined(root: Node, links: list[Node]) -> Node:
-    if not links:
-        return root
-    return MemberChain(root.first, links[-1].last, root, tuple(links))
+def _reader_of(token: Token) -> Callable[[PrimaryGrammar], Node] | None:
+    # Give the production that a symbol or a keyword starts, or None.
+    if token.kind in ("sep", "op"):
+        return _SYMBOL_PRIMARIES.get(token.text)
+    if token.kind == "keyword":
+        return _KEYWORD_PRIMARIES.get(token.text)
+    return None

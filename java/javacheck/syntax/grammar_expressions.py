@@ -178,8 +178,9 @@ class ExpressionGrammar(PrimaryGrammar):
             self.tick()
         return False
 
-    def _greater_run(self) -> int:
-        # Count the `>` tokens that touch: one, `>>` or `>>>`.
+    def _greater_operator(self) -> tuple[int, int] | None:
+        # Give the level and the tokens of the `>` tokens that touch:
+        # one, `>>` or `>>>`, or None.
         #
         # The lexer gives `>=`, `>>=` and `>>>=` as single tokens.
         count = 0
@@ -187,7 +188,9 @@ class ExpressionGrammar(PrimaryGrammar):
             count += 1
             if not self.peek(count - 1).adjacent:
                 break
-        return count
+        if count == 1:
+            return _RELATIONAL, 1
+        return (_SHIFT_LEVEL, count) if count in _SHIFTS else None
 
     def _at_assignment(self) -> bool:
         token = self.peek()
@@ -204,10 +207,7 @@ class ExpressionGrammar(PrimaryGrammar):
             return None
         if token.text in _LEVELS:
             return _LEVELS[token.text], 1
-        count = self._greater_run()
-        if count == 1:
-            return _RELATIONAL, 1
-        return (_SHIFT_LEVEL, count) if count in _SHIFTS else None
+        return self._greater_operator()
 
     def parse_binary(self) -> Node:
         """Read operands joined by binary operators, as flat chains.
@@ -319,11 +319,9 @@ class ExpressionGrammar(PrimaryGrammar):
             return token.text in _OPERAND_WORDS
         if token.kind == "sep":
             return token.text == _OPEN_PAREN
-        if token.kind == _OP_KIND:
-            return token.text in ("!", "~") or (
-                primitive and token.text in _SIGNS
-            )
-        return False
+        return token.kind == _OP_KIND and (
+            token.text in ("!", "~") or (primitive and token.text in _SIGNS)
+        )
 
 
 def _open(

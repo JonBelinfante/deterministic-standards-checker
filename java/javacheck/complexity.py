@@ -117,8 +117,11 @@ def _scan(
     pending = [] if body is None else [(body, 0)]
     while pending:
         found, depth = pending.pop()
-        for child in reversed(_children(found, enter_lambdas=enter_lambdas)):
-            pending.append((child, _depth_below(found, child, depth, control)))
+        children = _children(found, enter_lambdas=enter_lambdas)
+        pending.extend(
+            (child, _depth_below(found, child, depth, control))
+            for child in reversed(children)
+        )
         yield found, depth
 
 

@@ -100,10 +100,11 @@ def declared_types(
         For each simple name, the type texts of its declarations in the
         order of the source, one for each declaration.
     """
-    found: dict[str, list[str]] = {}
+    found: dict[str, tuple[str, ...]] = {}
     for index, text in _entries(unit, spelling):
-        found.setdefault(spelling(index), []).append(text)
-    return {name: tuple(texts) for name, texts in found.items()}
+        name = spelling(index)
+        found[name] = (*found.get(name, ()), text)
+    return found
 
 
 def one_type(types: Mapping[str, Sequence[str]], name: str) -> str | None:

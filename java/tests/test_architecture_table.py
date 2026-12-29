@@ -27,7 +27,7 @@ FACTS = (
     "built_text",
     "jdk_use",
 )
-FOUNDATION = ("syntax", "standard", "exits", "version")
+FOUNDATION = ("syntax", "standard", "standard_verbs", "exits", "version")
 INPUT = ("sources", "catalogue", "deadline", "config")
 
 # A rule module imports the base, the input it reads, the standard, the
@@ -83,6 +83,7 @@ STDLIB = {
     "jdk_use.py": ("collections.abc", "typing"),
     "sources.py": ("collections.abc", "dataclasses", "pathlib", "stat"),
     "standard.py": (),
+    "standard_verbs.py": (),
     "verdict.py": ("dataclasses", "json"),
     "version.py": (),
     "syntax/__init__.py": (),
@@ -91,12 +92,23 @@ STDLIB = {
     "syntax/decode.py": ("bisect", "codecs", "dataclasses", "re"),
     "syntax/errors.py": ("dataclasses",),
     "syntax/escapes.py": ("dataclasses",),
-    "syntax/grammar_declarations.py": ("bisect",),
+    "syntax/grammar_annotations.py": (),
+    "syntax/grammar_arguments.py": (),
+    "syntax/grammar_bodies.py": (),
+    "syntax/grammar_control.py": ("collections.abc",),
+    "syntax/grammar_creators.py": (),
+    "syntax/grammar_declarations.py": (),
     "syntax/grammar_expressions.py": ("dataclasses",),
+    "syntax/grammar_files.py": ("bisect",),
+    "syntax/grammar_lambdas.py": ("collections.abc",),
+    "syntax/grammar_links.py": (),
+    "syntax/grammar_locals.py": (),
     "syntax/grammar_members.py": (),
-    "syntax/grammar_patterns.py": ("collections.abc", "typing"),
-    "syntax/grammar_primary.py": ("collections.abc", "typing"),
-    "syntax/grammar_statements.py": ("collections.abc",),
+    "syntax/grammar_parameters.py": (),
+    "syntax/grammar_patterns.py": (),
+    "syntax/grammar_primary.py": ("collections.abc",),
+    "syntax/grammar_simple.py": (),
+    "syntax/grammar_statements.py": (),
     "syntax/grammar_types.py": (),
     "syntax/kind.py": (),
     "syntax/lex_numbers.py": (),
@@ -107,7 +119,12 @@ STDLIB = {
     "syntax/snippet.py": ("collections.abc",),
     "syntax/tokens.py": ("dataclasses",),
     "syntax/tree.py": (),
-    "syntax/tree_base.py": ("dataclasses",),
+    "syntax/tree_base.py": (
+        "collections.abc",
+        "dataclasses",
+        "functools",
+        "operator",
+    ),
     "syntax/tree_decls.py": (),
     "syntax/tree_exprs.py": (),
     "syntax/tree_stmts.py": (),
@@ -128,6 +145,7 @@ CHECKER = {
     "rules/registry.py": ("rules", "config", "standard"),
     "sources.py": ("syntax", "standard", "deadline"),
     "standard.py": (),
+    "standard_verbs.py": (),
     "verdict.py": ("catalogue", "config", "version", "exits", "standard"),
     "version.py": (),
     **{f"{fact}.py": FOUNDATION + FACTS for fact in FACTS},
@@ -226,4 +244,4 @@ REGEX_FUNCTIONS = frozenset(
     }
 )
 FILE_MODULES = ("sources.py", "catalogue.py")
-TEXT_MODULES = ("sources.py", "standard.py")
+TEXT_MODULES = ("sources.py", "standard.py", "standard_verbs.py")

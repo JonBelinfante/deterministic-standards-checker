@@ -34,6 +34,17 @@ def _octal(text: str, index: int) -> int:
     return end
 
 
+def _line_escape(text: str, index: int, char: str) -> int | None:
+    # End of an escape of a text block that joins two lines, or None.
+    if char == _CR:
+        return (
+            index + _QUOTES
+            if text.startswith(_NEWLINE, index + 2)
+            else index + 2
+        )
+    return index + 2 if char == _NEWLINE else None
+
+
 def _escape(text: str, index: int, *, block: bool) -> int | None:
     # End of the escape whose backslash is at index, or None.
     char = text[index + 1 : index + 2]
@@ -41,15 +52,7 @@ def _escape(text: str, index: int, *, block: bool) -> int | None:
         return index + 2
     if char in _OCTAL:
         return _octal(text, index + 1)
-    if block and char == _CR:
-        return (
-            index + _QUOTES
-            if text.startswith(_NEWLINE, index + 2)
-            else index + 2
-        )
-    if block and char == _NEWLINE:
-        return index + 2
-    return None
+    return _line_escape(text, index, char) if block else None
 
 
 def _quoted(text: str, index: int) -> int | None:
@@ -92,12 +95,11 @@ def char_end(text: str, index: int) -> int | None:
     """
     start = index + 1
     char = text[start : start + 1]
+    if char in ("", "'", _CR, _NEWLINE) or ord(char) > _BMP_END:
+        return None
+    end = start + 1
     if char == _BACKSLASH:
         end = _escape(text, start, block=False)
-    elif char in ("", "'", _CR, _NEWLINE) or ord(char) > _BMP_END:
-        return None
-    else:
-        end = start + 1
     return end + 1 if end is not None and text.startswith("'", end) else None
 
 

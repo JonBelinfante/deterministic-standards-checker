@@ -1,9 +1,10 @@
 # python-kind: test
-"""Each list and number of `standard.py` agrees with its rule text.
+"""Each list and number of the standard agrees with its rule text.
 
-The rule text in `docs/rules-approved.json` is the authority. A list
-that no rule text spells out (the 43 interfaces, the verbs) is compared
-with the pinned lists of `docs/java-standard.md`.
+The lists are in `standard.py` and `standard_verbs.py`. The rule text in
+`docs/rules-approved.json` is the authority. A list that no rule text
+spells out (the 43 interfaces, the verbs) is compared with the pinned
+lists of `docs/java-standard.md`.
 """
 
 import json
@@ -11,7 +12,7 @@ from pathlib import Path
 import re
 import unittest
 
-from javacheck import standard
+from javacheck import standard, standard_verbs
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 RULES = {
@@ -200,7 +201,7 @@ class TheListsAgreeWithThePinnedLists(unittest.TestCase):
 
     def test_the_verbs_are_those_of_the_standard_in_its_order(self):
         listed = pinned("Verbs", ". It holds")
-        self.assertEqual(list(standard.VERBS), listed)
+        self.assertEqual(list(standard_verbs.VERBS), listed)
 
     def test_the_verbs_added_after_the_last_proxy_test_are_there(self):
         for verb in (
@@ -214,7 +215,7 @@ class TheListsAgreeWithThePinnedLists(unittest.TestCase):
             "ingest",
         ):
             with self.subTest(verb=verb):
-                self.assertIn(verb, standard.VERBS)
+                self.assertIn(verb, standard_verbs.VERBS)
 
     def test_the_other_pinned_lists_are_those_of_the_standard(self):
         pairs = [
