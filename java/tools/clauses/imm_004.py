@@ -14,8 +14,8 @@ Assumed, not in the text: the declared type of the field does not
 matter, and arguments, a raw name or an explicit type argument do not
 change the result.
 
-Decided by Jon (Q178): only the initialiser expression itself is
-judged, so a call that wraps a `new` (`List.copyOf(new ArrayList<>(...))`)
+Decided by Jon (Q178): only the initialiser expression itself is judged,
+so a call that wraps a `new` (`List.copyOf(new ArrayList<>(...))`)
 passes; an assignment in a `static {}` block is not an initialiser and
 passes; an anonymous subclass (`new ArrayList<String>() {{ }}`) is a
 `new` of the collection and fails; an array creation (`new

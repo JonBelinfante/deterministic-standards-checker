@@ -10,13 +10,19 @@ SUPER_IS_FIRST = "super_is_first"
 STATEMENT_BEFORE_SUPER = "statement_before_super"
 COMPONENT_IN_INSTANCEOF = "primitive_component_in_instanceof"
 
+UNNAMED_LOCAL_VARIABLE = "unnamed_local_variable"
+PRIMITIVE_COMPONENT_IN_SWITCH = "primitive_component_in_switch"
+PRIMITIVE_CASE_PATTERN = "primitive_case_pattern"
+INTERFACE_ONLY = "interface_only"
+COMPACT_SOURCE_METHOD = "compact_source_method"
+
 CLAUSES = [
     (
         STRUCT_002,
         0,
         "`_` as an unnamed local variable fails, at the `_`.",
         JAVA21_ONLY,
-        "unnamed_local_variable",
+        UNNAMED_LOCAL_VARIABLE,
     ),
     (
         STRUCT_002,
@@ -61,7 +67,7 @@ CLAUSES = [
             "name: `_count`, `count_`, `__`."
         ),
         UNDERSCORE_IN_NAMES,
-        "unnamed_local_variable",
+        UNNAMED_LOCAL_VARIABLE,
     ),
     (
         STRUCT_002,
@@ -126,7 +132,7 @@ CLAUSES = [
             "and gets no finding here."
         ),
         "not_parsed",
-        "unnamed_local_variable",
+        UNNAMED_LOCAL_VARIABLE,
     ),
     (
         STRUCT_002,
@@ -152,14 +158,14 @@ CLAUSES = [
             "A primitive type pattern in a `case` label fails, at the "
             "primitive type."
         ),
-        "primitive_component_in_switch",
-        "primitive_case_pattern",
+        PRIMITIVE_COMPONENT_IN_SWITCH,
+        PRIMITIVE_CASE_PATTERN,
     ),
     (
         STRUCT_002,
         0,
         "Once per fault: two primitive `case` patterns give two findings.",
-        "primitive_component_in_switch",
+        PRIMITIVE_COMPONENT_IN_SWITCH,
         "two_primitive_case_patterns",
     ),
     (
@@ -179,15 +185,15 @@ CLAUSES = [
             "A primitive component of a record pattern is Java 21 "
             "syntax, in a `case` label."
         ),
-        "primitive_component_in_switch",
-        "primitive_case_pattern",
+        PRIMITIVE_COMPONENT_IN_SWITCH,
+        PRIMITIVE_CASE_PATTERN,
     ),
     (
         STRUCT_002,
         0,
         "A switch on a primitive selector with ordinary labels is not judged.",
         "primitive_selector_switch",
-        "primitive_case_pattern",
+        PRIMITIVE_CASE_PATTERN,
     ),
     (
         STRUCT_002,
@@ -203,8 +209,8 @@ CLAUSES = [
             "A top-level method outside any type fails, at the name "
             "of the method."
         ),
-        "interface_only",
-        "compact_source_method",
+        INTERFACE_ONLY,
+        COMPACT_SOURCE_METHOD,
     ),
     (
         STRUCT_002,
@@ -213,7 +219,7 @@ CLAUSES = [
             "A top-level field outside any type fails, at the name "
             "of the field."
         ),
-        "interface_only",
+        INTERFACE_ONLY,
         "compact_source_field",
     ),
     (
@@ -223,57 +229,57 @@ CLAUSES = [
             "Once per file: only the first top-level member is "
             "reported."
         ),
-        "interface_only",
+        INTERFACE_ONLY,
         "compact_source_two_members",
     ),
     (
         STRUCT_002,
         0,
         "A top-level method beside a class declaration fails too.",
-        "interface_only",
+        INTERFACE_ONLY,
         "method_beside_a_class",
     ),
     (
         STRUCT_002,
         0,
         "A file with only an interface declaration is not judged.",
-        "interface_only",
-        "compact_source_method",
+        INTERFACE_ONLY,
+        COMPACT_SOURCE_METHOD,
     ),
     (
         STRUCT_002,
         0,
         "A file with only an enum declaration is not judged.",
         "enum_only",
-        "compact_source_method",
+        COMPACT_SOURCE_METHOD,
     ),
     (
         STRUCT_002,
         0,
         "A file with only a record declaration is not judged.",
         "record_only",
-        "compact_source_method",
+        COMPACT_SOURCE_METHOD,
     ),
     (
         STRUCT_002,
         0,
         "A file with only an annotation type declaration is not judged.",
         "annotation_only",
-        "compact_source_method",
+        COMPACT_SOURCE_METHOD,
     ),
     (
         STRUCT_002,
         0,
         "An empty file is not judged.",
         "empty_file",
-        "compact_source_method",
+        COMPACT_SOURCE_METHOD,
     ),
     (
         STRUCT_002,
         0,
         "A `package-info.java` file, with only a package, is not judged.",
         "package_info",
-        "compact_source_method",
+        COMPACT_SOURCE_METHOD,
     ),
     (
         STRUCT_002,

@@ -17,6 +17,8 @@ IDIOM_010 = "IDIOM-010"
 ENHANCED = "enhanced_for"
 ARRAY_LOOP = "array_loop"
 
+LIST_LOOP = "list_loop"
+
 CLAUSES = [
     (
         IDIOM_010,
@@ -37,7 +39,7 @@ CLAUSES = [
             "`values.get(index)`, fails too."
         ),
         ENHANCED,
-        "list_loop",
+        LIST_LOOP,
     ),
     (
         IDIOM_010,
@@ -128,7 +130,7 @@ CLAUSES = [
             "judged."
         ),
         "list_set",
-        "list_loop",
+        LIST_LOOP,
     ),
     (
         IDIOM_010,
@@ -148,7 +150,7 @@ CLAUSES = [
             "`values.size()` is not judged."
         ),
         "list_used_otherwise",
-        "list_loop",
+        LIST_LOOP,
     ),
     (
         IDIOM_010,
@@ -178,7 +180,7 @@ CLAUSES = [
             "another list with the index is not judged."
         ),
         "reads_other_list",
-        "list_loop",
+        LIST_LOOP,
     ),
     (
         IDIOM_010,
@@ -209,7 +211,7 @@ CLAUSES = [
             "type arguments, `values.<String>size()`, is not judged."
         ),
         "method_type_arguments_bound",
-        "list_loop",
+        LIST_LOOP,
     ),
     (
         IDIOM_010,
@@ -318,7 +320,7 @@ CLAUSES = [
             "`values.size(1)` is not the form."
         ),
         "size_with_argument",
-        "list_loop",
+        LIST_LOOP,
     ),
     (
         IDIOM_010,

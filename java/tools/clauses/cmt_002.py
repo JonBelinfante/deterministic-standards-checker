@@ -1,33 +1,34 @@
 # python-kind: library
 """The clauses of CMT-002, one for each statement.
 
-The words `TODO`, `FIXME` and `XXX` in a comment take the form
-`// TODO(ABC-123): text`: the word, a ticket in parentheses, a colon and the
-text. A word with no ticket, with empty parentheses, with a person's name in
-place of the ticket, or with no colon is a finding. The finding is at the
-word, not at the comment marker (the standard's default position for a
-comment names CMT-002 as the exception), once for each fault: every word in
-the wrong form is a finding, so a comment with two of them gives two. The
-rule looks at every kind of comment: `//`, `/* ... */` and Javadoc. The
-word in a string literal or in an identifier is not in a comment. The rule
-is for every kind: a file of kind application, library or test is judged,
-and so is a file with no valid kind line. A file that does not parse is
-judged by STRUCT-001 only.
+The words `TODO`, `FIXME` and `XXX` in a comment take the form `//
+TODO(ABC-123): text`: the word, a ticket in parentheses, a colon and the
+text. A word with no ticket, with empty parentheses, with a person's
+name in place of the ticket, or with no colon is a finding. The finding
+is at the word, not at the comment marker (the standard's default
+position for a comment names CMT-002 as the exception), once for each
+fault: every word in the wrong form is a finding, so a comment with two
+of them gives two. The rule looks at every kind of comment: `//`, `/*
+... */` and Javadoc. The word in a string literal or in an identifier is
+not in a comment. The rule is for every kind: a file of kind
+application, library or test is judged, and so is a file with no valid
+kind line. A file that does not parse is judged by STRUCT-001 only.
 
 Jon's readings (Q191): (1) `TODO`, `FIXME` and `XXX` each keep their own
 name with a ticket, so `FIXME(ABC-123): text` and `XXX(ABC-123): text`
 conform; (2) a ticket matches `[A-Z][A-Z0-9]*-[0-9]+`, so `abc-123`,
 `ABC123` and `#123` are findings; (3) only whole upper-case words are
-judged, so `todo`, `Todo`, `TODOS` and `XXXL` are not; (4) the form is the
-word, a ticket and a colon, wherever the word stands in any kind of comment
-(`//`, block or Javadoc, at the start or in the middle); the text after the
-colon may be empty, and no space after the colon is not a finding.
+judged, so `todo`, `Todo`, `TODOS` and `XXXL` are not; (4) the form is
+the word, a ticket and a colon, wherever the word stands in any kind of
+comment (`//`, block or Javadoc, at the start or in the middle); the
+text after the colon may be empty, and no space after the colon is not a
+finding.
 
 Jon's decision (Q194), no reading changes: samples that pin the edges of
-Q191: a `// TODO` comment at the end of a file with no final newline, and a
-ticket cut short there; no opening parenthesis; a ticket that starts with a
-digit or a hyphen, has an underscore or a space in place of the hyphen, or
-has a letter after the hyphen.
+Q191: a `// TODO` comment at the end of a file with no final newline,
+and a ticket cut short there; no opening parenthesis; a ticket that
+starts with a digit or a hyphen, has an underscore or a space in place
+of the hyphen, or has a letter after the hyphen.
 """
 
 __all__ = ["CLAUSES"]
@@ -35,6 +36,8 @@ __all__ = ["CLAUSES"]
 CMT_002 = "CMT-002"
 TICKETED = "ticketed_todos"
 TODO_WITHOUT_TICKET = "todo_without_ticket"
+
+TICKET_SHAPES = "ticket_shapes"
 
 CLAUSES = [
     (
@@ -161,21 +164,21 @@ CLAUSES = [
         CMT_002,
         0,
         "A ticket in lower case (`abc-123`) is not a ticket and fails.",
-        "ticket_shapes",
+        TICKET_SHAPES,
         "ticket_lower_case",
     ),
     (
         CMT_002,
         0,
         "A ticket with no hyphen (`ABC123`) is not a ticket and fails.",
-        "ticket_shapes",
+        TICKET_SHAPES,
         "ticket_without_hyphen",
     ),
     (
         CMT_002,
         0,
         "A ticket written `#123` is not a ticket and fails.",
-        "ticket_shapes",
+        TICKET_SHAPES,
         "ticket_hash",
     ),
     (
@@ -185,7 +188,7 @@ CLAUSES = [
             "A ticket is upper-case letters or digits starting with a "
             "letter, a hyphen and digits: `A-1`, `AB2C-45` conform."
         ),
-        "ticket_shapes",
+        TICKET_SHAPES,
         "ticket_lower_case",
     ),
     (
@@ -266,7 +269,7 @@ CLAUSES = [
             "A ticket whose first character is a digit (`1-23`) is not "
             "a ticket and fails."
         ),
-        "ticket_shapes",
+        TICKET_SHAPES,
         "ticket_starts_with_digit",
     ),
     (
@@ -276,7 +279,7 @@ CLAUSES = [
             "A ticket whose first character is a hyphen (`-1`) is not a "
             "ticket and fails."
         ),
-        "ticket_shapes",
+        TICKET_SHAPES,
         "ticket_starts_with_hyphen",
     ),
     (
@@ -286,7 +289,7 @@ CLAUSES = [
             "A ticket with an underscore in place of the hyphen "
             "(`ABC_123`) fails."
         ),
-        "ticket_shapes",
+        TICKET_SHAPES,
         "ticket_with_underscore",
     ),
     (
@@ -296,7 +299,7 @@ CLAUSES = [
             "A ticket with a space in place of the hyphen (`ABC 123`) "
             "fails."
         ),
-        "ticket_shapes",
+        TICKET_SHAPES,
         "ticket_with_space",
     ),
     (
@@ -306,7 +309,7 @@ CLAUSES = [
             "A ticket with a letter after the hyphen (`ABC-x1`) is not "
             "a ticket and fails."
         ),
-        "ticket_shapes",
+        TICKET_SHAPES,
         "ticket_with_letter_after_hyphen",
     ),
     (

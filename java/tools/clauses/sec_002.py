@@ -2,36 +2,38 @@
 """The clauses of SEC-002, one for each statement.
 
 A call of `MessageDigest.getInstance` whose first argument is a string
-literal that is `MD2`, `MD4`, `MD5`, `SHA-1` or `SHA1`, in any letter case,
-is a finding, at the first token of the call, `MessageDigest` (the
-standard's position row for SEC-002). A second argument (a provider name)
-does not change that. The count is the default, once for each fault: each
-such call is a finding. The rule applies to the kinds application and
-library, as the Profiles column says (A, L): a file of kind test, and a file
-with no valid kind line, are not judged. `MessageDigest` must be a JDK name
-(Definitions): a single-type import of `java.security.MessageDigest`.
+literal that is `MD2`, `MD4`, `MD5`, `SHA-1` or `SHA1`, in any letter
+case, is a finding, at the first token of the call, `MessageDigest` (the
+standard's position row for SEC-002). A second argument (a provider
+name) does not change that. The count is the default, once for each
+fault: each such call is a finding. The rule applies to the kinds
+application and library, as the Profiles column says (A, L): a file of
+kind test, and a file with no valid kind line, are not judged.
+`MessageDigest` must be a JDK name (Definitions): a single-type import
+of `java.security.MessageDigest`.
 
-Not judged are other names (`SHA-256`, `SHA-512`, `SHA3-256`), an argument
-that is not a string literal (a parameter, or a constant that holds
-`"MD5"`: a constant is not followed), a `getInstance` of another class
-(`Mac`, `Signature`), and another method of `MessageDigest`.
+Not judged are other names (`SHA-256`, `SHA-512`, `SHA3-256`), an
+argument that is not a string literal (a parameter, or a constant that
+holds `"MD5"`: a constant is not followed), a `getInstance` of another
+class (`Mac`, `Signature`), and another method of `MessageDigest`.
 
-Approved readings (Jon, 28 December 2026): a call written with a qualified
-name is reported at its first token (reading 18): `java.security
-.MessageDigest.getInstance("MD5")` is at `java`, and the qualified name is
-the JDK name without an import; a name written with the package of another
-type (`com.example.crypto.MessageDigest`) is not the JDK name (Definitions).
-A text block counts as a string literal (reading 22): three quote marks and a line end,
-then `MD5`, is judged as the literal `MD5`. (A text block cannot be written
-on one line: the opening three quote marks must end their line.)
-The value of the literal must be exactly one of the five names, apart from
-letter case, and white space around the name is not ignored (reading 27):
-`" MD5"`, and a text block whose closing delimiter is on its own line (its
-value is `MD5` and a line end), are not findings. By the same reading
-`"MD5withRSA"` and `"SHA"` are not among the names; they are not sampled.
+Approved readings (Jon, 28 December 2026): a call written with a
+qualified name is reported at its first token (reading 18):
+`java.security .MessageDigest.getInstance("MD5")` is at `java`, and the
+qualified name is the JDK name without an import; a name written with
+the package of another type (`com.example.crypto.MessageDigest`) is not
+the JDK name (Definitions). A text block counts as a string literal
+(reading 22): three quote marks and a line end, then `MD5`, is judged as
+the literal `MD5`. (A text block cannot be written on one line: the
+opening three quote marks must end their line.) The value of the literal
+must be exactly one of the five names, apart from letter case, and white
+space around the name is not ignored (reading 27): `" MD5"`, and a text
+block whose closing delimiter is on its own line (its value is `MD5` and
+a line end), are not findings. By the same reading `"MD5withRSA"` and
+`"SHA"` are not among the names; they are not sampled.
 
-Open points, not sampled: a parenthesised literal; and a concatenation of
-literals.
+Open points, not sampled: a parenthesised literal; and a concatenation
+of literals.
 """
 
 __all__ = ["CLAUSES"]
@@ -39,6 +41,9 @@ __all__ = ["CLAUSES"]
 SEC_002 = "SEC-002"
 STRONG = "strong_digest"
 NOT_PARSED = "not_parsed"
+
+MD5 = "md5"
+TEXT_BLOCK_ARGUMENT = "text_block_argument"
 
 CLAUSES = [
     (
@@ -49,7 +54,7 @@ CLAUSES = [
             "token of the call, `MessageDigest`."
         ),
         STRONG,
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -156,7 +161,7 @@ CLAUSES = [
             "text is `MD5` fails, at `MessageDigest`."
         ),
         STRONG,
-        "text_block_argument",
+        TEXT_BLOCK_ARGUMENT,
     ),
     (
         SEC_002,
@@ -166,7 +171,7 @@ CLAUSES = [
             "literal and passes (approved reading 22)."
         ),
         "text_block_strong",
-        "text_block_argument",
+        TEXT_BLOCK_ARGUMENT,
     ),
     (
         SEC_002,
@@ -191,7 +196,7 @@ CLAUSES = [
         0,
         "A file of kind test is not judged.",
         "test_kind_not_judged",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -201,7 +206,7 @@ CLAUSES = [
             "for every kind, so not by this one."
         ),
         "no_kind_line",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -212,7 +217,7 @@ CLAUSES = [
             "and `\"SHA3-256\"`."
         ),
         "other_names",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -223,7 +228,7 @@ CLAUSES = [
             "is not followed)."
         ),
         "non_literal_argument",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -234,7 +239,7 @@ CLAUSES = [
             "`Signature.getInstance(\"SHA1withRSA\")`."
         ),
         "other_get_instance",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -245,7 +250,7 @@ CLAUSES = [
             "method of `MessageDigest` (`isEqual`)."
         ),
         "literal_elsewhere",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -255,7 +260,7 @@ CLAUSES = [
             "name: `MessageDigest.getInstance(\"MD5\")` is not judged."
         ),
         "not_imported",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -265,7 +270,7 @@ CLAUSES = [
             "not the JDK type: not judged."
         ),
         "imported_other_package",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -275,7 +280,7 @@ CLAUSES = [
             "type: not judged."
         ),
         "declared_in_file",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -285,7 +290,7 @@ CLAUSES = [
             "not a call."
         ),
         "comment_and_string",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -295,7 +300,7 @@ CLAUSES = [
             "and gets no finding here."
         ),
         NOT_PARSED,
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -305,7 +310,7 @@ CLAUSES = [
             "a call: not judged."
         ),
         "field_of_type",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -315,7 +320,7 @@ CLAUSES = [
             "called with a string literal: it passes."
         ),
         "no_arguments",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -326,7 +331,7 @@ CLAUSES = [
             "`getInstance`: not judged."
         ),
         "other_method_with_name",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -337,7 +342,7 @@ CLAUSES = [
             "call."
         ),
         "method_reference",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,
@@ -349,7 +354,7 @@ CLAUSES = [
             "one of the names, and passes."
         ),
         "text_block_line_end",
-        "text_block_argument",
+        TEXT_BLOCK_ARGUMENT,
     ),
     (
         SEC_002,
@@ -360,7 +365,7 @@ CLAUSES = [
             "space before the name, passes."
         ),
         "leading_space",
-        "md5",
+        MD5,
     ),
     (
         SEC_002,

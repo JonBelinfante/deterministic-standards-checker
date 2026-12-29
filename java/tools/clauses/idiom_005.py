@@ -19,6 +19,8 @@ IDIOM_005 = "IDIOM-005"
 TEXT_BLOCK = "text_block"
 THREE_LINES = "three_lines"
 
+TWO_NEWLINES_OF_THREE = "two_newlines_of_three"
+
 CLAUSES = [
     (
         IDIOM_005,
@@ -38,7 +40,7 @@ CLAUSES = [
             "fail; with only one ending in `\\n` they pass."
         ),
         "one_newline_of_three",
-        "two_newlines_of_three",
+        TWO_NEWLINES_OF_THREE,
     ),
     (
         IDIOM_005,
@@ -58,7 +60,7 @@ CLAUSES = [
             "newline: `\\\\n`, a backslash and an `n`, is not one."
         ),
         "escaped_backslash_then_n",
-        "two_newlines_of_three",
+        TWO_NEWLINES_OF_THREE,
     ),
     (
         IDIOM_005,
@@ -109,7 +111,7 @@ CLAUSES = [
             "does not end in `\\n`."
         ),
         "escaped_backslash_at_end",
-        "two_newlines_of_three",
+        TWO_NEWLINES_OF_THREE,
     ),
     (
         IDIOM_005,

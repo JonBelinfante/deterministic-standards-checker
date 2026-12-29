@@ -2,38 +2,41 @@
 """The clauses of API-010, one for each statement.
 
 Three forms are findings. A call of `getBytes()` with no arguments whose
-receiver is a string literal, or a simple name, or `this.name`, where every
-declaration of that name in the file (a field, a parameter or a local
-variable) has the type `String`: a finding at the first token of the call,
-which is the first token of the receiver (the literal, the name, or the
-`this`). A `new FileReader(x)` or `new FileWriter(x)` with one argument, or
-with two arguments when the second is the literal `true` or `false`: a
-finding at the type name after `new`. A `new String(x)` where `x` is a name
-every declaration of which in the file has the type `byte[]`: a finding at
-the `String` after `new`. Each position is the standard's row for API-010.
-The count is the default, once for each fault. The rule is judged in files
-of every kind, as the Profiles column says (A, L, T), and a file with no
-valid kind line is judged too.
+receiver is a string literal, or a simple name, or `this.name`, where
+every declaration of that name in the file (a field, a parameter or a
+local variable) has the type `String`: a finding at the first token of
+the call, which is the first token of the receiver (the literal, the
+name, or the `this`). A `new FileReader(x)` or `new FileWriter(x)` with
+one argument, or with two arguments when the second is the literal
+`true` or `false`: a finding at the type name after `new`. A `new
+String(x)` where `x` is a name every declaration of which in the file
+has the type `byte[]`: a finding at the `String` after `new`. Each
+position is the standard's row for API-010. The count is the default,
+once for each fault. The rule is judged in files of every kind, as the
+Profiles column says (A, L, T), and a file with no valid kind line is
+judged too.
 
 A `getBytes()` is judged only on a receiver that the file shows to be a
-`String`: a name with no declaration in the file, a name that is declared
-with another type in some place, a receiver that is a call, and a receiver
-that is a longer name (`order.name`) are not judged, and nor is a call with
-no receiver. The three `new` forms must be JDK names (Definitions): a
-`FileReader` or `FileWriter` that is not imported by name from `java.io`
-(a wildcard import is banned by IMP-001), and one imported from another
-package, is not the JDK type; a `String` that the file declares is not the
-JDK type. A `new String` with more than one argument, or with an argument
-that is not a name declared `byte[]`, is not judged.
+`String`: a name with no declaration in the file, a name that is
+declared with another type in some place, a receiver that is a call, and
+a receiver that is a longer name (`order.name`) are not judged, and nor
+is a call with no receiver. The three `new` forms must be JDK names
+(Definitions): a `FileReader` or `FileWriter` that is not imported by
+name from `java.io` (a wildcard import is banned by IMP-001), and one
+imported from another package, is not the JDK type; a `String` that the
+file declares is not the JDK type. A `new String` with more than one
+argument, or with an argument that is not a name declared `byte[]`, is
+not judged.
 
-A receiver declared with `var` is not declared `String`, as for API-005 and
-FLOW-011 (the written type counts, with no inference), and is not judged.
+A receiver declared with `var` is not declared `String`, as for API-005
+and FLOW-011 (the written type counts, with no inference), and is not
+judged.
 
-Open points, not sampled: the position of
-`new java.io.FileReader(file)` written in full; `new String(this.bytes)`;
-`byte... bytes` as a declaration of `byte[]`; an untyped lambda parameter
-that shares a name with a `String`; a `String` receiver whose declared type
-is a `String` that the file declares; and a text block as the receiver.
+Open points, not sampled: the position of `new java.io.FileReader(file)`
+written in full; `new String(this.bytes)`; `byte... bytes` as a
+declaration of `byte[]`; an untyped lambda parameter that shares a name
+with a `String`; a `String` receiver whose declared type is a `String`
+that the file declares; and a text block as the receiver.
 """
 
 __all__ = ["CLAUSES"]
@@ -44,6 +47,9 @@ LITERAL = "literal_get_bytes"
 FILE_READER = "file_reader_one_argument"
 NEW_STRING = "new_string_bytes"
 NOT_PARSED = "not_parsed"
+
+PARAMETER_GET_BYTES = "parameter_get_bytes"
+THIS_NAME_GET_BYTES = "this_name_get_bytes"
 
 CLAUSES = [
     (
@@ -64,7 +70,7 @@ CLAUSES = [
             "at `text`."
         ),
         CHARSET,
-        "parameter_get_bytes",
+        PARAMETER_GET_BYTES,
     ),
     (
         API_010,
@@ -88,7 +94,7 @@ CLAUSES = [
             "at the `this`."
         ),
         CHARSET,
-        "this_name_get_bytes",
+        THIS_NAME_GET_BYTES,
     ),
     (
         API_010,
@@ -229,7 +235,7 @@ CLAUSES = [
             "a `String`: `payload.getBytes()` is not judged."
         ),
         "undeclared_receiver",
-        "parameter_get_bytes",
+        PARAMETER_GET_BYTES,
     ),
     (
         API_010,
@@ -239,7 +245,7 @@ CLAUSES = [
             "type is not judged."
         ),
         "other_type_receiver",
-        "parameter_get_bytes",
+        PARAMETER_GET_BYTES,
     ),
     (
         API_010,
@@ -249,7 +255,7 @@ CLAUSES = [
             "`getName().getBytes()`, is not judged."
         ),
         "call_receiver",
-        "parameter_get_bytes",
+        PARAMETER_GET_BYTES,
     ),
     (
         API_010,
@@ -259,7 +265,7 @@ CLAUSES = [
             "is not judged: only a simple name and `this.name` are."
         ),
         "qualified_name_receiver",
-        "this_name_get_bytes",
+        THIS_NAME_GET_BYTES,
     ),
     (
         API_010,
@@ -378,7 +384,7 @@ CLAUSES = [
             "name`: not judged."
         ),
         "this_call_receiver",
-        "this_name_get_bytes",
+        THIS_NAME_GET_BYTES,
     ),
     (
         API_010,
@@ -388,7 +394,7 @@ CLAUSES = [
             "`getBytes()` call, is not judged."
         ),
         "this_name_no_call",
-        "this_name_get_bytes",
+        THIS_NAME_GET_BYTES,
     ),
     (
         API_010,

@@ -2,14 +2,14 @@
 """The clauses of TYPE-002, one for each statement.
 
 A JDK generic type from the pinned list of fifteen, written without type
-arguments (and without `<?>`) in a declaration, a `new`, an `extends`, an
-`implements`, a `throws` clause, a `catch` parameter or an explicit type
-argument of a generic method call, is a finding, at the first token of the
-type name (a qualified name starts at its first part), once for each
-fault. The name must be a JDK name. A raw type nested in a type argument or used as an
-array element type is judged as well. `instanceof`, class literals, a cast,
-a type pattern, a record pattern, a method reference and a name used as a
-qualifier are not judged.
+arguments (and without `<?>`) in a declaration, a `new`, an `extends`,
+an `implements`, a `throws` clause, a `catch` parameter or an explicit
+type argument of a generic method call, is a finding, at the first token
+of the type name (a qualified name starts at its first part), once for
+each fault. The name must be a JDK name. A raw type nested in a type
+argument or used as an array element type is judged as well.
+`instanceof`, class literals, a cast, a type pattern, a record pattern,
+a method reference and a name used as a qualifier are not judged.
 """
 
 __all__ = ["CLAUSES"]

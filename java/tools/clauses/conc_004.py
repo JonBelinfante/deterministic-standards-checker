@@ -2,33 +2,34 @@
 """The clauses of CONC-004, one for each statement.
 
 A call named `wait` with no argument, one argument or two arguments is a
-finding unless it is inside the body of a `while` or a `do` loop of the same
-method. The finding is at the first token of the call (the standard's
-position row for CONC-004): the first token of the receiver (`lock` in
-`lock.wait()`, `this` in `this.lock.wait(5)`, `getLock` in a call whose
-receiver is a call), and the `wait` itself when the call has no receiver.
-Once for each fault: every such call is a finding. The rule reads the name
-and the number of arguments and does not look at the receiver, so a call
-of a method of the file that is named `wait` and takes one argument is
-judged like `Object.wait(long)`. A `wait` call with three or more arguments
-is not one of the three forms. A declaration of a method named `wait`, a
-method reference `lock::wait`, a variable named `wait`, and the names
-`await`, `waitFor`, `notify` and `notifyAll` are not calls of `wait`.
+finding unless it is inside the body of a `while` or a `do` loop of the
+same method. The finding is at the first token of the call (the
+standard's position row for CONC-004): the first token of the receiver
+(`lock` in `lock.wait()`, `this` in `this.lock.wait(5)`, `getLock` in a
+call whose receiver is a call), and the `wait` itself when the call has
+no receiver. Once for each fault: every such call is a finding. The rule
+reads the name and the number of arguments and does not look at the
+receiver, so a call of a method of the file that is named `wait` and
+takes one argument is judged like `Object.wait(long)`. A `wait` call
+with three or more arguments is not one of the three forms. A
+declaration of a method named `wait`, a method reference `lock::wait`, a
+variable named `wait`, and the names `await`, `waitFor`, `notify` and
+`notifyAll` are not calls of `wait`.
 
-Only the body of the loop counts: a `for` loop and an enhanced `for` loop do
-not, an `if` does not, a loop that is closed before the call or opens
-after it does not, and the condition of the loop is not the body. A call
-nested in any statement inside the body counts (an `if`, a `try`, a
-`synchronized` block, a `for` loop), and so does one in a loop nested in a
-`for` loop. A lambda body (a block or an expression) and a class body (an
-anonymous class, a local class) are boundaries: a loop outside them does not
-count, and a loop inside them counts for a call inside that loop. The rule
-applies to the kinds application and library: a file of kind test, and a
-file with no valid kind line, are not judged.
+Only the body of the loop counts: a `for` loop and an enhanced `for`
+loop do not, an `if` does not, a loop that is closed before the call or
+opens after it does not, and the condition of the loop is not the body.
+A call nested in any statement inside the body counts (an `if`, a `try`,
+a `synchronized` block, a `for` loop), and so does one in a loop nested
+in a `for` loop. A lambda body (a block or an expression) and a class
+body (an anonymous class, a local class) are boundaries: a loop outside
+them does not count, and a loop inside them counts for a call inside
+that loop. The rule applies to the kinds application and library: a file
+of kind test, and a file with no valid kind line, are not judged.
 
-Open points, not sampled (see the readings in the report): a `wait` call in
-a constructor, in an initialiser block or in a field initialiser (the text
-says "of the same method").
+Open points, not sampled (see the readings in the report): a `wait` call
+in a constructor, in an initialiser block or in a field initialiser (the
+text says "of the same method").
 """
 
 __all__ = ["CLAUSES"]
@@ -36,6 +37,9 @@ __all__ = ["CLAUSES"]
 CONC_004 = "CONC-004"
 LOOP_OK = "while_loop"
 NO_LOOP = "wait_no_arguments"
+
+WAIT_IN_FOR = "wait_in_for"
+WAIT_IN_ANONYMOUS_CLASS = "wait_in_anonymous_class"
 
 CLAUSES = [
     (
@@ -110,7 +114,7 @@ CLAUSES = [
         0,
         "A `wait()` in the body of a `for` loop fails.",
         LOOP_OK,
-        "wait_in_for",
+        WAIT_IN_FOR,
     ),
     (
         CONC_004,
@@ -171,7 +175,7 @@ CLAUSES = [
             "loop outside the class: it fails."
         ),
         LOOP_OK,
-        "wait_in_anonymous_class",
+        WAIT_IN_ANONYMOUS_CLASS,
     ),
     (
         CONC_004,
@@ -310,7 +314,7 @@ CLAUSES = [
             "`while` loop is inside the body of the `while`: not judged."
         ),
         "for_inside_while",
-        "wait_in_for",
+        WAIT_IN_FOR,
     ),
     (
         CONC_004,
@@ -320,7 +324,7 @@ CLAUSES = [
             "its body is not judged."
         ),
         "while_inside_for",
-        "wait_in_for",
+        WAIT_IN_FOR,
     ),
     (
         CONC_004,
@@ -341,7 +345,7 @@ CLAUSES = [
             "judged."
         ),
         "loop_in_class_body",
-        "wait_in_anonymous_class",
+        WAIT_IN_ANONYMOUS_CLASS,
     ),
     (
         CONC_004,
@@ -421,7 +425,7 @@ CLAUSES = [
             "inside the loop: not judged."
         ),
         "wait_in_creation_arguments",
-        "wait_in_anonymous_class",
+        WAIT_IN_ANONYMOUS_CLASS,
     ),
     (
         CONC_004,

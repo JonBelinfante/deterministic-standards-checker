@@ -26,6 +26,8 @@ CLEAN = "no_stray_semicolon"
 IN_BLOCK = "empty_in_block"
 MEMBER = "member_after_method"
 
+AFTER_IMPORT = "after_import"
+
 CLAUSES = [
     (
         FLOW_008,
@@ -94,7 +96,7 @@ CLAUSES = [
         0,
         "A `;` after an import fails, at the second `;`.",
         CLEAN,
-        "after_import",
+        AFTER_IMPORT,
     ),
     (
         FLOW_008,
@@ -249,7 +251,7 @@ CLAUSES = [
             "the forms the text names are."
         ),
         "after_package",
-        "after_import",
+        AFTER_IMPORT,
     ),
     (
         FLOW_008,
@@ -259,7 +261,7 @@ CLAUSES = [
             "after the last import is."
         ),
         "between_imports",
-        "after_import",
+        AFTER_IMPORT,
     ),
     (
         FLOW_008,
@@ -269,7 +271,7 @@ CLAUSES = [
             "of the file, is not judged."
         ),
         "before_package",
-        "after_import",
+        AFTER_IMPORT,
     ),
     (
         FLOW_008,

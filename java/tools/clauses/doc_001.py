@@ -1,32 +1,33 @@
 # python-kind: library
 """The clauses of DOC-001, one for each statement.
 
-A `public` or `protected` type, method, constructor or field that is public
-API (the standard's definition: every type that encloses it is `public` or
-`protected`, and a top-level type must be `public`) needs a `/** ... */`
-comment. A member of an interface or annotation type is public without the
-modifier, so an interface method, constant or nested type with no modifier,
-and an annotation element, are covered (decision A2). A method annotated
-`@Override` and an enum constant are exempt. A `///` comment is an ordinary
-comment under Java 21 (decision B7), and so are `/* ... */` and `//`. The
-finding is at the name token of the declaration (the standard's position
-row for DOC-001, so not at an annotation or a modifier), once for each
-fault: every undocumented declaration is a finding. A member of a local or
-anonymous class is not a member of a public type. The rule applies to the
-kinds application and library only: a file of kind test, and a file with no
-valid kind line, are not judged. Every Javadoc comment in the samples is on
-the line directly above its declaration (above its annotations). An empty
-`/** */` is a Javadoc comment here; DOC-002 judges what is in it.
+A `public` or `protected` type, method, constructor or field that is
+public API (the standard's definition: every type that encloses it is
+`public` or `protected`, and a top-level type must be `public`) needs a
+`/** ... */` comment. A member of an interface or annotation type is
+public without the modifier, so an interface method, constant or nested
+type with no modifier, and an annotation element, are covered (decision
+A2). A method annotated `@Override` and an enum constant are exempt. A
+`///` comment is an ordinary comment under Java 21 (decision B7), and so
+are `/* ... */` and `//`. The finding is at the name token of the
+declaration (the standard's position row for DOC-001, so not at an
+annotation or a modifier), once for each fault: every undocumented
+declaration is a finding. A member of a local or anonymous class is not
+a member of a public type. The rule applies to the kinds application and
+library only: a file of kind test, and a file with no valid kind line,
+are not judged. Every Javadoc comment in the samples is on the line
+directly above its declaration (above its annotations). An empty `/**
+*/` is a Javadoc comment here; DOC-002 judges what is in it.
 
-Jon's readings (Q185): a Javadoc comment attaches to the next declaration
-when no other token lies between them, so a blank line, a `//` comment, a
-`/* */` comment and annotations before the modifiers do not break it, and
-of two Javadoc comments in a row the nearer one is the declaration's;
-`public int a, b;` is one finding for each declared name, each at its own
-name token; `@java.lang.Override` is `@Override`; `/**/` is an empty
-ordinary comment and `/*** x */` is a Javadoc comment. A Javadoc comment
-between an annotation and the modifiers still attaches to the declaration
-(Jon's reading Q187).
+Jon's readings (Q185): a Javadoc comment attaches to the next
+declaration when no other token lies between them, so a blank line, a
+`//` comment, a `/* */` comment and annotations before the modifiers do
+not break it, and of two Javadoc comments in a row the nearer one is the
+declaration's; `public int a, b;` is one finding for each declared name,
+each at its own name token; `@java.lang.Override` is `@Override`; `/**/`
+is an empty ordinary comment and `/*** x */` is a Javadoc comment. A
+Javadoc comment between an annotation and the modifiers still attaches
+to the declaration (Jon's reading Q187).
 
 Open points, not sampled: a compact constructor of a record.
 """

@@ -31,6 +31,10 @@ CLEAN = "clean_finally"
 RETURN = "return_in_finally"
 NOT_PARSED = "not_parsed"
 
+THROW_IN_FINALLY = "throw_in_finally"
+LABEL_INSIDE_FINALLY = "label_inside_finally"
+THROW_CAUGHT_INSIDE_FINALLY = "throw_caught_inside_finally"
+
 CLAUSES = [
     (
         ERR_007,
@@ -47,7 +51,7 @@ CLAUSES = [
         0,
         "A `throw` in a `finally` block fails, at the `throw` keyword.",
         CLEAN,
-        "throw_in_finally",
+        THROW_IN_FINALLY,
     ),
     (
         ERR_007,
@@ -76,7 +80,7 @@ CLAUSES = [
             "A labelled `break` whose label is outside the `finally` "
             "leaves it and fails."
         ),
-        "label_inside_finally",
+        LABEL_INSIDE_FINALLY,
         "labelled_break",
     ),
     (
@@ -86,7 +90,7 @@ CLAUSES = [
             "A labelled `break` in a loop inside the `finally`, whose "
             "label is outside the `finally`, leaves it and fails."
         ),
-        "label_inside_finally",
+        LABEL_INSIDE_FINALLY,
         "labelled_break_from_inner_loop",
     ),
     (
@@ -162,7 +166,7 @@ CLAUSES = [
             "A labelled `break` whose label is inside the `finally` "
             "does not leave it."
         ),
-        "label_inside_finally",
+        LABEL_INSIDE_FINALLY,
         RETURN,
     ),
     (
@@ -183,7 +187,7 @@ CLAUSES = [
             "lambda, not the `finally`."
         ),
         "throw_in_lambda",
-        "throw_in_finally",
+        THROW_IN_FINALLY,
     ),
     (
         ERR_007,
@@ -257,8 +261,8 @@ CLAUSES = [
             "A `throw` in a `try` that has a `catch` clause, inside the "
             "`finally`, is not judged."
         ),
-        "throw_caught_inside_finally",
-        "throw_in_finally",
+        THROW_CAUGHT_INSIDE_FINALLY,
+        THROW_IN_FINALLY,
     ),
     (
         ERR_007,
@@ -267,7 +271,7 @@ CLAUSES = [
             "A `throw` in a `try` that has only a `finally`, inside "
             "the `finally`, is judged."
         ),
-        "throw_caught_inside_finally",
+        THROW_CAUGHT_INSIDE_FINALLY,
         "throw_in_try_finally_in_finally",
     ),
     (
@@ -287,7 +291,7 @@ CLAUSES = [
             "A `throw` in the `catch` clause of an inner `try` inside "
             "the `finally` is not protected by that `catch`: judged."
         ),
-        "throw_caught_inside_finally",
+        THROW_CAUGHT_INSIDE_FINALLY,
         "throw_in_inner_catch_in_finally",
     ),
     (
@@ -297,7 +301,7 @@ CLAUSES = [
             "A `throw` in the `finally` of an inner `try` that has a "
             "`catch`, inside the outer `finally`, is judged."
         ),
-        "throw_caught_inside_finally",
+        THROW_CAUGHT_INSIDE_FINALLY,
         "throw_in_inner_finally_in_finally",
     ),
 ]

@@ -27,6 +27,8 @@ CAUSE_ONLY = "cause_only"
 MESSAGE_ONLY = "message_only"
 NOT_PARSED = "not_parsed"
 
+MESSAGE_AND_CAUSE = "message_and_cause"
+
 CLAUSES = [
     (
         ERR_005,
@@ -35,7 +37,7 @@ CLAUSES = [
             "`throw new RuntimeException(\"m\")` in a `catch` clause "
             "fails, at the `throw` keyword."
         ),
-        "message_and_cause",
+        MESSAGE_AND_CAUSE,
         MESSAGE_ONLY,
     ),
     (
@@ -62,7 +64,7 @@ CLAUSES = [
             "Passing the caught variable after a message, whatever its "
             "name, passes."
         ),
-        "message_and_cause",
+        MESSAGE_AND_CAUSE,
         MESSAGE_ONLY,
     ),
     (
@@ -82,7 +84,7 @@ CLAUSES = [
             "Passing another variable, not the caught one, does not "
             "pass the rule."
         ),
-        "message_and_cause",
+        MESSAGE_AND_CAUSE,
         "other_variable",
     ),
     (
@@ -231,7 +233,7 @@ CLAUSES = [
             "An argument that wraps the variable, `wrap(e)`, is not "
             "the bare variable: judged."
         ),
-        "message_and_cause",
+        MESSAGE_AND_CAUSE,
         "wrapped_cause",
     ),
     (
@@ -241,7 +243,7 @@ CLAUSES = [
             "A cast of the variable, `(Throwable) e`, is not the bare "
             "variable: judged."
         ),
-        "message_and_cause",
+        MESSAGE_AND_CAUSE,
         "cast_cause",
     ),
     (

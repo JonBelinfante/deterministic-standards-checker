@@ -2,33 +2,33 @@
 """The clauses of ANN-004, one for each statement.
 
 An annotation argument that is an array with exactly one element is
-written without braces: `@Target({ElementType.TYPE})` is a finding, and so
-is `roles = {"admin"}`. The finding is at the `@` of the annotation (the
-standard's position row for ANN-004), once for each annotation, however
-many of its arguments are at fault (the count table: "annotation, however
-many arguments are at fault"). A trailing comma does not make a second
-element. An empty array `{}` and an array of two or more elements are not
-judged. The element may be of any kind: a string, a class literal, a
-number, a constant, an annotation. The annotation is judged wherever it can
-stand: on a type, a method, a field, a parameter and a local variable. An
-annotation inside the arguments of another is judged on its own and
-reported at its own `@`; an outer annotation whose array holds one inner
-annotation is reported at its own `@`. An ordinary array initialiser
-(`String[] x = {"a"};`) is not an annotation argument. The rule is for
-every kind: a file of kind application, library or test is judged, and so
-is a file with no valid kind line. A file that does not parse is judged by
-STRUCT-001 only.
+written without braces: `@Target({ElementType.TYPE})` is a finding, and
+so is `roles = {"admin"}`. The finding is at the `@` of the annotation
+(the standard's position row for ANN-004), once for each annotation,
+however many of its arguments are at fault (the count table:
+"annotation, however many arguments are at fault"). A trailing comma
+does not make a second element. An empty array `{}` and an array of two
+or more elements are not judged. The element may be of any kind: a
+string, a class literal, a number, a constant, an annotation. The
+annotation is judged wherever it can stand: on a type, a method, a
+field, a parameter and a local variable. An annotation inside the
+arguments of another is judged on its own and reported at its own `@`;
+an outer annotation whose array holds one inner annotation is reported
+at its own `@`. An ordinary array initialiser (`String[] x = {"a"};`) is
+not an annotation argument. The rule is for every kind: a file of kind
+application, library or test is judged, and so is a file with no valid
+kind line. A file that does not parse is judged by STRUCT-001 only.
 
-The default value of an element in an annotation type: "The same holds for
-the default value of an element in an annotation type". `String[] roles()
-default {"admin"};` stands in no annotation, so the position row of the
-standard ("the `@` of the annotation") does not reach it. Jon approved the
-reading (the open point raised with the first samples): a default of one
-braced element is a finding, reported at the `{` of the default value (the
-first token of the faulty expression), once for each such default. Two
-faulty defaults in one annotation type are two findings. A default written
-as a single value without braces, and a default of `{}` or of two or more
-elements, are sampled, and pass.
+The default value of an element in an annotation type: "The same holds
+for the default value of an element in an annotation type". `String[]
+roles() default {"admin"};` stands in no annotation, so the position row
+of the standard ("the `@` of the annotation") does not reach it. Jon
+approved the reading (the open point raised with the first samples): a
+default of one braced element is a finding, reported at the `{` of the
+default value (the first token of the faulty expression), once for each
+such default. Two faulty defaults in one annotation type are two
+findings. A default written as a single value without braces, and a
+default of `{}` or of two or more elements, are sampled, and pass.
 """
 
 __all__ = ["CLAUSES"]
@@ -38,6 +38,8 @@ NO_BRACES = "no_braces"
 TARGET_BRACES = "target_braces"
 NAMED_BRACES = "named_braces"
 NOT_PARSED = "not_parsed"
+
+DEFAULT_VALUES_NOT_JUDGED = "default_values_not_judged"
 
 CLAUSES = [
     (
@@ -234,7 +236,7 @@ CLAUSES = [
             "without braces passes; a default of `{}` or of two or more "
             "elements is not judged."
         ),
-        "default_values_not_judged",
+        DEFAULT_VALUES_NOT_JUDGED,
         NAMED_BRACES,
     ),
     (
@@ -245,7 +247,7 @@ CLAUSES = [
             "fails, at the `{` of the default value: "
             "`String[] roles() default {\"admin\"};`."
         ),
-        "default_values_not_judged",
+        DEFAULT_VALUES_NOT_JUDGED,
         "default_braces_single",
     ),
     (
@@ -256,7 +258,7 @@ CLAUSES = [
             "in one annotation type are two findings, and a default of "
             "`{}` between them is not judged."
         ),
-        "default_values_not_judged",
+        DEFAULT_VALUES_NOT_JUDGED,
         "default_braces_two_defaults",
     ),
     (

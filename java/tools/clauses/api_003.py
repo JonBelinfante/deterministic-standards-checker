@@ -2,14 +2,16 @@
 """The clauses of API-003, one for each statement.
 
 The declaration of a method named `finalize` with no parameters is a
-finding, at its name token, and a call of `finalize` with no arguments is
-a finding, at the first token of the call (the standard's table has no row
-for API-003: the defaults apply, the name token of a declaration and, for
-a call, the first token of the receiver, or the name of the method when
+finding, at its name token, and a call of `finalize` with no arguments
+is a finding, at the first token of the call (the standard's table has
+no row for API-003: the defaults apply, the name token of a declaration
+and, for a call, the first token of the receiver, or the name of the
+method when
 there is no receiver). The count is the default, once for each fault:
 each declaration and each call is a finding. `@Override` does not exempt
-a declaration. A method named `finalize` that has parameters, declared or
-called, is not this method. The rule is judged in files of every kind.
+a declaration. A method named `finalize` that has parameters, declared
+or called, is not this method. The rule is judged in files of every
+kind.
 
 Open points, not sampled: none.
 """

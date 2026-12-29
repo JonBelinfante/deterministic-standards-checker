@@ -1,31 +1,31 @@
 # python-kind: library
 """The clauses of TEST-001, one for each statement.
 
-An annotation named `Disabled` or `Ignore` has an argument that is a string
-literal with at least one character that is not white space. The name is
-judged by its last part, so `@org.junit.jupiter.api.Disabled` counts, and
-nothing is resolved: the file need not import the name. An annotation
-without parentheses, one with empty parentheses, one whose argument is an
-empty string or a string of white space only, and one whose argument is not
-a string literal (a constant, a concatenation) is a finding, at the `@` of
-the annotation (the standard's position row for TEST-001). The count is
-once for each annotation (the default, once for each fault). The annotation
-is judged wherever it stands: on a class, a nested class, a method or a
-field. The rule is for a file of kind test only (the Profiles column): a
-file of kind application, a file of kind library and a file with no valid
-kind line are not judged. A file that does not parse is judged by STRUCT-001
-only.
+An annotation named `Disabled` or `Ignore` has an argument that is a
+string literal with at least one character that is not white space. The
+name is judged by its last part, so `@org.junit.jupiter.api.Disabled`
+counts, and nothing is resolved: the file need not import the name. An
+annotation without parentheses, one with empty parentheses, one whose
+argument is an empty string or a string of white space only, and one
+whose argument is not a string literal (a constant, a concatenation) is
+a finding, at the `@` of the annotation (the standard's position row for
+TEST-001). The count is once for each annotation (the default, once for
+each fault). The annotation is judged wherever it stands: on a class, a
+nested class, a method or a field. The rule is for a file of kind test
+only (the Profiles column): a file of kind application, a file of kind
+library and a file with no valid kind line are not judged. A file that
+does not parse is judged by STRUCT-001 only.
 
 Names that are not `Disabled` or `Ignore` in their last part
-(`@DisabledOnOs`, `@DisabledIf`, `@Ignored`, `@com.example.Disabled.Marker`)
-are not judged. The `@` of a declaration `@interface Disabled` is a keyword
-and not an annotation. The text of an annotation in a comment or a string
-is not an annotation.
+(`@DisabledOnOs`, `@DisabledIf`, `@Ignored`,
+`@com.example.Disabled.Marker`) are not judged. The `@` of a declaration
+`@interface Disabled` is a keyword and not an annotation. The text of an
+annotation in a comment or a string is not an annotation.
 
-Approved by Jon: the named form `@Disabled(value = "reason")` counts like
-`@Disabled("reason")`; a text block is a string literal; white space is
-judged on the value of the literal, so `"\\t"` is white space only and
-`"\\""` is not.
+Approved by Jon: the named form `@Disabled(value = "reason")` counts
+like `@Disabled("reason")`; a text block is a string literal; white
+space is judged on the value of the literal, so `"\\t"` is white space
+only and `"\\""` is not.
 
 Open point, not sampled: the named element `reason`
 (`@Disabled(reason = "why")`).

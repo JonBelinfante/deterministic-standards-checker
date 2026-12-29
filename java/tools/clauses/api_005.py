@@ -1,34 +1,35 @@
 # python-kind: library
 """The clauses of API-005, one for each statement.
 
-A call of `exec` on `Runtime.getRuntime()`, or on a variable that the file
-declares `Runtime` (a field, a parameter or a local variable), is a
+A call of `exec` on `Runtime.getRuntime()`, or on a variable that the
+file declares `Runtime` (a field, a parameter or a local variable), is a
 finding, at the first token of the call, which is the first token of the
-receiver: `Runtime` of `Runtime.getRuntime().exec(...)`, the variable name
-of `runtime.exec(...)` (the standard's table has no row for API-005: the
-default of the first token of the expression applies). Every form of
-`exec` is judged, whatever its arguments, and a call chained after it,
-`.waitFor()`, does not make a second finding. The count is the default,
-once for each fault: each call is a finding. There is no exemption for
-`main`. The rule is judged in files of every kind.
+receiver: `Runtime` of `Runtime.getRuntime().exec(...)`, the variable
+name of `runtime.exec(...)` (the standard's table has no row for
+API-005: the default of the first token of the expression applies).
+Every form of `exec` is judged, whatever its arguments, and a call
+chained after it, `.waitFor()`, does not make a second finding. The
+count is the default, once for each fault: each call is a finding. There
+is no exemption for `main`. The rule is judged in files of every kind.
 
 Jon's readings (Q177): a variable counts by its written type `Runtime`,
-resolved over the whole file, so `var runtime = Runtime.getRuntime();` is
-not a variable declared `Runtime`, and a name declared `Runtime` in one
-place makes `exec` on a variable of that name judged everywhere in the
-file, even where it is declared with another type. `this.runtime.exec(...)`
-is judged, at the `this`. The JDK-name definition applies: a `Runtime`
-that the file declares is not the JDK type, and `java.lang.Runtime`
-written in full is judged, at `java`.
+resolved over the whole file, so `var runtime = Runtime.getRuntime();`
+is not a variable declared `Runtime`, and a name declared `Runtime` in
+one place makes `exec` on a variable of that name judged everywhere in
+the file, even where it is declared with another type.
+`this.runtime.exec(...)` is judged, at the `this`. The JDK-name
+definition applies: a `Runtime` that the file declares is not the JDK
+type, and `java.lang.Runtime` written in full is judged, at `java`.
 
 Also (Jon's reading Q182 and the verifier's survivors): a variable
-declared `java.lang.Runtime` counts, and one declared `other.Runtime` does
-not; a variable declared in the header of a `try` with resources counts,
-and a resource that only names an existing variable declares none;
-`java.lang().Runtime.getRuntime().exec(c)` has a call in its name and
-`java.util.Runtime.getRuntime().exec(c)` names another type: neither is
-judged; a field of another type (`this.name.length()`,
-`this.other.run()`) is not judged because a `Runtime` field sits beside it.
+declared `java.lang.Runtime` counts, and one declared `other.Runtime`
+does not; a variable declared in the header of a `try` with resources
+counts, and a resource that only names an existing variable declares
+none; `java.lang().Runtime.getRuntime().exec(c)` has a call in its name
+and `java.util.Runtime.getRuntime().exec(c)` names another type: neither
+is judged; a field of another type (`this.name.length()`,
+`this.other.run()`) is not judged because a `Runtime` field sits beside
+it.
 
 Open points, not sampled: none.
 """
@@ -39,6 +40,8 @@ API_005 = "API-005"
 PROCESS_BUILDER = "process_builder_start"
 CHAINED_EXEC = "chained_exec"
 NOT_PARSED = "not_parsed"
+
+VARIABLE_FIELD = "variable_field"
 
 CLAUSES = [
     (
@@ -69,7 +72,7 @@ CLAUSES = [
             "the variable."
         ),
         PROCESS_BUILDER,
-        "variable_field",
+        VARIABLE_FIELD,
     ),
     (
         API_005,
@@ -272,7 +275,7 @@ CLAUSES = [
             "`int count = 0;`, is not judged."
         ),
         "int_beside_runtime",
-        "variable_field",
+        VARIABLE_FIELD,
     ),
     (
         API_005,
@@ -320,6 +323,6 @@ CLAUSES = [
             "declared `Runtime`: not judged."
         ),
         "nested_type_variable",
-        "variable_field",
+        VARIABLE_FIELD,
     ),
 ]

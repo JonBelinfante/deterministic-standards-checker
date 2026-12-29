@@ -25,6 +25,8 @@ IDIOM_006 = "IDIOM-006"
 ALL_CONSTANTS = "enum_all_constants_default"
 NO_DEFAULT = "no_default_all_constants"
 
+SEALED_ALL_SUBTYPES = "sealed_all_subtypes"
+
 CLAUSES = [
     (
         IDIOM_006,
@@ -90,7 +92,7 @@ CLAUSES = [
             "`default`; with a `default` it fails."
         ),
         "sealed_no_default",
-        "sealed_all_subtypes",
+        SEALED_ALL_SUBTYPES,
     ),
     (
         IDIOM_006,
@@ -100,7 +102,7 @@ CLAUSES = [
             "with its `default`."
         ),
         "sealed_missing_subtype",
-        "sealed_all_subtypes",
+        SEALED_ALL_SUBTYPES,
     ),
     (
         IDIOM_006,
@@ -187,7 +189,7 @@ CLAUSES = [
             "and is no finding by itself: the `switch` passes."
         ),
         "array_pattern_label",
-        "sealed_all_subtypes",
+        SEALED_ALL_SUBTYPES,
     ),
     (
         IDIOM_006,
@@ -221,7 +223,7 @@ CLAUSES = [
             "the `switch` passes (Q163)."
         ),
         "guarded_label",
-        "sealed_all_subtypes",
+        SEALED_ALL_SUBTYPES,
     ),
     (
         IDIOM_006,
@@ -243,7 +245,7 @@ CLAUSES = [
             "its `default`."
         ),
         "permitted_subtype_not_in_file",
-        "sealed_all_subtypes",
+        SEALED_ALL_SUBTYPES,
     ),
     (
         IDIOM_006,

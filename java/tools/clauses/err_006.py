@@ -32,6 +32,8 @@ TRY_WITH = "try_with_resources"
 READER = "file_reader_closed"
 NOT_PARSED = "not_parsed"
 
+CLOSED_WITHOUT_FINALLY = "closed_without_finally"
+
 CLAUSES = [
     (
         ERR_006,
@@ -184,7 +186,7 @@ CLAUSES = [
             "A variable that is closed after the use and not in a "
             "`finally` is not judged."
         ),
-        "closed_without_finally",
+        CLOSED_WITHOUT_FINALLY,
         READER,
     ),
     (
@@ -387,7 +389,7 @@ CLAUSES = [
             "variable: only the one closed in a `finally` is a "
             "finding."
         ),
-        "closed_without_finally",
+        CLOSED_WITHOUT_FINALLY,
         "same_name_one_closed",
     ),
     (
@@ -397,7 +399,7 @@ CLAUSES = [
             "A local of a method of an anonymous class is judged on "
             "its own: one finding, at the inner declaration only."
         ),
-        "closed_without_finally",
+        CLOSED_WITHOUT_FINALLY,
         "anonymous_class_local",
     ),
     (

@@ -1,35 +1,37 @@
 # python-kind: library
 """The clauses of API-011, one for each statement.
 
-The format of `String.format` is the first argument, or the second when the
-first is `Locale.` followed by an upper-case name, `Locale.of(...)`,
+The format of `String.format` is the first argument, or the second when
+the first is `Locale.` followed by an upper-case name, `Locale.of(...)`,
 `Locale.forLanguageTag(...)` or `new Locale(...)`. It is a finding when
 that format is a `+` concatenation with an operand that is not a string
 literal or a constant. A constant is a string literal, or a name or a
 qualified name whose last part is written in UPPER_SNAKE_CASE
 (`[A-Z][A-Z0-9]*(_[A-Z0-9]+)*`, NAME-004), so `GREETING` and
-`Messages.GREETING` are constants and `Messages.greeting` is not. A finding
-is at the first token of the concatenation, which is the first token of its
-first operand (the standard's position row for API-011). It is one finding
-for each call, however many operands are at fault (the standard's table of
-the count). A format held in a variable is not followed, and a first
-argument that is not one of the four locale forms (a variable, or
-`Locale.getDefault()`) is itself the format. `String` must be a JDK name: a
-`String` that the file declares is not the JDK type, and
-`java.lang.String.format(...)` written in full is judged. The rule is judged
-in files of every kind, as the Profiles column says (A, L, T), and a file
-with no valid kind line is judged too.
+`Messages.GREETING` are constants and `Messages.greeting` is not. A
+finding is at the first token of the concatenation, which is the first
+token of its first operand (the standard's position row for API-011). It
+is one finding for each call, however many operands are at fault (the
+standard's table of the count). A format held in a variable is not
+followed, and a first argument that is not one of the four locale forms
+(a variable, or `Locale.getDefault()`) is itself the format. `String`
+must be a JDK name: a `String` that the file declares is not the JDK
+type, and `java.lang.String.format(...)` written in full is judged. The
+rule is judged in files of every kind, as the Profiles column says (A,
+L, T), and a file with no valid kind line is judged too.
 
-For `formatted` the format is the receiver. A receiver that is a literal, a
-name, a call or a parenthesised concatenation of constants is not a finding,
-and is sampled as such. A receiver that is a concatenation with an operand
-that is not a constant can only be written in parentheses, and is a finding
-at the first token of the concatenation, which is the first operand and not
-the `(` (the standard's position row: the first token of the concatenation).
+For `formatted` the format is the receiver. A receiver that is a
+literal, a name, a call or a parenthesised concatenation of constants is
+not a finding, and is sampled as such. A receiver that is a
+concatenation with an operand that is not a constant can only be written
+in parentheses, and is a finding at the first token of the
+concatenation, which is the first operand and not the `(` (the
+standard's position row: the first token of the concatenation).
 
 Open points, not sampled: a parenthesised format argument,
 `String.format(("a " + b), c)`; a text block as an operand of the
-concatenation; and a locale form written in full, `java.util.Locale.ROOT`.
+concatenation; and a locale form written in full,
+`java.util.Locale.ROOT`.
 """
 
 __all__ = ["CLAUSES"]
@@ -38,6 +40,8 @@ API_011 = "API-011"
 LITERAL = "literal_format"
 VARIABLE_OPERAND = "variable_operand"
 NOT_PARSED = "not_parsed"
+
+LOCALE_CONSTANT = "locale_constant"
 
 CLAUSES = [
     (
@@ -140,7 +144,7 @@ CLAUSES = [
             "concatenation."
         ),
         LITERAL,
-        "locale_constant",
+        LOCALE_CONSTANT,
     ),
     (
         API_011,
@@ -275,7 +279,7 @@ CLAUSES = [
             "a concatenation in the second argument is not judged."
         ),
         "unlisted_locale_forms",
-        "locale_constant",
+        LOCALE_CONSTANT,
     ),
     (
         API_011,
@@ -363,7 +367,7 @@ CLAUSES = [
             "judged."
         ),
         "locale_longer_chain",
-        "locale_constant",
+        LOCALE_CONSTANT,
     ),
     (
         API_011,

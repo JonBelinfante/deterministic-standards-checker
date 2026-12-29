@@ -1,19 +1,20 @@
 # python-kind: library
 """The clauses of ANN-003, one for each statement.
 
-An annotation whose only argument is named `value` is written without the
-name: `@Retention(value = RetentionPolicy.RUNTIME)` is a finding, at the `@`
-of the annotation (the standard's position row for ANN-003), once for each
-such annotation. The value may be any expression: a string, a constant, a
-number, a class literal or an array. The annotation is judged wherever it
-can stand: on a type, a method, a field, a parameter and a local variable.
-An annotation inside the arguments of another is judged on its own and
-reported at its own `@`. The spacing of `value = ` does not matter. Not
-judged: an annotation that has another argument beside `value`; a sole
-argument with another name, in any letter case; the short form; an element
-named `value` in an annotation type. The rule is for every kind: a file of
-kind application, library or test is judged, and so is a file with no valid
-kind line. A file that does not parse is judged by STRUCT-001 only.
+An annotation whose only argument is named `value` is written without
+the name: `@Retention(value = RetentionPolicy.RUNTIME)` is a finding, at
+the `@` of the annotation (the standard's position row for ANN-003),
+once for each such annotation. The value may be any expression: a
+string, a constant, a number, a class literal or an array. The
+annotation is judged wherever it can stand: on a type, a method, a
+field, a parameter and a local variable. An annotation inside the
+arguments of another is judged on its own and reported at its own `@`.
+The spacing of `value = ` does not matter. Not judged: an annotation
+that has another argument beside `value`; a sole argument with another
+name, in any letter case; the short form; an element named `value` in an
+annotation type. The rule is for every kind: a file of kind application,
+library or test is judged, and so is a file with no valid kind line. A
+file that does not parse is judged by STRUCT-001 only.
 """
 
 __all__ = ["CLAUSES"]

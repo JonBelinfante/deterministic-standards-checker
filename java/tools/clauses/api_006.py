@@ -6,9 +6,9 @@ receiver and with any arguments, is a finding, at the first token of the
 call: the first token of the receiver, or the name of the method when
 there is no receiver (the standard's table has no row for API-006: the
 default of the first token of the expression applies). The count is the
-default, once for each fault: each call is a finding. The rule applies to
-the kinds application and library only: a file of kind test, and a file
-with no valid kind line, are not judged.
+default, once for each fault: each call is a finding. The rule applies
+to the kinds application and library only: a file of kind test, and a
+file with no valid kind line, are not judged.
 
 Open points, not sampled: none.
 """

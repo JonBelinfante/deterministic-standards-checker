@@ -1,21 +1,20 @@
 # python-kind: library
 """The clauses of IDIOM-002, one for each statement.
 
-A `switch` statement that is the last statement of its method, and
-whose every arm, `default` included, is one `return` with a value or
-one `throw`, is a finding. The standard's table has no row for
-IDIOM-002, so the default position applies: the first token of the
-statement, the `switch` keyword, once for each `switch`. Jon's
-readings (Q152, Q155, Q156): a `default` is not required, so a
-`switch` with no `default` whose arms all return or throw is a
-finding; the arrow and the colon forms both count, and a group of
-stacked colon labels (`case 1: case 2: return x;`) is one arm, so it
-must end in one `return` with a value or one `throw` (Q159); at least one arm
-must be a `return` with a value, so a `switch` whose arms all `throw`
-passes; and only the last statement of the method body counts, so a
-`switch` that is last in a trailing `if` or block, in a constructor or
-in a lambda body passes. In the arrow form a `return` arm is a block
-with one `return`.
+A `switch` statement that is the last statement of its method, and whose
+every arm, `default` included, is one `return` with a value or one
+`throw`, is a finding. The standard's table has no row for IDIOM-002, so
+the default position applies: the first token of the statement, the
+`switch` keyword, once for each `switch`. Jon's readings (Q152, Q155,
+Q156): a `default` is not required, so a `switch` with no `default`
+whose arms all return or throw is a finding; the arrow and the colon
+forms both count, and a group of stacked colon labels (`case 1: case 2:
+return x;`) is one arm, so it must end in one `return` with a value or
+one `throw` (Q159); at least one arm must be a `return` with a value, so
+a `switch` whose arms all `throw` passes; and only the last statement of
+the method body counts, so a `switch` that is last in a trailing `if` or
+block, in a constructor or in a lambda body passes. In the arrow form a
+`return` arm is a block with one `return`.
 """
 
 __all__ = ["CLAUSES"]

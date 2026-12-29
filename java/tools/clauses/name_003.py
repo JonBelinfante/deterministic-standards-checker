@@ -15,6 +15,9 @@ LAMBDA_PATTERN_RECORD = "lambda_pattern_record_lower"
 INSTANCE_FIELD_UPPER = "instance_field_upper"
 NOT_PARSED = "not_parsed"
 
+STATIC_FINAL_EITHER_STYLE = "static_final_either_style"
+FINAL_FIELD_UPPER = "final_field_upper"
+
 CLAUSES = [
     (
         NAME_003,
@@ -110,8 +113,8 @@ CLAUSES = [
             "A static final field may be written in lowerCamelCase or "
             "in UPPER_SNAKE_CASE."
         ),
-        "static_final_either_style",
-        "final_field_upper",
+        STATIC_FINAL_EITHER_STYLE,
+        FINAL_FIELD_UPPER,
     ),
     (
         NAME_003,
@@ -120,7 +123,7 @@ CLAUSES = [
             "A static final field is still judged: a name in neither "
             "style fails, whatever its type."
         ),
-        "static_final_either_style",
+        STATIC_FINAL_EITHER_STYLE,
         "static_final_unlisted_bad_name",
     ),
     (
@@ -130,7 +133,7 @@ CLAUSES = [
             "A static final field of a listed type with a name in "
             "neither style fails too."
         ),
-        "static_final_either_style",
+        STATIC_FINAL_EITHER_STYLE,
         "static_final_listed_bad_name",
     ),
     (
@@ -192,14 +195,14 @@ CLAUSES = [
             "named in UPPER_SNAKE_CASE without a finding."
         ),
         "static_final_no_other_modifiers",
-        "final_field_upper",
+        FINAL_FIELD_UPPER,
     ),
     (
         NAME_003,
         0,
         "A final field that is not static is not a constant.",
         LOWER_CAMEL_VALUES,
-        "final_field_upper",
+        FINAL_FIELD_UPPER,
     ),
     (
         NAME_003,

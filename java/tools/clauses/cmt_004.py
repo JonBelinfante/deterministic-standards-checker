@@ -2,22 +2,23 @@
 """The clauses of CMT-004, one for each statement.
 
 An annotation `@SuppressWarnings` or `@SuppressFBWarnings` is a finding,
-with any value: a string, an array, a named `value =`, other elements, or
-none. The finding is at the `@` of the annotation (the standard's position
-row for CMT-004), once for each fault: every such annotation is a finding,
-so a declaration with two of them gives two, and an annotation after another
-one on the same line is reported at its own `@`. The annotation is judged
-wherever it can stand: on a type, a method, a constructor, a field, a
-parameter and a local variable. A name in a comment, in a string or in an
-import is not an annotation, and another annotation, even one whose name
-begins with the same letters, is not judged. The rule is for every kind: a
-file of kind application, library or test is judged, and so is a file with
-no valid kind line. A file that does not parse is judged by STRUCT-001 only.
+with any value: a string, an array, a named `value =`, other elements,
+or none. The finding is at the `@` of the annotation (the standard's
+position row for CMT-004), once for each fault: every such annotation is
+a finding, so a declaration with two of them gives two, and an
+annotation after another one on the same line is reported at its own
+`@`. The annotation is judged wherever it can stand: on a type, a
+method, a constructor, a field, a parameter and a local variable. A name
+in a comment, in a string or in an import is not an annotation, and
+another annotation, even one whose name begins with the same letters, is
+not judged. The rule is for every kind: a file of kind application,
+library or test is judged, and so is a file with no valid kind line. A
+file that does not parse is judged by STRUCT-001 only.
 
-Jon's readings (Q192): (4) an annotation written with its package counts by
-its last part, so `@java.lang.SuppressWarnings` and
-`@edu.umd.cs.findbugs.annotations.SuppressFBWarnings` are findings; (5) one
-finding for each annotation, at its `@`.
+Jon's readings (Q192): (4) an annotation written with its package counts
+by its last part, so `@java.lang.SuppressWarnings` and
+`@edu.umd.cs.findbugs.annotations.SuppressFBWarnings` are findings; (5)
+one finding for each annotation, at its `@`.
 """
 
 __all__ = ["CLAUSES"]

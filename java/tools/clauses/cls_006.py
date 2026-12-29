@@ -21,9 +21,9 @@ are compared as written, with their dimensions; a private or static
 method of the supertype is not overridden, and a field is not a
 method.
 
-Open points, not sampled: an indirect superclass (a class that extends a class
-that extends a class); parameter types that are type variables, varargs
-against a single array (`f(String...)` and `f(String[])`), or a
+Open points, not sampled: an indirect superclass (a class that extends a
+class that extends a class); parameter types that are type variables,
+varargs against a single array (`f(String...)` and `f(String[])`), or a
 qualified name against a simple one; an interface that declares
 `equals(Object)`, `hashCode()` or `toString()`.
 """
@@ -35,6 +35,8 @@ ANNOTATED = "annotated_object_methods"
 INTERFACE_OVERRIDDEN = "interface_overridden"
 INTERFACE_MISSING = "interface_without_override"
 NOT_PARSED = "not_parsed"
+
+SUPERCLASS_WITHOUT_OVERRIDE = "superclass_without_override"
 
 CLAUSES = [
     (
@@ -104,7 +106,7 @@ CLAUSES = [
             "extends is judged in the same way."
         ),
         "superclass_overridden",
-        "superclass_without_override",
+        SUPERCLASS_WITHOUT_OVERRIDE,
     ),
     (
         CLS_006,
@@ -264,7 +266,7 @@ CLAUSES = [
             "against: its method needs nothing."
         ),
         "self_extends",
-        "superclass_without_override",
+        SUPERCLASS_WITHOUT_OVERRIDE,
     ),
     (
         CLS_006,
@@ -306,7 +308,7 @@ CLAUSES = [
             "and a method of the same name needs nothing."
         ),
         "private_supertype_method",
-        "superclass_without_override",
+        SUPERCLASS_WITHOUT_OVERRIDE,
     ),
     (
         CLS_006,
@@ -316,7 +318,7 @@ CLAUSES = [
             "and a method of the same name needs nothing."
         ),
         "static_supertype_method",
-        "superclass_without_override",
+        SUPERCLASS_WITHOUT_OVERRIDE,
     ),
     (
         CLS_006,
@@ -326,7 +328,7 @@ CLAUSES = [
             "not a method: the method needs nothing."
         ),
         "supertype_field",
-        "superclass_without_override",
+        SUPERCLASS_WITHOUT_OVERRIDE,
     ),
     (
         CLS_006,

@@ -9,6 +9,9 @@ ONE_OVER_100 = "one_over_100"
 URL_WITH_WORDS_BEFORE = "url_with_words_before"
 URL_WITH_WORDS_AFTER = "url_with_words_after"
 
+TEXT_BLOCK_LINE_IS_EXEMPT = "text_block_line_is_exempt"
+URL_AFTER_LINE_COMMENT = "url_after_line_comment"
+
 CLAUSES = [
     (
         LAY_005,
@@ -72,7 +75,7 @@ CLAUSES = [
             "A line inside a text block is exempt; a string literal "
             "is not a text block."
         ),
-        "text_block_line_is_exempt",
+        TEXT_BLOCK_LINE_IS_EXEMPT,
         "long_code_line",
     ),
     (
@@ -86,7 +89,7 @@ CLAUSES = [
         LAY_005,
         0,
         "A `//` marker, blanks and one URL count as only a URL.",
-        "url_after_line_comment",
+        URL_AFTER_LINE_COMMENT,
         URL_WITH_WORDS_AFTER,
     ),
     (
@@ -114,7 +117,7 @@ CLAUSES = [
         LAY_005,
         0,
         "Only `http://` and `https://` count as a URL: `ftp://` does not.",
-        "url_after_line_comment",
+        URL_AFTER_LINE_COMMENT,
         "ftp_url_is_not_exempt",
     ),
     (
@@ -124,7 +127,7 @@ CLAUSES = [
             "The line with the opening delimiter of a text block is "
             "judged, not exempt."
         ),
-        "text_block_line_is_exempt",
+        TEXT_BLOCK_LINE_IS_EXEMPT,
         "long_opening_delimiter_line",
     ),
     (
@@ -134,7 +137,7 @@ CLAUSES = [
             "The line with the closing delimiter of a text block is "
             "judged, not exempt."
         ),
-        "text_block_line_is_exempt",
+        TEXT_BLOCK_LINE_IS_EXEMPT,
         "long_closing_delimiter_line",
     ),
     (
@@ -148,7 +151,7 @@ CLAUSES = [
         LAY_005,
         0,
         "A URL in a string literal is not exempt: code is not a comment.",
-        "url_after_line_comment",
+        URL_AFTER_LINE_COMMENT,
         "url_in_string",
     ),
 ]

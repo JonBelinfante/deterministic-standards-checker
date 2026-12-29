@@ -13,15 +13,15 @@ Profiles column says (A, L).
 
 Read from the text and from the precedent of FLOW-011 and API-010: a
 name with no declaration in the file is not judged, and a name that is
-declared with another type in some place is not judged, because not every
-declaration of it has the type `String`. A target that is a longer name
-(`holder.text`) is not a simple name. Only a `+=` statement is judged,
-so `text = text + part;` and a `+=` used as an expression,
+declared with another type in some place is not judged, because not
+every declaration of it has the type `String`. A target that is a longer
+name (`holder.text`) is not a simple name. Only a `+=` statement is
+judged, so `text = text + part;` and a `+=` used as an expression,
 `emit(text += part);`, are not. A `+=` in the update part of a `for`
 header is not in the body, and is sampled as a pass. The variable of an
 enhanced `for` is declared by the loop, not outside it, and is sampled
-as a pass. A target is the declaration it names: a local declared in
-the loop that shadows a field passes, and `this.text` names the field.
+as a pass. A target is the declaration it names: a local declared in the
+loop that shadows a field passes, and `this.text` names the field.
 
 Open points, raised as readings and not sampled: a variable declared in
 the initialiser of a `for`; a name declared with `var` (FLOW-011 holds

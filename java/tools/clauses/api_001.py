@@ -3,26 +3,26 @@
 
 A use of one of the JDK types `Vector`, `Hashtable`, `Stack`,
 `Dictionary` or `StringBuffer` is a finding, at the first token of the
-type name (a qualified name starts at its first part), as a declared type
-(a field, a local variable, a parameter, the return type of a method, a
-record component), in `new`, in `extends` or `implements`, or as a type
-argument (the standard's position row for API-001). The count is the
-default, once for each fault: `Vector<String> a = new Vector<>();` is two
-findings. The name must be a JDK name (Definitions): a single-type import
-of the `java.util` type, or the name written fully qualified, or, for
-`StringBuffer`, a name in `java.lang` that the file neither declares nor
-imports from elsewhere. A name from another package that is not imported
-by name, a wildcard import and an import of another package's type are not
-JDK names. The import line is not one of the listed uses. A method
-annotated `@Override` is exempt in its signature only: a legacy type in
-its body is a finding. An array is judged by its element type, and the
-type of a pattern variable is a declared type, and so is a type variable
-bound (`<T extends Vector<String>>`, Jon's reading Q182). A method with no
-modifier and no annotation is judged like any other. A two-part name such
-as `Stack.Vector` is not the type `Vector`. A cast, `instanceof` with
-no pattern variable, a class literal, a static member access and a
-constructor reference such as `Vector::new` are not judged (Jon's reading
-Q177). The rule is judged in files of every kind.
+type name (a qualified name starts at its first part), as a declared
+type (a field, a local variable, a parameter, the return type of a
+method, a record component), in `new`, in `extends` or `implements`, or
+as a type argument (the standard's position row for API-001). The count
+is the default, once for each fault: `Vector<String> a = new
+Vector<>();` is two findings. The name must be a JDK name (Definitions):
+a single-type import of the `java.util` type, or the name written fully
+qualified, or, for `StringBuffer`, a name in `java.lang` that the file
+neither declares nor imports from elsewhere. A name from another package
+that is not imported by name, a wildcard import and an import of another
+package's type are not JDK names. The import line is not one of the
+listed uses. A method annotated `@Override` is exempt in its signature
+only: a legacy type in its body is a finding. An array is judged by its
+element type, and the type of a pattern variable is a declared type, and
+so is a type variable bound (`<T extends Vector<String>>`, Jon's reading
+Q182). A method with no modifier and no annotation is judged like any
+other. A two-part name such as `Stack.Vector` is not the type `Vector`.
+A cast, `instanceof` with no pattern variable, a class literal, a static
+member access and a constructor reference such as `Vector::new` are not
+judged (Jon's reading Q177). The rule is judged in files of every kind.
 
 Open points, not sampled: none.
 """
@@ -34,6 +34,8 @@ MODERN = "modern_types"
 FIELD_VECTOR = "field_vector"
 OVERRIDE_SIGNATURE = "override_signature"
 NOT_PARSED = "not_parsed"
+
+FIELD_STRING_BUFFER = "field_string_buffer"
 
 CLAUSES = [
     (
@@ -75,7 +77,7 @@ CLAUSES = [
             "`java.lang`, so it is a JDK name with no import."
         ),
         MODERN,
-        "field_string_buffer",
+        FIELD_STRING_BUFFER,
     ),
     (
         API_001,
@@ -346,7 +348,7 @@ CLAUSES = [
             "name: not judged."
         ),
         "declared_string_buffer",
-        "field_string_buffer",
+        FIELD_STRING_BUFFER,
     ),
     (
         API_001,
@@ -356,7 +358,7 @@ CLAUSES = [
             "JDK name: not judged."
         ),
         "imported_string_buffer",
-        "field_string_buffer",
+        FIELD_STRING_BUFFER,
     ),
     (
         API_001,

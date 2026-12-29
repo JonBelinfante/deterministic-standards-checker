@@ -31,6 +31,9 @@ FIFTEEN = "fifteen_names"
 SIXTEEN = "sixteen_names"
 NOT_PARSED = "not_parsed"
 
+ACCESSOR_DIGIT_NOT_COUNTED = "accessor_digit_not_counted"
+ACCESSOR_ONE_LETTER_NOT_COUNTED = "accessor_one_letter_not_counted"
+
 CLAUSES = [
     (
         CLS_001,
@@ -124,7 +127,7 @@ CLAUSES = [
             "lower-case letter after `get` is not an accessor "
             "(`getsize`)."
         ),
-        "accessor_digit_not_counted",
+        ACCESSOR_DIGIT_NOT_COUNTED,
         "accessor_lower_case_get_counted",
     ),
     (
@@ -134,7 +137,7 @@ CLAUSES = [
             "A lower-case letter after `is` is not an accessor "
             "(`issue` is counted)."
         ),
-        "accessor_digit_not_counted",
+        ACCESSOR_DIGIT_NOT_COUNTED,
         "accessor_lower_case_is_counted",
     ),
     (
@@ -144,7 +147,7 @@ CLAUSES = [
             "A lower-case letter after `set` is not an accessor "
             "(`settle` is counted)."
         ),
-        "accessor_digit_not_counted",
+        ACCESSOR_DIGIT_NOT_COUNTED,
         "accessor_lower_case_set_counted",
     ),
     (
@@ -154,21 +157,21 @@ CLAUSES = [
             "`X` may be the last character (`getA`, `isA`, `setA` are "
             "not counted); `get` with nothing after it is counted."
         ),
-        "accessor_one_letter_not_counted",
+        ACCESSOR_ONE_LETTER_NOT_COUNTED,
         "bare_get_counted",
     ),
     (
         CLS_001,
         0,
         "`is` with nothing after it is counted.",
-        "accessor_one_letter_not_counted",
+        ACCESSOR_ONE_LETTER_NOT_COUNTED,
         "bare_is_counted",
     ),
     (
         CLS_001,
         0,
         "`set` with nothing after it is counted.",
-        "accessor_one_letter_not_counted",
+        ACCESSOR_ONE_LETTER_NOT_COUNTED,
         "bare_set_counted",
     ),
     (

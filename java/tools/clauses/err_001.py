@@ -21,6 +21,8 @@ HANDLED = "handled_catch"
 CLOSE_ONLY = "close_only_try"
 NOT_PARSED = "not_parsed"
 
+EMPTY_CATCH = "empty_catch"
+
 CLAUSES = [
     (
         ERR_001,
@@ -30,7 +32,7 @@ CLAUSES = [
             "keyword."
         ),
         HANDLED,
-        "empty_catch",
+        EMPTY_CATCH,
     ),
     (
         ERR_001,
@@ -129,7 +131,7 @@ CLAUSES = [
             "body is not a `catch` and is not judged."
         ),
         "empty_other_blocks",
-        "empty_catch",
+        EMPTY_CATCH,
     ),
     (
         ERR_001,
@@ -160,7 +162,7 @@ CLAUSES = [
             "and gets no finding here."
         ),
         NOT_PARSED,
-        "empty_catch",
+        EMPTY_CATCH,
     ),
     (
         ERR_001,
@@ -187,7 +189,7 @@ CLAUSES = [
             "`try` is exempt."
         ),
         "close_unqualified",
-        "empty_catch",
+        EMPTY_CATCH,
     ),
     (
         ERR_001,

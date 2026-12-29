@@ -24,6 +24,9 @@ NUM_001 = "NUM-001"
 ALLOWED = "allowed_values"
 MAGIC = "magic_in_method"
 
+STATIC_FINAL_FIELD = "static_final_field"
+FINAL_LOCAL = "final_local"
+
 CLAUSES = [
     (
         NUM_001,
@@ -150,7 +153,7 @@ CLAUSES = [
             "`static final` field is judged as a method: the 7 in "
             "`use(7)` fails."
         ),
-        "static_final_field",
+        STATIC_FINAL_FIELD,
         "anonymous_class_in_constant",
     ),
     (
@@ -161,7 +164,7 @@ CLAUSES = [
             "passes, also inside a call there; in a `static` field that "
             "is not `final` it fails."
         ),
-        "static_final_field",
+        STATIC_FINAL_FIELD,
         "static_field_not_final",
     ),
     (
@@ -171,7 +174,7 @@ CLAUSES = [
             "Only the initialiser counts: a `static final` field "
             "assigned in a static block is judged there."
         ),
-        "static_final_field",
+        STATIC_FINAL_FIELD,
         "static_block_judged",
     ),
     (
@@ -181,7 +184,7 @@ CLAUSES = [
             "A literal in the initialiser of a `final` local variable "
             "passes; in a local that is not `final` it fails."
         ),
-        "final_local",
+        FINAL_LOCAL,
         "local_not_final",
     ),
     (
@@ -191,7 +194,7 @@ CLAUSES = [
             "Only the initialiser counts: a `final` local assigned "
             "after its declaration is judged there."
         ),
-        "final_local",
+        FINAL_LOCAL,
         "final_local_assigned_later",
     ),
     (
@@ -201,7 +204,7 @@ CLAUSES = [
             "A literal in the header of a loop is judged: the bound of "
             "a `for` is not an initialiser."
         ),
-        "final_local",
+        FINAL_LOCAL,
         "loop_bound_judged",
     ),
     (

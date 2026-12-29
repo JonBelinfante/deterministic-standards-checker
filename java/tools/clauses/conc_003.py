@@ -2,34 +2,37 @@
 """The clauses of CONC-003, one for each statement.
 
 A `static` field whose declared type is `SimpleDateFormat`, or whose
-initialiser is `new SimpleDateFormat(...)`, is a finding, at the name token
-of the field (the standard's position row for CONC-003). A field of an
-interface counts as static, with no modifier. The count is once for each
-fault: a declaration of several names (`static SimpleDateFormat a, b;`) is
-one finding for each name, and the initialiser belongs to its own name. The
-access modifier does not matter, nor does the kind of the enclosing type
-(class, nested class, enum, record, interface). `SimpleDateFormat` must be a
-JDK name (Definitions): a single-type import of `java.text.SimpleDateFormat`
-or the name written fully qualified as `java.text.SimpleDateFormat`. A name
-with no import, one imported with a wildcard, one imported from another
-package, one that the file declares and a qualified name of another package
-are not judged. Not judged either: an instance field, a local variable, a
-parameter, the return type of a method, a `SimpleDateFormat` that is only a
-type argument (`ThreadLocal<SimpleDateFormat>`, `List<SimpleDateFormat>`),
-an initialiser that is a call (`ThreadLocal.withInitial(...)`,
-`DateFormat.getDateInstance()`) and a field of a class that is nested in an
-interface and is not itself declared `static`. The rule applies to the kinds
-application and library: a file of kind test, and a file with no valid kind
-line, are not judged.
+initialiser is `new SimpleDateFormat(...)`, is a finding, at the name
+token of the field (the standard's position row for CONC-003). A field
+of an interface counts as static, with no modifier. The count is once
+for each fault: a declaration of several names (`static SimpleDateFormat
+a, b;`) is one finding for each name, and the initialiser belongs to its
+own name. The access modifier does not matter, nor does the kind of the
+enclosing type (class, nested class, enum, record, interface).
+`SimpleDateFormat` must be a JDK name (Definitions): a single-type
+import of `java.text.SimpleDateFormat` or the name written fully
+qualified as `java.text.SimpleDateFormat`. A name with no import, one
+imported with a wildcard, one imported from another package, one that
+the file declares and a qualified name of another package are not
+judged. Not judged either: an instance field, a local variable, a
+parameter, the return type of a method, a `SimpleDateFormat` that is
+only a type argument (`ThreadLocal<SimpleDateFormat>`,
+`List<SimpleDateFormat>`), an initialiser that is a call
+(`ThreadLocal.withInitial(...)`, `DateFormat.getDateInstance()`) and a
+field of a class that is nested in an interface and is not itself
+declared `static`. The rule applies to the kinds application and
+library: a file of kind test, and a file with no valid kind line, are
+not judged.
 
-Open points, not sampled (see the readings in the report): a field that has
-both the type `SimpleDateFormat` and the initialiser `new SimpleDateFormat(
-...)` (one finding or two at the same token), and the forms of the
-initialiser other than a plain `new` expression (parenthesised, cast,
-conditional, anonymous subclass, assignment in a `static { }` block), and an
-array type `SimpleDateFormat[]`. No sample has a `static` field that is both
-of the type and initialised with the `new` expression, except those that
-the JDK name definition turns into no finding at all.
+Open points, not sampled (see the readings in the report): a field that
+has both the type `SimpleDateFormat` and the initialiser `new
+SimpleDateFormat( ...)` (one finding or two at the same token), and the
+forms of the initialiser other than a plain `new` expression
+(parenthesised, cast, conditional, anonymous subclass, assignment in a
+`static { }` block), and an array type `SimpleDateFormat[]`. No sample
+has a `static` field that is both of the type and initialised with the
+`new` expression, except those that the JDK name definition turns into
+no finding at all.
 """
 
 __all__ = ["CLAUSES"]
@@ -38,6 +41,8 @@ CONC_003 = "CONC-003"
 PLAIN = "date_time_formatter"
 TYPE_ONLY = "static_type_only"
 INIT_ONLY = "initialiser_only"
+
+QUALIFIED_TYPE = "qualified_type"
 
 CLAUSES = [
     (
@@ -119,7 +124,7 @@ CLAUSES = [
             "is a JDK name: the field fails, at its name token."
         ),
         PLAIN,
-        "qualified_type",
+        QUALIFIED_TYPE,
     ),
     (
         CONC_003,
@@ -339,7 +344,7 @@ CLAUSES = [
             "not judged."
         ),
         "qualified_other_package",
-        "qualified_type",
+        QUALIFIED_TYPE,
     ),
     (
         CONC_003,
@@ -383,7 +388,7 @@ CLAUSES = [
             "SimpleDateFormat`: not judged."
         ),
         "qualified_other_with_import",
-        "qualified_type",
+        QUALIFIED_TYPE,
     ),
     (
         CONC_003,

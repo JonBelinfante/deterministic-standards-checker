@@ -20,6 +20,8 @@ IDIOM_009 = "IDIOM-009"
 STREAM = "stream_used"
 LIST_LOOP = "list_loop"
 
+FILTERING_LOOP = "filtering_loop"
+
 CLAUSES = [
     (
         IDIOM_009,
@@ -47,7 +49,7 @@ CLAUSES = [
             "finding is at the `for`."
         ),
         STREAM,
-        "filtering_loop",
+        FILTERING_LOOP,
     ),
     (
         IDIOM_009,
@@ -170,9 +172,12 @@ CLAUSES = [
     (
         IDIOM_009,
         0,
-        "One `if` around the `add`: two nested `if` statements are not judged.",
+        (
+            "One `if` around the `add`: two nested `if` statements are "
+            "not judged."
+        ),
         "two_ifs_nested",
-        "filtering_loop",
+        FILTERING_LOOP,
     ),
     (
         IDIOM_009,
@@ -182,7 +187,7 @@ CLAUSES = [
             "the `add` is not judged."
         ),
         "if_with_else",
-        "filtering_loop",
+        FILTERING_LOOP,
     ),
     (
         IDIOM_009,
@@ -192,7 +197,7 @@ CLAUSES = [
             "statement is not judged."
         ),
         "if_with_extra_statement",
-        "filtering_loop",
+        FILTERING_LOOP,
     ),
     (
         IDIOM_009,
@@ -227,7 +232,10 @@ CLAUSES = [
     (
         IDIOM_009,
         0,
-        "The declaration must be a list: an `int` followed by the loop passes.",
+        (
+            "The declaration must be a list: an `int` followed by the "
+            "loop passes."
+        ),
         "declaration_not_a_list",
         LIST_LOOP,
     ),

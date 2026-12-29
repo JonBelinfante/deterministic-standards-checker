@@ -20,6 +20,8 @@ IDIOM_004 = "IDIOM-004"
 BINDING = "instanceof_with_binding"
 IF_BODY = "cast_in_if_body"
 
+CAST_IN_AND_OPERAND = "cast_in_and_operand"
+
 CLAUSES = [
     (
         IDIOM_004,
@@ -41,7 +43,7 @@ CLAUSES = [
             "condition."
         ),
         BINDING,
-        "cast_in_and_operand",
+        CAST_IN_AND_OPERAND,
     ),
     (
         IDIOM_004,
@@ -110,14 +112,14 @@ CLAUSES = [
             "and is not in the true branch."
         ),
         "cast_in_left_operand",
-        "cast_in_and_operand",
+        CAST_IN_AND_OPERAND,
     ),
     (
         IDIOM_004,
         0,
         "A cast in the right operand of `||` is not in the true branch.",
         "cast_in_or_operand",
-        "cast_in_and_operand",
+        CAST_IN_AND_OPERAND,
     ),
     (
         IDIOM_004,

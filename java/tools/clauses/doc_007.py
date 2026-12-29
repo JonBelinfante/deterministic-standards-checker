@@ -1,35 +1,37 @@
 # python-kind: library
 """The clauses of DOC-007, one for each statement.
 
-The Javadoc of a method or constructor that DOC-001 covers has a `@throws`
-(or `@exception`) tag for each type named in its `throws` clause, by simple
-name or qualified. A method annotated `@Override` or `@java.lang.Override`,
-and a comment that contains `{@inheritDoc}` anywhere, are exempt. A type
-named twice in the clause needs one tag. The finding is at the `/**` that
-starts the comment (the standard's position row for DOC-002 to DOC-007),
-once for each Javadoc comment, however many types lack a tag (the standard's
-count table). A method with no Javadoc has no comment to judge: DOC-001
-reports it and this rule does not. A tag with no description is still the
-tag: DOC-002 judges the description. The text does not ban a tag for a type
-that is not in the clause, and does not ask for the tags in the order of the
-clause. A tag is a block tag, as in DOC-002: a type named in a sentence or
-in `{@link ...}` or `{@code @throws ...}` is not a tag. A type variable named
-in the clause (`throws E`) is a name like any other. The rule applies to the
-kinds application and library only: a file of kind test, and a file with no
-valid kind line, are not judged; a file that does not parse is judged by
-STRUCT-001 only.
+The Javadoc of a method or constructor that DOC-001 covers has a
+`@throws` (or `@exception`) tag for each type named in its `throws`
+clause, by simple name or qualified. A method annotated `@Override` or
+`@java.lang.Override`, and a comment that contains `{@inheritDoc}`
+anywhere, are exempt. A type named twice in the clause needs one tag.
+The finding is at the `/**` that starts the comment (the standard's
+position row for DOC-002 to DOC-007), once for each Javadoc comment,
+however many types lack a tag (the standard's count table). A method
+with no Javadoc has no comment to judge: DOC-001 reports it and this
+rule does not. A tag with no description is still the tag: DOC-002
+judges the description. The text does not ban a tag for a type that is
+not in the clause, and does not ask for the tags in the order of the
+clause. A tag is a block tag, as in DOC-002: a type named in a sentence
+or in `{@link ...}` or `{@code @throws ...}` is not a tag. A type
+variable named in the clause (`throws E`) is a name like any other. The
+rule applies to the kinds application and library only: a file of kind
+test, and a file with no valid kind line, are not judged; a file that
+does not parse is judged by STRUCT-001 only.
 
 The standard's rule text gives the tag a simple or a qualified name. A
-simple name in the clause with a qualified name in the tag, and the reverse
-(`throws IOException` with `@throws java.io.IOException`), are sampled as
-passing.
+simple name in the clause with a qualified name in the tag, and the
+reverse (`throws IOException` with `@throws java.io.IOException`), are
+sampled as passing.
 
 Approved reading 12: when both names are qualified they are compared as
-written, so `java.io.IOException` in the clause and `com.other.IOException`
-in the tag are different types (sampled as failing).
+written, so `java.io.IOException` in the clause and
+`com.other.IOException` in the tag are different types (sampled as
+failing).
 
-Open points, not sampled: two clause types that share a simple name, and a
-tag at the start of a line inside a multi-line `{@code ...}` (a tag or
+Open points, not sampled: two clause types that share a simple name, and
+a tag at the start of a line inside a multi-line `{@code ...}` (a tag or
 literal text).
 """
 

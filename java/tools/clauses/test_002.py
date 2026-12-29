@@ -2,27 +2,30 @@
 """The clauses of TEST-002, one for each statement.
 
 A call of `Thread.sleep` is not made in a file of kind test. Every call
-whose receiver is `Thread` and whose method is named `sleep` is a finding,
-whatever its arguments (`sleep(long)`, `sleep(long, int)`,
-`sleep(Duration)`), and wherever it stands: in a method, a constructor, a
-static initialiser, a lambda body or a nested class. The finding is at the
-first token of the call (the standard's position row for TEST-002): `Thread`
-of `Thread.sleep(100)`, and `java` of `java.lang.Thread.sleep(100)`. The
-count is once for each fault: each call is a finding. The rule is for a file
-of kind test only (the Profiles column): a file of kind application, a file
-of kind library and a file with no valid kind line are not judged. A file
-that does not parse is judged by STRUCT-001 only.
+whose receiver is `Thread` and whose method is named `sleep` is a
+finding, whatever its arguments (`sleep(long)`, `sleep(long, int)`,
+`sleep(Duration)`), and wherever it stands: in a method, a constructor,
+a static initialiser, a lambda body or a nested class. The finding is at
+the first token of the call (the standard's position row for TEST-002):
+`Thread` of `Thread.sleep(100)`, and `java` of
+`java.lang.Thread.sleep(100)`. The count is once for each fault: each
+call is a finding. The rule is for a file of kind test only (the
+Profiles column): a file of kind application, a file of kind library and
+a file with no valid kind line are not judged. A file that does not
+parse is judged by STRUCT-001 only.
 
 `Thread` must be a JDK name (Definitions): `java.lang.Thread` written in
-full, or `Thread` with no other `Thread` declared or imported by name, is
-the JDK type. A `Thread` that the file declares, or imports by name from
-another package, or that is written in full from another package, is not.
+full, or `Thread` with no other `Thread` declared or imported by name,
+is the JDK type. A `Thread` that the file declares, or imports by name
+from another package, or that is written in full from another package,
+is not.
 
 Not judged: the other methods of `Thread` (`yield`, `onSpinWait`,
 `currentThread`, `interrupted`, `join`); a `sleep` on another receiver
-(`TimeUnit.MILLISECONDS.sleep`, `clock.sleep`, `this.sleep`, and `sleep` with
-no receiver that the file declares); the method reference `Thread::sleep`,
-which is not a call; the text of a call in a comment or a string.
+(`TimeUnit.MILLISECONDS.sleep`, `clock.sleep`, `this.sleep`, and `sleep`
+with no receiver that the file declares); the method reference
+`Thread::sleep`, which is not a call; the text of a call in a comment or
+a string.
 
 Open points, not sampled (see the readings in the report):
 `import static java.lang.Thread.sleep;` followed by `sleep(10)`.

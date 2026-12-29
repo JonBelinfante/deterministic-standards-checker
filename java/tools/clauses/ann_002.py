@@ -3,17 +3,18 @@
 
 A marker annotation, one with no arguments, is written without
 parentheses: `@Override()` is a finding, at its `@` (the standard's
-position row for ANN-002), once for each such annotation. The annotation is
-judged wherever it can stand: on a type, a method, a constructor, a field, a
-parameter, a local variable, an enum constant, a record component, and inside
-a type (`List<@Nullable() String>`). An annotation inside the arguments of
-another is judged on its own and reported at its own `@`. White space or a
-comment between the parentheses, or between the name and the parentheses,
-does not give the annotation an argument. An annotation with any argument,
-even `{}`, is not a marker annotation. The element of an annotation type
-(`String value();`) is not an annotation. The rule is for every kind: a file
-of kind application, library or test is judged, and so is a file with no
-valid kind line. A file that does not parse is judged by STRUCT-001 only.
+position row for ANN-002), once for each such annotation. The annotation
+is judged wherever it can stand: on a type, a method, a constructor, a
+field, a parameter, a local variable, an enum constant, a record
+component, and inside a type (`List<@Nullable() String>`). An annotation
+inside the arguments of another is judged on its own and reported at its
+own `@`. White space or a comment between the parentheses, or between
+the name and the parentheses, does not give the annotation an argument.
+An annotation with any argument, even `{}`, is not a marker annotation.
+The element of an annotation type (`String value();`) is not an
+annotation. The rule is for every kind: a file of kind application,
+library or test is judged, and so is a file with no valid kind line. A
+file that does not parse is judged by STRUCT-001 only.
 """
 
 __all__ = ["CLAUSES"]

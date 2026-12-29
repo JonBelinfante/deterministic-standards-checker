@@ -9,6 +9,9 @@ ESCAPE_IN_STRING = "escape_in_string"
 JUST_OUTSIDE = "bidi_just_outside_the_ranges"
 TAB_NOT_HERE = "tab_is_judged_by_lay_003"
 
+BIDI_IN_COMMENT = "bidi_in_comment"
+CONTROL_CHAR_C1 = "control_char_c1"
+
 CLAUSES = [
     (
         LAY_006,
@@ -18,7 +21,7 @@ CLAUSES = [
             "character."
         ),
         NON_ASCII_TEXT,
-        "bidi_in_comment",
+        BIDI_IN_COMMENT,
     ),
     (
         LAY_006,
@@ -104,7 +107,7 @@ CLAUSES = [
             "bidirectional overrides."
         ),
         JUST_OUTSIDE,
-        "bidi_in_comment",
+        BIDI_IN_COMMENT,
     ),
     (
         LAY_006,
@@ -118,7 +121,7 @@ CLAUSES = [
         0,
         "A C1 control such as U+0085 is a control character: it fails.",
         NON_ASCII_TEXT,
-        "control_char_c1",
+        CONTROL_CHAR_C1,
     ),
     (
         LAY_006,
@@ -128,20 +131,20 @@ CLAUSES = [
             "control character."
         ),
         "format_characters",
-        "control_char_c1",
+        CONTROL_CHAR_C1,
     ),
     (
         LAY_006,
         0,
         "A no-break space (U+00A0) is not a control character.",
         "nbsp_in_comment",
-        "control_char_c1",
+        CONTROL_CHAR_C1,
     ),
     (
         LAY_006,
         0,
         "Ordinary non-ASCII text is not a control character.",
         NON_ASCII_TEXT,
-        "bidi_in_comment",
+        BIDI_IN_COMMENT,
     ),
 ]

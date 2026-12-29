@@ -32,6 +32,10 @@ CATCHES_EXCEPTION = "catches_exception"
 NOT_PARSED = "not_parsed"
 ARRAY_DECLARATOR_MAIN = "array_declarator_main"
 
+SPECIFIC_CATCHES = "specific_catches"
+PASSED_TO_CALL = "passed_to_call"
+MAIN_IN_APPLICATION = "main_in_application"
+
 CLAUSES = [
     (
         ERR_002,
@@ -54,7 +58,7 @@ CLAUSES = [
         ERR_002,
         0,
         "A multi-catch that names `Exception` fails.",
-        "specific_catches",
+        SPECIFIC_CATCHES,
         "multi_catch",
     ),
     (
@@ -64,7 +68,7 @@ CLAUSES = [
             "A multi-catch that names both is one finding: once for "
             "each `catch` clause, not for each caught name."
         ),
-        "specific_catches",
+        SPECIFIC_CATCHES,
         "two_names_one_clause",
     ),
     (
@@ -115,7 +119,7 @@ CLAUSES = [
             "exempts the clause, whatever the other arguments and "
             "whatever the name of the variable."
         ),
-        "passed_to_call",
+        PASSED_TO_CALL,
         CATCHES_EXCEPTION,
     ),
     (
@@ -132,7 +136,7 @@ CLAUSES = [
             "A call on the caught variable, `e.getMessage()`, does not "
             "pass the variable as an argument."
         ),
-        "passed_to_call",
+        PASSED_TO_CALL,
         "message_only",
     ),
     (
@@ -142,7 +146,7 @@ CLAUSES = [
             "A call with the caught variable as its receiver, "
             "`e.printStackTrace()`, does not pass it as an argument."
         ),
-        "passed_to_call",
+        PASSED_TO_CALL,
         "print_stack_trace_only",
     ),
     (
@@ -151,7 +155,7 @@ CLAUSES = [
         (
             "Passing another variable does not exempt the clause."
         ),
-        "passed_to_call",
+        PASSED_TO_CALL,
         "other_variable_passed",
     ),
     (
@@ -161,7 +165,7 @@ CLAUSES = [
             "A `catch` in the `main` method of an application is "
             "exempt; the same `main` in a library is not."
         ),
-        "main_in_application",
+        MAIN_IN_APPLICATION,
         "main_in_library",
     ),
     (
@@ -172,7 +176,7 @@ CLAUSES = [
             "judged: only `main` is exempt. A file of kind "
             "application is judged."
         ),
-        "main_in_application",
+        MAIN_IN_APPLICATION,
         "other_method_in_application",
     ),
     (
@@ -182,7 +186,7 @@ CLAUSES = [
             "A `catch` of a specific exception, or of a name that only "
             "contains `Exception`, is not judged."
         ),
-        "specific_catches",
+        SPECIFIC_CATCHES,
         CATCHES_EXCEPTION,
     ),
     (
@@ -280,7 +284,7 @@ CLAUSES = [
             "A creation that takes the variable, `new Wrapper(e)`, "
             "is not a call that passes it: the clause is judged."
         ),
-        "passed_to_call",
+        PASSED_TO_CALL,
         "new_wrapper_passed",
     ),
     (
@@ -290,7 +294,7 @@ CLAUSES = [
             "A concatenation, `\"failed: \" + e`, is not the bare "
             "variable as an argument: the clause is judged."
         ),
-        "passed_to_call",
+        PASSED_TO_CALL,
         "concatenation_passed",
     ),
     (
@@ -310,7 +314,7 @@ CLAUSES = [
             "A pass of the variable that sits only in a lambda in the "
             "body does not exempt the clause."
         ),
-        "passed_to_call",
+        PASSED_TO_CALL,
         "pass_only_in_lambda",
     ),
     (
@@ -330,7 +334,7 @@ CLAUSES = [
             "The `main` of a nested type of an application is not "
             "exempt: only the `main` of the top-level type is."
         ),
-        "main_in_application",
+        MAIN_IN_APPLICATION,
         "main_in_nested_type",
     ),
     (
@@ -340,7 +344,7 @@ CLAUSES = [
             "An overload of `main`, `main(String name)`, is not "
             "`public static void main(String[])` and is not exempt."
         ),
-        "main_in_application",
+        MAIN_IN_APPLICATION,
         "main_overload",
     ),
     (
@@ -350,7 +354,7 @@ CLAUSES = [
             "A `catch` in a lambda inside `main` is not in the body "
             "of `main` itself and is not exempt."
         ),
-        "main_in_application",
+        MAIN_IN_APPLICATION,
         "catch_in_lambda_in_main",
     ),
     (
@@ -391,7 +395,7 @@ CLAUSES = [
             "A method of an application that is not named `main`, "
             "`public static void run(String[] a)`, is not exempt."
         ),
-        "main_in_application",
+        MAIN_IN_APPLICATION,
         "run_not_main",
     ),
     (
@@ -401,7 +405,7 @@ CLAUSES = [
             "A method `void main(String[] args)` with no modifiers is "
             "not the exempt `main`."
         ),
-        "main_in_application",
+        MAIN_IN_APPLICATION,
         "main_without_modifiers",
     ),
     (
@@ -411,14 +415,14 @@ CLAUSES = [
             "`public static void main(int[] args)` has the wrong "
             "parameter type and is not exempt."
         ),
-        "main_in_application",
+        MAIN_IN_APPLICATION,
         "main_int_array",
     ),
     (
         ERR_002,
         0,
         "A swallowing `catch` in a constructor of an application fails.",
-        "main_in_application",
+        MAIN_IN_APPLICATION,
         "catch_in_constructor",
     ),
     (
@@ -428,7 +432,7 @@ CLAUSES = [
             "A swallowing `catch` in a static initialiser of an "
             "application fails."
         ),
-        "main_in_application",
+        MAIN_IN_APPLICATION,
         "catch_in_static_initialiser",
     ),
     (

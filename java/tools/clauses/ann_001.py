@@ -2,23 +2,25 @@
 """The clauses of ANN-001, one for each statement.
 
 The annotations that stand before the modifiers of a type, a method or a
-constructor are each on a line of their own: nothing but white space or a
-comment is on the line before the annotation's first token, and nothing but
-a comment is after its last token. The finding is at the `@` of each
-annotation that shares a line (the standard's position row for ANN-001),
-once for each such annotation: two annotations on one line give two
-findings, and an annotation on its own line beside one that shares its line
-is not reported. A type or a constructor that has no modifier is judged too.
-Not judged: an annotation that follows a modifier; a leading annotation of a
-method that has no modifier; an annotation on a parameter, a local variable,
-a record component, an enum constant or a field; an annotation inside a type.
-The rule is for every kind: a file of kind application, library or test is
-judged, and so is a file with no valid kind line. A file that does not parse
-is judged by STRUCT-001 only.
+constructor are each on a line of their own: nothing but white space or
+a comment is on the line before the annotation's first token, and
+nothing but a comment is after its last token. The finding is at the `@`
+of each annotation that shares a line (the standard's position row for
+ANN-001), once for each such annotation: two annotations on one line
+give two findings, and an annotation on its own line beside one that
+shares its line is not reported. A type or a constructor that has no
+modifier is judged too. Not judged: an annotation that follows a
+modifier; a leading annotation of a method that has no modifier; an
+annotation on a parameter, a local variable, a record component, an enum
+constant or a field; an annotation inside a type. The rule is for every
+kind: a file of kind application, library or test is judged, and so is a
+file with no valid kind line. A file that does not parse is judged by
+STRUCT-001 only.
 
-Read as the text says: a type is a class, an interface, an enum, a record or
-an annotation type, member or local; the `@` of `@interface` is a keyword and
-not an annotation; a compact constructor of a record is a constructor.
+Read as the text says: a type is a class, an interface, an enum, a
+record or an annotation type, member or local; the `@` of `@interface`
+is a keyword and not an annotation; a compact constructor of a record is
+a constructor.
 """
 
 __all__ = ["CLAUSES"]
@@ -29,6 +31,8 @@ TYPES_OWN_LINE = "types_own_line"
 CONSTRUCTORS_OWN_LINE = "constructors_own_line"
 METHOD_SAME_LINE = "method_same_line"
 NOT_PARSED = "not_parsed"
+
+MULTILINE_ARGUMENTS = "multiline_arguments"
 
 CLAUSES = [
     (
@@ -363,7 +367,7 @@ CLAUSES = [
             "An annotation whose arguments run over several lines "
             "passes when nothing follows its closing parenthesis."
         ),
-        "multiline_arguments",
+        MULTILINE_ARGUMENTS,
         METHOD_SAME_LINE,
     ),
     (
@@ -374,7 +378,7 @@ CLAUSES = [
             "when a modifier follows its closing parenthesis, at its "
             "`@` on the first line."
         ),
-        "multiline_arguments",
+        MULTILINE_ARGUMENTS,
         "multiline_then_modifier",
     ),
     (
@@ -471,7 +475,7 @@ CLAUSES = [
             "its `@` on the first line, even when the parenthesis is at "
             "the start of its line."
         ),
-        "multiline_arguments",
+        MULTILINE_ARGUMENTS,
         "closing_parenthesis_then_code",
     ),
     (

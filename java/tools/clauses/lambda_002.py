@@ -46,6 +46,8 @@ UNQUALIFIED = "unqualified_method"
 NEW_TYPE = "new_type"
 NOT_PARSED = "not_parsed"
 
+NO_PARAMETERS_METHOD = "no_parameters_method"
+
 CLAUSES = [
     (
         LAMBDA_002,
@@ -159,7 +161,7 @@ CLAUSES = [
             "`() -> step()`, is a finding, at the `(`."
         ),
         METHOD_REFERENCE,
-        "no_parameters_method",
+        NO_PARAMETERS_METHOD,
     ),
     (
         LAMBDA_002,
@@ -285,7 +287,7 @@ CLAUSES = [
             "argument is not judged."
         ),
         "no_parameters_argument",
-        "no_parameters_method",
+        NO_PARAMETERS_METHOD,
     ),
     (
         LAMBDA_002,
@@ -295,7 +297,7 @@ CLAUSES = [
             "is not judged."
         ),
         "parameter_unused",
-        "no_parameters_method",
+        NO_PARAMETERS_METHOD,
     ),
     (
         LAMBDA_002,

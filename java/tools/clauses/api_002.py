@@ -16,12 +16,13 @@ array of the type, a type variable bound and a pattern variable are
 findings, at the first token of the name.
 
 A two-part type name, `Calendar.Date`, is a nested type and is not the
-type `Calendar` or `Date`: not judged. A call is judged by the root of its
-chain. The root must be a name of one of the types, so `new Foo().run()`
-and `"s".length()` are not judged, nor is a root that names another type
-(`java.util.List.of()`, `java.sql.Date.valueOf(s)`) or that has a call in
-its name (`java.util().Date.from(x)`). `java.util.Date.from(x)` and
-`java.util.Calendar.getInstance()` are findings, at `java`.
+type `Calendar` or `Date`: not judged. A call is judged by the root of
+its chain. The root must be a name of one of the types, so `new
+Foo().run()` and `"s".length()` are not judged, nor is a root that names
+another type (`java.util.List.of()`, `java.sql.Date.valueOf(s)`) or that
+has a call in its name (`java.util().Date.from(x)`).
+`java.util.Date.from(x)` and `java.util.Calendar.getInstance()` are
+findings, at `java`.
 
 Open points, not sampled: none.
 """
@@ -32,6 +33,9 @@ API_002 = "API-002"
 JAVA_TIME = "java_time_types"
 FIELD_DATE = "field_date"
 NOT_PARSED = "not_parsed"
+
+GET_INSTANCE = "get_instance"
+QUALIFIED_FROM_CALL = "qualified_from_call"
 
 CLAUSES = [
     (
@@ -193,7 +197,7 @@ CLAUSES = [
             "fails, at `Calendar`."
         ),
         JAVA_TIME,
-        "get_instance",
+        GET_INSTANCE,
     ),
     (
         API_002,
@@ -247,7 +251,7 @@ CLAUSES = [
             "`java.util.Date.from(x)`, fails, at `java`."
         ),
         JAVA_TIME,
-        "qualified_from_call",
+        QUALIFIED_FROM_CALL,
     ),
     (
         API_002,
@@ -286,7 +290,7 @@ CLAUSES = [
             "a qualified name `java.util`: not judged."
         ),
         "call_on_call_name",
-        "qualified_from_call",
+        QUALIFIED_FROM_CALL,
     ),
     (
         API_002,
@@ -296,7 +300,7 @@ CLAUSES = [
             "`java.util`: not judged."
         ),
         "qualified_list_call",
-        "qualified_from_call",
+        QUALIFIED_FROM_CALL,
     ),
     (
         API_002,
@@ -306,7 +310,7 @@ CLAUSES = [
             "named `Date`: not judged."
         ),
         "qualified_sql_date_call",
-        "qualified_from_call",
+        QUALIFIED_FROM_CALL,
     ),
     (
         API_002,
@@ -316,7 +320,7 @@ CLAUSES = [
             "judged."
         ),
         "list_static_call",
-        "get_instance",
+        GET_INSTANCE,
     ),
     (
         API_002,
@@ -326,7 +330,7 @@ CLAUSES = [
             "is not judged."
         ),
         "declared_date_call",
-        "get_instance",
+        GET_INSTANCE,
     ),
     (
         API_002,
@@ -336,7 +340,7 @@ CLAUSES = [
             "is not judged."
         ),
         "sql_date_call",
-        "get_instance",
+        GET_INSTANCE,
     ),
     (
         API_002,

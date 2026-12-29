@@ -31,6 +31,8 @@ READS_ONLY = "reads_only"
 ALREADY_FINAL = "already_final"
 NOT_PARSED = "not_parsed"
 
+ASSIGNED_ELSEWHERE_BARE = "assigned_elsewhere_bare"
+
 CLAUSES = [
     (
         IMM_001,
@@ -124,7 +126,7 @@ CLAUSES = [
             "A field assigned as `name` in a method outside "
             "constructors and initialisers is exempt."
         ),
-        "assigned_elsewhere_bare",
+        ASSIGNED_ELSEWHERE_BARE,
         READS_ONLY,
     ),
     (
@@ -193,7 +195,7 @@ CLAUSES = [
             "A field that is only read or compared elsewhere is not "
             "exempt."
         ),
-        "assigned_elsewhere_bare",
+        ASSIGNED_ELSEWHERE_BARE,
         READS_ONLY,
     ),
     (
@@ -203,7 +205,7 @@ CLAUSES = [
             "A field is not exempt because a different name is "
             "assigned elsewhere."
         ),
-        "assigned_elsewhere_bare",
+        ASSIGNED_ELSEWHERE_BARE,
         "other_name_assigned",
     ),
     (
@@ -304,7 +306,7 @@ CLAUSES = [
             "An assignment inside a lambda in a constructor counts as "
             "in the constructor and does not exempt the field."
         ),
-        "assigned_elsewhere_bare",
+        ASSIGNED_ELSEWHERE_BARE,
         "lambda_in_constructor",
     ),
     (

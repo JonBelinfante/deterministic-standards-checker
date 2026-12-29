@@ -1,42 +1,45 @@
 # python-kind: library
 """The clauses of SEC-001, one for each statement.
 
-A `new SecretKeySpec(...)`, `new PBEKeySpec(...)` or `new IvParameterSpec(...)`
-whose first argument is a string literal, a call of `getBytes` or
-`toCharArray` on a string literal (with or without arguments of its own), or
-an array creation with an initialiser (`new byte[] {1, 2, 3}`) is a finding,
-at the first token of that first argument (the standard's position row for
-SEC-001): the literal, or the `new` of the array. The count is the default,
-once for each fault: each `new` of the three is a finding. Only the first
-argument is judged: a literal in a later argument (`"AES"`, a salt) is not a
-fault. The rule applies to the kinds application and library, as the
-Profiles column says (A, L): a file of kind test, and a file with no valid
-kind line, are not judged. The three names must be JDK names (Definitions):
-a single-type import from `javax.crypto.spec`, or the name written fully
+A `new SecretKeySpec(...)`, `new PBEKeySpec(...)` or `new
+IvParameterSpec(...)` whose first argument is a string literal, a call
+of `getBytes` or `toCharArray` on a string literal (with or without
+arguments of its own), or an array creation with an initialiser (`new
+byte[] {1, 2, 3}`) is a finding, at the first token of that first
+argument (the standard's position row for SEC-001): the literal, or the
+`new` of the array. The count is the default, once for each fault: each
+`new` of the three is a finding. Only the first argument is judged: a
+literal in a later argument (`"AES"`, a salt) is not a fault. The rule
+applies to the kinds application and library, as the Profiles column
+says (A, L): a file of kind test, and a file with no valid kind line,
+are not judged. The three names must be JDK names (Definitions): a
+single-type import from `javax.crypto.spec`, or the name written fully
 qualified.
 
-Not judged are a first argument that is a name, a constant, a call that is
-not on a literal (`System.getenv("KEY").getBytes()`), a call on a literal
-that is itself a call (`"abc".trim().getBytes()`: the `getBytes` is not on
-the literal), an array creation with no initialiser (`new byte[16]`), and
-other classes (`GCMParameterSpec`, `DESKeySpec`).
+Not judged are a first argument that is a name, a constant, a call that
+is not on a literal (`System.getenv("KEY").getBytes()`), a call on a
+literal that is itself a call (`"abc".trim().getBytes()`: the `getBytes`
+is not on the literal), an array creation with no initialiser (`new
+byte[16]`), and other classes (`GCMParameterSpec`, `DESKeySpec`).
 
-Approved readings (Jon, 28 December 2026): a text block counts as a string
-literal (reading 22), so a text block as the first argument, or as the
-receiver of `getBytes` or `toCharArray`, is a finding at its first token;
-`"...".trim().getBytes()` passes (reading 26, sampled above).
+Approved readings (Jon, 28 December 2026): a text block counts as a
+string literal (reading 22), so a text block as the first argument, or
+as the receiver of `getBytes` or `toCharArray`, is a finding at its
+first token; `"...".trim().getBytes()` passes (reading 26, sampled
+above).
 
 Open points, not sampled: a parenthesised first argument; an empty
 initialiser (`new byte[] {}`); an array initialiser whose elements are
-variables; a concatenation of literals (`"a" + "b"`); `SecretKeySpec::new`;
-an anonymous subclass `new SecretKeySpec(...) { }`.
+variables; a concatenation of literals (`"a" + "b"`);
+`SecretKeySpec::new`; an anonymous subclass `new SecretKeySpec(...) {
+}`.
 """
 
 __all__ = ["CLAUSES"]
 
 SEC_001 = "SEC-001"
 FROM_OUTSIDE = "key_from_outside"
-KEY_BYTES = "secret_key_spec_get_bytes"
+SPEC_BYTES = "secret_key_spec_get_bytes"
 NOT_PARSED = "not_parsed"
 
 CLAUSES = [
@@ -48,7 +51,7 @@ CLAUSES = [
             "the first token of the first argument, the string literal."
         ),
         FROM_OUTSIDE,
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -207,7 +210,7 @@ CLAUSES = [
         0,
         "A file of kind test is not judged.",
         "test_kind_not_judged",
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -217,7 +220,7 @@ CLAUSES = [
             "for every kind, so not by this one."
         ),
         "no_kind_line",
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -240,7 +243,7 @@ CLAUSES = [
             "followed to its value)."
         ),
         "name_receiver",
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -261,7 +264,7 @@ CLAUSES = [
             "literal: not judged."
         ),
         "call_receiver",
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -271,7 +274,7 @@ CLAUSES = [
             "on the literal: not judged."
         ),
         "literal_then_other_call",
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -282,7 +285,7 @@ CLAUSES = [
             "DESKeySpec(\"...\".getBytes())`."
         ),
         "other_specs",
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -293,7 +296,7 @@ CLAUSES = [
             "not judged."
         ),
         "not_imported",
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -303,7 +306,7 @@ CLAUSES = [
             "not the JDK type: not judged."
         ),
         "imported_other_package",
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -313,7 +316,7 @@ CLAUSES = [
             "type: not judged."
         ),
         "declared_in_file",
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -323,7 +326,7 @@ CLAUSES = [
             "not a `new` expression."
         ),
         "comment_and_string",
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -333,7 +336,7 @@ CLAUSES = [
             "and gets no finding here."
         ),
         NOT_PARSED,
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
     (
         SEC_001,
@@ -343,6 +346,6 @@ CLAUSES = [
             "argument to judge: it passes."
         ),
         "new_without_arguments",
-        KEY_BYTES,
+        SPEC_BYTES,
     ),
 ]

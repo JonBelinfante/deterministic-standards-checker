@@ -6,6 +6,8 @@ __all__ = ["CLAUSES"]
 LAY_004 = "LAY-004"
 ONE_FINAL_NEWLINE = "one_final_newline"
 
+MISSING_FINAL_NEWLINE = "missing_final_newline"
+
 CLAUSES = [
     (
         LAY_004,
@@ -60,7 +62,7 @@ CLAUSES = [
             "fails, on the last line, after its last character."
         ),
         ONE_FINAL_NEWLINE,
-        "missing_final_newline",
+        MISSING_FINAL_NEWLINE,
     ),
     (
         LAY_004,
@@ -118,7 +120,7 @@ CLAUSES = [
         0,
         "An empty file (zero bytes) passes.",
         "empty_file",
-        "missing_final_newline",
+        MISSING_FINAL_NEWLINE,
     ),
     (
         LAY_004,
@@ -128,6 +130,6 @@ CLAUSES = [
             "nothing (LAY-002 reports the CR)."
         ),
         "final_crlf",
-        "missing_final_newline",
+        MISSING_FINAL_NEWLINE,
     ),
 ]

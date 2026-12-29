@@ -3,16 +3,16 @@
 
 A method that has both the `public` and the `synchronized` modifier is a
 finding, at the name token of the method (the standard has no row for
-CONC-002, so the default of the name token of a declaration applies), once
-for each fault: every such method is a finding. The order of the modifiers
-does not matter, and `static`, `final`, a generic type parameter list and
-an annotation such as `@Override` change nothing: the text states no
-exemption. A method that is `private`, `protected` or package-private is not
-judged, and a `synchronized` block inside a method is not a declaration of
-the method as `synchronized`. A `public` method of a public nested class, of
-a public enum and of a public record is judged. The rule applies to the
-kinds application and library: a file of kind test, and a file with no
-valid kind line, are not judged.
+CONC-002, so the default of the name token of a declaration applies),
+once for each fault: every such method is a finding. The order of the
+modifiers does not matter, and `static`, `final`, a generic type
+parameter list and an annotation such as `@Override` change nothing: the
+text states no exemption. A method that is `private`, `protected` or
+package-private is not judged, and a `synchronized` block inside a
+method is not a declaration of the method as `synchronized`. A `public`
+method of a public nested class, of a public enum and of a public record
+is judged. The rule applies to the kinds application and library: a file
+of kind test, and a file with no valid kind line, are not judged.
 
 Jon's readings (Q188, Q189): the modifier decides. Any method written
 `public synchronized` is a finding, whatever the accessibility of its

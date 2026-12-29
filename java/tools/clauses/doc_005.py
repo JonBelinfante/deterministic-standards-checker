@@ -3,31 +3,32 @@
 
 A `/** ... */` comment appears only directly before a declaration. A
 Javadoc comment anywhere else, for example before a statement, in an
-expression, before the closing brace of a body, or after the last type, is
-dangling and is a finding, at the `/**` that starts the comment (the
+expression, before the closing brace of a body, or after the last type,
+is dangling and is a finding, at the `/**` that starts the comment (the
 standard's position row for DOC-002 to DOC-005), once for each dangling
 comment. A comment before a type, a field, a constructor, a method, a
 nested type, an enum constant, an interface member or an annotation
-element is attached, whatever its modifier (a private member counts), and
-a comment above the annotations of a declaration is attached. A `package`
-declaration is a declaration, so a comment directly before it, as in
-`package-info.java`, is attached (Jon's readings Q95 and Q96). A `/* ... */`
-comment, a `//` comment, a `///` comment and the text `/** ... */` inside a
-string literal, a text block or another comment are not Javadoc comments.
-The rule applies to every kind of file, so a file of kind test and a file
-with no valid kind line are judged.
+element is attached, whatever its modifier (a private member counts),
+and a comment above the annotations of a declaration is attached. A
+`package` declaration is a declaration, so a comment directly before it,
+as in `package-info.java`, is attached (Jon's readings Q95 and Q96). A
+`/* ... */` comment, a `//` comment, a `///` comment and the text `/**
+... */` inside a string literal, a text block or another comment are not
+Javadoc comments. The rule applies to every kind of file, so a file of
+kind test and a file with no valid kind line are judged.
 
 Jon's readings (Q185, Q186): a Javadoc comment attaches to the next
-declaration when no other token lies between them, so a blank line, a `//`
-comment, a `/* */` comment and annotations before the modifiers do not
-break it, and of two Javadoc comments in a row the first dangles; `/**/` is
-an empty ordinary comment and `/*** x */` is a Javadoc comment; an empty
-dangling comment is a finding here and of DOC-002; only a package, a type,
-a field, a constructor, a method, an enum constant and an annotation
-element may be preceded by a Javadoc comment: before an import, a local
-variable, a local class, a parameter, a record component or an initialiser
-block it dangles; a Javadoc comment between an annotation and the
-modifiers still attaches to the declaration (Q187).
+declaration when no other token lies between them, so a blank line, a
+`//` comment, a `/* */` comment and annotations before the modifiers do
+not break it, and of two Javadoc comments in a row the first dangles;
+`/**/` is an empty ordinary comment and `/*** x */` is a Javadoc
+comment; an empty dangling comment is a finding here and of DOC-002;
+only a package, a type, a field, a constructor, a method, an enum
+constant and an annotation element may be preceded by a Javadoc comment:
+before an import, a local variable, a local class, a parameter, a record
+component or an initialiser block it dangles; a Javadoc comment between
+an annotation and the modifiers still attaches to the declaration
+(Q187).
 
 Open points, not sampled: none.
 """

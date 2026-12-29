@@ -1,21 +1,22 @@
 # python-kind: library
 """The clauses of DOC-002, one for each statement.
 
-The first sentence of a Javadoc comment (`/** ... */`) must not be empty,
-and every `@param`, `@return` and `@throws` tag must have a description,
-which may continue on the next line. A first sentence that consists only of
-an inline tag such as `{@inheritDoc}` is not empty (Jon's reading Q98 and
-Q100). A finding is at the `/**` that starts the comment (the standard's
-position row for DOC-002 to DOC-005), once for each Javadoc comment,
-whatever is wrong in it (the standard's count table): a comment with an
-empty summary and three empty tags is one finding. The comment of a private
-member and the comment of a method annotated `@Override` are judged like any
-other: the text exempts neither. A block tag other than the three, such as
-`@deprecated`, is not judged. A tag written in the middle of a sentence
-(`{@code @param}`) is not a tag. A `/* ... */` comment, a `//` comment and
-the text of a string literal are not Javadoc comments. The rule applies to
-every kind of file, so a file of kind test and a file with no valid kind
-line are judged.
+The first sentence of a Javadoc comment (`/** ... */`) must not be
+empty, and every `@param`, `@return` and `@throws` tag must have a
+description, which may continue on the next line. A first sentence that
+consists only of an inline tag such as `{@inheritDoc}` is not empty
+(Jon's reading Q98 and Q100). A finding is at the `/**` that starts the
+comment (the standard's position row for DOC-002 to DOC-005), once for
+each Javadoc comment, whatever is wrong in it (the standard's count
+table): a comment with an empty summary and three empty tags is one
+finding. The comment of a private member and the comment of a method
+annotated `@Override` are judged like any other: the text exempts
+neither. A block tag other than the three, such as `@deprecated`, is not
+judged. A tag written in the middle of a sentence (`{@code @param}`) is
+not a tag. A `/* ... */` comment, a `//` comment and the text of a
+string literal are not Javadoc comments. The rule applies to every kind
+of file, so a file of kind test and a file with no valid kind line are
+judged.
 
 Jon's readings (Q185, Q186): every `/** ... */` comment is judged, a
 dangling one (DOC-005) too, so an empty dangling comment is a finding of

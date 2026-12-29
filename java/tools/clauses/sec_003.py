@@ -1,32 +1,34 @@
 # python-kind: library
 """The clauses of SEC-003, one for each statement.
 
-A `new ObjectInputStream(...)` is a finding, at the type name token after
-`new` (the standard's position row for SEC-003), whatever its argument is
-and whatever is done with the stream afterwards (a filter set on it does not
-help). The count is the default, once for each fault: each `new` is a
-finding. The rule applies to the kinds application and library, as the
-Profiles column says (A, L): a file of kind test, and a file with no valid
-kind line, are not judged. `ObjectInputStream` must be a JDK name
-(Definitions): a single-type import of `java.io.ObjectInputStream`.
+A `new ObjectInputStream(...)` is a finding, at the type name token
+after `new` (the standard's position row for SEC-003), whatever its
+argument is and whatever is done with the stream afterwards (a filter
+set on it does not help). The count is the default, once for each fault:
+each `new` is a finding. The rule applies to the kinds application and
+library, as the Profiles column says (A, L): a file of kind test, and a
+file with no valid kind line, are not judged. `ObjectInputStream` must
+be a JDK name (Definitions): a single-type import of
+`java.io.ObjectInputStream`.
 
-Not judged are a class that extends `ObjectInputStream` (its declaration,
-its `super(in)` call, and a `new` of it), the name used only as a type
-(a field, a parameter, `ObjectInputStream.class`), the creation of an array
-(`new ObjectInputStream[3]`), and other classes (`ObjectOutputStream`,
-`DataInputStream`, and a class whose name only starts with
-`ObjectInputStream`).
+Not judged are a class that extends `ObjectInputStream` (its
+declaration, its `super(in)` call, and a `new` of it), the name used
+only as a type (a field, a parameter, `ObjectInputStream.class`), the
+creation of an array (`new ObjectInputStream[3]`), and other classes
+(`ObjectOutputStream`, `DataInputStream`, and a class whose name only
+starts with `ObjectInputStream`).
 
-Approved readings (Jon, 28 December 2026): a `new` written with a qualified
-name is reported at its first token (reading 18): `new
-java.io.ObjectInputStream(in)` is at `java`, and the qualified name is the
-JDK name without an import; a name written with the package of another type
-(`com.example.io.ObjectInputStream`) is not the JDK name (Definitions). An
-anonymous class, `new ObjectInputStream(in) { ... }`, is a finding, at
-`ObjectInputStream` (reading 19): only a named class that extends
-`ObjectInputStream` is not judged.
+Approved readings (Jon, 28 December 2026): a `new` written with a
+qualified name is reported at its first token (reading 18): `new
+java.io.ObjectInputStream(in)` is at `java`, and the qualified name is
+the JDK name without an import; a name written with the package of
+another type (`com.example.io.ObjectInputStream`) is not the JDK name
+(Definitions). An anonymous class, `new ObjectInputStream(in) { ... }`,
+is a finding, at `ObjectInputStream` (reading 19): only a named class
+that extends `ObjectInputStream` is not judged.
 
-Open points, not sampled: the constructor reference `ObjectInputStream::new`.
+Open points, not sampled: the constructor reference
+`ObjectInputStream::new`.
 """
 
 __all__ = ["CLAUSES"]

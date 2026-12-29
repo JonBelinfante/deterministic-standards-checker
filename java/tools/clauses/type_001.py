@@ -2,13 +2,13 @@
 """The clauses of TYPE-001, one for each statement.
 
 The declared type of a field, a parameter, a return value or a record
-component is not a concrete JDK collection: one of ten names, which since
-the amendment include ArrayDeque and PriorityQueue. It is a finding, at the first
-token of the type name (a qualified name starts at its first part), once
-for each fault. The name must be a JDK name from `java.util`. A local
-variable is not in the list of declarations the rule judges. An array is
-judged by its element type. A concrete collection inside a type argument
-is not judged.
+component is not a concrete JDK collection: one of ten names, which
+since the amendment include ArrayDeque and PriorityQueue. It is a
+finding, at the first token of the type name (a qualified name starts at
+its first part), once for each fault. The name must be a JDK name from
+`java.util`. A local variable is not in the list of declarations the
+rule judges. An array is judged by its element type. A concrete
+collection inside a type argument is not judged.
 """
 
 __all__ = ["CLAUSES"]
@@ -19,6 +19,10 @@ FIELD_ARRAY_LIST = "field_array_list"
 NOT_PARSED = "not_parsed"
 INTERFACE_DEQUE = "interface_deque"
 INTERFACE_QUEUE = "interface_queue"
+
+INTERFACE_ARRAY = "interface_array"
+FIELD_ARRAY_DEQUE = "field_array_deque"
+FIELD_PRIORITY_QUEUE = "field_priority_queue"
 
 CLAUSES = [
     (
@@ -119,28 +123,28 @@ CLAUSES = [
             "An array field is judged by its element type, so an array "
             "of ArrayList fails."
         ),
-        "interface_array",
+        INTERFACE_ARRAY,
         "array_field",
     ),
     (
         TYPE_001,
         0,
         "An array parameter is judged by its element type.",
-        "interface_array",
+        INTERFACE_ARRAY,
         "array_parameter",
     ),
     (
         TYPE_001,
         0,
         "An array return type is judged by its element type.",
-        "interface_array",
+        INTERFACE_ARRAY,
         "array_return",
     ),
     (
         TYPE_001,
         0,
         "An array record component is judged by its element type.",
-        "interface_array",
+        INTERFACE_ARRAY,
         "array_component",
     ),
     (
@@ -274,14 +278,14 @@ CLAUSES = [
         0,
         "A field declared as ArrayDeque fails.",
         INTERFACE_DEQUE,
-        "field_array_deque",
+        FIELD_ARRAY_DEQUE,
     ),
     (
         TYPE_001,
         0,
         "A field declared as PriorityQueue fails.",
         INTERFACE_QUEUE,
-        "field_priority_queue",
+        FIELD_PRIORITY_QUEUE,
     ),
     (
         TYPE_001,
@@ -347,14 +351,14 @@ CLAUSES = [
         0,
         "An ArrayDeque inside a type argument is not judged.",
         "type_argument_array_deque",
-        "field_array_deque",
+        FIELD_ARRAY_DEQUE,
     ),
     (
         TYPE_001,
         0,
         "A PriorityQueue inside a type argument is not judged.",
         "type_argument_priority_queue",
-        "field_priority_queue",
+        FIELD_PRIORITY_QUEUE,
     ),
     (
         TYPE_001,
@@ -364,7 +368,7 @@ CLAUSES = [
             "no import of the JDK type, is not a JDK name."
         ),
         "same_file_array_deque",
-        "field_array_deque",
+        FIELD_ARRAY_DEQUE,
     ),
     (
         TYPE_001,
@@ -374,7 +378,7 @@ CLAUSES = [
             "with no import of the JDK type, is not a JDK name."
         ),
         "same_file_priority_queue",
-        "field_priority_queue",
+        FIELD_PRIORITY_QUEUE,
     ),
     (
         TYPE_001,
@@ -384,7 +388,7 @@ CLAUSES = [
             "parameter, return type, record component and array element."
         ),
         INTERFACE_DEQUE,
-        "field_array_deque",
+        FIELD_ARRAY_DEQUE,
     ),
     (
         TYPE_001,
@@ -394,6 +398,6 @@ CLAUSES = [
             "parameter, return type, record component and array element."
         ),
         INTERFACE_QUEUE,
-        "field_priority_queue",
+        FIELD_PRIORITY_QUEUE,
     ),
 ]

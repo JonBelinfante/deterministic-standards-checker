@@ -1,8 +1,8 @@
 # python-kind: library
 """The clauses of STRUCT-008, one for each statement.
 
-The sample `package_info` is judged under the path in `paths.json`, which
-ends in `package-info.java` (Java decision 011).
+The sample `package_info` is judged under the path in `paths.json`,
+which ends in `package-info.java` (Java decision 011).
 """
 
 __all__ = ["CLAUSES"]

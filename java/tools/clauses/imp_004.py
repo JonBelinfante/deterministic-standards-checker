@@ -1,16 +1,16 @@
 # python-kind: library
 """The clauses of IMP-004, one for each statement.
 
-The other imports come first and the static imports after them, with
-one blank line between the two blocks and none inside one, and each
-block is in ASCII order of the full name. A comment line between two
-imports is allowed inside a block, and it is not the blank line between
-the blocks, but a blank line is any line that holds only white space,
-one inside a comment included. A file whose imports break this is one finding, at the
+The other imports come first and the static imports after them, with one
+blank line between the two blocks and none inside one, and each block is
+in ASCII order of the full name. A comment line between two imports is
+allowed inside a block, and it is not the blank line between the blocks,
+but a blank line is any line that holds only white space, one inside a
+comment included. A file whose imports break this is one finding, at the
 `import` keyword of the first import that is out of place (Jon's
-reading, Q139): for an ordering fault, the first import that follows
-one that belongs after it; for a blank-line fault, the import just
-after the faulty gap.
+reading, Q139): for an ordering fault, the first import that follows one
+that belongs after it; for a blank-line fault, the import just after the
+faulty gap.
 """
 
 __all__ = ["CLAUSES"]
@@ -20,6 +20,8 @@ TWO_BLOCKS = "two_blocks"
 NO_BLANK_BETWEEN_BLOCKS = "no_blank_between_blocks"
 NOT_PARSED = "not_parsed"
 SPACES_BETWEEN_BLOCKS = "spaces_line_between_blocks"
+
+OTHER_BLOCK_ONLY = "other_block_only"
 
 CLAUSES = [
     (
@@ -70,7 +72,7 @@ CLAUSES = [
             "A file with other imports only has one block and needs no "
             "blank line; a blank line inside it still fails."
         ),
-        "other_block_only",
+        OTHER_BLOCK_ONLY,
         "blank_inside_other_block",
     ),
     (
@@ -100,7 +102,7 @@ CLAUSES = [
             "A block out of order fails, at the import that follows "
             "one that belongs after it."
         ),
-        "other_block_only",
+        OTHER_BLOCK_ONLY,
         "unsorted_block",
     ),
     (
@@ -110,7 +112,7 @@ CLAUSES = [
             "The finding is at the first import that follows one that "
             "belongs after it, not at the import that is too early."
         ),
-        "other_block_only",
+        OTHER_BLOCK_ONLY,
         "middle_out_of_place",
     ),
     (

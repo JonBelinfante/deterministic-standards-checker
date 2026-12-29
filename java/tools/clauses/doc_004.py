@@ -1,17 +1,17 @@
 # python-kind: library
 """The clauses of DOC-004, one for each statement.
 
-The Javadoc of a method that DOC-001 covers and that returns a value (any
-return type other than `void`) has a `@return` tag. A constructor returns
-no value. A method annotated `@Override`, and a comment that contains
-`{@inheritDoc}` anywhere, are exempt. The finding is at the `/**` that
-starts the comment (the standard's position row for DOC-002 to DOC-005),
-once for each Javadoc comment. A method with no Javadoc has no comment to
-judge: DOC-001 reports it and this rule does not. A `@return` with no
-description is still the tag: DOC-002 judges the description. The text does
-not ban a `@return` on a `void` method. The rule applies to the kinds
-application and library only: a file of kind test, and a file with no valid
-kind line, are not judged.
+The Javadoc of a method that DOC-001 covers and that returns a value
+(any return type other than `void`) has a `@return` tag. A constructor
+returns no value. A method annotated `@Override`, and a comment that
+contains `{@inheritDoc}` anywhere, are exempt. The finding is at the
+`/**` that starts the comment (the standard's position row for DOC-002
+to DOC-005), once for each Javadoc comment. A method with no Javadoc has
+no comment to judge: DOC-001 reports it and this rule does not. A
+`@return` with no description is still the tag: DOC-002 judges the
+description. The text does not ban a `@return` on a `void` method. The
+rule applies to the kinds application and library only: a file of kind
+test, and a file with no valid kind line, are not judged.
 
 Jon's readings (Q185, Q186): `@java.lang.Override` is `@Override`; any
 return type other than `void` is a value, `Void` and the elements of an

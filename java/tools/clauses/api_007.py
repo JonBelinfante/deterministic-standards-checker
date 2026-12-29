@@ -2,26 +2,27 @@
 """The clauses of API-007, one for each statement.
 
 A library does not print to `System.out` or `System.err`. A call of
-`print`, `println`, `printf`, `format`, `write` or `append` whose receiver
-is exactly `System.out` or `System.err`, and a call of `printStackTrace`
-with exactly `System.out` or `System.err` as its argument, is a finding, at
-the first token of the call: `System` of `System.err.println(...)`, the
-first token of the receiver of `e.printStackTrace(System.out)`, and the
-name token when the call has no receiver (the standard's position row for
-API-007). The count is the default, once for each fault: each call is a
-finding. The rule applies to the kind library only: a file of kind
-application, a file of kind test and a file with no valid kind line are not
-judged (the Profiles column; the standard's list of rules that do not apply
-to a test file). `System` must be a JDK name (Definitions): a `System` that
-the file declares, or imports from another package, is not the JDK type,
-and `java.lang.System.out.println(x)` written in full is judged, at `java`
+`print`, `println`, `printf`, `format`, `write` or `append` whose
+receiver is exactly `System.out` or `System.err`, and a call of
+`printStackTrace` with exactly `System.out` or `System.err` as its
+argument, is a finding, at the first token of the call: `System` of
+`System.err.println(...)`, the first token of the receiver of
+`e.printStackTrace(System.out)`, and the name token when the call has no
+receiver (the standard's position row for API-007). The count is the
+default, once for each fault: each call is a finding. The rule applies
+to the kind library only: a file of kind application, a file of kind
+test and a file with no valid kind line are not judged (the Profiles
+column; the standard's list of rules that do not apply to a test file).
+`System` must be a JDK name (Definitions): a `System` that the file
+declares, or imports from another package, is not the JDK type, and
+`java.lang.System.out.println(x)` written in full is judged, at `java`
 (the first part of the call, as for API-004).
 
-Only calls on the stream itself are judged. A call on the result of a print
-call, `System.out.append("a").append("b")`, has a receiver that is not
-`System.out`, so it is one finding, at `System`. A call on a variable that
-holds the stream (`out.println(x)`) has a receiver that is not
-`System.out`. A method that is not a print method (`flush`, `close`,
+Only calls on the stream itself are judged. A call on the result of a
+print call, `System.out.append("a").append("b")`, has a receiver that is
+not `System.out`, so it is one finding, at `System`. A call on a
+variable that holds the stream (`out.println(x)`) has a receiver that is
+not `System.out`. A method that is not a print method (`flush`, `close`,
 `checkError`) is not judged.
 
 Open points, not sampled: `import static java.lang.System.out;` followed

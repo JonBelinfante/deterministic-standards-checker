@@ -1,24 +1,25 @@
 # python-kind: library
 """The clauses of DOC-006, one for each statement.
 
-No Javadoc comment (`/** ... */`) contains an `@author` tag. Every Javadoc
-comment is judged: one that belongs to a declaration, one on a private
-member, one on a method annotated `@Override` (the text has no exemption)
-and a dangling one (DOC-005). The finding is at the `/**` that starts the
-comment (the standard's position row for DOC-002 to DOC-007), once for each
-Javadoc comment, whatever the number of `@author` tags in it (the standard's
-count table). A tag with no name after it is still the tag. A tag is a
-block tag, as in DOC-002: `@author` written inside a sentence, or inside
-`{@code ...}` on one line, is not a tag, and `@authority` and `@authors` are
-other names. A `/* ... */` comment, a `//` comment, a `///` comment and the
-text of a string literal are not Javadoc comments. The rule applies to every
-kind of file, so a file of kind application, a file of kind test and a file
-with no valid kind line are all judged; a file that does not parse is judged
-by STRUCT-001 only.
+No Javadoc comment (`/** ... */`) contains an `@author` tag. Every
+Javadoc comment is judged: one that belongs to a declaration, one on a
+private member, one on a method annotated `@Override` (the text has no
+exemption) and a dangling one (DOC-005). The finding is at the `/**`
+that starts the comment (the standard's position row for DOC-002 to
+DOC-007), once for each Javadoc comment, whatever the number of
+`@author` tags in it (the standard's count table). A tag with no name
+after it is still the tag. A tag is a block tag, as in DOC-002:
+`@author` written inside a sentence, or inside `{@code ...}` on one
+line, is not a tag, and `@authority` and `@authors` are other names. A
+`/* ... */` comment, a `//` comment, a `///` comment and the text of a
+string literal are not Javadoc comments. The rule applies to every kind
+of file, so a file of kind application, a file of kind test and a file
+with no valid kind line are all judged; a file that does not parse is
+judged by STRUCT-001 only.
 
 Open points, not sampled: `@author` at the start of a line inside a
-multi-line `{@code ...}` (a tag or literal text), and the case of the tag
-name (`@Author`).
+multi-line `{@code ...}` (a tag or literal text), and the case of the
+tag name (`@Author`).
 """
 
 __all__ = ["CLAUSES"]

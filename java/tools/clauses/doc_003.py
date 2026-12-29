@@ -1,24 +1,25 @@
 # python-kind: library
 """The clauses of DOC-003, one for each statement.
 
-The Javadoc of a method or constructor that DOC-001 covers has one `@param`
-for each parameter, in order, with the name of the parameter, and no other
-`@param` for a value. A tag for a type parameter, written `@param <T>`, is
-not counted: it is allowed, before or after the value tags, and it is not
-required (Jon's readings Q95 and Q96). A method annotated `@Override`, and
-a comment that contains `{@inheritDoc}` anywhere, are exempt. The finding
-is at the `/**` that starts the comment (the standard's position row for
-DOC-002 to DOC-005), once for each Javadoc comment, whatever is wrong in
-it (the standard's count table). A method with no Javadoc has no comment to judge:
-DOC-001 reports it and this rule does not. A `@param` with no description
-is still a tag: DOC-002 judges the description. The comment of a type
-(`@param <T>` on a class, the component tags on a record) is not judged.
-The rule applies to the kinds application and library only: a file of kind
-test, and a file with no valid kind line, are not judged.
+The Javadoc of a method or constructor that DOC-001 covers has one
+`@param` for each parameter, in order, with the name of the parameter,
+and no other `@param` for a value. A tag for a type parameter, written
+`@param <T>`, is not counted: it is allowed, before or after the value
+tags, and it is not required (Jon's readings Q95 and Q96). A method
+annotated `@Override`, and a comment that contains `{@inheritDoc}`
+anywhere, are exempt. The finding is at the `/**` that starts the
+comment (the standard's position row for DOC-002 to DOC-005), once for
+each Javadoc comment, whatever is wrong in it
+(the standard's count table). A method with no Javadoc has no comment
+to judge: DOC-001 reports it and this rule does not. A `@param` with no
+description is still a tag: DOC-002 judges the description. The comment
+of a type (`@param <T>` on a class, the component tags on a record) is
+not judged. The rule applies to the kinds application and library only:
+a file of kind test, and a file with no valid kind line, are not judged.
 
 Jon's readings (Q185, Q186): `@java.lang.Override` is `@Override`; the
-parameters of a compact constructor of a record are the record components;
-a receiver parameter (`Foo this`) is not a value parameter.
+parameters of a compact constructor of a record are the record
+components; a receiver parameter (`Foo this`) is not a value parameter.
 
 Open points, not sampled: none.
 """

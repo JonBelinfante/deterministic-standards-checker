@@ -3,20 +3,22 @@
 
 A comment that holds one of the nine markers `NOPMD`, `NOSONAR`,
 `CHECKSTYLE:OFF`, `CHECKSTYLE:ON`, `noinspection`, `@formatter:off`,
-`@formatter:on`, `fmt:off` and `fmt:on`, in any letter case, is a finding.
-The finding is at the first character of the comment (the `//` or the `/*`),
-not at the marker (the standard's default position for a comment), once for
-each fault. The rule looks at every kind of comment: `//`, `/* ... */` and
-Javadoc, and at a comment after code on the same line. A marker in a string
-literal is not in a comment. The rule is for every kind: a file of kind
-application, library or test is judged, and so is a file with no valid kind
-line. A file that does not parse is judged by STRUCT-001 only.
+`@formatter:on`, `fmt:off` and `fmt:on`, in any letter case, is a
+finding. The finding is at the first character of the comment (the `//`
+or the `/*`), not at the marker (the standard's default position for a
+comment), once for each fault. The rule looks at every kind of comment:
+`//`, `/* ... */` and Javadoc, and at a comment after code on the same
+line. A marker in a string literal is not in a comment. The rule is for
+every kind: a file of kind application, library or test is judged, and
+so is a file with no valid kind line. A file that does not parse is
+judged by STRUCT-001 only.
 
-Jon's readings (Q192): (1) several markers in one comment are one finding
-for the comment, at its first character; (2) the marker counts anywhere in
-the comment, not only at its start; (3) a marker is found as a substring, in
-any letter case, with no space allowed inside it, so `NOSONARQUBE` and
-`fmt:offset` are findings and `CHECKSTYLE: OFF` (with a space) is not.
+Jon's readings (Q192): (1) several markers in one comment are one
+finding for the comment, at its first character; (2) the marker counts
+anywhere in the comment, not only at its start; (3) a marker is found as
+a substring, in any letter case, with no space allowed inside it, so
+`NOSONARQUBE` and `fmt:offset` are findings and `CHECKSTYLE: OFF` (with
+a space) is not.
 """
 
 __all__ = ["CLAUSES"]

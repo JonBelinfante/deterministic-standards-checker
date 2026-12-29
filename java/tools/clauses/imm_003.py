@@ -20,7 +20,7 @@ finding.
 __all__ = ["CLAUSES"]
 
 IMM_003 = "IMM-003"
-PRIVATE_STATIC = "private_static"
+HIDDEN_STATIC = "private_static"
 STATIC_FINAL = "static_final"
 NOT_PARSED = "not_parsed"
 
@@ -33,7 +33,7 @@ CLAUSES = [
             "the name token of the field."
         ),
         STATIC_FINAL,
-        PRIVATE_STATIC,
+        HIDDEN_STATIC,
     ),
     (
         IMM_003,
@@ -91,14 +91,14 @@ CLAUSES = [
             "and the order of its modifiers."
         ),
         STATIC_FINAL,
-        PRIVATE_STATIC,
+        HIDDEN_STATIC,
     ),
     (
         IMM_003,
         0,
         "A field that is not `static` is not judged.",
         "instance_field",
-        PRIVATE_STATIC,
+        HIDDEN_STATIC,
     ),
     (
         IMM_003,
@@ -108,7 +108,7 @@ CLAUSES = [
             "and a local variable in them, is not a field."
         ),
         "static_not_a_field",
-        PRIVATE_STATIC,
+        HIDDEN_STATIC,
     ),
     (
         IMM_003,
@@ -119,21 +119,21 @@ CLAUSES = [
             "finding."
         ),
         "interface_static_field",
-        PRIVATE_STATIC,
+        HIDDEN_STATIC,
     ),
     (
         IMM_003,
         0,
         "An enum constant is not a non-final `static` field.",
         "enum_constants",
-        PRIVATE_STATIC,
+        HIDDEN_STATIC,
     ),
     (
         IMM_003,
         0,
         "A plain interface field, which is final, is not judged.",
         "interface_constant",
-        PRIVATE_STATIC,
+        HIDDEN_STATIC,
     ),
     (
         IMM_003,
@@ -195,7 +195,7 @@ CLAUSES = [
         0,
         "A test is not judged.",
         "test_kind_not_judged",
-        PRIVATE_STATIC,
+        HIDDEN_STATIC,
     ),
     (
         IMM_003,
@@ -205,7 +205,7 @@ CLAUSES = [
             "for every kind, so not by this one."
         ),
         "no_kind_line",
-        PRIVATE_STATIC,
+        HIDDEN_STATIC,
     ),
     (
         IMM_003,
@@ -215,6 +215,6 @@ CLAUSES = [
             "and gets no finding here."
         ),
         NOT_PARSED,
-        PRIVATE_STATIC,
+        HIDDEN_STATIC,
     ),
 ]

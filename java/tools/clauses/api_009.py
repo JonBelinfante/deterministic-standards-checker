@@ -1,16 +1,17 @@
 # python-kind: library
 """The clauses of API-009, one for each statement.
 
-A call of a method named `toLowerCase` or `toUpperCase` with no arguments is
-a finding, at the first token of the call: the first token of the receiver,
-or the name of the method when there is no receiver (the standard's
-position row for API-009). A call with an argument, the locale, is not a
-finding. The rule reads the method name and does not look at the type of
-the receiver, so a method of that name on any receiver is judged. The count
-is the default, once for each fault: each call is a finding, and two calls
-in one chain are two findings at the same position. The rule is judged in
-files of every kind, as the Profiles column says (A, L, T), and a file with
-no valid kind line is judged too.
+A call of a method named `toLowerCase` or `toUpperCase` with no
+arguments is a finding, at the first token of the call: the first token
+of the receiver, or the name of the method when there is no receiver
+(the standard's position row for API-009). A call with an argument, the
+locale, is not a finding. The rule reads the method name and does not
+look at the type of the receiver, so a method of that name on any
+receiver is judged. The count is the default, once for each fault: each
+call is a finding, and two calls in one chain are two findings at the
+same position. The rule is judged in files of every kind, as the
+Profiles column says (A, L, T), and a file with no valid kind line is
+judged too.
 
 Open points, not sampled: none.
 """

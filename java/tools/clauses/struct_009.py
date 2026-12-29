@@ -1,9 +1,9 @@
 # python-kind: library
 """The clauses of STRUCT-009.
 
-Every sample is a flat file. The path it is judged under, relative to the
-root the caller names, is its entry in `paths.json`; a sample that has no
-entry is judged under its own file name (Java decision 011).
+Every sample is a flat file. The path it is judged under, relative to
+the root the caller names, is its entry in `paths.json`; a sample that
+has no entry is judged under its own file name (Java decision 011).
 """
 
 __all__ = ["CLAUSES"]

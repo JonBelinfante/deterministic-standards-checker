@@ -7,12 +7,13 @@ method of a file of kind application. The finding is at the first token
 of the call: `System` of `System.exit(1)`, `Runtime` of
 `Runtime.getRuntime().halt(1)` (the standard's table has no row for
 API-004: the default of the first token of the expression applies). The
-count is the default, once for each fault: each call is a finding. A call
-in a constructor, in an initialiser, in any other method, or in a `main`
-of a library or of a test, is a finding. The rule is judged in files of
-every kind, and a file with no valid kind line is not an application. Only
-the three forms the text names are judged: a call of `exit` or `halt` on a
-variable that is declared `Runtime` is not one of them.
+count is the default, once for each fault: each call is a finding. A
+call in a constructor, in an initialiser, in any other method, or in a
+`main` of a library or of a test, is a finding. The rule is judged in
+files of every kind, and a file with no valid kind line is not an
+application. Only the three forms the text names are judged: a call of
+`exit` or `halt` on a variable that is declared `Runtime` is not one of
+them.
 
 Jon's readings (Q177): a call in a lambda inside `main` is in `main`; a
 call in a method of an anonymous or a local class inside `main` is not
@@ -22,15 +23,15 @@ the JDK-name definition applies, so a `System` or a `Runtime` that the
 file declares is not the JDK type, and `java.lang.System.exit(1)` and
 `java.lang.Runtime.getRuntime().halt(1)` are judged, at `java`.
 
-Also (Jon's reading Q182 and the verifier's survivors): the call is judged
-where it is written. A field initialiser of a local class or an anonymous
-class inside `main` is in that class, not in `main`, so it is a finding. A
-call in the constructor arguments of an anonymous class,
-`new Thread(Runtime.getRuntime().halt(1)) { }`, is written in `main`, so it
-passes. A call in an annotation argument on a method other than `main` is a
-finding. `java.lang().System.exit(1)` has a call in its name and is not
-`System.exit`. `Runtime rt = Runtime.getRuntime();` is no call of `exit` or
-`halt`.
+Also (Jon's reading Q182 and the verifier's survivors): the call is
+judged where it is written. A field initialiser of a local class or an
+anonymous class inside `main` is in that class, not in `main`, so it is
+a finding. A call in the constructor arguments of an anonymous class,
+`new Thread(Runtime.getRuntime().halt(1)) { }`, is written in `main`, so
+it passes. A call in an annotation argument on a method other than
+`main` is a finding. `java.lang().System.exit(1)` has a call in its name
+and is not `System.exit`. `Runtime rt = Runtime.getRuntime();` is no
+call of `exit` or `halt`.
 
 Open points, not sampled: a `main` with a wrong signature or an overload
 of `main` in the top-level type.

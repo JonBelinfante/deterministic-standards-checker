@@ -2,35 +2,38 @@
 """The clauses of CMT-001, one for each statement.
 
 A comment is commented-out code when its text, after the comment marker,
-parses as one or more Java statements or declarations and ends in `;`, `{`
-or `}`. A run of adjacent comment lines gives one finding, at the `//` or
-`/*` that starts the first line of the run (the standard's position row and
-its count table for CMT-001). A blank line, or a line of code, ends a run. A
-comment of any marker (`//`, `//` with no space, `/* ... */` on one line or
-on several) is judged. The rule is for every kind: a file of kind
-application, library or test is judged, and so is a file with no valid kind
-line. A file that does not parse is judged by STRUCT-001 only. Every sample
-keeps a blank line after the kind line, so that no run starts there.
+parses as one or more Java statements or declarations and ends in `;`,
+`{` or `}`. A run of adjacent comment lines gives one finding, at the
+`//` or `/*` that starts the first line of the run (the standard's
+position row and its count table for CMT-001). A blank line, or a line
+of code, ends a run. A comment of any marker (`//`, `//` with no space,
+`/* ... */` on one line or on several) is judged. The rule is for every
+kind: a file of kind application, library or test is judged, and so is a
+file with no valid kind line. A file that does not parse is judged by
+STRUCT-001 only. Every sample keeps a blank line after the kind line, so
+that no run starts there.
 
 The pass samples avoid prose that parses as Java: a comment such as
 `// count items;` is a declaration, and `// note: run();` is a labelled
 statement, so each is a finding by the text.
 
-Jon's readings (Q190): (1) the lines of a run are joined and parsed as one
-text; (2) only a complete parse counts as code, so a fragment such as
-`// if (x) {`, `// } else {` or a lone `// }` is not judged; (3) a run of
-prose lines and code lines is judged as one text, and passes; (4) a comment
-after code on the same line is not judged; (5) a Javadoc comment and a `///`
-comment are not judged, and a leading `*` with its white space on each line
-of a block comment is stripped, so a block of code in the star layout is a
-finding; (6) an `import` or `package` line counts as a declaration.
+Jon's readings (Q190): (1) the lines of a run are joined and parsed as
+one text; (2) only a complete parse counts as code, so a fragment such
+as `// if (x) {`, `// } else {` or a lone `// }` is not judged; (3) a
+run of prose lines and code lines is judged as one text, and passes; (4)
+a comment after code on the same line is not judged; (5) a Javadoc
+comment and a `///` comment are not judged, and a leading `*` with its
+white space on each line of a block comment is stripped, so a block of
+code in the star layout is a finding; (6) an `import` or `package` line
+counts as a declaration.
 
 Jon's decision (Q194), no reading changes: samples that pin the edges of
-Q190: a block comment with code on its last line before the `*/`, code right
-after the `/*`, code with the `;` right before the `*/`; a line-comment run
-that is followed by a `/* ... */`, a `/** ... */` or a `///` comment, which
-is not pulled into the run; and a `//` comment whose first character is part
-of the code, so that code stays code only if that character is kept.
+Q190: a block comment with code on its last line before the `*/`, code
+right after the `/*`, code with the `;` right before the `*/`; a
+line-comment run that is followed by a `/* ... */`, a `/** ... */` or a
+`///` comment, which is not pulled into the run; and a `//` comment
+whose first character is part of the code, so that code stays code only
+if that character is kept.
 """
 
 __all__ = ["CLAUSES"]

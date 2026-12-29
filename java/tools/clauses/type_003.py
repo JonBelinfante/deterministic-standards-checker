@@ -2,10 +2,10 @@
 """The clauses of TYPE-003, one for each statement.
 
 A `new` expression that initialises a variable or a field declared with
-type arguments, and writes explicit type arguments of its own whatever they
-are, is a finding, at the `new` keyword, once for each fault. The rule does
-not name JDK types, so any class counts. A new of an anonymous class and a
-new in a plain assignment are not judged. A resource of a
+type arguments, and writes explicit type arguments of its own whatever
+they are, is a finding, at the `new` keyword, once for each fault. The
+rule does not name JDK types, so any class counts. A new of an anonymous
+class and a new in a plain assignment are not judged. A resource of a
 try-with-resources that declares a variable is judged like a field.
 """
 

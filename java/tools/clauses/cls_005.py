@@ -5,9 +5,10 @@ A class that declares `equals(Object)` and not `hashCode()`, or
 `hashCode()` and not `equals(Object)`, is a finding, at the name token
 of the method that is declared without its pair, once for each such
 method (the standard's table has the row for CLS-005; no row of the
-count names it, so once per fault applies). A method is `equals(Object)` or `hashCode()` by its name
-and parameters alone: the parameter name, `@Override`, the return type
-and the body do not matter. The rule is judged in files of every kind.
+count names it, so once per fault applies). A method is `equals(Object)`
+or `hashCode()` by its name and parameters alone: the parameter name,
+`@Override`, the return type and the body do not matter. The rule is
+judged in files of every kind.
 
 Assumed, not in the text: a class declares only the methods of its own
 body, so a method of a nested class or of a superclass is not a pair
