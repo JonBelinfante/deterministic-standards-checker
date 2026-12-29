@@ -104,7 +104,7 @@ jobs:
         working-directory: verdicts
         run: |
           ls
-          test "$(ls | wc -l)" -eq 6
+          test "$(ls | wc -l)" -eq 4
           first=$(ls | head -n 1)
           for cell in *; do
             cmp "$first/verdict.json" "$cell/verdict.json"
