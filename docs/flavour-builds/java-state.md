@@ -497,3 +497,4 @@ None yet.
 - 29 Dec 2026: Jon signed java/docs/definition-of-done.md, with the GitHub-dependent rows (AC1, AC15, AC18, AC24, section 17) still Open as accepted. Next: Jon's squash decision; release only when Jon asks.
 - 29 Dec 2026: Jon decided to keep the 378 checkpoint commits for now and pushed build/java to origin (no pull request, no tag, no release). CI (java-test.yml) can now run on GitHub; its result closes the open rows in the definition of done.
 - 29 Dec 2026: java-test.yml matrix trimmed at Jon's request: macOS on Python 3.12 only (macOS 3.13 timed out twice waiting for a runner). Four cells now; the definition of done says so. macOS 3.12 and 3.14 passed on the first run.
+- 29 Dec 2026: Retrospective to-do stored (java-remaining-work.md): review the GitHub macOS runner setup for every flavour (macOS timed out 4 of 8 attempts); not for tonight, at Jon's request.

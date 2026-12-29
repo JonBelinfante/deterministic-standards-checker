@@ -29,6 +29,12 @@ All 135 rules in 21 families are implemented and merged on `build/java` (Part 1 
 8. **CI has never run on GitHub** (Ubuntu and macOS, Python 3.12 to 3.14). `make py-release` passed on this machine only.
 9. **The 62 scripts under `java/docs/design/proxy/`** do not conform to the Python standard. They are outside the A-5 task.
 
+## Retrospective changes to do (not for tonight)
+
+1. **GitHub macOS runners.** On 29 December 2026 macOS jobs of `java-test.yml` waited the full 15 minutes for a runner and were failed with no steps run, in 4 of 8 attempts. Ubuntu jobs never waited. `ci.yml`, `markdown-test.yml` and `python-test.yml` also use macOS. Review the setup for every flavour as its own task. Options: make macOS non-blocking (Ubuntu decides pass or fail); use a fixed older macOS image; run macOS only at release; leave it and rerun by hand. Recommended: make macOS non-blocking, in every workflow.
+2. **`compare` and `clean` in `java-test.yml`** need every test cell, so one macOS timeout skips them. Part of item 1.
+3. **Cell count** is written in two lines of the definition of done and in the `compare` job (`-eq 4`). Change them together.
+
 ## Tidy at the end
 
 - Re-run the full branch gate (`make py-branch`) if any code changes after V-2.
