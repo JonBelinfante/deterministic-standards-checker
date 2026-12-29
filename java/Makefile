@@ -7,7 +7,7 @@ REAL ?= ../.agent/real-files/proxy/java
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-real py-run py-corpus py-test py-branch py-bytes py-clauses py-complexity py-docs py-build release-check bump versions release
+.PHONY: py-real py-run py-corpus py-test py-branch py-bytes py-clauses py-complexity py-docs py-build release-check bump versions release plugin-build
 
 # The comfort files, relative to their root. tests/test_comfort.py fails if the folder holds any other.
 COMFORT := com/example/comfort
@@ -69,3 +69,7 @@ versions:
 # Check, build, tag and publish a release: make release TAG=java-v0.2.0 (add DRY=--dry-run to stop before the tag).
 release:
 	$(PYTHON) -B -m tools.release --tag $(TAG) $(DRY)
+
+# The Claude plugin: dist/plugin/ is a marketplace holding java-standard, with the checker built in.
+plugin-build:
+	$(PYTHON) -B -m tools.build_plugin dist/plugin

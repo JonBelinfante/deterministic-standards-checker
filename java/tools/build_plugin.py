@@ -183,8 +183,9 @@ def copy_references(plugin: Path) -> None:
     """
     references = plugin / SKILL / "references"
     copy_file(ROOT / "docs" / "java-standard.md", references / "standard.md")
-    for path in sorted((ROOT / "testdata" / "comfort").glob("*.py")):
-        copy_file(path, references / "examples" / path.name)
+    comfort = ROOT / "testdata" / "comfort"
+    for path in sorted(comfort.rglob("*.java")):
+        copy_file(path, references / "examples" / path.relative_to(comfort))
 
 
 def build(out_dir: Path) -> str:
