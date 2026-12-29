@@ -52,13 +52,13 @@ The last realisation was that this is a pattern, not a one-off. Writing a script
 
 ## What it is
 
-Each language gets one local program, called a "flavour". A flavour is one file with one checksum. It needs only Python 3.9 or later (3.12 or later for the Python flavour), with no packages, no network and no account.
+Each language gets one local program, called a "flavour". A flavour is one file with one checksum. It needs only Python 3.9 or later (3.12 or later for the Python, Markdown and Java flavours), with no packages, no network and no account.
 
 The same rules, files and version give byte-identical output on any machine, today and next year. The verdict contains no model. The only clock is a limit of 5 seconds per file. That limit stops the run with an error and never changes a verdict.
 
 The checker is safe to use in a pre-commit hook, in continuous integration (CI), or inside an agent's own loop. In each place, "is this compliant?" has one answer.
 
-Five flavours are built, tested and released: **Bash** at version 1.2.0, **Docker Compose** and **Dockerfile** at version 1.1.0, **Python** at version 1.1.0 and **Markdown** at version 0.4.0. Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All five share one constitution and one verdict format. Java is planned and has not been started.
+Five flavours are built, tested and released: **Bash** at version 1.2.0, **Docker Compose** and **Dockerfile** at version 1.1.0, **Python** at version 1.1.0 and **Markdown** at version 0.4.0. Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All six share one constitution and one verdict format. **Java** is built and tested (checker 0.1.0, Java standard version 1, 135 rules in 21 families) and not yet released: it has no tag, no download and no Claude plugin yet.
 
 **What it is not.** It will not tell you whether code is correct, secure or fit for purpose. It checks only that code is written the way your standard says. It has no inline waivers and no per-project dialects. It is not for teams who want case-by-case exceptions.
 
@@ -135,7 +135,7 @@ Some things are out of scope by design. The checker does not judge correctness, 
 
 ## Try it
 
-You need Python 3.9 or later (3.12 or later for the Python and Markdown checkers) and nothing else. The checkers use only the standard library.
+You need Python 3.9 or later (3.12 or later for the Python, Markdown and Java checkers) and nothing else. The checkers use only the standard library.
 
 **Bash**, from `bash/`:
 
@@ -228,6 +228,8 @@ Every rule in the standards cites its principle (P1 to P8, above). Each flavour 
 
 **Markdown** (20 rules, 4 families). The rules cover plain, portable Markdown files. They address headings (HEAD), body text (BODY), the file as a whole (FILE) and constructs that different Markdown dialects read differently (DIALECT).
 
+**Java** (135 rules, 21 families), not yet released. The rules cover plain, safe, readable Java 21 without preview features. A file declares its kind, application, library or test, on its first line. They address structure, layout, naming, imports, types, methods, control flow, modern idioms, lambdas, classes, exceptions, immutability, null and `Optional`, legacy and risky APIs, concurrency, documentation, comments, annotations, security and tests. The standard is [java/docs/java-standard.md](java/docs/java-standard.md), and three numbers can be tuned: `max_file_lines`, `max_class_methods` and `max_class_fields`.
+
 ## How it is built
 
 All flavours share the following design.
@@ -246,6 +248,7 @@ Each flavour adds its own parts.
 - **Docker Compose.** It has its own parser for the YAML data format (YAML Ain't Markup Language). A Compose Specification schema is pinned by commit and checksum. It is built into the checker with its own validator (STRUCT-002), so Docker is not needed. Anchors, aliases and merge keys are reported, never resolved. Each file declares on line 1 whether it is a complete file or a component. Each file is judged on its own, and the `.env` file beside it supplies the port rule.
 - **Python.** It reads a file with the standard library's own parser and tokeniser (`ast` and `tokenize`), and never imports or runs it. A file declares its profile on its first lines (`# python-kind: script`, `library` or `test`), and the profile decides which rules apply. A file that does not parse, or that uses syntax newer than Python 3.12, fails STRUCT-001. No setting exists at all. The checker needs Python 3.12 or later, and its own code, tools and tests meet its standard.
 - **Markdown.** It has its own parser for CommonMark 0.31.2 ([decision 001](markdown/docs/decisions/001-own-commonmark-parser.md)). It never renders or runs the file, and it has no Unicode data.
+- **Java.** It has its own lexer and parser for Java 21 ([decision 001](java/docs/decisions/001-own-java-lexer-and-parser.md)). It never runs, compiles or loads the file, and no compiler or Java tool is ever run ([decision 007](java/docs/decisions/007-no-compiler-oracle.md)). It has no Unicode data ([decision 013](java/docs/decisions/013-no-unicode-data-escapes-and-columns.md)).
 
 ## Is it safe to run?
 
@@ -291,7 +294,7 @@ Bash, Compose, Dockerfile and Markdown each have a Definition of Done ([Bash](ba
 | Dockerfile | `dockerfile-v1.1.0` (7 December 2026), on GitHub with its checksum, plugin and release pack | `dockerfile-standard` ([decision 008](docker/docs/decisions/008-claude-plugin.md)). It has the same shape for Dockerfiles. |
 | Python | `python-v1.1.0` (8 December 2026), on GitHub with its checksum, plugin and release pack | `python-standard`. It has the same shape for Python files. |
 | Markdown | `markdown-v0.4.0` (21 December 2026), on GitHub with its checksum, plugin and release pack | `markdown-standard`, built by `make plugin-build` in `markdown/` and installed and run live on 19 December 2026. It has the same shape for Markdown files, and a fixer for the mechanical findings. |
-| Java | Planned. It will get its own folder and reuse the verdict format. | |
+| Java | None yet. It will be tagged `java-vX.Y.Z` when Jon asks. | `java-standard`, not yet built. |
 
 The flavours release the same way, with `make bump`, `make release` and `make plugin-install`. The shared strategy is in [docs/releasing.md](docs/releasing.md). The commands are in the pages for [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md), [Dockerfile](docker/docs/releasing.md), [Python](python/docs/releasing.md) and [Markdown](markdown/docs/releasing.md). The tags differ, so no release workflow runs for another flavour's tag. Bash uses `vX.Y.Z`, Compose uses `compose-vX.Y.Z`, Dockerfile uses `dockerfile-vX.Y.Z`, Python uses `python-vX.Y.Z`, and Markdown uses `markdown-vX.Y.Z`.
 
@@ -324,6 +327,7 @@ Third-party material keeps its own licence. The Compose checker bundles the Comp
 | [docker/](docker/README.md) | The Dockerfile flavour: the checker, its tests, the standard, the sample corpus, the design and the decisions. |
 | [python/](python/README.md) | The Python flavour: the checker, its tests, the standard, the sample corpus, the design, the delivery plan and the decisions. |
 | [markdown/](markdown/README.md) | The Markdown flavour: the checker, its tests, the standard, the design, the delivery plan and the decisions. |
+| [java/](java/README.md) | The Java flavour, built and not yet released: the checker, its tests, the standard, the sample corpus, the design, the delivery plan and the decisions. |
 | [docs/](docs/) | The documents shared by every flavour: the [requirements](docs/prd-deterministic-standards-checker.md), the [constitution](docs/deterministic-standards-constitution.md), the [product brief](docs/product-brief.md) and the [proposal](docs/proposal.md). |
 | [tools/](tools/README.md) and [vendor/](vendor/python_code_coverage_check/SOURCE) | The tools shared by every flavour (shipping, releasing, the complexity limit) and a pinned copy of `covtrace`, the coverage tool, which is kept in its own repository ([python_code_coverage_check](https://github.com/JonBelinfante/python_code_coverage_check)) and measures all five flavours ([Repository decision 004](docs/decisions/004-shared-coverage-tool.md)). |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Why outside changes are not accepted, and how to raise a concern about a rule. |
