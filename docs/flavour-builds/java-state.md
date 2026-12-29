@@ -496,3 +496,4 @@ None yet.
 - 29 Dec 2026: Open item 9: java-v* added to the GitHub ruleset Release tags are fixed (id 28353725) at Jon's request, via gh api; protections (deletion, update, non-fast-forward) and enforcement unchanged. All nine open items are decided.
 - 29 Dec 2026: Jon signed java/docs/definition-of-done.md, with the GitHub-dependent rows (AC1, AC15, AC18, AC24, section 17) still Open as accepted. Next: Jon's squash decision; release only when Jon asks.
 - 29 Dec 2026: Jon decided to keep the 378 checkpoint commits for now and pushed build/java to origin (no pull request, no tag, no release). CI (java-test.yml) can now run on GitHub; its result closes the open rows in the definition of done.
+- 29 Dec 2026: java-test.yml matrix trimmed at Jon's request: macOS on Python 3.12 only (macOS 3.13 timed out twice waiting for a runner). Four cells now; the definition of done says so. macOS 3.12 and 3.14 passed on the first run.

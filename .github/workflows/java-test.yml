@@ -2,7 +2,7 @@ name: java-test
 
 # The Java checker (java/). Runs when java/ or this file changes, on pull requests and on pushes to main.
 # AC1 asks for the same output on every supported interpreter and on two operating systems, so the tests run on Ubuntu and macOS, each on
-# Python 3.12, 3.13 and 3.14. The complexity gate runs once, on Ubuntu with Python 3.12 (the baseline).
+# Python 3.12, 3.13 and 3.14, except macOS, which runs on 3.12 only. The complexity gate runs once, on Ubuntu with Python 3.12 (the baseline).
 # No coverage here: it runs in the release gate (make py-release) and in the release workflow. No Java is installed anywhere.
 #   test     the tests on every cell of the matrix, the verdict on the corpus from every cell, and the gates on one cell
 #   compare  fails when two cells gave different verdicts on the corpus (AC1)
@@ -33,6 +33,10 @@ jobs:
       matrix:
         os: [ubuntu-24.04, macos-15]
         python: ["3.12", "3.13", "3.14"]
+        exclude:
+          # macOS runners queue for a long time; one macOS cell is enough for the second operating system.
+          - {os: macos-15, python: "3.13"}
+          - {os: macos-15, python: "3.14"}
     defaults:
       run:
         working-directory: java
