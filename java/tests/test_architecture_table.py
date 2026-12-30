@@ -112,6 +112,7 @@ STDLIB = {
     "syntax/grammar_links.py": (),
     "syntax/grammar_locals.py": (),
     "syntax/grammar_members.py": (),
+    "syntax/grammar_modules.py": ("collections.abc",),
     "syntax/grammar_parameters.py": (),
     "syntax/grammar_patterns.py": (),
     "syntax/grammar_primary.py": ("collections.abc",),
@@ -134,6 +135,7 @@ STDLIB = {
     ),
     "syntax/tree_decls.py": (),
     "syntax/tree_exprs.py": (),
+    "syntax/tree_modules.py": (),
     "syntax/tree_stmts.py": (),
     "syntax/tree_types.py": (),
 }

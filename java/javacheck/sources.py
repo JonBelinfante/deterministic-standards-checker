@@ -155,7 +155,8 @@ def parsed_of(
     """Read the syntax of one file.
 
     Args:
-        path: The path relative to the root, for the message.
+        path: The path relative to the root, for the message and for
+            the parser, which reads `module-info.java` as a module.
         data: The bytes of the file.
         poll: Called by the parser to check the time limit, or None.
 
@@ -168,7 +169,7 @@ def parsed_of(
             and the kind of fault, and never a value from the file.
     """
     try:
-        return parse.parse(data, poll)
+        return parse.parse(data, poll, path)
     except deadline.TimeLimitError:
         raise
     except Exception as error:

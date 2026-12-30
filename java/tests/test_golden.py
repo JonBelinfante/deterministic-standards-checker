@@ -83,7 +83,7 @@ def _samples(rule_id: str) -> list[Path]:
 def _alone(rule, path: Path) -> list[tuple[int, ...]]:
     data = path.read_bytes()
     name = judged_path(GOLDEN / rule.rule_id, path.name)
-    outcome = rule.check(Source(name, data, parse.parse(data)))
+    outcome = rule.check(Source(name, data, parse.parse(data, None, name)))
     return sorted((found.line, found.column) for found in outcome.findings)
 
 
