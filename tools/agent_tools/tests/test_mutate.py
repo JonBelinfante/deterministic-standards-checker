@@ -129,6 +129,22 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertTrue(report["rules"][0]["survivors"])
 
+    def test_a_sample_judged_under_its_own_path_still_counts(self):
+        _sample(self.repo, "pass", "five", "12345\n", "")
+        self.repo.write(f"{FOLDER}/paths.json", '{"five": "a/b/five.py"}')
+        code, report, _ = self.repo.call("python", RULE)
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report["rules"][0]["lines_not_reached"], [])
+
+    def test_every_sample_judged_under_its_own_path(self):
+        _sample(self.repo, "pass", "five", "12345\n", "")
+        self.repo.write(
+            f"{FOLDER}/paths.json",
+            '{"five": "a/five.py", "six": "b/six.py"}',
+        )
+        code, report, _ = self.repo.call("python", RULE)
+        self.assertEqual(code, 0, report)
+
     def test_the_rule_in_the_repository_is_not_changed(self):
         self.repo.call("python", RULE)
         text = (self.repo.root / MODULE).read_text(encoding="utf-8")

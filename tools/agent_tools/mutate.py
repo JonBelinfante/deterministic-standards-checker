@@ -65,7 +65,8 @@ from {package} import cli
 
 class Samples(unittest.TestCase):
     def test_run(self):
-        cli.main({arguments!r}, out=io.StringIO(), err=io.StringIO())
+        for arguments in {calls!r}:
+            cli.main(arguments, out=io.StringIO(), err=io.StringIO())
 """
 
 
@@ -103,15 +104,34 @@ def _breaks(
     return json.loads(done.output)
 
 
+def _calls(
+    flavour: common.Flavour, samples: Path, stage: Path
+) -> list[list[str]]:
+    # One run for the plain samples, one more for each sample that is
+    # judged under a path of its own (paths.json).
+    plain = []
+    calls = []
+    for item in golden.samples(samples, flavour):
+        judged = golden_one.judged_path(samples, item)
+        if judged is None:
+            plain.append(str(item.path))
+            continue
+        base = stage / str(len(calls))
+        (base / judged).parent.mkdir(parents=True)
+        shutil.copyfile(item.path, base / judged)
+        calls.append(["check", ROOT_OPTION, str(base), str(base / judged)])
+    first = [["check", ROOT_OPTION, str(samples), *plain]] if plain else []
+    return first + calls
+
+
 def _trace(flavour: common.Flavour, rule: str, root: Path) -> str:
     folder = root / flavour.folder
     samples = golden.folder_of(root, flavour, rule)
-    paths = [str(item.path) for item in golden.samples(samples, flavour)]
-    arguments = ["check", ROOT_OPTION, str(samples), *paths]
+    calls = _calls(flavour, samples, root / "staged")
     tests = folder / TESTS
     tests.mkdir()
     (tests / "__init__.py").write_text("", encoding=ENCODING)
-    text = TEST_MODULE.format(package=flavour.package, arguments=arguments)
+    text = TEST_MODULE.format(package=flavour.package, calls=calls)
     (tests / "test_samples.py").write_text(text, encoding=ENCODING)
     command = ["env", f"PYTHONPATH={REPOSITORY / COVTRACE}",
                flavour.interpreter, "-B", "-m", "covtrace",
