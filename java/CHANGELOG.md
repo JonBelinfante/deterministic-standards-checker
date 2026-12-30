@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Three small guards of the checker's own code (design audit of 30 December 2026; no rule's result changed): the catalogue refuses a rule that cites no principle; the ban on Unicode-data string methods now also covers `names.py` and `javadoc.py`; and the old `judges_unparsed` shorthand is removed (JAV-LAY-001 says its states in `states`).
+
 - Java decision 019 records that JAV-IMP-004 puts static imports after the others, where google-java-format puts them first, and the solution design's scope says so (Jon, 30 December 2026). No rule, text or result changed.
 
 - Java decision 018 records why principle P7 has one rule and P8 nine (Jon, 30 December 2026). No rule, text or result changed.

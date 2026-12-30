@@ -139,6 +139,8 @@ class Catalogue:
                 f"rule {rule.id}: stage {rule.stage!r} "
                 f"is not one of {STAGES}"
             )
+        if not rule.principles:
+            raise CatalogueError(f"rule {rule.id} cites no principle")
         for principle in rule.principles:
             if principle not in self.principles:
                 raise CatalogueError(

@@ -261,4 +261,10 @@ REGEX_FUNCTIONS = frozenset(
 )
 FILE_MODULES = ("sources.py", "catalogue.py")
 HASH_MODULES = ("catalogue.py", "trail.py")
-TEXT_MODULES = ("sources.py", "standard.py", "standard_verbs.py")
+TEXT_MODULES = (
+    "javadoc.py",
+    "names.py",
+    "sources.py",
+    "standard.py",
+    "standard_verbs.py",
+)

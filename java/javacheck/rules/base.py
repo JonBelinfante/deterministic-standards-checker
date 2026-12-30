@@ -179,16 +179,12 @@ class Rule(ABC):
         states: The states of a file the rule judges (Java decision
             005): "parsed", "newer", "not-parsed" or "not-utf8". The
             default is "parsed".
-        judges_unparsed: Older shorthand for "every state". A rule that
-            sets it is judged on a file in any state. New rules set
-            `states`.
         limits: The three tunable limits in force (Java decision 010).
     """
 
     rule_id: str = ""
     profiles: tuple[str, ...] = ALL_PROFILES
     states: tuple[str, ...] = (PARSED,)
-    judges_unparsed: bool = False
 
     def __init__(self, limits: config.Thresholds | None = None) -> None:
         """Make the rule with the limits in force.
@@ -231,7 +227,7 @@ class Rule(ABC):
         Returns:
             True when the state is one of the rule's.
         """
-        return self.judges_unparsed or state in self.states
+        return state in self.states
 
     @final
     def check(self, source: Source) -> Outcome:

@@ -248,16 +248,6 @@ class TheStateGuard(unittest.TestCase):
         )
 
 
-class TheOlderShorthand(unittest.TestCase):
-    def test_a_rule_that_judges_unparsed_files_is_judged_in_every_state(self):
-        class Every(Marks):
-            judges_unparsed = True
-
-        for name, data in STATES.items():
-            with self.subTest(state=name):
-                self.assertTrue(Every().check(source_of(data)).applicable)
-
-
 class TheKindGuard(unittest.TestCase):
     def test_a_rule_for_every_kind_judges_every_kind_and_no_kind(self):
         for cls in BASES:

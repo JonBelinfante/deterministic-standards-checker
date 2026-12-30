@@ -510,3 +510,4 @@ None yet.
 - 30 Dec 2026: audit finding 8 (principle links): LAY-003 to P3, P4 and six missing links added (ANN-002, SEC-003, API-006, ERR-007, CMT-003, CMT-004). Eleven judgement calls remain as they are. Findings 9 to 12 await Jon.
 - 30 Dec 2026: audit finding 9 recorded as Java decision 018 (P7 has one rule, P8 nine; no rule changes). Findings 10 to 12 await Jon.
 - 30 Dec 2026: audit finding 10 recorded as Java decision 019 (IMP-004 kept; the design's scope corrected). Findings 11 and 12 await Jon.
+- 30 Dec 2026: audit finding 11: catalogue refuses a rule with no principle, Unicode ban covers names.py and javadoc.py, judges_unparsed removed. Finding 12 (stale documents) awaits Jon.

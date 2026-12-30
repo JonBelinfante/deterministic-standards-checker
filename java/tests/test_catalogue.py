@@ -95,6 +95,11 @@ class TheEntries(unittest.TestCase):
             with self.subTest(stage=stage):
                 self.assertIn("stage", _refused(_data_with(stage=stage)))
 
+    def test_a_rule_with_no_principle(self):
+        self.assertIn(
+            "cites no principle", _refused(_data_with(principles=[]))
+        )
+
     def test_an_unknown_principle(self):
         self.assertIn(
             "unknown principle P9",
