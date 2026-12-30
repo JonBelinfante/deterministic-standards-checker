@@ -1,6 +1,6 @@
 # Java decision 010. The three tunable numbers
 
-Status: **the three numbers, their defaults and their names were taken by Jon (standard decisions A5, D7 and E7, 22 December 2026). The form of the configuration file is proposed with the design, for Jon. Not approved.**
+Status: **the three numbers, their defaults and their names were taken by Jon (standard decisions A5, D7 and E7, 22 December 2026). The form of the configuration file is proposed with the design, for Jon. Approved by Jon with the design on 22 December 2026.**
 
 ## Decision
 

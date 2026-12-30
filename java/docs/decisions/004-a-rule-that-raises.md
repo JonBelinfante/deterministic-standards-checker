@@ -1,6 +1,6 @@
 # Java decision 004. A rule that raises
 
-Status: **proposed with the design, 22 December 2026, for Jon. Not approved.**
+Status: **proposed with the design, 22 December 2026, for Jon. Approved by Jon with the design on 22 December 2026.**
 
 ## Decision
 

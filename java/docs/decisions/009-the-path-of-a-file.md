@@ -1,6 +1,6 @@
 # Java decision 009. The path that STRUCT-008 and STRUCT-009 read
 
-Status: **proposed with the design, 22 December 2026, for Jon. Not approved.**
+Status: **proposed with the design, 22 December 2026, for Jon. Approved by Jon with the design on 22 December 2026.**
 
 ## Decision
 

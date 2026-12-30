@@ -1,6 +1,6 @@
 # Java decision 013. No Unicode data, Unicode escapes and columns
 
-Status: **ASCII identifiers (A3), the translation of `\uXXXX` (A4) and the line ends (C8) were taken by Jon, 21 December 2026. The rest is proposed with the design, 22 December 2026, for Jon. Not approved.**
+Status: **ASCII identifiers (A3), the translation of `\uXXXX` (A4) and the line ends (C8) were taken by Jon, 21 December 2026. The rest is proposed with the design, 22 December 2026, for Jon. Approved by Jon with the design on 22 December 2026.**
 
 ## Decision
 

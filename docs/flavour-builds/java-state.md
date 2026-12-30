@@ -511,3 +511,4 @@ None yet.
 - 30 Dec 2026: audit finding 9 recorded as Java decision 018 (P7 has one rule, P8 nine; no rule changes). Findings 10 to 12 await Jon.
 - 30 Dec 2026: audit finding 10 recorded as Java decision 019 (IMP-004 kept; the design's scope corrected). Findings 11 and 12 await Jon.
 - 30 Dec 2026: audit finding 11: catalogue refuses a rule with no principle, Unicode ban covers names.py and javadoc.py, judges_unparsed removed. Finding 12 (stale documents) awaits Jon.
+- 30 Dec 2026: audit finding 12: stale documents updated (design, test strategy, decisions 001 to 013 status lines and 006, CLAUDE.md, remaining-work). The definition of done is amended after the evidence re-run.

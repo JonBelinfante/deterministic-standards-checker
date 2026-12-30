@@ -56,7 +56,7 @@ A deterministic checker judges whether a Java file is written to the house stand
 | A rule that raises | Exit 3 and no report (Java decision 004). |
 | Same exit codes | 0 conforms, 1 does not conform, 2 usage or input error, 3 the checker did not run. |
 | AC14 | Not applicable: the checker is Python. Its Python still meets the Python standard (Java decision 012). |
-| Optional trail (F11) | Not built in 0.1.0. |
+| Optional trail (F11) | `check --trail FILE` writes one record for every rule on every file, only after a complete run (Java decision 016). Without it the checker opens nothing for writing. |
 
 ## 3. Scope (version 0.1.0)
 
@@ -68,7 +68,6 @@ Out of scope:
 - Syntax newer than Java 21, and preview syntax (they fail STRUCT-002), and `module-info.java` (it fails STRUCT-001).
 - Judging correctness, performance or the build.
 - Indentation, spacing and wrapping, which belong to google-java-format. The one exception is the order and the blank lines of imports (IMP-004), which the standard judges itself and which differs from google-java-format: all other imports come first and the static imports after them, where the formatter puts the static imports first, so a file the formatter has laid out can fail IMP-004 (Java decision 019).
-- The optional trail (F11).
 
 ## 4. Modular design and interfaces
 
@@ -79,7 +78,7 @@ The module design is Python's. Each module has one job, and the modules form a o
 | Component | Module | Its one job | It must not |
 | --- | --- | --- | --- |
 | Syntax | `syntax/` (4.10) | Turn bytes into a kind, a token list with comments, and a tree, or into one named state of failure | Know any rule; run, load or resolve anything; read Unicode data |
-| Source | `sources.py` | Hold one file's path, bytes and parse result. Read the input files and the configuration file | Judge anything |
+| Source | `sources.py` | Hold one file's path, bytes and parse result. Read the input files and the configuration file, and write, check and remove the trail file | Judge anything |
 | Configuration | `config.py` | Read the three thresholds from the text of a `name = integer` file | Anything else |
 | Shared facts | 4.5 | Answer one question each | Judge anything |
 | Rule | `rules/<family>.py`, or `rules/<family>_<topic>.py` where a family is long | Say where one file breaks one rule | Read files, see other rules, or know the reason or fix |
@@ -88,6 +87,7 @@ The module design is Python's. Each module has one job, and the modules form a o
 | House lists | `standard.py` | Hold the numbers and pinned lists that the rule texts quote | Judge anything |
 | Deadline | `deadline.py` | The per-file five-second limit. It is the only clock | Anything else |
 | Orchestrator | `orchestrator.py` | Run every rule on every file, join findings to the catalogue and order them | Do input or output |
+| Trail | `trail.py` | Render the optional per-rule trail as JSON Lines (Java decision 016) | Open a file, or know how a finding was found |
 | Verdict | `verdict.py` | Hold the result and render it as text or JSON | Know how a finding was found |
 | Exit codes | `exits.py` | The four exit codes and the error that means "did not run" | Anything else |
 | Command-line interface (CLI) | `cli.py`, `__main__.py` | Arguments, output and exit codes; the composition root | Judge anything |
@@ -105,7 +105,7 @@ The rule modules, a proposal for the rule tasks to settle:
 | IMP, TYPE, LAMBDA | one module each (the 108-rule standard) | `TreeRule`, `NodeRule`, `TypeRule` |
 | FLOW, API, CONC | `flow`, `api`, `concurrency` (the 108-rule standard) | `NodeRule` |
 | Part 2, new rules | `flow_extra` (FLOW-008 to 011), `classes_extra` (CLS-007, 008), `api_output` (API-007, 008), `api_text` (API-009 to 011), `idioms_strings` (IDIOM-011), `lambdas_streams` (LAMBDA-005), `annotations` (ANN-001 to 004), `security` (SEC-001 to 004), `testfiles` (TEST-001, 002); CONC-003, 004 extend `concurrency` and DOC-006, 007 extend `documentation` | `TreeRule`, `NodeRule`, `TypeRule`, `MemberRule` |
-| FUNC, NUM | `methods`, `numbers` | `MemberRule`, `NodeRule` |
+| FUNC, NUM | `methods`, `magic_numbers` | `MemberRule`, `NodeRule` |
 | IDIOM | `idioms_switch` (001 to 003, 006, 007), `idioms_forms` (004, 005, 008 to 010) | `NodeRule`, `TypeRule` |
 | CLS, IMM | `classes`, `immutability` | `TypeRule`, `MemberRule` |
 | ERR, OPT | `errors`, `optional` | `NodeRule`, `MemberRule` |
@@ -204,7 +204,7 @@ The layering, from the bottom up:
 - an import of `subprocess`, `socket`, `importlib`, `runpy`, `urllib`, `http`, `ast`, `tokenize`, `symtable`, `unicodedata` and `locale` anywhere in the package;
 - `re` outside `syntax/`, and a `re.compile` there without `re.ASCII`;
 - in the modules that read a file's text, the string methods that read Unicode data (Java decision 013);
-- a file read or write outside `sources` and `catalogue`, and a clock outside `deadline`.
+- a file read or write outside `sources` and `catalogue` (the trail is written by `sources`, and `trail` opens nothing), and a clock outside `deadline`.
 
 ```mermaid
 flowchart BT
@@ -256,7 +256,7 @@ flowchart BT
 
 ### 4.6 Public API and the member model
 
-The standard's Definitions are the specification. A type, method, constructor or field is public API when it is `public` or `protected` and every type around it is `public` or `protected`; a member of an interface or annotation type is public without the modifier. `publicity` is the one place that decides this, so DOC, CONC and IMM cannot disagree. `members` is the one place that decides what a type holds, for STRUCT-011, CLS, IMM, IDIOM-008 and NAME-011.
+The standard's Definitions are the specification. A type, method, constructor or field is public API when it is `public` or `protected` and every type around it is `public` or `protected`; a member of an interface or annotation type is public without the modifier. `publicity` is the one place that decides this, so DOC and IMM cannot disagree. CONC-002 reads the modifiers of the method itself and does not use it. `members` is the one place that decides what a type holds, for STRUCT-011, CLS, IMM, IDIOM-008 and NAME-011.
 
 ### 4.7 How the components interact for one run
 
@@ -401,7 +401,7 @@ com/example/Order.java:12:5  JAV-DOC-001  (P3)
   Found: a public method with no Javadoc comment
   Why: The public API is what other people read first, and Javadoc is where tools and editors show it.
   Fix: Add a `/** ... */` comment with a one-sentence summary before the declaration.
-com/example/Order.java: does not conform to the Java standard, version 1
+com/example/Order.java (library): does not conform to the Java standard, version 1
 javacheck 0.1.0; constitution 1; 135 of 135 rules checked
 ```
 
@@ -432,7 +432,7 @@ The same standard, input, configuration and checker version give byte-identical 
 5. **ASCII-only patterns.** `re` is used only in `syntax/`, always with `re.ASCII`.
 6. **Fixed order.** Files by path in byte order, rules by identifier, findings by stage, line, column, rule and detail.
 7. **No environment.** No environment variable, locale, time zone, hostname, current directory, `JAVA_HOME` or network affects the output. The only clock is the five-second limit. Paths in the output are relative to the root, with `/` separators. A path read by STRUCT-008 or STRUCT-009 is the same path (Java decision 009).
-8. **Proved in CI.** The `compare` job requires the corpus verdict to be the same bytes in all six cells.
+8. **Proved in CI.** The `compare` job requires the corpus verdict to be the same bytes in all four cells.
 
 ## 8a. Hostile and large input
 
@@ -455,8 +455,8 @@ The checker does not defend against a file that is valid and wrong for its appli
 ## 9. Build and delivery
 
 - **Single file.** `make py-build` (`tools/build_zipapp.py`) builds `dist/javacheck.pyz` and its Secure Hash Algorithm 256 (SHA-256). The same source gives the same bytes. It needs Python 3.12 or later and nothing else, and no Java (AC15, AC17).
-- **Release tools.** `tools/bump_version.py`, `release.py`, `release_pack.py`, `release_check.py` and `release_text.py`, copied from Python by `new_flavour` and finished by the release engineer; `tools/test_drift.py` compares them with the Python copy by function names. `java-release.yml` rebuilds on a `java-v*.*.*` tag and compares the checksum. A release is a separate request from Jon.
-- **CI.** `java-test.yml` runs the tests on Ubuntu and macOS with Python 3.12, 3.13 and 3.14, compares the six corpus verdicts, and runs the built file alone on a fresh runner with no Java.
+- **Release tools.** `tools/bump_version.py`, `release.py`, `release_pack.py`, `release_check.py` and `release_text.py`, copied from Python by `new_flavour` and finished by the release engineer; `tools/test_drift.py` compares them with the Markdown copy by function names. `java-release.yml` rebuilds on a `java-v*.*.*` tag and compares the checksum. A release is a separate request from Jon.
+- **CI.** `java-test.yml` runs the tests on Ubuntu with Python 3.12, 3.13 and 3.14 and on macOS with 3.12, compares the four corpus verdicts (Ubuntu with Python 3.12, 3.13 and 3.14, and macOS with 3.12 only), and runs the built file alone, with only the interpreter, on a fresh runner. No Java is installed on any runner; that the built file works on a machine with no Java was not shown on one.
 - **Plugin.** `make plugin-build` builds `java-standard`: the skills `java-standard` and `java-check`, an optional hook switched on by `JAVACHECK_HOOK=1`, and a wrapper `bin/check.py` that verifies the checker against its checksum and passes its output on unchanged, finding `python3.12`, `python3.13` or `python3.14` as Python's wrapper does. The plugin adds no rules (AC16).
 - **The `.java` suffix.** Samples, comfort files and corpus files end in `.java`. No `.java` file other than a sample is placed under `testdata/golden/`, `testdata/comfort/` or `corpus/`. Records there are `.json` or `.txt` (Java decision 011).
 - **Line endings in git.** `java/.gitattributes` marks `testdata/**` and `corpus/**` as `-text`.
@@ -472,23 +472,23 @@ AC14 is not applicable: the Java standard judges Java, and the checker is Python
 | --- | --- | --- |
 | The rules | Approved by Jon, 22 December 2026 | `java-standard.md`, Repository decision 010 |
 | The PRD | Amended to version 1.9 | Repository decision 010 |
-| Own lexer and parser | Taken (Jon); details proposed | Java decision 001 |
-| The kind declaration | Taken (Jon); the exact form proposed | Java decision 002 |
-| Rule bases | Proposed | Java decision 003 |
-| A rule that raises | Proposed | Java decision 004 |
-| A file that does not parse | Proposed; a tension with PRD section 11 | Java decision 005 |
-| Python 3.12 floor | Taken (Jon); the matrix proposed | Java decision 006 |
-| No compiler oracle | Taken (Jon); the replacement proposed | Java decision 007 |
-| The nesting limit | Proposed | Java decision 008 |
-| The path of a file | Proposed | Java decision 009 |
-| The three thresholds | Taken (Jon); the file form proposed | Java decision 010 |
-| Byte-exact samples and sample paths | Proposed | Java decision 011 |
-| Own Python | Proposed | Java decision 012 |
-| No Unicode data, escapes, columns | Taken in part (Jon); the rest proposed | Java decision 013 |
+| Own lexer and parser | Taken (Jon); details approved with the design | Java decision 001 |
+| The kind declaration | Taken (Jon); the exact form approved with the design | Java decision 002 |
+| Rule bases | Approved with the design | Java decision 003 |
+| A rule that raises | Approved with the design | Java decision 004 |
+| A file that does not parse | Decided by Jon; a recorded tension with PRD section 11 | Java decision 005 |
+| Python 3.12 floor | Taken (Jon); the matrix approved with the design, then four cells (30 December 2026) | Java decision 006 |
+| No compiler oracle | Taken (Jon); the replacement approved with the design | Java decision 007 |
+| The nesting limit | Decided by Jon | Java decision 008 |
+| The path of a file | Approved with the design | Java decision 009 |
+| The three thresholds | Taken (Jon); the file form approved with the design | Java decision 010 |
+| Byte-exact samples and sample paths | Approved with the design | Java decision 011 |
+| Own Python | Approved with the design | Java decision 012 |
+| No Unicode data, escapes, columns | Taken in part (Jon); the rest approved with the design | Java decision 013 |
 
 ## 12. Status
 
-Nothing is built. The skeleton has not been created. The delivery plan is [java-checker-delivery-plan.md](java-checker-delivery-plan.md).
+Built, signed off by Jon on 29 December 2026 and not released. The state of the build is in `docs/flavour-builds/java-state.md`, the audit changes of 30 December 2026 are in `java/CHANGELOG.md`, and the delivery plan is [java-checker-delivery-plan.md](java-checker-delivery-plan.md).
 
 ## References
 

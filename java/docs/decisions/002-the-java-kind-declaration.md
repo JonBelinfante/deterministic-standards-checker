@@ -1,6 +1,6 @@
 # Java decision 002. The kind declaration
 
-Status: **the comment and the three words were taken by Jon (standard decision A2, Repository decision 010, item 5). The exact form and the name of the field in the verdict are proposed with the design, 22 December 2026, for Jon. Not approved.**
+Status: **the comment and the three words were taken by Jon (standard decision A2, Repository decision 010, item 5). The exact form and the name of the field in the verdict are proposed with the design, 22 December 2026, for Jon. Approved by Jon with the design on 22 December 2026.**
 
 ## Decision
 

@@ -73,14 +73,14 @@ Each family module also has unit tests, `tests/test_rules_<module>.py`, with edg
 
 `tests/test_determinism.py`: repeat runs, shuffled file order, a file named twice, another working folder (for the same root), another locale, environment (including `JAVA_HOME` set to a folder that does not exist, and a `PATH` with no `java`), `HOME` and `PYTHONHASHSEED`, and a separate process, all give the same bytes in text and JSON. The output encoding is UTF-8 whatever the locale, for names that are not ASCII too.
 
-Across interpreters and systems, the `compare` job of `java-test.yml` requires the corpus verdicts of six cells (Ubuntu and macOS, each on 3.12, 3.13 and 3.14) to be the same bytes. `tests/test_syntax_digest.py` compares a digest of the tokens and the tree of each authored fixture with a recorded one, on whichever Python runs the suite. `tests/test_architecture.py` bans the calls that read Unicode data and interpreter behaviour (design 4.5).
+Across interpreters and systems, the `compare` job of `java-test.yml` requires the corpus verdicts of four cells (Ubuntu on 3.12, 3.13 and 3.14, and macOS on 3.12 only) to be the same bytes. The macOS cells of 3.13 and 3.14 were dropped on 30 December 2026, because macOS runners queue for a long time. `tests/test_syntax_digest.py` compares a digest of the tokens and the tree of each authored fixture with a recorded one, on whichever Python runs the suite. `tests/test_architecture.py` bans the calls that read Unicode data and interpreter behaviour (design 4.5).
 
 ## 4. Safety tests
 
 | What is proved | Test |
 | --- | --- |
 | Nothing in a file is compiled, run, loaded or evaluated; a file that imports a class, extends one defined in the next file, or names a path, opens nothing (AC12, F9). | `test_safety` |
-| No file is created, changed or deleted, only the named files and the configuration file are read, and there is no network use (AC3). | `test_safety`, `test_architecture` |
+| No file is created, changed or deleted, only the named files and the configuration file are read, and there is no network use (AC3). The one exception is the trail file, which is written only when `--trail FILE` is given (Java decision 016). | `test_safety`, `test_architecture`, `test_cli_trail_files` |
 | A comment (`NOPMD`, `NOSONAR`, `CHECKSTYLE:OFF`, `noinspection`, `@formatter:off`) and an annotation (`@SuppressWarnings`, `@SuppressFBWarnings`) change nothing and are each a finding (F5, AC8). | `test_safety_waivers`, golden CMT-003 and CMT-004 |
 | The configuration accepts only the three names, refuses a rule identifier and a repeated or malformed line, and cannot change a rule (AC8, F10). | `test_config`, `test_cli` |
 | No value is printed back, in any output or error message. A planted marker in an identifier, a string and a comment appears nowhere. | `test_no_secret_in_output` |
@@ -149,7 +149,7 @@ The real files are in `.agent/real-files/`, which git ignores, so they are never
 | F8 | Checker and constitution version in every verdict. | `test_verdict`, `test_cli` |
 | F9 | Never execute or follow referenced files. | `test_safety` |
 | F10 | Rule ID, principle, reason and fix in the binary. | `test_catalogue`, `test_standard_docs`, `test_registry`, `test_import_family`, `rules_lint java` |
-| F11 | The optional trail. | Not applicable: not built in 0.1.0. |
+| F11 | The optional trail. | Built (Java decision 016): `test_cli_trail`, `test_cli_trail_files`, `test_cli_trail_lineage`, `test_trail_support`. |
 | AC1 | Byte-identical across runs, file orders, interpreters and systems. | `test_determinism`, `test_syntax_digest`, the CI `compare` job |
 | AC2 | Locale, folder, environment, host, time and Java installation do not change the output. | `test_determinism` |
 | AC3 | No network, no files outside the inputs. | `test_safety`, `test_architecture` |
@@ -171,7 +171,7 @@ The real files are in `.agent/real-files/`, which git ignores, so they are never
 | AC19 | A `RUN` beyond simple limits. | Not applicable: Dockerfile only. |
 | AC20 | Nested location. | Not applicable: no embedded code. |
 | AC21 | Comfort Dockerfiles pass. | Not applicable: Dockerfile only (AC13 covers this flavour). |
-| AC22 | The optional trail. | Not applicable: not built. |
+| AC22 | The optional trail. | `test_cli_trail`, `test_cli_trail_files` and `test_cli_trail_lineage`: the verdict is byte-identical with and without the trail, two trails of one run are identical, and a trail that cannot be written is exit 2. |
 | AC23 | A file declares its own kind; the checker never infers it; no valid declaration fails under its own rule. | `test_syntax_kind`, golden STRUCT-003, `test_rules_structure` (no kind: only the all-kind rules are judged) |
 | AC24 | Newer syntax fails the same way on every interpreter. | `test_syntax_newer`, `test_syntax_digest`, golden STRUCT-002, the CI `compare` job |
 | Section 17 | Zero determinism violations, zero network or out-of-scope access, zero unexplained findings, 100 per cent comfort pass, zero golden changes without a changelog entry. | The CI `compare` job; `test_safety`; `test_verdict` and `test_catalogue`; `test_comfort`; `changelog_check` |
@@ -181,9 +181,9 @@ The real files are in `.agent/real-files/`, which git ignores, so they are never
 
 `.github/workflows/java-test.yml` runs on pull requests and pushes that touch `java/`, `vendor/` or the workflow.
 
-1. Job `test`, on Ubuntu and macOS, each with Python 3.12, 3.13 and 3.14: `make py-test`, and the corpus verdict uploaded. On Ubuntu with 3.12 only: `make py-complexity`, `make py-run`, `make py-docs` followed by `git diff --exit-code`, and `make py-build` twice with the checksum compared.
-2. Job `compare`: the six corpus verdicts are the same bytes.
-3. Job `clean`: a fresh runner with no Python setup step and no Java checks the checksum and runs the built file with `python3 -I` on the comfort files.
+1. Job `test`, on Ubuntu with Python 3.12, 3.13 and 3.14 and on macOS with 3.12 only: `make py-test`, and the corpus verdict uploaded. On Ubuntu with 3.12 only: `make py-complexity`, `make py-run`, `make py-docs` followed by `git diff --exit-code`, and `make py-build` twice with the checksum compared.
+2. Job `compare`: the four corpus verdicts are the same bytes.
+3. Job `clean`: a fresh runner with no Python setup step (no Java is installed on any runner; the file was not run on a machine known to have none) checks the checksum and runs the built file with `python3 -I` on the comfort files.
 
 Coverage is not run in CI. `java-release.yml` runs `make py-branch` on a `java-v*.*.*` tag, rebuilds and compares the checksum. The real files are not available in CI.
 

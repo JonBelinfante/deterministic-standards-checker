@@ -1,6 +1,6 @@
 # Java decision 001. The checker's own lexer and parser
 
-Status: **taken by Jon (Repository decision 010, items 3 and 7, 22 December 2026). The details below are proposed with the design, 22 December 2026, for Jon. Not approved.**
+Status: **taken by Jon (Repository decision 010, items 3 and 7, 22 December 2026). The details below are proposed with the design, 22 December 2026, for Jon. Approved by Jon with the design on 22 December 2026.**
 
 ## Decision
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Documents brought up to date (design audit of 30 December 2026; Jon, 30 December 2026; no rule, text or result changed): the solution design (status, the trail, four CI cells, the kind in the text sample, the drift test compares with Markdown's, `publicity` used by DOC and IMM only), the test strategy (F11, AC22, AC3, four cells), Java decision 006 (four cells), the status lines of 11 Java decisions, `CLAUDE.md` and `java-remaining-work.md`.
+
 - Three small guards of the checker's own code (design audit of 30 December 2026; no rule's result changed): the catalogue refuses a rule that cites no principle; the ban on Unicode-data string methods now also covers `names.py` and `javadoc.py`; and the old `judges_unparsed` shorthand is removed (JAV-LAY-001 says its states in `states`).
 
 - Java decision 019 records that JAV-IMP-004 puts static imports after the others, where google-java-format puts them first, and the solution design's scope says so (Jon, 30 December 2026). No rule, text or result changed.
