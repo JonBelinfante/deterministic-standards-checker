@@ -105,7 +105,7 @@
       "profiles": ["A", "L", "T"]
     },
     {
-      "id": "JAV-LAY-003", "family": "LAY", "stage": 2, "principles": ["P1", "P4"],
+      "id": "JAV-LAY-003", "family": "LAY", "stage": 2, "principles": ["P3", "P4"],
       "text": "The file contains no tab character.",
       "why": "A tab shows at different widths, and the only white space the style allows is the ASCII space.",
       "fix": "Indent with spaces, and write `\\t` in a string where a tab is meant.",
@@ -633,7 +633,7 @@
       "profiles": ["A", "L", "T"]
     },
     {
-      "id": "JAV-ERR-007", "family": "ERR", "stage": 4, "principles": ["P1"],
+      "id": "JAV-ERR-007", "family": "ERR", "stage": 4, "principles": ["P1", "P8"],
       "text": "A `finally` block contains no `return`, `break`, `continue` or `throw` that leaves it. Each jump statement is one finding. A `throw` inside the `try` block of an inner `try` that has a `catch` clause is not judged; a `throw` in that inner `try`'s `catch` clause or `finally` block is judged like any other, and so is every other `throw`. A jump that leaves only a lambda or a method of an anonymous class does not leave the `finally`.",
       "why": "A jump out of `finally` discards any exception that is in flight.",
       "fix": "Move the statement out of the `finally`.",
@@ -755,7 +755,7 @@
       "profiles": ["A", "L", "T"]
     },
     {
-      "id": "JAV-API-006", "family": "API", "stage": 4, "principles": ["P1", "P2"],
+      "id": "JAV-API-006", "family": "API", "stage": 4, "principles": ["P1", "P2", "P6"],
       "text": "No call of a method named `setAccessible` or `trySetAccessible`.",
       "why": "It skips the language's access checks, so code reaches into what its owner made private.",
       "fix": "Use the public API, or `MethodHandles.privateLookupIn` where the owner opens the package.",
@@ -891,14 +891,14 @@
       "profiles": ["A", "L", "T"]
     },
     {
-      "id": "JAV-CMT-003", "family": "CMT", "stage": 4, "principles": ["P1", "P4"],
+      "id": "JAV-CMT-003", "family": "CMT", "stage": 4, "principles": ["P1", "P4", "P8"],
       "text": "No comment contains a marker that silences a tool, in any letter case: `NOPMD`, `NOSONAR`, `CHECKSTYLE:OFF`, `CHECKSTYLE:ON`, `noinspection`, `@formatter:off`, `@formatter:on`, `fmt:off`, `fmt:on`. A marker counts anywhere in any comment (Javadoc included), as a substring written without a space inside it. A comment with one or more markers is one finding, at its first character.",
       "why": "A comment that silences a tool lets a defect pass without a trace, and the standard has no waivers.",
       "fix": "Remove the comment and fix the code it hid.",
       "profiles": ["A", "L", "T"]
     },
     {
-      "id": "JAV-CMT-004", "family": "CMT", "stage": 4, "principles": ["P1", "P4"],
+      "id": "JAV-CMT-004", "family": "CMT", "stage": 4, "principles": ["P1", "P4", "P8"],
       "text": "No `@SuppressWarnings` and no `@SuppressFBWarnings` annotation, with any value, written simply or qualified (an annotation is judged by the last part of its name, so `@java.lang.SuppressWarnings` is judged). Each annotation is one finding, at its `@`.",
       "why": "An annotation that silences the compiler or an analyser lets a defect pass without a trace, and the standard has no waivers.",
       "fix": "Remove the annotation and fix the code it hid, for example by giving the type its arguments or by copying through a typed helper.",
@@ -913,7 +913,7 @@
       "profiles": ["A", "L", "T"]
     },
     {
-      "id": "JAV-ANN-002", "family": "ANN", "stage": 4, "principles": ["P3", "P5"],
+      "id": "JAV-ANN-002", "family": "ANN", "stage": 4, "principles": ["P3", "P4", "P5"],
       "text": "A marker annotation, one with no arguments, is written without parentheses: `@Override`, not `@Override()`.",
       "why": "The longer form `@Override()` means the same as `@Override`, so the parentheses add nothing. With one form, every use looks the same to a reader and to a text search.",
       "fix": "Delete the `()`.",
@@ -949,7 +949,7 @@
       "profiles": ["A", "L"]
     },
     {
-      "id": "JAV-SEC-003", "family": "SEC", "stage": 4, "principles": ["P1"],
+      "id": "JAV-SEC-003", "family": "SEC", "stage": 4, "principles": ["P1", "P6"],
       "text": "No `new ObjectInputStream(...)`. `ObjectInputStream` must be a JDK name (`java.io`). A named class that extends it is not judged; an anonymous class `new ObjectInputStream(in) { ... }` is judged like the plain `new`.",
       "why": "Turning bytes back into objects (deserialising) is inherently dangerous when the bytes come from a source that is not trusted, and should be avoided.",
       "fix": "Read a data format that carries no code, such as JSON, with a library that reads it.",
