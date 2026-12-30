@@ -509,3 +509,4 @@ None yet.
 - 30 Dec 2026: audit finding 7 decided by Jon: the fix texts of IDIOM-004, IDIOM-007 and CONC-004 corrected and applied (java-fix-rewrite.md); every other fix example checked with the checker (100 of 159 pieces of code wrapped and checked, no other defect); 55 bare words and fragments could not be wrapped and were not tested, to be recorded in the definition of done. Findings 8 to 12 await Jon.
 - 30 Dec 2026: audit finding 8 (principle links): LAY-003 to P3, P4 and six missing links added (ANN-002, SEC-003, API-006, ERR-007, CMT-003, CMT-004). Eleven judgement calls remain as they are. Findings 9 to 12 await Jon.
 - 30 Dec 2026: audit finding 9 recorded as Java decision 018 (P7 has one rule, P8 nine; no rule changes). Findings 10 to 12 await Jon.
+- 30 Dec 2026: audit finding 10 recorded as Java decision 019 (IMP-004 kept; the design's scope corrected). Findings 11 and 12 await Jon.

@@ -67,7 +67,7 @@ Out of scope:
 - Compiling, running, loading or resolving anything; any class path; any other file, including the files a file imports.
 - Syntax newer than Java 21, and preview syntax (they fail STRUCT-002), and `module-info.java` (it fails STRUCT-001).
 - Judging correctness, performance or the build.
-- Indentation, blank lines, spacing and wrapping, which belong to google-java-format.
+- Indentation, spacing and wrapping, which belong to google-java-format. The one exception is the order and the blank lines of imports (IMP-004), which the standard judges itself and which differs from google-java-format: all other imports come first and the static imports after them, where the formatter puts the static imports first, so a file the formatter has laid out can fail IMP-004 (Java decision 019).
 - The optional trail (F11).
 
 ## 4. Modular design and interfaces

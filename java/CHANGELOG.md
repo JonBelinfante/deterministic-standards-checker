@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Java decision 019 records that JAV-IMP-004 puts static imports after the others, where google-java-format puts them first, and the solution design's scope says so (Jon, 30 December 2026). No rule, text or result changed.
+
 - Java decision 018 records why principle P7 has one rule and P8 nine (Jon, 30 December 2026). No rule, text or result changed.
 
 - The principle links of seven rules are corrected (design audit of 30 December 2026; Jon, 30 December 2026): JAV-LAY-003 cites P3 and P4 (was P1 and P4); JAV-ANN-002 adds P4; JAV-SEC-003 and JAV-API-006 add P6; JAV-ERR-007 adds P8; JAV-CMT-003 and JAV-CMT-004 add P8. No rule's text, reason, fix, behaviour or golden result changed; the principles shown in the findings of these rules changed.
