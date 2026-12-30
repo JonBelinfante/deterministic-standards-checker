@@ -1,0 +1,15 @@
+1	A file named `Name.java` whose top-level type is `Name` conforms; a different type name fails, at line 1 column 1.	name_matches	name_differs
+2	The top-level type may be an interface.	interface_matches	interface_name_differs
+3	The top-level type may be an enum.	enum_matches	enum_name_differs
+4	The top-level type may be a record.	record_matches	record_name_differs
+5	The top-level type may be an annotation type.	annotation_matches	annotation_name_differs
+6	A type that is not public is compared as well.	package_private_matches	package_private_differs
+7	The names are equal letter for letter: a different case fails.	name_matches	case_differs
+8	The names are equal as written: a file in snake case with a type in camel case fails.	name_matches	underscores_differ
+9	Only the top-level type is compared, not a nested type.	top_level_matches_nested_differs	nested_matches_top_level_differs
+10	A file named `package-info.java` is exempt.	package_info	package_info_look_alike
+11	A file with no top-level type is not applicable: no finding.	no_top_level_type	name_differs
+12	With two top-level types only the first is compared.	first_type_matches	first_type_differs
+13	The name of the file written in a comment is not a type.	name_matches	name_in_a_comment_only
+14	The finding is at line 1 column 1, wherever the type is in the file.	name_matches	type_on_a_late_line
+15	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	name_differs

@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of Checkstyle's MagicNumber page; nothing is quoted except the numbers, which are data.
+Source: https://checkstyle.org/checks/coding/magicnumber.html. Retrieved 2026-12-21.
+
+- A magic number is a numeric literal not defined as a constant. By default -1, 0, 1 and 2 are not magic.
+- A literal in the initialiser of a final field or variable is allowed, including inside an expression made of arithmetic, casts, array initialisers and method calls (a configurable list of parent tokens).
+- By default literals in hashCode methods, in annotations and in non-final field declarations are reported; annotation element defaults are not checked.
+- Consequence noted by the researcher: the Python standard's NUM-001 allows 0, 1, -1 and 2, the same set.

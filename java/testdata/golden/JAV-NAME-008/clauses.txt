@@ -1,0 +1,17 @@
+1	An identifier of ASCII letters, digits and underscores passes; a non-ASCII letter in an identifier fails, at the name token.	ascii_identifiers	non_ascii_letter
+2	A `$` inside an identifier fails.	ascii_identifiers	dollar_in_field
+3	A `$` at the start of an identifier fails.	ascii_identifiers	leading_dollar
+4	A `$` in the name of a type fails.	ascii_identifiers	dollar_in_type
+5	A non-ASCII letter that looks like an ASCII one fails.	ascii_identifiers	look_alike_letter
+6	A non-ASCII digit fails: only the ASCII digits are allowed.	ascii_identifiers	non_ascii_digit
+7	The name of a method is an identifier and is judged.	ascii_identifiers	non_ascii_method
+8	The name of a parameter is an identifier and is judged.	ascii_identifiers	non_ascii_parameter
+9	The name of a local variable is an identifier and is judged.	ascii_identifiers	non_ascii_local
+10	The name of a type variable is an identifier and is judged.	ascii_identifiers	non_ascii_type_variable
+11	The name of an enum constant is an identifier and is judged.	ascii_identifiers	non_ascii_enum_constant
+12	Once per fault: each bad identifier is a finding.	ascii_identifiers	two_bad_identifiers
+13	Columns count code points: two bad identifiers on one line are two findings, the second after a non-ASCII character.	ascii_identifiers	same_line_code_points
+14	A `$` or a non-ASCII character in a comment, a string, a character literal or a text block is not in an identifier.	non_ascii_in_literals_and_comments	non_ascii_letter
+15	An identifier is judged after its Unicode escapes are translated: an escape of a non-ASCII letter fails.	ascii_identifiers	unicode_escape_in_identifier
+16	A file with no valid kind line is judged too.	ascii_identifiers	no_kind_line
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	dollar_in_field

@@ -1,0 +1,1857 @@
+{
+  "failures/Struct006NoPackage.java": {
+    "breaks": [
+      "JAV-STRUCT-006"
+    ],
+    "findings": [
+      "JAV-STRUCT-006 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/ann/Ann001AnnotationOnSignatureLine.java": {
+    "breaks": [
+      "JAV-ANN-001"
+    ],
+    "findings": [
+      "JAV-ANN-001 34:3"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/ann/Ann002EmptyParentheses.java": {
+    "breaks": [
+      "JAV-ANN-002"
+    ],
+    "findings": [
+      "JAV-ANN-002 31:3"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/ann/Ann003NamedValueArgument.java": {
+    "breaks": [
+      "JAV-ANN-003"
+    ],
+    "findings": [
+      "JAV-ANN-003 12:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/ann/Ann004OneElementArray.java": {
+    "breaks": [
+      "JAV-ANN-004"
+    ],
+    "findings": [
+      "JAV-ANN-004 15:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/api/Api001VectorNames.java": {
+    "breaks": [
+      "JAV-API-001"
+    ],
+    "findings": [
+      "JAV-API-001 13:17",
+      "JAV-API-001 13:44"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/api/Api002DateComparison.java": {
+    "breaks": [
+      "JAV-API-002"
+    ],
+    "findings": [
+      "JAV-API-002 23:34",
+      "JAV-API-002 23:46",
+      "JAV-API-002 34:17",
+      "JAV-API-002 34:32",
+      "JAV-API-002 34:44"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/api/Api003FinalizeMethod.java": {
+    "breaks": [
+      "JAV-API-003"
+    ],
+    "findings": [
+      "JAV-API-003 16:18"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/api/Api004ExitInLibrary.java": {
+    "breaks": [
+      "JAV-API-004"
+    ],
+    "findings": [
+      "JAV-API-004 24:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/api/Api005RuntimeExec.java": {
+    "breaks": [
+      "JAV-API-005"
+    ],
+    "findings": [
+      "JAV-API-005 24:12"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/api/Api006SetAccessible.java": {
+    "breaks": [
+      "JAV-API-006"
+    ],
+    "findings": [
+      "JAV-API-006 27:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/api/Api007PrintInLibrary.java": {
+    "breaks": [
+      "JAV-API-007"
+    ],
+    "findings": [
+      "JAV-API-007 23:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/api/Api008BoxingConstructor.java": {
+    "breaks": [
+      "JAV-API-008"
+    ],
+    "findings": [
+      "JAV-API-008 23:29"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/api/Api009LowerCaseWithoutLocale.java": {
+    "breaks": [
+      "JAV-API-009"
+    ],
+    "findings": [
+      "JAV-API-009 18:12"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/api/Api010BytesWithoutCharset.java": {
+    "breaks": [
+      "JAV-API-010"
+    ],
+    "findings": [
+      "JAV-API-010 20:12"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/api/Api011FormatFromValue.java": {
+    "breaks": [
+      "JAV-API-011"
+    ],
+    "findings": [
+      "JAV-API-011 19:26"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/cls/Cls001ManyMethods.java": {
+    "breaks": [
+      "JAV-CLS-001"
+    ],
+    "findings": [
+      "JAV-CLS-001 9:20"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/cls/Cls002ManyFields.java": {
+    "breaks": [
+      "JAV-CLS-002"
+    ],
+    "findings": [
+      "JAV-CLS-002 9:20"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/cls/Cls004OrderHelper.java": {
+    "breaks": [
+      "JAV-CLS-004"
+    ],
+    "findings": [
+      "JAV-CLS-004 11:20"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/cls/Cls005EqualsWithoutHashCode.java": {
+    "breaks": [
+      "JAV-CLS-005"
+    ],
+    "findings": [
+      "JAV-CLS-005 23:18"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/cls/Cls006ToStringWithoutOverride.java": {
+    "breaks": [
+      "JAV-CLS-006"
+    ],
+    "findings": [
+      "JAV-CLS-006 27:17"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/cls/Cls007UnusedPrivateMethod.java": {
+    "breaks": [
+      "JAV-CLS-007"
+    ],
+    "findings": [
+      "JAV-CLS-007 22:25"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/cls/Cls008NoSerialVersion.java": {
+    "breaks": [
+      "JAV-CLS-008"
+    ],
+    "findings": [
+      "JAV-CLS-008 11:20"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/cmt/Cmt001CommentedOutCode.java": {
+    "breaks": [
+      "JAV-CMT-001"
+    ],
+    "findings": [
+      "JAV-CMT-001 27:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/cmt/Cmt002TodoWithoutTicket.java": {
+    "breaks": [
+      "JAV-CMT-002"
+    ],
+    "findings": [
+      "JAV-CMT-002 24:8"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/cmt/Cmt003SilencedTool.java": {
+    "breaks": [
+      "JAV-CMT-003"
+    ],
+    "findings": [
+      "JAV-CMT-003 23:33"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/cmt/Cmt004SuppressWarnings.java": {
+    "breaks": [
+      "JAV-CMT-004"
+    ],
+    "findings": [
+      "JAV-CMT-004 22:3"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/conc/Conc001NewThread.java": {
+    "breaks": [
+      "JAV-CONC-001"
+    ],
+    "findings": [
+      "JAV-CONC-001 21:25"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/conc/Conc002SynchronizedMethod.java": {
+    "breaks": [
+      "JAV-CONC-002"
+    ],
+    "findings": [
+      "JAV-CONC-002 18:28",
+      "JAV-CONC-002 27:27"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/conc/Conc003StaticDateFormat.java": {
+    "breaks": [
+      "JAV-CONC-003"
+    ],
+    "findings": [
+      "JAV-CONC-003 13:41"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/conc/Conc004WaitWithoutLoop.java": {
+    "breaks": [
+      "JAV-CONC-004"
+    ],
+    "findings": [
+      "JAV-CONC-004 30:9"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/doc/Doc001NoJavadoc.java": {
+    "breaks": [
+      "JAV-DOC-001"
+    ],
+    "findings": [
+      "JAV-DOC-001 16:24"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/doc/Doc002EmptyParamTag.java": {
+    "breaks": [
+      "JAV-DOC-002"
+    ],
+    "findings": [
+      "JAV-DOC-002 16:3"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/doc/Doc003MissingParamTag.java": {
+    "breaks": [
+      "JAV-DOC-003"
+    ],
+    "findings": [
+      "JAV-DOC-003 14:3"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/doc/Doc004MissingReturnTag.java": {
+    "breaks": [
+      "JAV-DOC-004"
+    ],
+    "findings": [
+      "JAV-DOC-004 14:3"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/doc/Doc005DanglingJavadoc.java": {
+    "breaks": [
+      "JAV-DOC-005"
+    ],
+    "findings": [
+      "JAV-DOC-005 21:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/doc/Doc006AuthorTag.java": {
+    "breaks": [
+      "JAV-DOC-006"
+    ],
+    "findings": [
+      "JAV-DOC-006 6:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/doc/Doc007MissingThrowsTag.java": {
+    "breaks": [
+      "JAV-DOC-007"
+    ],
+    "findings": [
+      "JAV-DOC-007 15:3"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/err/Err001EmptyCatch.java": {
+    "breaks": [
+      "JAV-ERR-001"
+    ],
+    "findings": [
+      "JAV-ERR-001 20:7"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/err/Err002CatchException.java": {
+    "breaks": [
+      "JAV-ERR-002"
+    ],
+    "findings": [
+      "JAV-ERR-002 20:7"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/err/Err003PrintStackTrace.java": {
+    "breaks": [
+      "JAV-ERR-003"
+    ],
+    "findings": [
+      "JAV-ERR-003 21:7"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/err/Err004ThrowsException.java": {
+    "breaks": [
+      "JAV-ERR-004"
+    ],
+    "findings": [
+      "JAV-ERR-004 20:24"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/err/Err005RethrowWithoutCause.java": {
+    "breaks": [
+      "JAV-ERR-005"
+    ],
+    "findings": [
+      "JAV-ERR-005 21:7"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/err/Err006CloseInFinally.java": {
+    "breaks": [
+      "JAV-ERR-006"
+    ],
+    "findings": [
+      "JAV-ERR-006 24:20"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/err/Err007ReturnInFinally.java": {
+    "breaks": [
+      "JAV-ERR-007"
+    ],
+    "findings": [
+      "JAV-ERR-007 22:7"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/flow/Flow001IfWithoutBraces.java": {
+    "breaks": [
+      "JAV-FLOW-001"
+    ],
+    "findings": [
+      "JAV-FLOW-001 20:7"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/flow/Flow002NestedConditional.java": {
+    "breaks": [
+      "JAV-FLOW-002"
+    ],
+    "findings": [
+      "JAV-FLOW-002 20:12"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/flow/Flow003RedundantBooleanReturn.java": {
+    "breaks": [
+      "JAV-FLOW-003"
+    ],
+    "findings": [
+      "JAV-FLOW-003 20:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/flow/Flow004BooleanComparedWithTrue.java": {
+    "breaks": [
+      "JAV-FLOW-004"
+    ],
+    "findings": [
+      "JAV-FLOW-004 20:9"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/flow/Flow005StringComparedByIdentity.java": {
+    "breaks": [
+      "JAV-FLOW-005"
+    ],
+    "findings": [
+      "JAV-FLOW-005 18:23"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/flow/Flow006ReturnAtEndOfVoid.java": {
+    "breaks": [
+      "JAV-FLOW-006"
+    ],
+    "findings": [
+      "JAV-FLOW-006 20:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/flow/Flow007OperatorChain.java": {
+    "breaks": [
+      "JAV-FLOW-007"
+    ],
+    "findings": [
+      "JAV-FLOW-007 21:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/flow/Flow008StraySemicolon.java": {
+    "breaks": [
+      "JAV-FLOW-008"
+    ],
+    "findings": [
+      "JAV-FLOW-008 23:4"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/flow/Flow009SwitchWithoutDefault.java": {
+    "breaks": [
+      "JAV-FLOW-009"
+    ],
+    "findings": [
+      "JAV-FLOW-009 20:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/flow/Flow010AssignmentInCondition.java": {
+    "breaks": [
+      "JAV-FLOW-010"
+    ],
+    "findings": [
+      "JAV-FLOW-010 19:10"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/flow/Flow011BoxedComparison.java": {
+    "breaks": [
+      "JAV-FLOW-011"
+    ],
+    "findings": [
+      "JAV-FLOW-011 19:12"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/func/Func001TooComplex.java": {
+    "breaks": [
+      "JAV-FUNC-001"
+    ],
+    "findings": [
+      "JAV-FUNC-001 20:21"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/func/Func002TooLong.java": {
+    "breaks": [
+      "JAV-FUNC-002"
+    ],
+    "findings": [
+      "JAV-FUNC-002 20:24"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/func/Func003TooManyParameters.java": {
+    "breaks": [
+      "JAV-FUNC-003"
+    ],
+    "findings": [
+      "JAV-FUNC-003 22:24"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/func/Func004DeepNesting.java": {
+    "breaks": [
+      "JAV-FUNC-004"
+    ],
+    "findings": [
+      "JAV-FUNC-004 20:21"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/func/Func005TooManyReturns.java": {
+    "breaks": [
+      "JAV-FUNC-005"
+    ],
+    "findings": [
+      "JAV-FUNC-005 21:24"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/func/Func006FlagParameter.java": {
+    "breaks": [
+      "JAV-FUNC-006"
+    ],
+    "findings": [
+      "JAV-FUNC-006 20:56"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/idiom/Idiom001ColonSwitch.java": {
+    "breaks": [
+      "JAV-IDIOM-001"
+    ],
+    "findings": [
+      "JAV-IDIOM-001 18:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/idiom/Idiom002SwitchOfReturns.java": {
+    "breaks": [
+      "JAV-IDIOM-002"
+    ],
+    "findings": [
+      "JAV-IDIOM-002 18:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/idiom/Idiom003SwitchOfAssignments.java": {
+    "breaks": [
+      "JAV-IDIOM-003"
+    ],
+    "findings": [
+      "JAV-IDIOM-003 19:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/idiom/Idiom004InstanceofThenCast.java": {
+    "breaks": [
+      "JAV-IDIOM-004"
+    ],
+    "findings": [
+      "JAV-IDIOM-004 18:9"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/idiom/Idiom005StringsEndingInNewline.java": {
+    "breaks": [
+      "JAV-IDIOM-005"
+    ],
+    "findings": [
+      "JAV-IDIOM-005 18:22"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/idiom/Idiom006DefaultOnFullEnum.java": {
+    "breaks": [
+      "JAV-IDIOM-006"
+    ],
+    "findings": [
+      "JAV-IDIOM-006 27:12"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/idiom/Idiom007InstanceofChain.java": {
+    "breaks": [
+      "JAV-IDIOM-007"
+    ],
+    "findings": [
+      "JAV-IDIOM-007 18:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/idiom/Idiom008ValueClassNotRecord.java": {
+    "breaks": [
+      "JAV-IDIOM-008"
+    ],
+    "findings": [
+      "JAV-IDIOM-008 9:20"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/idiom/Idiom009LoopBuildingList.java": {
+    "breaks": [
+      "JAV-IDIOM-009"
+    ],
+    "findings": [
+      "JAV-IDIOM-009 23:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/idiom/Idiom010IndexOnlyLoop.java": {
+    "breaks": [
+      "JAV-IDIOM-010"
+    ],
+    "findings": [
+      "JAV-IDIOM-010 21:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/idiom/Idiom011StringBuiltInLoop.java": {
+    "breaks": [
+      "JAV-IDIOM-011"
+    ],
+    "findings": [
+      "JAV-IDIOM-011 22:7"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/imm/Imm001FieldNotFinal.java": {
+    "breaks": [
+      "JAV-IMM-001"
+    ],
+    "findings": [
+      "JAV-IMM-001 11:18"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/imm/Imm002PublicMutableField.java": {
+    "breaks": [
+      "JAV-IMM-002"
+    ],
+    "findings": [
+      "JAV-IMM-002 12:14"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/imm/Imm003StaticCounter.java": {
+    "breaks": [
+      "JAV-IMM-003"
+    ],
+    "findings": [
+      "JAV-IMM-003 11:22"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/imm/Imm004StaticMutableList.java": {
+    "breaks": [
+      "JAV-IMM-004"
+    ],
+    "findings": [
+      "JAV-IMM-004 14:37"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/imm/Imm005ReturnsFieldList.java": {
+    "breaks": [
+      "JAV-IMM-005"
+    ],
+    "findings": [
+      "JAV-IMM-005 31:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/imm/Imm006OptionalField.java": {
+    "breaks": [
+      "JAV-IMM-006"
+    ],
+    "findings": [
+      "JAV-IMM-006 14:17"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/imp/Imp001WildcardImport.java": {
+    "breaks": [
+      "JAV-IMP-001"
+    ],
+    "findings": [
+      "JAV-IMP-001 6:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/imp/Imp002UnusedImport.java": {
+    "breaks": [
+      "JAV-IMP-002"
+    ],
+    "findings": [
+      "JAV-IMP-002 6:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/imp/Imp003RedundantImport.java": {
+    "breaks": [
+      "JAV-IMP-003"
+    ],
+    "findings": [
+      "JAV-IMP-003 6:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/imp/Imp004UnsortedImports.java": {
+    "breaks": [
+      "JAV-IMP-004"
+    ],
+    "findings": [
+      "JAV-IMP-004 7:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/imp/Imp005InternalImport.java": {
+    "breaks": [
+      "JAV-IMP-005"
+    ],
+    "findings": [
+      "JAV-IMP-005 6:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lambda/Lambda001AnonymousComparator.java": {
+    "breaks": [
+      "JAV-LAMBDA-001"
+    ],
+    "findings": [
+      "JAV-LAMBDA-001 20:16"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lambda/Lambda002ParseAsLambda.java": {
+    "breaks": [
+      "JAV-LAMBDA-002"
+    ],
+    "findings": [
+      "JAV-LAMBDA-002 20:31"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lambda/Lambda005LongStreamChain.java": {
+    "breaks": [
+      "JAV-LAMBDA-005"
+    ],
+    "findings": [
+      "JAV-LAMBDA-005 21:12"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay001ByteOrderMark.java": {
+    "breaks": [
+      "JAV-LAY-001"
+    ],
+    "findings": [
+      "JAV-LAY-001 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay001NotUtf8.java": {
+    "breaks": [
+      "JAV-LAY-001"
+    ],
+    "findings": [
+      "JAV-LAY-001 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay002CrLf.java": {
+    "breaks": [
+      "JAV-LAY-002"
+    ],
+    "findings": [
+      "JAV-LAY-002 1:22",
+      "JAV-LAY-002 2:39",
+      "JAV-LAY-002 3:1",
+      "JAV-LAY-002 4:25",
+      "JAV-LAY-002 5:1",
+      "JAV-LAY-002 6:4",
+      "JAV-LAY-002 7:16",
+      "JAV-LAY-002 8:4",
+      "JAV-LAY-002 9:32",
+      "JAV-LAY-002 10:1",
+      "JAV-LAY-002 11:47",
+      "JAV-LAY-002 12:1",
+      "JAV-LAY-002 13:57",
+      "JAV-LAY-002 14:39",
+      "JAV-LAY-002 15:4",
+      "JAV-LAY-002 16:2"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay003TabInIndent.java": {
+    "breaks": [
+      "JAV-LAY-003"
+    ],
+    "findings": [
+      "JAV-LAY-003 19:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay004TrailingSpace.java": {
+    "breaks": [
+      "JAV-LAY-004"
+    ],
+    "findings": [
+      "JAV-LAY-004 23:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay005LongLine.java": {
+    "breaks": [
+      "JAV-LAY-005"
+    ],
+    "findings": [
+      "JAV-LAY-005 19:101"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay006BidiOverride.java": {
+    "breaks": [
+      "JAV-LAY-006"
+    ],
+    "findings": [
+      "JAV-LAY-006 11:13",
+      "JAV-LAY-006 12:20"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay007EscapeInCode.java": {
+    "breaks": [
+      "JAV-LAY-007"
+    ],
+    "findings": [
+      "JAV-LAY-007 18:21"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay007EscapeInComment.java": {
+    "breaks": [
+      "JAV-LAY-007"
+    ],
+    "findings": [
+      "JAV-LAY-007 17:25"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay008TwoStatements.java": {
+    "breaks": [
+      "JAV-LAY-008"
+    ],
+    "findings": [
+      "JAV-LAY-008 24:19"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay009TwoVariables.java": {
+    "breaks": [
+      "JAV-LAY-009"
+    ],
+    "findings": [
+      "JAV-LAY-009 19:16"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay010LowerCaseL.java": {
+    "breaks": [
+      "JAV-LAY-010"
+    ],
+    "findings": [
+      "JAV-LAY-010 13:46"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/lay/Lay011ModifierOrder.java": {
+    "breaks": [
+      "JAV-LAY-011"
+    ],
+    "findings": [
+      "JAV-LAY-011 11:17"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/name/Name001Order_Totals.java": {
+    "breaks": [
+      "JAV-NAME-001"
+    ],
+    "findings": [
+      "JAV-NAME-001 9:20"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/name/Name002SnakeCaseMethod.java": {
+    "breaks": [
+      "JAV-NAME-002",
+      "JAV-NAME-011"
+    ],
+    "findings": [
+      "JAV-NAME-002 18:21",
+      "JAV-NAME-011 18:21"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/name/Name003SnakeCaseParameter.java": {
+    "breaks": [
+      "JAV-NAME-003"
+    ],
+    "findings": [
+      "JAV-NAME-003 18:39"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/name/Name004CamelCaseConstant.java": {
+    "breaks": [
+      "JAV-NAME-004"
+    ],
+    "findings": [
+      "JAV-NAME-004 11:28"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/name/Name005LowerCaseEnumConstants.java": {
+    "breaks": [
+      "JAV-NAME-005"
+    ],
+    "findings": [
+      "JAV-NAME-005 10:3",
+      "JAV-NAME-005 11:3",
+      "JAV-NAME-005 12:3"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/name/Name007LongTypeVariable.java": {
+    "breaks": [
+      "JAV-NAME-007"
+    ],
+    "findings": [
+      "JAV-NAME-007 11:44"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/name/Name008NonAsciiName.java": {
+    "breaks": [
+      "JAV-NAME-003",
+      "JAV-NAME-008"
+    ],
+    "findings": [
+      "JAV-NAME-003 18:12",
+      "JAV-NAME-008 18:12",
+      "JAV-NAME-008 19:24"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/name/Name009SingleLetterParameter.java": {
+    "breaks": [
+      "JAV-NAME-009"
+    ],
+    "findings": [
+      "JAV-NAME-009 17:39"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/name/Name010PriceChecks.java": {
+    "breaks": [
+      "JAV-NAME-010"
+    ],
+    "findings": [
+      "JAV-NAME-010 12:13"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/name/Name011NounMethod.java": {
+    "breaks": [
+      "JAV-NAME-011"
+    ],
+    "findings": [
+      "JAV-NAME-011 32:14"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/num/Num001UnnamedNumber.java": {
+    "breaks": [
+      "JAV-NUM-001"
+    ],
+    "findings": [
+      "JAV-NUM-001 20:20",
+      "JAV-NUM-001 21:30"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/opt/Opt001NullList.java": {
+    "breaks": [
+      "JAV-OPT-001"
+    ],
+    "findings": [
+      "JAV-OPT-001 24:7"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/opt/Opt002NullString.java": {
+    "breaks": [
+      "JAV-OPT-002"
+    ],
+    "findings": [
+      "JAV-OPT-002 27:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/opt/Opt003NullTernary.java": {
+    "breaks": [
+      "JAV-OPT-003"
+    ],
+    "findings": [
+      "JAV-OPT-003 21:12"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/opt/Opt004NullChain.java": {
+    "breaks": [
+      "JAV-OPT-004"
+    ],
+    "findings": [
+      "JAV-OPT-004 21:12"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/opt/Opt005MapGetNullTest.java": {
+    "breaks": [
+      "JAV-OPT-005"
+    ],
+    "findings": [
+      "JAV-OPT-005 24:12"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/order_items/Name006UnderscorePackage.java": {
+    "breaks": [
+      "JAV-NAME-006"
+    ],
+    "findings": [
+      "JAV-NAME-006 4:9"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/sec/Sec001KeyInSource.java": {
+    "breaks": [
+      "JAV-SEC-001"
+    ],
+    "findings": [
+      "JAV-SEC-001 21:30"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/sec/Sec002WeakDigest.java": {
+    "breaks": [
+      "JAV-SEC-002"
+    ],
+    "findings": [
+      "JAV-SEC-002 24:28"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/sec/Sec003JavaDeserialisation.java": {
+    "breaks": [
+      "JAV-SEC-003"
+    ],
+    "findings": [
+      "JAV-SEC-003 25:40"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/sec/Sec004QueryFromValue.java": {
+    "breaks": [
+      "JAV-SEC-004"
+    ],
+    "findings": [
+      "JAV-SEC-004 27:36"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct001ModuleDeclaration.java": {
+    "breaks": [
+      "JAV-STRUCT-001"
+    ],
+    "findings": [
+      "JAV-STRUCT-001 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct001SyntaxError.java": {
+    "breaks": [
+      "JAV-STRUCT-001"
+    ],
+    "findings": [
+      "JAV-STRUCT-001 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct002StringTemplate.java": {
+    "breaks": [
+      "JAV-STRUCT-002"
+    ],
+    "findings": [
+      "JAV-STRUCT-002 19:12"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct002UnnamedVariable.java": {
+    "breaks": [
+      "JAV-STRUCT-002"
+    ],
+    "findings": [
+      "JAV-STRUCT-002 21:17"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct003NoKind.java": {
+    "breaks": [
+      "JAV-STRUCT-003"
+    ],
+    "findings": [
+      "JAV-STRUCT-003 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct004MainNotPublic.java": {
+    "breaks": [
+      "JAV-STRUCT-004"
+    ],
+    "findings": [
+      "JAV-STRUCT-004 11:15"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct005LibraryWithMain.java": {
+    "breaks": [
+      "JAV-STRUCT-005"
+    ],
+    "findings": [
+      "JAV-STRUCT-005 30:22"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct007TwoTypes.java": {
+    "breaks": [
+      "JAV-STRUCT-007"
+    ],
+    "findings": [
+      "JAV-STRUCT-007 23:13"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct008WrongName.java": {
+    "breaks": [
+      "JAV-STRUCT-008"
+    ],
+    "findings": [
+      "JAV-STRUCT-008 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct009WrongFolder.java": {
+    "breaks": [
+      "JAV-STRUCT-009"
+    ],
+    "findings": [
+      "JAV-STRUCT-009 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct010LongFile.java": {
+    "breaks": [
+      "JAV-STRUCT-010"
+    ],
+    "findings": [
+      "JAV-STRUCT-010 1:1"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/struct/Struct011SeparatedOverloads.java": {
+    "breaks": [
+      "JAV-STRUCT-011"
+    ],
+    "findings": [
+      "JAV-STRUCT-011 38:24"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/test/Test001DisabledWithoutReasonTest.java": {
+    "breaks": [
+      "JAV-TEST-001"
+    ],
+    "findings": [
+      "JAV-TEST-001 19:3"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/test/Test002SleepInTest.java": {
+    "breaks": [
+      "JAV-TEST-002"
+    ],
+    "findings": [
+      "JAV-TEST-002 23:5"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/type/Type001ConcreteCollection.java": {
+    "breaks": [
+      "JAV-TYPE-001"
+    ],
+    "findings": [
+      "JAV-TYPE-001 13:17"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/type/Type002RawType.java": {
+    "breaks": [
+      "JAV-TYPE-002"
+    ],
+    "findings": [
+      "JAV-TYPE-002 19:34"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/type/Type003RepeatedTypeArguments.java": {
+    "breaks": [
+      "JAV-TYPE-003"
+    ],
+    "findings": [
+      "JAV-TYPE-003 22:26"
+    ],
+    "set": "failures"
+  },
+  "failures/com/example/type/Type004ArrayBracketsOnName.java": {
+    "breaks": [
+      "JAV-TYPE-004"
+    ],
+    "findings": [
+      "JAV-TYPE-004 17:41"
+    ],
+    "set": "failures"
+  },
+  "good/com/example/apps/CsvColumnSum.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/apps/DirectorySizer.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/apps/LogGrep.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/apps/PrimeLister.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/apps/TemperatureTable.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/apps/WordFrequency.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/cache/ExpiringCache.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/cache/ExpiringCacheTest.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/events/EventBus.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/events/EventBusTest.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/logs/LogFilter.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/logs/LogFilterTest.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/parsing/KeyValueParser.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/parsing/KeyValueParserTest.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/reports/OrderReport.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/reports/OrderReportTest.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/retry/RetryPolicy.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "good/com/example/retry/RetryPolicyTest.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "good"
+  },
+  "legacy/com/example/legacy/OldCollections.java": {
+    "breaks": [
+      "JAV-API-001",
+      "JAV-IDIOM-009",
+      "JAV-IDIOM-010",
+      "JAV-TYPE-001",
+      "JAV-TYPE-002",
+      "JAV-TYPE-003"
+    ],
+    "findings": [
+      "JAV-API-001 17:17",
+      "JAV-TYPE-003 17:53",
+      "JAV-API-001 17:57",
+      "JAV-TYPE-001 38:10",
+      "JAV-TYPE-002 48:27",
+      "JAV-IDIOM-010 50:5",
+      "JAV-IDIOM-009 64:5"
+    ],
+    "set": "legacy"
+  },
+  "legacy/com/example/legacy/OldDataAccess.java": {
+    "breaks": [
+      "JAV-ERR-002",
+      "JAV-ERR-003",
+      "JAV-ERR-004",
+      "JAV-IMM-001",
+      "JAV-OPT-001",
+      "JAV-TYPE-001",
+      "JAV-TYPE-002",
+      "JAV-TYPE-003"
+    ],
+    "findings": [
+      "JAV-IMM-001 18:18",
+      "JAV-TYPE-001 26:10",
+      "JAV-ERR-004 26:28",
+      "JAV-TYPE-003 28:31",
+      "JAV-ERR-002 36:7",
+      "JAV-ERR-003 37:7",
+      "JAV-OPT-001 38:7",
+      "JAV-TYPE-002 53:25"
+    ],
+    "set": "legacy"
+  },
+  "legacy/com/example/legacy/OldDateHandling.java": {
+    "breaks": [
+      "JAV-API-002",
+      "JAV-LAY-010",
+      "JAV-NUM-001",
+      "JAV-OPT-002"
+    ],
+    "findings": [
+      "JAV-LAY-010 16:46",
+      "JAV-API-002 25:10",
+      "JAV-API-002 25:23",
+      "JAV-API-002 26:5",
+      "JAV-API-002 26:25",
+      "JAV-API-002 28:18",
+      "JAV-API-002 39:32",
+      "JAV-API-002 39:43",
+      "JAV-NUM-001 40:47",
+      "JAV-NUM-001 40:52",
+      "JAV-NUM-001 40:57",
+      "JAV-NUM-001 40:62",
+      "JAV-API-002 49:33",
+      "JAV-API-002 50:16",
+      "JAV-API-002 59:10",
+      "JAV-OPT-002 64:7"
+    ],
+    "set": "legacy"
+  },
+  "legacy/com/example/legacy/OldServlet.java": {
+    "breaks": [
+      "JAV-API-001",
+      "JAV-ERR-006",
+      "JAV-FLOW-005",
+      "JAV-LAY-010"
+    ],
+    "findings": [
+      "JAV-LAY-010 20:48",
+      "JAV-FLOW-005 33:33",
+      "JAV-API-001 36:5",
+      "JAV-API-001 36:29",
+      "JAV-ERR-006 50:20"
+    ],
+    "set": "legacy"
+  },
+  "legacy/com/example/legacy/OldSwitches.java": {
+    "breaks": [
+      "JAV-API-007",
+      "JAV-IDIOM-001",
+      "JAV-IDIOM-004",
+      "JAV-IDIOM-005",
+      "JAV-IDIOM-006",
+      "JAV-IDIOM-007"
+    ],
+    "findings": [
+      "JAV-IDIOM-001 20:5",
+      "JAV-IDIOM-006 20:5",
+      "JAV-API-007 22:9",
+      "JAV-API-007 25:9",
+      "JAV-API-007 28:9",
+      "JAV-API-007 31:9",
+      "JAV-IDIOM-007 43:5",
+      "JAV-IDIOM-004 43:9",
+      "JAV-IDIOM-004 45:16",
+      "JAV-IDIOM-004 47:16",
+      "JAV-IDIOM-005 59:12"
+    ],
+    "set": "legacy"
+  },
+  "legacy/com/example/legacy/OldThreadPool.java": {
+    "breaks": [
+      "JAV-API-001",
+      "JAV-API-007",
+      "JAV-CONC-001",
+      "JAV-CONC-002",
+      "JAV-LAMBDA-001",
+      "JAV-TYPE-003"
+    ],
+    "findings": [
+      "JAV-TYPE-003 14:40",
+      "JAV-API-001 14:44",
+      "JAV-CONC-002 21:28",
+      "JAV-CONC-001 22:25",
+      "JAV-LAMBDA-001 22:32",
+      "JAV-API-007 24:9",
+      "JAV-CONC-001 38:40",
+      "JAV-API-007 48:7"
+    ],
+    "set": "legacy"
+  },
+  "near-miss/com/example/annotations/InlineAnnotations.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/apis/CharsetLookalikes.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/apis/ConstantFormats.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/apis/ExitInMain.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/classes/CountedMembers.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/classes/FrameworkMembers.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/comments/ProseComments.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/docs/InheritedDocs.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/errors/OtherResources.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/errors/RethrowingCatch.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/escapes/EscapeInLiterals.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/flow/ElseIfChains.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/flow/ReadLoops.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/forms/NewerLookalikes.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/idioms/ArrowSwitches.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/idioms/InstanceofBinding.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/idioms/NewlineStrings.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/idioms/SwitchSideEffects.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/imports/JavadocOnlyImport.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/info/package-info.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/lambdas/CallbackWithThis.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/lambdas/OverloadedReference.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/lines/ArrowCaseOneLine.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/lines/ForHeaderTwoVars.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/lines/LongLiteralUpper.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/lines/ModifierOrder.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/lines/UrlLongLine.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/main/MainLoop.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/main/MainVarargs.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/methods/ComplexityEight.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/methods/FourReturns.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/methods/NestingThree.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/names/ConstantsOfOtherTypes.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/names/SingleLetterNames.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/names/UnderscoreNamesTest.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/names/VerbExemptions.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/nulls/NullableReturns.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/numbers/BitAndHexLiterals.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/overloads/AdjacentOverloads.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/queries/PlaceholderQueries.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/state/CopiedCollections.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/state/FieldAssignedLater.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/threads/VirtualThreads.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/types/ConcreteLookalikes.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/com/example/types/NestedTypes.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "near-miss/src/main/java/com/example/deep/DeepSourceRoot.java": {
+    "breaks": [],
+    "findings": [],
+    "set": "near-miss"
+  },
+  "poor/com/example/poor/CopiedUtilities.java": {
+    "breaks": [
+      "JAV-FUNC-003",
+      "JAV-IMP-002",
+      "JAV-LAY-008",
+      "JAV-LAY-009",
+      "JAV-LAY-010",
+      "JAV-NAME-009",
+      "JAV-TYPE-004"
+    ],
+    "findings": [
+      "JAV-IMP-002 6:1",
+      "JAV-LAY-010 13:41",
+      "JAV-NAME-009 24:42",
+      "JAV-TYPE-004 43:46",
+      "JAV-LAY-009 44:20",
+      "JAV-LAY-008 47:36",
+      "JAV-FUNC-003 66:24"
+    ],
+    "set": "poor"
+  },
+  "poor/com/example/poor/HalfFinishedClient.java": {
+    "breaks": [
+      "JAV-API-002",
+      "JAV-CMT-001",
+      "JAV-CMT-002",
+      "JAV-ERR-004",
+      "JAV-IMM-002",
+      "JAV-OPT-002",
+      "JAV-TYPE-002"
+    ],
+    "findings": [
+      "JAV-IMM-002 16:17",
+      "JAV-TYPE-002 18:17",
+      "JAV-API-002 20:11",
+      "JAV-CMT-002 29:8",
+      "JAV-CMT-001 34:5",
+      "JAV-OPT-002 35:5",
+      "JAV-API-002 42:21",
+      "JAV-ERR-004 51:15"
+    ],
+    "set": "poor"
+  },
+  "poor/com/example/poor/OneBigMethod.java": {
+    "breaks": [
+      "JAV-FUNC-001",
+      "JAV-FUNC-002",
+      "JAV-FUNC-004",
+      "JAV-FUNC-005"
+    ],
+    "findings": [
+      "JAV-FUNC-001 30:17",
+      "JAV-FUNC-002 30:17",
+      "JAV-FUNC-004 30:17",
+      "JAV-FUNC-005 30:17"
+    ],
+    "set": "poor"
+  },
+  "poor/com/example/poor/RushedOrders.java": {
+    "breaks": [
+      "JAV-ERR-001",
+      "JAV-FLOW-001",
+      "JAV-IMP-002",
+      "JAV-NAME-011",
+      "JAV-NUM-001",
+      "JAV-TYPE-001"
+    ],
+    "findings": [
+      "JAV-IMP-002 8:1",
+      "JAV-TYPE-001 21:10",
+      "JAV-NAME-011 21:29",
+      "JAV-FLOW-001 26:9",
+      "JAV-ERR-001 29:9",
+      "JAV-NAME-011 42:14",
+      "JAV-NUM-001 43:20",
+      "JAV-NUM-001 44:33",
+      "JAV-NUM-001 44:38"
+    ],
+    "set": "poor"
+  },
+  "poor/com/example/poor/StringlyTyped.java": {
+    "breaks": [
+      "JAV-API-001",
+      "JAV-FLOW-005",
+      "JAV-FLOW-007",
+      "JAV-FUNC-006",
+      "JAV-IDIOM-005"
+    ],
+    "findings": [
+      "JAV-FLOW-007 23:5",
+      "JAV-FLOW-005 42:22",
+      "JAV-FUNC-006 52:62",
+      "JAV-API-001 66:5",
+      "JAV-API-001 66:31",
+      "JAV-IDIOM-005 79:12"
+    ],
+    "set": "poor"
+  },
+  "poor/com/example/poor/UntidyTest.java": {
+    "breaks": [
+      "JAV-CMT-001",
+      "JAV-CMT-002",
+      "JAV-ERR-003",
+      "JAV-FLOW-001",
+      "JAV-FLOW-004",
+      "JAV-IMP-001",
+      "JAV-IMP-004",
+      "JAV-LAY-003",
+      "JAV-LAY-005"
+    ],
+    "findings": [
+      "JAV-IMP-001 8:1",
+      "JAV-IMP-004 8:1",
+      "JAV-CMT-001 15:5",
+      "JAV-LAY-005 16:101",
+      "JAV-CMT-002 17:8",
+      "JAV-FLOW-004 19:9",
+      "JAV-FLOW-001 20:7",
+      "JAV-LAY-003 26:1",
+      "JAV-ERR-003 28:7"
+    ],
+    "set": "poor"
+  }
+}

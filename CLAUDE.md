@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **Decision numbers are per flavour.** Repository-wide decisions are in `docs/decisions/` ("Repository decision N"). Each flavour keeps its own: "Bash decision N" in `bash/docs/decisions/`, "Compose decision N" in `docker-compose/docs/decisions/`, "Dockerfile decision N" in `docker/docs/decisions/`, "Python decision N" in `python/docs/decisions/`, and "Markdown decision N" in `markdown/docs/decisions/`.
+> **Decision numbers are per flavour.** Repository-wide decisions are in `docs/decisions/` ("Repository decision N"). Each flavour keeps its own: "Bash decision N" in `bash/docs/decisions/`, "Compose decision N" in `docker-compose/docs/decisions/`, "Dockerfile decision N" in `docker/docs/decisions/`, "Python decision N" in `python/docs/decisions/`, "Markdown decision N" in `markdown/docs/decisions/`, and "Java decision N" in `java/docs/decisions/`.
 
 > **Starting a session, or resuming after the conversation was compacted?** Read this file, then the state and journal of the build you are on (below). For a released flavour, read that flavour's `README.md`.
 
@@ -10,7 +10,7 @@ A local, deterministic checker judges whether code is **written to a house stand
 
 Flavours are independent of each other. Each has its own copy of anything it needs and never imports another flavour's checker. Work only on the flavour asked for.
 
-The flavours are `bash/`, `docker-compose/`, `docker/`, `python/` and `markdown/` (released as `markdown-v0.4.0`; see the Markdown build below). Each is released only when Jon asks, with its own tag prefix: `v`, `compose-v`, `dockerfile-v`, `python-v` and `markdown-v`.
+The flavours are `bash/`, `docker-compose/`, `docker/`, `python/`, `markdown/` (released as `markdown-v0.4.0`; see the Markdown build below) and `java/` (built, not yet released). Each is released only when Jon asks, with its own tag prefix: `v`, `compose-v`, `dockerfile-v`, `python-v`, `markdown-v` and `java-v`.
 
 ## Current state
 
@@ -24,9 +24,10 @@ All four checkers are released: Bash at **1.2.0** (10 December 2026), Docker Com
 | Clauses, tests | 1,355 clauses, 1,625 tests | 219 clauses, 450 tests | 223 clauses, 482 tests | 2,242 Python clauses, 1,208 tests |
 | Coverage | 3,083 arcs, 12,032 lines | 808 arcs, 3,320 lines | 618 arcs, 3,212 lines | 1,296 arcs, 6,587 lines |
 | Single file, plugin | `bashcheck.pyz`, `bash-standard` | `composecheck.pyz`, `compose-standard` | `dockerfilecheck.pyz`, `dockerfile-standard` | `pythoncheck.pyz`, `python-standard` |
-| Decisions | `bash/docs/decisions/` (001 to 031) | `docker-compose/docs/decisions/` (001 to 015) | `docker/docs/decisions/` (001 to 008) | `python/docs/decisions/` |
+| Decisions | `bash/docs/decisions/` (001 to 031) | `docker-compose/docs/decisions/` (001 to 019) | `docker/docs/decisions/` (001 to 008) | `python/docs/decisions/` |
 | Workflows | `ci.yml`, `release.yml` | `docker-compose-test.yml`, `docker-compose-release.yml` | `dockerfile-test.yml`, `dockerfile-release.yml` | `python-test.yml`, `python-release.yml` |
 
+- **Java.** Checker 0.1.0, Java standard version 1, 135 rules in 21 families (Part 2 of 28 December 2026 added 27 rules and 62 amended texts), package `javacheck` in `java/`, rule prefix `JAV-`, files `.java`, Python 3.12 or later, standard library only. Built, validated on the 207 held-back real files (by sampling, `java/docs/design/java-checker-validation.md`) and not yet released: there is no tag. The Claude plugin `java-standard` is built (`java/plugin/`) and Jon signed the definition of done on 29 December 2026 (`java/docs/definition-of-done.md`). Future tag `java-vX.Y.Z`, workflows `java-test.yml` and `java-release.yml`, decisions `java/docs/decisions/` (001 to 019), single file `javacheck.pyz`. It judges Java 21 source without preview features, never runs or compiles it (Java decision 007), and the file declares its own kind on its first line (`// java-kind:`). State: `docs/flavour-builds/java-state.md`.
 - **Markdown.** Checker 0.4.0, Markdown standard version 9, 20 rules in 4 families, 1,508 tests, 100 per cent line and branch coverage. Built, signed off by Jon on 19 December 2026 and merged to `main` (pull request 38). Released as `markdown-v0.1.0` on 19 December 2026, as `markdown-v0.2.0` on 21 December 2026, which adds FILE-005 (no two blank lines in a row, Markdown decision 017), as `markdown-v0.3.0` on 21 December 2026, which bans a bare email address in BODY-004 and adds BODY-005 (a blank line around every table, Markdown decision 018), and as `markdown-v0.4.0` on 21 December 2026, which adds BODY-006 (one column style for every table) and BODY-007 (the cells of the header) (Markdown decision 019). The plugin `markdown-standard` has a fixer, `fix.py`, for the mechanical findings. State: `docs/flavour-builds/markdown-state.md`.
 - **Bash.** **Version 1.2.0, Bash standard version 9** is the latest release, with 177 rules (interactive scripts and the second reserved library `interactive.sh`, decision 030; `CLEANUP_PATHS` rules, decision 029; a failed rule gives `incomplete` and exit 3, decision 028; the text report grouped by principle, decision 031). The baseline is Bash 5.0 (Bash decision 020) and the constitution is version 1. The standard's own functions live once, in the reserved library `runtime.sh`: medium and large scripts import it as `source "${SCRIPT_DIR}runtime.sh"`, small scripts keep their own copies, and libraries that call libraries say `# Depends:`. A medium or large script keeps a private run log (`start_run_log "$@"`, `end_run_log`, `trap_signals`; Bash decision 024). The parser refuses nesting beyond 64 levels (016) and a file that takes more than 5 seconds gets exit 3 and no verdict (015). `--trail FILE` writes an optional per-rule trail (017). Six reference scripts and the libraries `runtime.sh` and `interactive.sh` in `bash/testdata/comfort/` pass all 177 rules. `bash/tools/use_runtime.py` converts scripts to import `runtime.sh` (`--refresh` brings older blocks up to date). The plugin source is `bash/plugin/`, with the checker built in and pinned by digest.
 
@@ -97,5 +98,6 @@ These shape every design choice. Treat a violation as a defect.
 - **Python validation.** Validation on real public files (D-2) waits for Jon.
 - **Markdown.** Decided on 18 and 19 December 2026: the standard is version 9 (BODY-006 and BODY-007, a column style and the cells of every table, decision 019; BODY-005 and email addresses in BODY-004, decision 018; FILE-005 in version 7, decision 017; both on 21 December 2026); version 6 was the amended standard (tables are allowed, Markdown decision 013; the table-of-contents markers, decision 014; YAML front matter, decision 015; the markers of a generated rules table, decision 016). The PRD amendment is applied (PRD v1.8, Repository decision 009).
 - **Coverage tool.** A Claude plugin that runs `covtrace`, built in its own repository.
-- **Further flavours.** Java, only when Jon asks.
+- **Java.** Built, not released. Still to do: the squash decision (Jon decided on 30 December 2026 to keep the checkpoint commits for now), the evidence re-run and the open items in `docs/flavour-builds/java-remaining-work.md`. A release is made only when Jon asks.
+- **Further flavours.** Only when Jon asks.
 - **Releases** follow `docs/releasing.md` and are made only when Jon asks.

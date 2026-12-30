@@ -1,0 +1,19 @@
+1	A class name that starts with a lower-case letter fails, at the name token.	upper_camel_type	lower_start
+2	An underscore in a type name fails.	upper_camel_type	underscore_in_name
+3	A trailing underscore fails too.	upper_camel_type	trailing_underscore
+4	Capitals in a row and digits after the first letter are allowed.	capitals_and_digits	lower_start
+5	A letter outside ASCII does not match the pattern.	upper_camel_type	non_ascii_letter
+6	The rule applies to an interface name.	interface_upper	interface_lower
+7	The rule applies to an enum name.	enum_upper	enum_lower
+8	The rule applies to a record name.	record_upper	record_lower
+9	The rule applies to an annotation type name.	annotation_upper	annotation_lower
+10	The rule applies to the name of a nested type.	nested_upper	nested_lower
+11	The rule applies to the name of a local class.	local_upper	local_class_lower
+12	The rule applies to the name of a local record.	local_upper	local_record_lower
+13	Once per fault: each badly named type is a finding.	upper_camel_type	two_bad_types
+14	The constructor of a badly named class adds no finding of its own.	upper_camel_type	constructor_not_counted
+15	An anonymous class has no name, so it gives no finding.	anonymous_class	lower_start
+16	A type variable is not judged here, whatever its case.	type_variable_lower	lower_start
+17	An annotation or a modifier before the type does not move the finding from the name token.	upper_camel_type	annotated_type
+18	A file with no valid kind line is judged too.	upper_camel_type	no_kind_line
+19	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	lower_start

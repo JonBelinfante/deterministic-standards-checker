@@ -1,0 +1,10 @@
+1	A file declares a package.	package_declared	no_package
+2	A file in the unnamed package fails, at line 1 column 1.	package_declared	no_package
+3	A package of one part is a package.	package_with_one_part	no_package
+4	The declaration may come after the kind line and a licence.	package_after_a_licence_comment	no_package
+5	An application without a package fails.	package_declared	no_package_in_an_application
+6	A test without a package fails.	package_declared	no_package_in_a_test
+7	A file with no valid kind line is judged too.	package_declared	no_package_no_kind_line
+8	A `package` line inside a comment is no declaration.	package_declared	package_in_a_comment
+9	The word `package` inside a string is no declaration.	package_declared	package_in_a_string
+10	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	no_package

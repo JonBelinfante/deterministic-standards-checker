@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of the JDK 21 API page of java.lang.Integer; nothing is quoted. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html. Retrieved 2026-12-27.
+
+- The constructors Integer(int) and Integer(String) are deprecated, since Java 9, and marked for removal. They still work in Java SE 21 but a future release may delete them.
+- The page says these constructors are rarely appropriate.
+- Replacements it names: Integer.valueOf(int) for the first; Integer.parseInt(String) (gives an int) or Integer.valueOf(String) (gives an Integer) for the second.
+- On performance: valueOf(int) is generally the better choice because it can give much better space and time performance; it caches the values -128 to 127 and may cache others, whereas a constructor always allocates a new object.

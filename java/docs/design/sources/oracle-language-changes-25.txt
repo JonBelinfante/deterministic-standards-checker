@@ -1,0 +1,16 @@
+Kind: summary in the researcher's words of Oracle's "Java Language Changes by release" page for Java SE 25; JEP numbers and titles are identifiers only.
+Source: https://docs.oracle.com/en/java/javase/25/language/java-language-changes-release.html. Retrieved 2026-12-21.
+
+Language features by release (status as the page gives it):
+- SE 16: records (JEP 395) final; pattern matching for instanceof (JEP 394) final; sealed classes second preview (JEP 397).
+- SE 17: sealed classes (JEP 409) final; pattern matching for switch preview (JEP 406).
+- SE 18: pattern matching for switch second preview (JEP 420).
+- SE 19: pattern matching for switch third preview (JEP 427); record patterns preview (JEP 405).
+- SE 20: pattern matching for switch fourth preview (JEP 433); record patterns second preview (JEP 432).
+- SE 21: record patterns (JEP 440) final; pattern matching for switch (JEP 441) final; string templates preview (JEP 430); unnamed patterns and variables preview (JEP 443); unnamed classes and instance main methods preview (JEP 445).
+- SE 22: statements before super(...) preview (JEP 447); unnamed variables and patterns (JEP 456) final; string templates second preview (JEP 459); implicitly declared classes and instance main methods second preview (JEP 463).
+- SE 23: primitive types in patterns, instanceof and switch preview (JEP 455); module import declarations preview (JEP 476); implicitly declared classes third preview (JEP 477); flexible constructor bodies second preview (JEP 482); string templates withdrawn (JEP 465 not included).
+- SE 24: primitive types in patterns second preview (JEP 488); flexible constructor bodies third preview (JEP 492); module import declarations second preview (JEP 494); simple source files and instance main methods fourth preview (JEP 495).
+- SE 25: primitive types in patterns third preview (JEP 507); module import declarations (JEP 511) final; compact source files and instance main methods (JEP 512) final; flexible constructor bodies (JEP 513) final.
+
+Consequence noted by the researcher: Java 21 source without preview features includes records, sealed types, instanceof patterns, record patterns and pattern switch; it excludes unnamed variables (_), string templates, implicitly declared classes, statements before super(...), module imports and primitive patterns.

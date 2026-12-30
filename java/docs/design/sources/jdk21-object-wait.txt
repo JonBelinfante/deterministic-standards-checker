@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of the wait methods on the JDK 21 API page of java.lang.Object; nothing is quoted. This is a second reading of the page already registered as jdk21-legacy-apis, whose summary does not cover wait. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html. Retrieved 2026-12-27.
+
+- wait(), wait(long) and wait(long, int): the calling thread must own the object's monitor, otherwise IllegalMonitorStateException is thrown. A thread owns it by running a synchronized instance method, a synchronized block on the object, or, for a Class object, a static synchronized method. wait() acts as wait(0, 0) and wait(long) as wait(timeout, 0).
+- A waiting thread joins the object's wait set and releases its locks on that object (locks on other objects stay held). It resumes on a notify that picks it, a notifyAll, an interrupt, the end of the timeout, or a spurious wakeup.
+- Spurious wakeups, which happen with no notification, interrupt or timeout, are rare, but the page says code must guard against them by testing the condition and waiting again if it does not hold. The page's recommended pattern is a while loop that tests the condition around the wait call (inside a synchronized block), recomputing the timeout each time.
+- Exceptions: IllegalArgumentException for a negative timeout or nanos outside 0 to 999999; IllegalMonitorStateException; InterruptedException (the interrupted status is cleared when it is thrown).

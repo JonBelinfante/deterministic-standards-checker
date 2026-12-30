@@ -1,0 +1,5 @@
+Kind: summary in the researcher's words of GitHub's licence record for the checkstyle/checkstyle repository.
+Source: https://api.github.com/repos/checkstyle/checkstyle/license. Retrieved 2026-12-21.
+
+- Licence key lgpl-2.1, SPDX LGPL-2.1, GNU Lesser General Public License v2.1.
+- Consequence for this project: check names and ideas may be cited; Checkstyle's check descriptions and code are not copied.

@@ -1,0 +1,9 @@
+Kind: summary in the researcher's words of the JDK 21 API page of java.lang.String (read in two parts, characters 0 to 100000 and the rest); nothing is quoted. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html. Retrieved 2026-12-27.
+
+- Immutability: a String cannot be changed after it is created, so instances can be shared. For text that changes, the page points to StringBuffer and StringBuilder. The + operator has special support for concatenation, and the compiler decides how it is done (StringBuffer, StringBuilder or StringConcatFactory depending on the JDK version). The page does not say that repeated concatenation in a loop costs time that grows with the square of the number of steps.
+- toLowerCase() and toUpperCase() with no argument use the default locale (as Locale.getDefault()) and are described as locale-sensitive; the page warns they may give unexpected results for identifiers, protocol keys and HTML tags.
+- Turkish example on the page: with a Turkish locale, lower-casing the text TITLE gives a string with a dotless i, and upper-casing title gives a string with a capital I with a dot above.
+- The page recommends toLowerCase(Locale.ROOT) or toUpperCase(Locale.ROOT) for locale-insensitive text.
+- getBytes() with no argument encodes with the default charset; behaviour is unspecified when the string cannot be encoded there. new String(byte[]) decodes with the default charset; behaviour is unspecified for bytes invalid in it. The overloads that take a Charset always replace malformed or unmappable input, and the page names CharsetEncoder and CharsetDecoder for more control.
+- formatted(Object...) (since Java 15) uses the string itself as the format string and is equivalent to String.format(this, args). The static String.format uses the default locale for the FORMAT category; a Locale overload exists.

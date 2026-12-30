@@ -1,0 +1,31 @@
+1	A class with 15 distinct method names passes; one with 16 fails, at the name token of the class.	fifteen_names	sixteen_names
+2	Once per class: a class with 20 names is one finding, not one for each name over the limit.	fifteen_names	twenty_names
+3	Overloads of one name count once: 15 names with 20 declarations pass, and the sixteenth name still fails.	overloads_once	overloads_sixteen_names
+4	Constructors are not counted.	constructors_not_counted	sixteen_names
+5	Methods annotated `@Override` are not counted.	override_not_counted	sixteen_names
+6	An annotation other than `@Override` does not exempt a method.	fifteen_names	override_other_annotation
+7	A method of one statement named `getX` is not counted; one of two statements is.	getter_not_counted	getter_two_statements
+8	A method of one statement named `isX` is not counted; one of two statements is.	is_not_counted	is_two_statements
+9	A method of one statement named `setX` is not counted; one of two statements is.	setter_not_counted	setter_two_statements
+10	`X` in `getX` may be a digit (`get2`, `is2`, `set2`); a lower-case letter after `get` is not an accessor (`getsize`).	accessor_digit_not_counted	accessor_lower_case_get_counted
+11	A lower-case letter after `is` is not an accessor (`issue` is counted).	accessor_digit_not_counted	accessor_lower_case_is_counted
+12	A lower-case letter after `set` is not an accessor (`settle` is counted).	accessor_digit_not_counted	accessor_lower_case_set_counted
+13	`X` may be the last character (`getA`, `isA`, `setA` are not counted); `get` with nothing after it is counted.	accessor_one_letter_not_counted	bare_get_counted
+14	`is` with nothing after it is counted.	accessor_one_letter_not_counted	bare_is_counted
+15	`set` with nothing after it is counted.	accessor_one_letter_not_counted	bare_set_counted
+16	An underscore after the prefix is not an upper-case letter or a digit: `get_size` is counted.	fifteen_names	accessor_underscore_counted
+17	A name with one exempt overload and one counted overload counts once, and counts.	exempt_overload_pair_counts_once	exempt_overload_pair_counted
+18	A static method and a private method are counted.	static_private_at_limit	static_private_counted
+19	An enum is judged: 15 names pass, 16 fail, at the name token of the enum.	enum_fifteen	enum_sixteen
+20	A record is judged: 15 declared names pass, 16 fail, at the name token of the record; its implicit accessors are not declared and not counted.	record_fifteen	record_sixteen
+21	An interface is not judged, however many methods it has.	interface_sixteen	sixteen_names
+22	An annotation type is not judged, however many elements it has.	annotation_sixteen	sixteen_names
+23	The methods of a nested class are not added to those of the class that holds it.	nested_not_added	sixteen_names
+24	A nested class is judged on its own methods, and the finding is at its own name token.	fifteen_names	nested_class_over
+25	Once per fault: each class over the limit is a finding.	fifteen_names	two_classes
+26	An annotation or a modifier before the class does not move the finding from the name token.	fifteen_names	annotated_class
+27	An anonymous class is not judged, however many methods it has.	anonymous_not_judged	sixteen_names
+28	A file of kind application is judged, and `main` is counted.	fifteen_names	application_kind
+29	A test is not judged.	test_kind_not_judged	sixteen_names
+30	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	sixteen_names
+31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	sixteen_names

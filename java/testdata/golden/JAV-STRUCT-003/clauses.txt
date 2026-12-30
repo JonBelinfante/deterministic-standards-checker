@@ -1,0 +1,26 @@
+1	An application declares itself on line 1.	application_on_line_1	no_declaration
+2	A library declares itself on line 1.	library_on_line_1	no_declaration
+3	A test declares itself on line 1.	test_on_line_1	no_declaration
+4	A file with no declaration fails, at line 1 column 1.	library_on_line_1	no_declaration
+5	The checker never infers the kind: a `main` method is no kind.	application_on_line_1	no_declaration_with_main
+6	The checker never infers the kind: a name ending in `Test` is none.	test_on_line_1	no_declaration_test_name
+7	A licence comment goes below the declaration, not above it.	licence_below_the_kind_line	licence_before_the_kind_line
+8	The package line goes below the declaration, not above it.	library_on_line_1	package_before_the_kind_line
+9	A blank line before the declaration is too late: it is line 1.	library_on_line_1	blank_line_first
+10	Only line 1 is read: a declaration on line 2 does not count.	library_on_line_1	kind_on_line_2_only
+11	The kind is application, library or test: `script` fails.	library_on_line_1	unknown_kind
+12	A declaration with no kind fails.	library_on_line_1	missing_kind
+13	The kind is in lower case.	library_on_line_1	upper_case_kind
+14	There is a space after the slashes.	library_on_line_1	no_space_after_the_slashes
+15	There is a space after the colon.	library_on_line_1	no_space_after_the_colon
+16	Nothing comes before the slashes: a leading space fails.	library_on_line_1	leading_space
+17	Nothing follows the kind: a full stop fails.	library_on_line_1	full_stop_after_the_kind
+18	Nothing follows the kind: a trailing space fails.	library_on_line_1	trailing_space
+19	Nothing follows the kind: a trailing tab fails.	library_on_line_1	trailing_tab
+20	The kind line ends at a CR LF: the CR is not part of the line.	crlf_after_the_kind	no_declaration
+21	The kind line ends at a lone CR: the CR is not part of the line.	cr_after_the_kind	no_declaration
+22	A byte order mark before the kind line is absent for this rule.	bom_before_the_kind_line	no_declaration
+23	Nothing follows the kind: a second kind fails.	library_on_line_1	extra_text_after_the_kind
+24	The declaration is a `//` comment, not a `/* */` comment.	library_on_line_1	block_comment_kind
+25	Only line 1 is judged: a second bad line adds no finding.	library_on_line_1	two_bad_kind_lines
+26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed_no_declaration	no_declaration

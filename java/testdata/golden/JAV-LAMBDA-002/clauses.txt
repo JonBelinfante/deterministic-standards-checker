@@ -1,0 +1,48 @@
+1	`x -> Integer.parseInt(x)` fails, at the first token of the lambda; a method reference passes.	already_method_reference	type_method_one_param
+2	A parenthesised parameter, `(x) -> ...`, is reported at the `(`.	already_method_reference	type_method_parenthesised
+3	A parameter with a type, `(String s) -> ...`, is judged too.	already_method_reference	type_method_typed_parameter
+4	Two parameters passed in order, `(a, b) -> Math.max(a, b)`, fail, at the `(`.	already_method_reference	type_method_two_params
+5	Three parameters passed in order fail.	already_method_reference	type_method_three_params
+6	An unqualified call whose method is declared once in the file fails; declared twice, as overloads, it is not judged.	overloaded_method	unqualified_method
+7	An unqualified call whose method is not declared in the file fails: only a name declared more than once is exempt.	overloaded_method	unqualified_not_declared
+8	A method name declared once in each of two classes of the file is declared more than once, and is not judged.	declared_in_two_classes	unqualified_method
+9	The count is of the name, whatever the receiver: `Integer.parseInt(x)` in a file that declares two methods called `parseInt` is not judged.	jdk_name_declared_twice	type_method_one_param
+10	`s -> new Item(s)` fails, at the first token of the lambda.	already_method_reference	new_type
+11	`(a, b) -> new Pair(a, b)` fails.	already_method_reference	new_type_two_params
+12	A lambda with no parameters and a call with no arguments, `() -> step()`, is a finding, at the `(`.	already_method_reference	no_parameters_method
+13	`() -> new Item()` is a finding too.	already_method_reference	no_parameters_new
+14	Any upper-case receiver counts, a constant as well as a type: `LOGGER.info(x)` fails.	already_method_reference	constant_receiver
+15	The exemption counts methods only: a type with two constructors, `new Item(s)`, is still a finding.	already_method_reference	two_constructors
+16	`new Box<>(x)`, with a diamond, counts as `new Type(...)`.	already_method_reference	diamond_new
+17	A qualified receiver in which every name before the method starts with a capital, `Outer.Inner.make(x)`, is judged.	already_method_reference	qualified_type
+18	A qualified receiver with a name that starts with a lower-case letter among the names, as in `Outer.inner.make(x)`, is not judged.	mixed_case_qualifier	qualified_type
+19	`new Type(...)` is judged when the first name of the type starts with a capital: `new Outer.Inner(x)` fails.	already_method_reference	new_qualified_type
+20	`new java.util.ArrayList<>(x)`, whose first name starts with a lower-case letter, is not judged.	new_qualified_lower_case	new_qualified_type
+21	`new box(x)`, a type that starts with a lower-case letter, is not judged.	new_lower_case_type	new_type
+22	A body that ends in a field, `Config.VALUE`, is not a call and is not judged.	field_chain	type_method_one_param
+23	A body that is a creation qualified by a name, `Outer.new Inner(x)`, is not `new Type(...)` and is not judged.	qualified_creation_chain	new_type
+24	A qualified receiver whose first name is lower case, `java.lang.Integer.parseInt(x)`, is not judged.	package_qualified	type_method_one_param
+25	A lambda with no parameters whose call passes an argument is not judged.	no_parameters_argument	no_parameters_method
+26	A lambda with a parameter whose call passes no argument is not judged.	parameter_unused	no_parameters_method
+27	`new Item(s) { }`, which has a class body, is not `new Type(...)` and is not judged.	anonymous_subclass	new_type
+28	`n -> new int[n]` is an array creation, not `new Type(...)`, and is not judged.	array_creation	new_type
+29	Arguments in another order are not judged.	args_reordered	type_method_two_params
+30	An argument that is changed, `x.trim()`, is not judged.	args_changed	type_method_one_param
+31	An extra argument is not judged.	args_extra	type_method_one_param
+32	A missing argument is not judged.	args_missing	type_method_two_params
+33	A parameter passed twice is not judged.	args_duplicated	type_method_one_param
+34	An argument that is not the lambda's parameter is not judged.	args_other_name	type_method_one_param
+35	A block lambda is not an expression lambda.	block_lambda	type_method_one_param
+36	A call on a lower-case receiver, `values.add(x)`, is not one of the three forms.	receiver_lower_case	unqualified_method
+37	A call on the parameter itself, `x.trim()`, passes no argument and is not judged.	receiver_is_parameter	type_method_one_param
+38	`this.check(x)` is qualified, not an unqualified call, and is not judged.	receiver_this	unqualified_method
+39	A receiver that is a field, `System.out.println(x)`, is not `Type.method` and is not judged.	system_out_println	type_method_one_param
+40	A chain, `Optional.of(x).get()`, is a call that does not pass the parameter: not judged.	chained_call	type_method_one_param
+41	A body that is not one call is not judged.	body_not_call	type_method_one_param
+42	A lambda as an argument of a call is reported at its own first token.	already_method_reference	argument_position
+43	Once for each lambda: two on one line are two findings.	already_method_reference	two_lambdas_one_line
+44	A lambda inside the body of another lambda is judged on its own; the outer one, whose body is a chain, is not.	already_method_reference	nested_lambda
+45	A file of kind application is judged.	already_method_reference	application_kind
+46	A file of kind test is judged.	already_method_reference	test_kind
+47	A file with no valid kind line is judged too.	already_method_reference	no_kind_line
+48	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	type_method_one_param

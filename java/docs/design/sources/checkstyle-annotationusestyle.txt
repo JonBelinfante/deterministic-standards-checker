@@ -1,0 +1,9 @@
+Kind: summary in the researcher's words of Checkstyle's AnnotationUseStyle page; nothing is quoted. Licence of Checkstyle: see checkstyle-licence.
+Source: https://checkstyle.org/checks/annotation/annotationusestyle.html (Checkstyle 14.5.0, last published 2026-11-06; the check exists since Checkstyle 5.0). Retrieved 2026-12-27.
+
+- The check enforces one style for how annotation elements are written.
+- Property elementStyle (default compact_no_array): the options are compact_no_array, compact, expanded and ignore. The compact styles prefer the short form for a single element named value; expanded requires the name; compact_no_array also reports braces round a one-element array (the page's example is value={"unchecked"}). The page does not say outright how plain compact treats a one-element array.
+- Property closingParens (default never): options never, always and ignore. By default a marker annotation written without parentheses is accepted and one with empty parentheses is reported.
+- Property trailingArrayComma (default never): options never, always and ignore. By default a trailing comma inside an array value is reported.
+- Arrays of several elements keep their braces.
+- Consequence: all three of "no () on a marker annotation", "short form for a single value" and "no braces round one element" are options of this one check, and under its defaults they are all on.

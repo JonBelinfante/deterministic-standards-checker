@@ -1,0 +1,68 @@
+1	`new Thread(task)` fails, at the `Thread` after `new`, not at `new`.	no_manual_threads	new_thread_start
+2	`new Thread()` with no arguments fails.	no_manual_threads	new_thread_no_arguments
+3	`new Thread(task, "worker")` with two arguments fails.	no_manual_threads	new_thread_two_arguments
+4	`Thread worker = new Thread(task);` is one finding, at the `Thread` after `new`, not at the declared type.	no_manual_threads	local_variable
+5	An anonymous subclass, `new Thread() { ... }`, is one finding, at the `Thread` after `new`.	no_manual_threads	anonymous_thread
+6	A class that `extends Thread` fails, at the `Thread` after `extends`.	no_manual_threads	extends_thread
+7	A nested class that `extends Thread` fails.	no_manual_threads	nested_extends_thread
+8	`new java.lang.Thread(task)` fails, at the first part of the qualified name, `java`.	no_manual_threads	qualified_new
+9	A class that `extends java.lang.Thread` fails, at `java`.	no_manual_threads	qualified_extends
+10	`new Thread(task)` with `import java.lang.Thread;` fails at the use, and the import line is not a finding.	no_manual_threads	import_thread
+11	Once for each fault: two `new Thread(...)` on two lines are two findings.	no_manual_threads	two_findings
+12	Once for each fault: two `new Thread(...)` on one line are two findings, each at its own `Thread`.	no_manual_threads	same_line
+13	A class that `extends Thread` and a `new Thread(...)` in one file are two findings.	no_manual_threads	extends_and_new
+14	`Thread.ofVirtual()` is not judged.	of_virtual	new_thread_start
+15	`Thread.ofPlatform()` is not judged.	of_platform	new_thread_start
+16	`Thread.startVirtualThread` is not judged.	start_virtual_thread	new_thread_start
+17	A `new Thread(...)` in a method named `newThread` is not judged.	new_thread_method	new_thread_start
+18	A `new Thread(...)` in the method `newThread` of an anonymous class, written inside another method, is not judged.	anonymous_factory	new_thread_start
+19	A method with a near-miss name, `createThread` or `newThreads`, is not `newThread`: each `new Thread(...)` in it fails.	no_manual_threads	near_miss_method_name
+20	A `new Thread(...)` in a lambda of a method that is not named `newThread` fails.	no_manual_threads	factory_lambda
+21	A `new Thread(...)` written as the argument of `Runtime.getRuntime().addShutdownHook` is not judged.	hook_new_thread	new_thread_start
+22	An anonymous `new Thread() { ... }` written as the argument of `addShutdownHook` is not judged.	hook_anonymous_thread	anonymous_thread
+23	A class of the file that `extends Thread`, passed to `addShutdownHook` as `new CleanupHook()`, is not judged.	hook_class	new_thread_start
+24	The hook exemption covers the passed class only: a second class that `extends Thread` fails.	no_manual_threads	hook_and_other_class
+25	A `new Thread(...)` inside the body of the hook thread is not the thread that is passed: it fails.	no_manual_threads	hook_inner_thread
+26	`Thread` as a field, parameter or return type, `Thread.currentThread()` and `Thread.sleep(...)` are not judged.	thread_type_uses	new_thread_start
+27	`new Thread[4]`, an array, is not `new Thread(...)`: not judged.	thread_array	new_thread_start
+28	A type bound `T extends Thread` and a wildcard `? extends Thread` are not a class that extends `Thread`: not judged.	thread_bounds	extends_thread
+29	`implements Runnable` and `implements Thread.UncaughtExceptionHandler` are not judged.	implements_runnable	extends_thread
+30	Names that only begin like it, such as `ThreadLocal` and `ThreadGroup`, with `new` and `extends`, are not judged.	similar_names	new_thread_start
+31	A `Thread` that the file declares is not a JDK name: `new Thread()` is not judged.	declared_thread	new_thread_no_arguments
+32	A `Thread` that the file declares is not a JDK name: `extends Thread` is not judged.	declared_thread	extends_thread
+33	A `Thread` imported by name from another package is not a JDK name: `new Thread()` is not judged.	other_package_import	new_thread_no_arguments
+34	A `Thread` imported by name from another package is not a JDK name: `extends Thread` is not judged.	other_package_import	extends_thread
+35	`new com.example.concurrent.Thread()`, a qualified name of another package, is not judged.	qualified_other_package	qualified_new
+36	`extends com.example.concurrent.Thread`, a qualified name of another package, is not judged.	qualified_other_package	qualified_extends
+37	The text of `new Thread(...)` or `extends Thread` in a comment or in a string literal is not a use.	comment_and_string	new_thread_start
+38	A thread held in a variable and passed to `addShutdownHook` later is not exempt: the `new Thread(...)` fails.	hook_new_thread	hook_variable
+39	A hook class held in a variable and passed later is not exempt: its `extends Thread` fails.	hook_class	hook_class_variable
+40	`addShutdownHook` on a receiver that is a variable, `rt.addShutdownHook(...)`, is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	hook_runtime_variable
+41	Another method of `Runtime.getRuntime()`, such as `removeShutdownHook`, is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	other_hook_method
+42	A `Runtime` that the file declares is not a JDK name: the `new Thread(...)` in its `addShutdownHook` call fails.	hook_new_thread	declared_runtime
+43	A `Runtime` imported by name from another package is not a JDK name: the `new Thread(...)` in its `addShutdownHook` call fails.	hook_new_thread	other_package_runtime
+44	`java.lang.Runtime.getRuntime().addShutdownHook(new Thread(...))` is the exempt call: not judged.	hook_qualified_runtime	new_thread_start
+45	A hook class that the file also creates elsewhere, `new CleanupHook().start()`, is still exempt, and the creation is no `new Thread(...)`.	hook_class_also_created	hook_and_other_class
+46	A `new Thread(...)` in a lambda inside `newThread` is in `newThread`: not judged.	lambda_in_new_thread	factory_lambda
+47	A `new Thread(...)` in a method of a local class inside `newThread` is in that method, not in `newThread`: it fails.	no_manual_threads	local_class_in_new_thread
+48	A `new Thread(...)` in a method of an anonymous class inside `newThread`, with the method named `get`, is in that method, not in `newThread`: it fails.	no_manual_threads	anonymous_class_in_new_thread
+49	`Thread::new`, a constructor reference, is not a `new Thread(...)` expression: not judged.	thread_constructor_reference	new_thread_start
+50	`new Other.Thread(task)`, a two-part qualified name, is not the JDK `Thread`: not judged.	two_part_qualified	qualified_new
+51	`extends Other.Thread`, a two-part qualified name, is not the JDK `Thread`: not judged.	two_part_qualified	qualified_extends
+52	`outer.new Thread(task)`, an inner class creation, is not judged.	qualified_inner_creation	new_thread_start
+53	`Runtime.other().addShutdownHook(...)` is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	other_runtime_method
+54	`Runtime.getRuntime(1).addShutdownHook(...)`, with an argument, is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	get_runtime_argument
+55	`this.getRuntime().addShutdownHook(...)` is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	this_get_runtime
+56	`Runtime.make().getRuntime().addShutdownHook(...)` is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	chained_get_runtime
+57	`Other.getRuntime().addShutdownHook(...)` is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	other_get_runtime
+58	`foo.Runtime.getRuntime().addShutdownHook(...)`, a two-part name, is not the exempt call: the `new Thread(...)` fails.	hook_new_thread	foo_runtime
+59	`java.lang.Runtime.getRuntime().addShutdownHook(...)` is the exempt call even when the file imports another `Runtime` by name.	qualified_runtime_other_import	other_package_runtime
+60	`java.lang.Runtime.getRuntime().addShutdownHook(...)` is the exempt call even when the file declares its own `Runtime`.	qualified_runtime_declared	declared_runtime
+61	A field of an anonymous class inside `newThread`, initialised with `new Thread(task)`, is in no method: it fails.	no_manual_threads	field_in_anonymous_class
+62	In `newThread`, `new Wrapper(new Thread(task)) { }` has the creation in the argument, written in `newThread`: not judged.	wrapper_argument	field_in_anonymous_class
+63	`addShutdownHook(new Runner() { })` is not the written form `new Runner()`: the class `Runner` that extends `Thread` fails.	hook_class	anonymous_hook_subclass
+64	`addShutdownHook(new pkg.Hook())` is not the written form `new Hook()`: the class `Hook` that extends `Thread` fails.	hook_class	qualified_hook_class
+65	A file of kind application is judged.	no_manual_threads	application_kind
+66	A file of kind test is not judged.	test_kind_not_judged	new_thread_start
+67	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	new_thread_start
+68	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	new_thread_start

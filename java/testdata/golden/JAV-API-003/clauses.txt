@@ -1,0 +1,18 @@
+1	A method `protected void finalize()` with no parameters fails, at the name token.	closeable_resource	declaration
+2	A `public` method `finalize()` fails in the same way.	closeable_resource	public_declaration
+3	`@Override` does not exempt the declaration.	closeable_resource	override_annotated
+4	A method `finalize()` declared in an interface fails.	closeable_resource	interface_declaration
+5	A call `super.finalize()` fails, at the `super`.	closeable_resource	super_call
+6	A call `item.finalize()` fails, at the first token of the receiver.	closeable_resource	receiver_call
+7	A call `finalize()` with no receiver fails, at the name.	closeable_resource	unqualified_call
+8	A call `this.finalize()` fails, at the `this`.	closeable_resource	this_call
+9	A call on a chained receiver, `getItem().finalize()`, is reported at the first token of the receiver.	closeable_resource	chained_receiver
+10	Once for each fault: the declaration and the `super.finalize()` call in its body are two findings.	closeable_resource	two_findings
+11	A method named `finalize` that has parameters, declared or called, is not judged.	parameter_overload	declaration
+12	A method reference, `this::finalize`, is not a call.	method_reference	declaration
+13	Methods with a similar name, `finalizeAll()`, `finalise()`, `isFinalized()` and `finalizer()`, are not judged.	similar_names	declaration
+14	The text of a declaration or a call in a comment or in a string literal is not one.	comment_and_string	declaration
+15	A file of kind application is judged.	closeable_resource	application_kind
+16	A file of kind test is judged.	closeable_resource	test_kind
+17	A file with no valid kind line is judged too.	closeable_resource	no_kind_line
+18	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	declaration

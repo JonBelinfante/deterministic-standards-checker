@@ -1,0 +1,17 @@
+{
+  "package_matches": "com/example/package_matches.java",
+  "text_example": "a/b/text_example.java",
+  "single_segment": "app/single_segment.java",
+  "under_a_source_root": "src/main/java/com/example/under_a_source_root.java",
+  "package_info": "com/example/package-info.java",
+  "not_parsed": "com/other/not_parsed.java",
+  "package_differs": "com/other/package_differs.java",
+  "single_segment_differs": "lib/single_segment_differs.java",
+  "directory_beyond_the_package": "com/example/sub/directory_beyond_the_package.java",
+  "segment_look_alike": "notcom/example/segment_look_alike.java",
+  "order_reversed": "example/com/order_reversed.java",
+  "case_differs": "com/Example/case_differs.java",
+  "missing_leading_directory": "example/deep/missing_leading_directory.java",
+  "package_info_wrong_folder": "com/other/package-info.java",
+  "package_on_a_late_line": "com/other/package_on_a_late_line.java"
+}

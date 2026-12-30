@@ -1,0 +1,15 @@
+Kind: summary in the researcher's words of PMD's Java "Best Practices" rule pages (the first 100,000 characters of the page were read); no rule text is quoted.
+Source: https://docs.pmd-code.org/latest/pmd_rules_java_bestpractices.html (PMD 7.30.0). Retrieved 2026-12-21.
+
+- LooseCoupling: a concrete collection type (its example is HashSet) used where the interface (Set) would do; the examples are fields and return types. java.util.Properties is allowed by default, and the list of allowed types is configurable.
+- ImplicitFunctionalInterface (since PMD 7.12.0): an interface that has the shape of a functional interface but no @FunctionalInterface.
+- MissingOverride: a method that overrides a supertype method without @Override.
+- AvoidPrintStackTrace: a call of printStackTrace() on a throwable.
+- PreserveStackTrace: an exception thrown in a catch block that does not use the caught exception. It lets InvocationTargetException and PrivilegedActionException be replaced by their cause and ignores variables named starting "ignored".
+- OnDemandImport: wildcard imports; static wildcards from JUnit and TestNG packages allowed by default.
+- ReplaceHashtableWithMap; ReplaceJavaUtilVector (since PMD 7.29.0, formerly ReplaceVectorWithList; also suggests Deque or ArrayDeque over Stack); AvoidStringBufferField; SystemPrintln.
+- AvoidReassigningParameters: an assignment to a parameter.
+- ForLoopCanBeForeach: an index loop that only reads each element in order, with one update.
+- ExhaustiveSwitchHasDefault: a switch over an enum or sealed type that has a default, which turns off the compiler's exhaustiveness check. NonExhaustiveSwitch: a non-empty switch statement with no default that is not exhaustive over an enum (pattern switches and switch expressions are skipped).
+- DoubleBraceInitialization: an anonymous subclass holding only an instance initialiser.
+- MethodReturnsInternalArray: returning an internal array without a copy. ArrayIsStoredDirectly: storing a received array without a copy.

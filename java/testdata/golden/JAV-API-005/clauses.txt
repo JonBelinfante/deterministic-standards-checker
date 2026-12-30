@@ -1,0 +1,29 @@
+1	`Runtime.getRuntime().exec("ls -l")` fails, at the first token of the call, `Runtime`.	process_builder_start	chained_exec
+2	Every form of `exec` is judged: a string, an array of strings, and a string with an environment each fail.	process_builder_start	exec_forms
+3	`exec` on a field declared `Runtime` fails, at the name of the variable.	process_builder_start	variable_field
+4	`exec` on a parameter declared `Runtime` fails.	process_builder_start	variable_parameter
+5	`exec` on a local variable declared `Runtime` fails.	process_builder_start	variable_local
+6	A call chained after `exec`, `.waitFor()`, is not a second finding: the call is reported once, at `Runtime`.	process_builder_start	chained_after_exec
+7	Once for each fault: a call on a variable and a call on `Runtime.getRuntime()` are two findings.	process_builder_start	two_findings
+8	A file of kind application is judged, and `main` is not exempt.	process_builder_start	application_kind
+9	A file of kind test is judged.	process_builder_start	test_kind
+10	A file with no valid kind line is judged too.	process_builder_start	no_kind_line
+11	Other calls are not judged: `exec` on another receiver or with no receiver, and other methods of `Runtime`, such as `availableProcessors()` and `gc()`.	other_calls	chained_exec
+12	A variable named `runtime` that is declared with another type is not a variable declared `Runtime`: `exec` on it is not judged.	other_type_variable	variable_parameter
+13	A variable declared with `var` is not declared `Runtime`: `exec` on it is not judged.	var_variable	variable_local
+14	`this.runtime.exec(...)` on a field declared `Runtime` fails, at the `this`.	process_builder_start	this_field
+15	A name declared `Runtime` in one place is judged by that declaration everywhere in the file: `exec` on a variable of that name declared with another type fails.	other_type_variable	name_declared_elsewhere
+16	A `Runtime` that the file declares is not the JDK type: `exec` on it, and on a variable declared with it, is not judged.	declared_runtime	chained_exec
+17	`java.lang.Runtime.getRuntime().exec(...)` written in full is judged, at `java`.	process_builder_start	qualified_runtime
+18	A variable declared `java.lang.Runtime` counts: `exec` on it fails, at the variable.	process_builder_start	qualified_variable
+19	A variable declared in the header of a try with resources, `try (Runtime rt = ...)`, counts: `exec` on it fails.	process_builder_start	try_resource
+20	A resource that only names an existing variable, `try (existing)`, declares none: not judged.	try_existing	try_resource
+21	A variable declared `other.Runtime` is not declared `Runtime`: not judged.	other_package_runtime	chained_exec
+22	`java.lang().Runtime.getRuntime().exec(c)` has a call in its name: not judged.	lang_call_name	chained_exec
+23	`java.util.Runtime.getRuntime().exec(c)` names another type: not judged.	util_runtime	chained_exec
+24	A variable of another type declared beside a `Runtime`, `int count = 0;`, is not judged.	int_beside_runtime	variable_field
+25	`this.name.length()` and `this.other.run()` on fields of another type are not judged.	this_other_field	this_field
+26	A method reference, `runtime::exec`, is not a call.	method_reference	chained_exec
+27	The text of a call in a comment or in a string literal is not a call.	comment_and_string	chained_exec
+28	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	chained_exec
+29	`exec` on a field or a local variable of a nested type, `Map.Vector` with `Map` imported, is not on a variable declared `Runtime`: not judged.	nested_type_variable	variable_field

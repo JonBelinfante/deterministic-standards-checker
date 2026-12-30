@@ -1,0 +1,27 @@
+1	A `switch` whose labels name every constant of an enum declared in the file passes with no `default`; with a `default` it fails, at the `switch` keyword.	no_default_all_constants	enum_all_constants_default
+2	A `switch` that leaves one constant out passes, with its `default`.	enum_missing_constant	enum_all_constants_default
+3	Constants listed together in one label, `case RED, GREEN ->`, are all named.	no_default_all_constants	grouped_labels
+4	A `switch` expression is judged as a statement is, at its `switch` keyword.	no_default_all_constants	switch_expression_enum
+5	A `switch` with colon labels is judged too.	no_default_all_constants	colon_form
+6	An enum that is the top-level type of the file counts.	no_default_all_constants	top_level_enum
+7	A `switch` whose labels name every permitted subtype of a sealed type declared in the file passes with no `default`; with a `default` it fails.	sealed_no_default	sealed_all_subtypes
+8	A `switch` that leaves one permitted subtype out passes, with its `default`.	sealed_missing_subtype	sealed_all_subtypes
+9	An enum that is not declared in the file is not seen: a `switch` over all its constants with a `default` passes.	enum_not_in_file	enum_all_constants_default
+10	A `switch` over `int` with a `default` passes, even where the file declares an enum.	int_switch_with_default	enum_all_constants_default
+11	Once per fault: two such `switch` statements are two findings.	no_default_all_constants	two_switches
+12	A sealed type with no `permits` clause counts, with the subtypes declared in the file: naming all of them and a `default` fails.	sealed_no_permits_no_default	sealed_no_permits
+13	A sealed type with no `permits` clause and a subtype left out passes, with its `default`.	sealed_no_permits_missing_subtype	sealed_no_permits
+14	`case null, default` is a `default`: with every constant named it fails, at the `switch` keyword.	no_default_all_constants	null_default
+15	`case null ->` alone is not a `default`, and passes.	null_without_default	null_default
+16	A qualified label, `case Color.RED ->`, names the constant.	no_default_all_constants	qualified_constants
+17	A pattern label of a type that is not a class (`case int[] numbers ->`) names no permitted subtype, and is no finding by itself: the `switch` passes.	array_pattern_label	sealed_all_subtypes
+18	A label that is a name chain with a call link, `case Color.valueOf("RED") ->`, names no constant: with RED not named elsewhere the `switch` passes, and the checker does not fail on it.	call_link_label	enum_all_constants_default
+19	A label whose root is not a name, `case this.RED ->`, names no constant: with RED not named elsewhere the `switch` passes, and the checker does not fail on it.	non_name_root_label	enum_all_constants_default
+20	A guarded label (`case Circle circle when ... ->`) does not name its subtype, so the `default` is needed and the `switch` passes (Q163).	guarded_label	sealed_all_subtypes
+21	A `case null ->` label beside the pattern labels names no subtype, and does not clear the `switch`: with every permitted subtype named and a `default` it fails.	sealed_no_default	null_label_beside_patterns
+22	A permitted subtype named in `permits` but not declared in the file is not named by the `switch`: it passes with its `default`.	permitted_subtype_not_in_file	sealed_all_subtypes
+23	A class with no modifier in the file does not hide the enum: the `switch` over every constant with a `default` still fails.	no_default_all_constants	class_without_modifier
+24	A file of kind application is judged.	no_default_all_constants	application_kind
+25	A file of kind test is judged.	no_default_all_constants	test_kind
+26	A file with no valid kind line is judged too.	no_default_all_constants	no_kind_line
+27	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	enum_all_constants_default

@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of the Java Language Specification, Java SE 21 edition, chapter 7 (Packages and Modules). Nothing is quoted.
+Source: https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html. Retrieved 2026-12-21.
+
+- 7.3 A compilation unit is ordinary (optional package declaration, imports, then top-level class and interface declarations) or modular (imports, then one module declaration). A unit with no package declaration is in the unnamed package. Every unit implicitly imports the public types of java.lang.
+- 7.2 Each host system decides how packages and compilation units are stored. A directory per package component (jag.scrabble.board in jag/scrabble/board) is given as a simple example only; the specification does not require it.
+- 7.6 When packages are stored in a file system, the host may require a top-level class or interface to be in a file named after it (Type.java) if it is public or is referred to from other units of its package. So "package matches path" and "one top-level type per file" are conventions and host (javac) requirements, not language rules, apart from the public-type case.
+- 7.5 Four import forms: single-type (import java.util.List;), type-import-on-demand (import java.util.*;), single-static (import static java.lang.Math.max;), static-import-on-demand (import static java.lang.Math.*;). Conflicting single-type imports are errors; an import of the unit's own package or of java.lang on demand is allowed and ignored. The chapter does not make an unused import an error.
+- Consequence noted by the researcher: which type a simple name refers to depends on the unit's imports, its own declarations, java.lang and other types of the same package (which the checker cannot see, being limited to one file).

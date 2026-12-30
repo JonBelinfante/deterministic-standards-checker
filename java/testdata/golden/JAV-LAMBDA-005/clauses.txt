@@ -1,0 +1,46 @@
+1	A chain with 6 calls after `stream()` passes (the source call is not one of them); with 7 it fails, at the first token of the receiver.	six_calls_after_stream	seven_calls_after_stream
+2	The same limit holds for `parallelStream()`.	parallel_six_calls	parallel_seven_calls
+3	The same limit holds for `Stream.of(...)`, reported at `Stream`.	stream_of_six_calls	stream_of_seven_calls
+4	The same limit holds for `Arrays.stream(...)`, reported at `Arrays`.	arrays_stream_six_calls	arrays_stream_seven_calls
+5	`Arrays.stream(values, 0, 3)`, with a range, is a source too: any arguments are allowed.	arrays_stream_six_calls	arrays_stream_range
+6	A chain with fewer calls, or none, after the source passes.	short_chains	seven_calls_after_stream
+7	Once per chain: a chain of ten calls is one finding, at the first token of the chain.	six_calls_after_stream	ten_calls_one_finding
+8	A call with explicit type arguments, `.<String>map(...)`, is a call and counts.	six_calls_after_stream	explicit_type_argument
+9	The calls after the terminal operation count too: `.findFirst().orElse("")` are two calls.	six_calls_after_stream	call_after_terminal
+10	The calls before the source, `catalog.owner().items()`, are not counted; the finding is at the first token of the receiver, `catalog`.	calls_before_source_not_counted	calls_before_source
+11	A receiver that starts with `this` is reported at the `this`.	six_calls_after_stream	this_receiver
+12	A chain that is assigned, `List<String> names = values.stream()...`, is reported at `values`, not at the type or the name.	six_calls_after_stream	assigned_chain
+13	A chain that is the argument of a call, `consume(values.stream()...)`, is reported at its own first token.	six_calls_after_stream	argument_chain
+14	Once per fault: two chains over the limit on one line are two findings.	six_calls_after_stream	two_chains_one_line
+15	`stream(10)`, a call with an argument, is not a source and is not judged.	stream_with_argument	seven_calls_after_stream
+16	`parallelStream(4)`, a call with an argument, is not a source.	parallel_stream_with_argument	parallel_seven_calls
+17	`streams()` and `upstream()` are not sources: only the names `stream` and `parallelStream` are.	similar_names	seven_calls_after_stream
+18	A chain that starts at another call, `Stream.iterate`, `IntStream.range`, `Stream.concat` or `Optional.of`, is not judged.	other_sources	seven_calls_after_stream
+19	A chain that starts at a variable of type `Stream` is not judged: it starts at no source call.	stream_variable_chain	seven_calls_after_stream
+20	A long chain that has nothing to do with a stream passes.	long_plain_chain	seven_calls_after_stream
+21	A pipeline split over two statements by a variable is two chains: the one that starts at the variable is not judged, and the first is short.	split_in_variable	seven_calls_after_stream
+22	The calls inside the arguments of a chain are not counted in it: 6 calls whose arguments hold many more pass.	calls_in_arguments_not_counted	seven_calls_after_stream
+23	A lambda starts a chain of its own: an outer chain and a chain in a lambda, each within the limit, pass although they are over it added together.	nested_chains_each_short	lambda_long_chain
+24	A chain inside an expression lambda is judged on its own: over the limit it fails, at its own first token, and the short outer chain does not.	six_calls_after_stream	lambda_long_chain
+25	A chain in the body of a block lambda is judged on its own.	six_calls_after_stream	lambda_block_chain
+26	An outer chain over the limit with a short chain in a lambda is one finding, at the outer chain.	six_calls_after_stream	long_chain_short_lambda
+27	An outer chain and a chain in its lambda that are both over the limit are two findings, in the order of their positions.	six_calls_after_stream	both_long
+28	A call inside an argument starts a chain of its own: a long chain among the arguments of `Stream.concat(...)`, which is not a source, is reported at its own first token.	six_calls_after_stream	chain_in_argument
+29	A long chain in the argument of the source call, `Stream.of(values.stream()...)`, is reported at its own first token, and the outer chain, short, is not.	six_calls_after_stream	chain_in_source_argument
+30	`Stream` must be a JDK name: with no import it is not one, and a chain from `Stream.of(...)` is not judged.	stream_not_imported	stream_of_seven_calls
+31	`Stream` must be a JDK name: a type of that name declared in the file is not.	stream_declared_here	stream_of_seven_calls
+32	`Stream` must be a JDK name: one imported from another package is not.	stream_other_package	stream_of_seven_calls
+33	`Stream` must be a JDK name: a wildcard import does not make it one.	stream_wildcard_import	stream_of_seven_calls
+34	`Stream` written fully qualified with another package, `com.example.util.Stream.of(...)`, is not a JDK name.	stream_qualified_other	stream_of_seven_calls
+35	`Stream` written fully qualified, `java.util.stream.Stream.of(...)`, is a JDK name: it is judged, at the `java`.	stream_of_six_calls	stream_fully_qualified
+36	`Arrays` must be a JDK name: with no import it is not one.	arrays_not_imported	arrays_stream_seven_calls
+37	`Arrays` must be a JDK name: a type of that name declared in the file is not.	arrays_declared_here	arrays_stream_seven_calls
+38	`Arrays` must be a JDK name: one imported from another package is not.	arrays_other_package	arrays_stream_seven_calls
+39	`Arrays` must be a JDK name: a wildcard import, `java.util.*`, does not make it one.	arrays_wildcard_import	arrays_stream_seven_calls
+40	`Arrays` written fully qualified, `java.util.Arrays.stream(...)`, is a JDK name: it is judged, at the `java`.	arrays_stream_six_calls	arrays_fully_qualified
+41	A call of `stream()` with no receiver is a source too, reported at the `stream`.	six_calls_after_stream	unqualified_stream
+42	A file of kind application is judged.	six_calls_after_stream	application_kind
+43	A test is not judged.	test_not_judged	seven_calls_after_stream
+44	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	seven_calls_after_stream
+45	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	seven_calls_after_stream
+46	A bracketed chain that is the receiver of another call, `(values.stream()...).size()`, with 7 calls after the source inside the brackets, is one finding, at the first token of the receiver of `stream()`, `values`.	six_calls_after_stream	bracketed_chain_receiver

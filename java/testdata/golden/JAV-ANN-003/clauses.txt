@@ -1,0 +1,20 @@
+1	`@Retention(value = RetentionPolicy.RUNTIME)` fails, at its `@`; `@Retention(RetentionPolicy.RUNTIME)` passes.	retention_short	retention_value
+2	An annotation on a method whose only argument is `value` fails.	short_form_everywhere	value_on_method
+3	An annotation on a class whose only argument is `value` fails.	short_form_everywhere	value_on_class
+4	An annotation on a field, on a parameter and on a local variable is judged too.	short_form_everywhere	value_on_variables
+5	The spacing does not matter: `@Named(value="run")` fails.	short_form_everywhere	value_without_spaces
+6	An array is a value like any other: `value = {"a", "b"}` fails.	short_form_everywhere	value_with_array
+7	The value may be a constant, an expression or a class literal.	short_form_everywhere	value_of_any_kind
+8	An annotation written with its package, `@javax.inject.Named(value = "run")`, is judged.	short_form_everywhere	qualified_value
+9	Once for each annotation: two annotations with `value =` are two findings.	short_form_everywhere	two_annotations
+10	An annotation inside the arguments of another is judged too, at its own `@`: `@Outer(value = @Inner(value = 1))` gives two findings.	short_form_everywhere	nested_value
+11	An inner annotation is judged on its own: in `@Outer(@Inner(value = 1))` the finding is at `@Inner` only.	short_form_everywhere	inner_value_only
+12	An annotation that has another argument beside `value` is not judged, whatever the order.	value_with_other_argument	value_on_method
+13	A sole argument with another name passes: `name`, `values` and `Value`.	other_name	value_on_method
+14	A sole argument that is a constant called `value` or `VALUE`, with no `value =`, passes.	value_constant	value_on_method
+15	The element `String value();` of an annotation type is not an annotation argument.	value_element_not_judged	value_on_method
+16	Text in a comment, in a Javadoc comment and in a string that looks like `@Named(value = 1)` is not an annotation.	text_not_annotation	value_on_method
+17	A file of kind application is judged.	short_form_everywhere	application_kind
+18	A file of kind test is judged.	short_form_everywhere	test_kind_judged
+19	A file with no valid kind line is judged: the rule is for all kinds.	short_form_everywhere	no_kind_line
+20	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	value_on_method

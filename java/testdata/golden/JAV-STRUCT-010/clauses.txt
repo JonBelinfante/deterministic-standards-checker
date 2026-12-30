@@ -1,0 +1,7 @@
+1	A file of 500 lines conforms; one of 501 lines fails, at line 1 column 1.	at_the_limit	one_beyond_the_limit
+2	Blank lines count: a file of mostly blank lines is too long.	at_the_limit	blank_lines_count
+3	Comment lines count: a file of mostly comments is too long.	at_the_limit	comment_lines_count
+4	The last line counts when it has no line end.	last_line_without_line_end_at_the_limit	last_line_without_line_end
+5	The line end of the last line does not start another line.	at_the_limit	one_beyond_the_limit
+6	Once per file: a file far beyond the limit gives one finding.	at_the_limit	blank_lines_count
+7	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	one_beyond_the_limit

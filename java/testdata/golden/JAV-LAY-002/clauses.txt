@@ -1,0 +1,5 @@
+1	A file whose lines end in CR LF fails, once for each line, at the CR.	lf_only	crlf_everywhere
+2	A CR on its own ends a line, so it fails too.	lf_only	lone_cr_line_ends
+3	One CR LF among LF line ends gives one finding, on its line.	lf_only	one_crlf_among_lf
+4	A final CR LF fails, at the CR on the last line (LAY-004 counts it as a newline).	lf_only	final_crlf_only
+5	A line end written as an escape in a string is not a line end.	line_end_escapes_in_string	crlf_everywhere

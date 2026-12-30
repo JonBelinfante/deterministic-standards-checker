@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of the JDK 21 API page of java.security.MessageDigest; nothing is quoted. Licence and reuse: see oracle-docs-legal-notice. The statement about which algorithms are required came from a single reading of the page and was not cross-checked.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html. Retrieved 2026-12-27.
+
+- MessageDigest is an abstract class giving the functionality of a message digest, a one-way hash that takes input of any length and gives a fixed-length value. Data is fed in with update methods and the digest method finishes it.
+- getInstance obtains an instance by algorithm name. The page does not list the names itself; it refers to the Java Security Standard Algorithm Names Specification and to the implementation's own documentation.
+- As read, the page names SHA-1 and SHA-256 as algorithms every Java platform must support, and does not name MD5.
+- The page makes no statement about the strength or weakness of any algorithm. It cannot be cited for "SHA-1 or MD5 is weak"; see nist-hash-functions and rfc6151-md5 for that.

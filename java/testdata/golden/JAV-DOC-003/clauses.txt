@@ -1,0 +1,28 @@
+1	A method with a parameter and no `@param` tag for it fails, at the `/**`.	matching_params	missing_param
+2	A method with a parameter and a comment with no `@param` tag at all fails.	matching_params	no_param_tags
+3	A `@param` tag for a name that is not a parameter fails.	matching_params	extra_param
+4	A `@param` tag on a method with no parameters fails; a method with no parameters and no tag passes.	matching_params	stale_param
+5	Two `@param` tags for one parameter fail.	matching_params	duplicate_param
+6	A `@param` tag whose name is not the name of the parameter fails.	matching_params	misnamed_param
+7	The tags are in the order of the parameters: a swap fails.	matching_params	out_of_order
+8	The Javadoc of a constructor is judged too.	matching_params	constructor
+9	The Javadoc of an interface method with no modifier is judged: the method is public API.	matching_params	interface_method
+10	The Javadoc of a protected method is judged.	matching_params	protected_method
+11	Once for each Javadoc comment: an extra tag and tags out of order in one comment are one finding.	matching_params	several_faults
+12	Two faulty comments are two findings, each at its own `/**`.	matching_params	two_comments
+13	A `@param <T>` tag is not counted and is allowed, before or after the value tags, and on a method with no value parameters.	type_parameter_tag	missing_param
+14	A generic method needs no `@param <T>` tag: the value tags alone are enough.	type_parameter_absent	missing_param
+15	The Javadoc of a type is not judged: `@param <T>` on a class and the component tags of a record are not findings.	type_javadoc_params	missing_param
+16	A varargs parameter is one parameter, named by its name alone.	varargs_param	missing_param
+17	A method annotated `@Override` is exempt, whatever its comment says.	override_exempt	missing_param
+18	A comment that contains `{@inheritDoc}`, alone or inside a longer comment, is exempt.	inherit_doc_exempt	missing_param
+19	A method with parameters and no Javadoc is not judged here: DOC-001 reports it.	no_javadoc	missing_param
+20	A `@param` tag with no description is still a tag: not a finding here (DOC-002 judges the description).	description_missing	missing_param
+21	A private method, a package-private method and a public method of a private nested type are not covered by DOC-001, so not judged.	not_covered_member	missing_param
+22	`@java.lang.Override` exempts a method like `@Override`.	qualified_override	missing_param
+23	The parameters of a compact constructor are the record components: a tag for each passes, and a missing tag fails.	compact_constructor	compact_constructor_missing
+24	A receiver parameter, `Foo this`, is not a value parameter: it needs no tag.	receiver_parameter	missing_param
+25	A file of kind application is judged.	matching_params	application_kind
+26	A file of kind test is not judged.	test_kind_not_judged	missing_param
+27	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	missing_param
+28	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	missing_param

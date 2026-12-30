@@ -1,0 +1,15 @@
+1	A text block passes; three literals joined by `+`, all ending in `\n`, fail, at the first literal.	text_block	three_lines
+2	At the limit, three literals of which two end in `\n` fail; with only one ending in `\n` they pass.	one_newline_of_three	two_newlines_of_three
+3	Three or more literals: two literals that both end in `\n` pass; four literals fail.	two_literals_only	four_literals
+4	A literal ends in `\n` only when its last character is a newline: `\\n`, a backslash and an `n`, is not one.	escaped_backslash_then_n	two_newlines_of_three
+5	Only a concatenation counts: literals that are the arguments of a call are not one.	arguments_not_concatenated	three_lines
+6	Every operand must be a string literal: `"alpha\n" + name + "beta\n" + "gamma\n"` is not judged.	non_literal_operand	three_lines
+7	Once for each concatenation: two concatenations are two findings, each at its own first literal.	text_block	two_concatenations
+8	Only `+` joins: three literals joined by another operator (`-`), two of them ending in `\n`, are not a concatenation.	non_plus_operator	three_lines
+9	A literal that ends in an escaped backslash, `"alpha\\"`, does not end in `\n`.	escaped_backslash_at_end	two_newlines_of_three
+10	A literal that ends in three backslashes and an `n` ends in a backslash and a newline, so it counts as a line end.	one_newline_of_three	three_backslashes_then_n
+11	A literal that ends in four backslashes and an `n` ends in two backslashes and an `n`, so it is not a line end.	four_backslashes_then_n	three_backslashes_then_n
+12	A file of kind application is judged.	text_block	application_kind
+13	A file of kind test is judged.	text_block	test_kind
+14	A file with no valid kind line is judged too.	text_block	no_kind_line
+15	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	three_lines

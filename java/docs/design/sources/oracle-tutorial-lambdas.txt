@@ -1,0 +1,10 @@
+Kind: summary in the researcher's words of two pages of Oracle's Java Tutorials (written for JDK 8); nothing is quoted. Method names in examples are identifiers.
+Sources, both retrieved 2026-12-21:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/methodreferences.html (the URL registered for this file)
+- https://docs.oracle.com/javase/tutorial/java/javaOO/whentouse.html
+
+Method references. Where a lambda only calls an existing method, the page says naming the method is often clearer. There are four kinds: a static method (Type::staticMethod), an instance method of a given object (object::method), an instance method of an arbitrary object of a type, whose first parameter becomes the receiver (Type::method, as String::compareToIgnoreCase for (a, b) -> a.compareToIgnoreCase(b)), and a constructor (Type::new).
+
+When to use which. A lambda suits a single unit of behaviour passed to other code, where no constructor, named type, field or extra method is needed. An anonymous class suits the case where fields or additional methods are needed. A local class suits several instances or a named type inside a method; a nested class suits a type used more widely in the enclosing class (static unless it needs the enclosing instance).
+
+Consequence noted by the researcher: the safe shape for "anonymous class to lambda" is an anonymous class with exactly one method, no fields, no initialiser and no use of this, implementing an interface (not extending a class) known to be functional.

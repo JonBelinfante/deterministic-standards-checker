@@ -1,0 +1,17 @@
+1	`field.setAccessible(true)` fails, at the first token of the receiver.	public_api	set_accessible
+2	`field.trySetAccessible()` fails.	public_api	try_set_accessible
+3	The argument does not matter: `setAccessible(false)` fails.	public_api	set_accessible_false
+4	The static form on an array, `AccessibleObject.setAccessible(fields, true)`, fails, at `AccessibleObject`.	public_api	static_array_form
+5	A call with no receiver, `setAccessible(true)`, fails, at the name.	public_api	unqualified_call
+6	A call through `super` fails, at the `super`.	public_api	super_call
+7	A call on a chained receiver is reported at the first token of the receiver.	public_api	chained_receiver
+8	Once for each fault: a `setAccessible` call and a `trySetAccessible` call are two findings.	public_api	two_findings
+9	A file of kind library is judged.	public_api	set_accessible
+10	A file of kind application is judged.	public_api	application_kind
+11	A file of kind test is not judged.	test_kind_not_judged	set_accessible
+12	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	set_accessible
+13	The declaration of a method named `setAccessible` or `trySetAccessible` is not a call.	declaration_not_call	set_accessible
+14	A method reference, `Field::trySetAccessible`, is not a call.	method_reference	set_accessible
+15	Methods with a similar name, such as `setAccessibility`, `setAccess`, `trySetAccess`, `isAccessible` and `setAccessibleName`, are not judged.	similar_names	set_accessible
+16	The text of a call in a comment or in a string literal is not a call.	comment_and_string	set_accessible
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	set_accessible

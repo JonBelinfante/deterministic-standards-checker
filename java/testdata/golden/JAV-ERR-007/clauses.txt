@@ -1,0 +1,29 @@
+1	A `return` in a `finally` block fails, at the `return` keyword.	clean_finally	return_in_finally
+2	A `throw` in a `finally` block fails, at the `throw` keyword.	clean_finally	throw_in_finally
+3	A `break` in a `finally` that leaves the loop around the `try` fails, at the `break` keyword.	clean_finally	break_in_finally
+4	A `continue` in a `finally` that continues the loop around the `try` fails, at the `continue` keyword.	clean_finally	continue_in_finally
+5	A labelled `break` whose label is outside the `finally` leaves it and fails.	label_inside_finally	labelled_break
+6	A labelled `break` in a loop inside the `finally`, whose label is outside the `finally`, leaves it and fails.	label_inside_finally	labelled_break_from_inner_loop
+7	A labelled `break` of a block with no loop, whose label is inside the `finally`, does not leave it.	labelled_block_inside_finally	labelled_break
+8	A loop inside the `finally` is no barrier for `return`: a `return` in its body leaves the `finally` and fails.	loop_inside_finally	return_in_loop
+9	A `continue` in a `switch` inside the `finally`, with the loop outside, leaves the `finally` and fails; the `break` of the `switch` in the same place is not a finding.	switch_inside_finally	continue_in_switch_in_finally
+10	A jump nested in an `if` in the `finally` is judged too.	clean_finally	return_in_if
+11	Once for each fault: two jumps are two findings.	clean_finally	two_jumps
+12	A `break` or `continue` of a loop that is inside the `finally` does not leave it.	loop_inside_finally	break_in_finally
+13	A `break` of a `switch` inside the `finally` does not leave it.	switch_inside_finally	return_in_finally
+14	A labelled `break` whose label is inside the `finally` does not leave it.	label_inside_finally	return_in_finally
+15	A `return` in a lambda inside the `finally` leaves the lambda, not the `finally`.	return_in_lambda	return_in_finally
+16	A `throw` in a lambda inside the `finally` leaves the lambda, not the `finally`.	throw_in_lambda	throw_in_finally
+17	A `return` in a method of an anonymous class inside the `finally` leaves that method, not the `finally`.	return_in_anonymous_class	return_in_finally
+18	A `return`, `throw`, `break` or `continue` in the `try` body or in a `catch` is not in a `finally`.	jumps_in_try_and_catch	return_in_finally
+19	A `return` after the `try` statement is not in a `finally`.	jump_after_finally	return_in_finally
+20	A file of kind library is judged.	clean_finally	return_in_finally
+21	A file of kind application is judged.	clean_finally	application_kind
+22	A file of kind test is judged.	clean_finally	test_kind
+23	A file with no valid kind line is judged too.	clean_finally	no_kind_line
+24	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	return_in_finally
+25	A `throw` in a `try` that has a `catch` clause, inside the `finally`, is not judged.	throw_caught_inside_finally	throw_in_finally
+26	A `throw` in a `try` that has only a `finally`, inside the `finally`, is judged.	throw_caught_inside_finally	throw_in_try_finally_in_finally
+27	A jump in a `finally` nested in another `finally` is one finding, at its own keyword.	clean_finally	nested_finally_jump
+28	A `throw` in the `catch` clause of an inner `try` inside the `finally` is not protected by that `catch`: judged.	throw_caught_inside_finally	throw_in_inner_catch_in_finally
+29	A `throw` in the `finally` of an inner `try` that has a `catch`, inside the outer `finally`, is judged.	throw_caught_inside_finally	throw_in_inner_finally_in_finally

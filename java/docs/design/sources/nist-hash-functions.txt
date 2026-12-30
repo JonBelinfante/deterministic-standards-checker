@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of NIST's "Hash Functions" project page; nothing is quoted. A United States government page; reuse terms were not checked: link and summarise only.
+Source: https://csrc.nist.gov/projects/hash-functions. Retrieved 2026-12-27.
+
+- NIST deprecated SHA-1 in 2011 and disallowed it for digital signatures at the end of 2013, citing a published collision attack and the risk of brute force. In December 2022 it published a plan to move away from the remaining limited uses of SHA-1.
+- Approved replacements named: the SHA-2 family (SHA-224, SHA-256, SHA-384, SHA-512, SHA-512/224, SHA-512/256; FIPS 180-4) and the SHA-3 family (SHA3-224, SHA3-256, SHA3-384, SHA3-512; FIPS 202). The extendable-output functions SHAKE128 and SHAKE256 are noted as not yet approved as fixed-length hash functions.
+- The page does not mention MD5, MD2 or MD4.

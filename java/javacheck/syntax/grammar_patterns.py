@@ -1,0 +1,208 @@
+# python-kind: library
+"""The grammar of switches and patterns.
+
+A mixin on the lambda grammar. It gives two of the four hooks that the
+expression grammar calls: `parse_switch_expression()` (at `switch`) and
+`parse_pattern()` (after `instanceof`, at the first token of the
+pattern, which may be `final`).
+
+Two parts belong to later parts of the grammar, and the parser that
+composes the mixins provides them:
+
+- `parse_block()`: at `{`, a block of statements.
+- `parse_block_statement()`: one statement or local declaration, up
+  and with its end. A switch calls it for a `throw` after `->` and for
+  every statement after `:`.
+
+`parse_switch(kind)` is the switch of both the expression and the
+statement: the statement grammar calls it with `SwitchStatement`.
+
+A case body adds a level of its own, so a switch inside a switch costs
+two levels: a switch takes about fifteen Python frames, and a hundred of
+them would pass the recursion limit of the interpreter (Java decision
+008).
+"""
+
+__all__ = ["PatternGrammar"]
+
+from javacheck.syntax.grammar_lambdas import LambdaGrammar
+from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_exprs import Literal
+from javacheck.syntax.tree_stmts import (
+    DefaultLabel,
+    ExpressionStatement,
+    SwitchCase,
+    SwitchExpression,
+    SwitchStatement,
+)
+from javacheck.syntax.tree_types import (
+    PrimitiveType,
+    RecordPattern,
+    TypePattern,
+)
+
+_DEFAULT = "default"
+_CLOSE_BRACE = "}"
+_OPEN_PAREN = "("
+_OPEN_BRACE = "{"
+_CLOSE_PAREN = ")"
+_COMMA = ","
+
+_PATTERNS = (TypePattern, RecordPattern)
+_CASE_ENDS = ("case", _DEFAULT, _CLOSE_BRACE)
+
+
+class PatternGrammar(LambdaGrammar):
+    """The productions for switches and patterns."""
+
+    # Patterns
+
+    def parse_pattern(self) -> Node:
+        """Read a type pattern or a record pattern.
+
+        Returns:
+            The TypePattern or RecordPattern. The type is a reference
+            type.
+        """
+        return self._pattern(top=True)
+
+    def _pattern(self, *, top: bool) -> Node:
+        start = self.pos
+        modifiers = self._modifiers()
+        found = self.parse_reference_type() if top else self.parse_type()
+        if self.at(_OPEN_PAREN):
+            if modifiers is not None or isinstance(found, PrimitiveType):
+                raise self.fail()
+            return self.nested(lambda: self._components(start, found))
+        name = self.expect_name()
+        return TypePattern(start, name, modifiers, found, name)
+
+    def _components(self, start: int, found: Node) -> RecordPattern:
+        self.expect(_OPEN_PAREN)
+        patterns: list[Node] = []
+        if not self.at(_CLOSE_PAREN):
+            patterns.append(self._pattern(top=False))
+            while self.accept(_COMMA):
+                patterns.append(self._pattern(top=False))
+        return RecordPattern(
+            start, self.expect(_CLOSE_PAREN), found, tuple(patterns)
+        )
+
+    def _pattern_ahead(self) -> bool:
+        # Say whether a pattern, and not a constant, starts a case
+        # label.
+        if self.at("final") or self.at("@"):
+            return True
+        start = self.pos
+        found = self._attempt("label-type", self.parse_reference_type)
+        ahead = found is not None and (self.at_name() or self.at(_OPEN_PAREN))
+        self.pos = start
+        return ahead
+
+    # Switches
+
+    def parse_switch_expression(self) -> Node:
+        """Read a switch that has a value, up to the last `}`.
+
+        Returns:
+            The SwitchExpression.
+        """
+        return self.parse_switch(SwitchExpression)
+
+    def parse_switch(
+        self, kind: type[SwitchExpression] | type[SwitchStatement]
+    ) -> Node:
+        """Read `switch`, its selector and its cases.
+
+        Args:
+            kind: SwitchExpression or SwitchStatement.
+
+        Returns:
+            A node of that kind.
+        """
+        first = self.expect("switch")
+        self.expect(_OPEN_PAREN)
+        selector = self.nested(self._selector)
+        cases = self.nested(self._cases)
+        return kind(first, self.pos - 1, selector, cases)
+
+    def _selector(self) -> Node:
+        found = self.parse_expression()
+        self.expect(_CLOSE_PAREN)
+        return found
+
+    def _cases(self) -> tuple[SwitchCase, ...]:
+        # Read `{`, the cases and `}`; arrows and colons are not mixed.
+        self.expect(_OPEN_BRACE)
+        found: list[SwitchCase] = []
+        while not self.at(_CLOSE_BRACE):
+            found.append(self._case())
+            if found[-1].is_arrow != found[0].is_arrow:
+                raise self.fail()
+        self.expect(_CLOSE_BRACE)
+        return tuple(found)
+
+    def _case(self) -> SwitchCase:
+        first = self.pos
+        labels: tuple[Node, ...] = ()
+        guard = None
+        is_default = self.accept(_DEFAULT) is not None
+        if not is_default:
+            self.expect("case")
+            labels = self._labels()
+            guard = self._guard(labels)
+        if self.at("->"):
+            self.advance()
+            body = self.nested(self._arrow_body)
+            return SwitchCase(
+                first, body[-1].last, labels, guard, True, body, is_default
+            )
+        self.expect(":")
+        body = self.nested(self._statements)
+        last = body[-1].last if body else self.pos - 1
+        return SwitchCase(first, last, labels, guard, False, body, is_default)
+
+    def _labels(self) -> tuple[Node, ...]:
+        found = [self._label()]
+        while self.accept(_COMMA):
+            if self.at(_DEFAULT) and _is_null(found[-1]):
+                found.append(DefaultLabel(self.pos, self.advance()))
+                break
+            found.append(self._label())
+        if len(found) > 1 and any(
+            isinstance(item, _PATTERNS) for item in found
+        ):
+            raise self.fail()
+        return tuple(found)
+
+    def _label(self) -> Node:
+        if self._pattern_ahead():
+            return self.parse_pattern()
+        return self._without_lambda(self.parse_conditional)
+
+    def _guard(self, labels: tuple[Node, ...]) -> Node | None:
+        if not self.at_name("when"):
+            return None
+        if not isinstance(labels[0], _PATTERNS):
+            raise self.fail()
+        self.advance()
+        return self._without_lambda(self.parse_expression)
+
+    def _arrow_body(self) -> tuple[Node, ...]:
+        # Read what follows `->`: a block, a throw or an expression.
+        if self.at(_OPEN_BRACE):
+            return (self.parse_block(),)
+        if self.at("throw"):
+            return (self.parse_block_statement(),)
+        value = self.parse_expression()
+        return (ExpressionStatement(value.first, self.expect(";"), value),)
+
+    def _statements(self) -> tuple[Node, ...]:
+        found: list[Node] = []
+        while not any(self.at(word) for word in _CASE_ENDS):
+            found.append(self.parse_block_statement())
+        return tuple(found)
+
+
+def _is_null(label: Node) -> bool:
+    return isinstance(label, Literal) and label.kind == "null"

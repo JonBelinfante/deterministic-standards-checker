@@ -1,0 +1,20 @@
+1	A field initialised with a new that repeats the type arguments fails, at the `new`.	diamond	field_repeated
+2	A local variable initialised with a repeated new fails too.	local_diamond	local_repeated
+3	Nested type arguments that are repeated fail.	diamond	nested_arguments
+4	The rule is not limited to JDK types.	diamond	any_class
+5	A qualified new is judged too, and is reported at the `new`.	diamond	qualified_new
+6	Any explicit type arguments on the new fail, whether or not they equal the declared ones.	diamond	different_arguments
+7	A new of an anonymous class is not judged.	anonymous_class	field_repeated
+8	A new in a plain assignment is not an initialiser, so it passes.	plain_assignment	field_repeated
+9	The diamond is the form the rule asks for, so it passes.	diamond	field_repeated
+10	A variable declared with var has no declared type arguments, so the new is not judged.	var_declaration	field_repeated
+11	A variable declared without type arguments is not judged, whatever the new says.	declared_without_arguments	field_repeated
+12	A raw new repeats no type arguments, so it gives no finding here.	raw_new	field_repeated
+13	A new that is a return value or an argument initialises no variable, so it is not judged.	argument_and_return	field_repeated
+14	Once per fault: each repeating new is a finding.	diamond	two_repeats
+15	Two declarators of one declaration, each repeating, give two findings.	diamond	two_declarators
+16	A resource declared with type arguments and a new that repeats them fails, at the new; the diamond passes.	resource_diamond	resource_repeated
+17	A resource that names an existing variable, as try (r), has no new to judge.	resource_existing_variable	resource_repeated
+18	The rule applies to a test file.	diamond	test_kind
+19	A file with no valid kind line is judged too.	diamond	no_kind_line
+20	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_repeated

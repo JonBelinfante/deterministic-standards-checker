@@ -1,0 +1,74 @@
+1	A public method that returns a field of type `List` directly fails, at the `return` keyword.	returns_copy	return_list
+2	A method that returns a `Collection` field directly fails.	returns_copy	return_collection
+3	A method that returns a `Set` field directly fails.	returns_copy	return_set
+4	A method that returns a `Map` field directly fails.	returns_copy	return_map
+5	A method that returns a `Queue` field directly fails.	returns_copy	return_queue
+6	A method that returns a `Deque` field directly fails.	returns_copy	return_deque
+7	A method that returns an `ArrayList` field directly fails.	returns_copy	return_array_list
+8	A method that returns a `LinkedList` field directly fails.	returns_copy	return_linked_list
+9	A method that returns a `HashMap` field directly fails.	returns_copy	return_hash_map
+10	A method that returns a `LinkedHashMap` field directly fails.	returns_copy	return_linked_hash_map
+11	A method that returns a `TreeMap` field directly fails.	returns_copy	return_tree_map
+12	A method that returns a `HashSet` field directly fails.	returns_copy	return_hash_set
+13	A method that returns a `LinkedHashSet` field directly fails.	returns_copy	return_linked_hash_set
+14	A method that returns a `TreeSet` field directly fails.	returns_copy	return_tree_set
+15	A method that returns an `ArrayDeque` field directly fails.	returns_copy	return_array_deque
+16	`return this.names;` returns the field directly and fails.	returns_copy	return_this_field
+17	A static method that returns a static field directly fails.	returns_copy	static_field
+18	A protected method is non-private and is judged.	returns_copy	protected_method
+19	A package-private method is non-private and is judged.	returns_copy	package_private_method
+20	A private method is not judged.	private_method	return_list
+21	A return type that is not a collection of the list (`Iterable`, `String`) is not judged.	not_a_collection	return_list
+22	A copy, a new collection, an unmodifiable view or a stream result is not the field itself.	returns_copy	return_list
+23	A local variable or a parameter that is returned is not a field.	returns_local	return_list
+24	A parameter or a local variable that has the name of a field is not that field.	shadowing_names	return_list
+25	A field initialised with `List.of` is not judged.	initialised_list_of	initialised_new_array_list
+26	A field initialised with `Set.of` is not judged.	initialised_set_of	initialised_new_array_list
+27	A field initialised with `Map.of` is not judged.	initialised_map_of	initialised_new_array_list
+28	A field initialised with a call whose name begins with `copy` (`List.copyOf(x)`) is not judged.	initialised_copy_of	initialised_new_array_list
+29	A field initialised with a call whose name begins with `unmodifiable` is not judged.	initialised_unmodifiable	initialised_new_array_list
+30	A field assigned in a constructor with `List.of` is not judged.	constructor_list_of	synchronized_wrapper
+31	A field assigned in a constructor with `List.copyOf(x)` is not judged.	constructor_copy_of	synchronized_wrapper
+32	A field assigned in a constructor with `Collections.unmodifiableList(x)` is not judged.	constructor_unmodifiable	synchronized_wrapper
+33	A field assigned in a constructor with a plain call `copy(x)` is not judged.	constructor_copy_call	deep_copy_name
+34	A field assigned in a constructor with a call whose name begins with `immutable` is not judged.	constructor_immutable_call	deep_copy_name
+35	A call whose name only contains `copy` (`deepCopy(x)`) does not begin with it and does not exempt the field.	constructor_copy_call	deep_copy_name
+36	A field assigned in a constructor with another call (`Collections.synchronizedList(x)`) is judged.	constructor_unmodifiable	synchronized_wrapper
+37	A field initialised with `new ArrayList<>()` is judged.	initialised_list_of	initialised_new_array_list
+38	A field initialised with a call whose name begins with `immutable` is not judged.	initialised_immutable	initialised_new_array_list
+39	A field assigned in a constructor with `Set.of` is not judged.	constructor_set_of	synchronized_wrapper
+40	A field assigned in a constructor with `Map.of` is not judged.	constructor_map_of	synchronized_wrapper
+41	A field initialised with `Map.ofEntries(...)` is not judged.	initialised_map_of_entries	initialised_new_array_list
+42	A field assigned in a constructor with `Map.ofEntries(...)` is not judged.	constructor_map_of_entries	synchronized_wrapper
+43	An exempt assignment in an initialiser block does not exempt the field.	constructor_list_of	initialiser_block_not_exempt
+44	A field with one exempt and one non-exempt assignment in its constructors stays judged.	constructor_list_of	mixed_assignments
+45	A record component is not a field: the explicit accessor of a record that returns it is not judged.	record_accessor	return_list
+46	A conditional expression that has the field as an operand is not a direct return of the field.	conditional_return	return_list
+47	A cast of the field is not a direct return of the field.	cast_return	return_list
+48	The field in parentheses is not a direct return of the field.	parenthesised_return	return_list
+49	The field of another instance (`other.names`) is not direct.	other_instance_field	return_list
+50	A `return` inside a lambda in the method is not counted, so only the `return` of the method itself is judged.	lambda_return	return_list
+51	`return this.holder.items;` is not `this.field`: a field of another object that has the name of a field is not direct.	holder_field_return	return_list
+52	A field assigned in a constructor with a call chain that starts with a plain call (`factory().build()`) is judged.	constructor_copy_call	factory_chain
+53	A field assigned with a qualified call chain whose last call is not exempt (`Lists.make().build()`) is judged.	constructor_copy_call	maker_chain
+54	A fully qualified `java.util.List.of(a)` is a call to `List.of` and exempts the field.	qualified_list_of	factory_chain
+55	A field initialised with a field access named like a copy (`Defaults.copyList`) is not a call and stays judged.	initialised_copy_of	field_access_named_copy
+56	A catch parameter that has the name of a field is not that field.	catch_parameter_shadow	return_list
+57	An exempt assignment to `other.items` does not exempt this field.	constructor_list_of	other_assignment_no_effect
+58	An array element assignment has no effect on the field.	constructor_list_of	array_assignment_no_effect
+59	A bare assignment to a constructor parameter of the same name is not an assignment of the field, so the exempt `this.items = List.copyOf(items)` decides.	parameter_assignment_shadow	synchronized_wrapper
+60	A non-private method with a primitive, `void` or array return type is not judged.	primitive_void_array_return	return_list
+61	The exemption belongs to one field: a method that returns its neighbour field is judged.	initialised_list_of	exempt_neighbour
+62	A method annotated `@Override` is not exempt.	private_method	override_not_exempt
+63	Once for each fault: two `return` statements of fields are two findings.	returns_copy	two_returns
+64	The method of a nested class is judged, at its own `return`.	returns_copy	nested_class
+65	A return type written in full, `java.util.List`, is a JDK name and fails.	returns_copy	qualified_return_type
+66	A simple name that is not imported is not a JDK name.	no_import	return_list
+67	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	return_list
+68	A name imported from another package is not a JDK name.	other_package	return_list
+69	A file of kind application is judged.	returns_copy	application_kind
+70	A test is not judged.	test_kind_not_judged	return_list
+71	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	return_list
+72	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	return_list
+73	A static field initialised with a call of `of` on a new object, `new Maker().of("a")`, is not initialised with `List.of`, `Set.of` or `Map.of`: it is judged.	initialised_list_of	initialised_new_object_chain
+74	A field initialised with a chain that has a call before its last call is judged by the last call: `Registry.open().copyNames()` begins with `copy` and is exempt; `Registry.open().list()` is not, nor is `Registry.List().of("a")`, which is not `List.of`.	initialised_chain_copy	initialised_call_chain

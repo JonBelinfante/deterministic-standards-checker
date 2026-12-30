@@ -1,0 +1,40 @@
+1	A `static` field of the type `SimpleDateFormat` fails, at the name token of the field.	date_time_formatter	static_type_only
+2	A `static final` field of the type `SimpleDateFormat` fails whatever its initialiser is; a `new SimpleDateFormat(...)` in a method is not a field initialiser.	date_time_formatter	static_final_type
+3	A `static` field of another type that is initialised with `new SimpleDateFormat(...)` fails.	date_time_formatter	initialiser_only
+4	`new SimpleDateFormat()` with no arguments, as the initialiser, fails.	date_time_formatter	initialiser_no_arguments
+5	The access does not matter: a `public`, a package-private, a `protected` and a `private` `static` field each fail.	date_time_formatter	any_access
+6	A field of an interface counts as static: one of the type `SimpleDateFormat` fails.	date_time_formatter	interface_type_only
+7	A field of an interface counts as static: one initialised with `new SimpleDateFormat(...)` fails.	date_time_formatter	interface_initialiser_only
+8	The type written fully qualified, `java.text.SimpleDateFormat`, is a JDK name: the field fails, at its name token.	date_time_formatter	qualified_type
+9	`new java.text.SimpleDateFormat(...)`, written fully qualified, is a JDK name: the field fails.	date_time_formatter	qualified_new
+10	The fully qualified `java.text.SimpleDateFormat` is the JDK type even when the file imports another `SimpleDateFormat` by name.	other_package_import	qualified_other_import
+11	A `static` field of a nested class fails.	date_time_formatter	nested_class
+12	A `static` field of an enum fails.	date_time_formatter	enum_field
+13	A `static` field of a record fails.	date_time_formatter	record_field
+14	Once for each fault: `static SimpleDateFormat first, second;` is two findings, each at its own name.	date_time_formatter	multiple_names
+15	Once for each fault: two fields on two lines are two findings.	date_time_formatter	two_fields
+16	The initialiser belongs to its own name: in `DateFormat first = new SimpleDateFormat(...), second = null;` only `first` fails.	date_time_formatter	mixed_declarators
+17	A file of kind application is judged.	date_time_formatter	application_kind
+18	A `static` field of the type `DateTimeFormatter` is not judged.	date_time_formatter	static_type_only
+19	An instance field of the type `SimpleDateFormat` that is initialised with `new SimpleDateFormat(...)` is not judged.	instance_field	static_type_only
+20	A local variable of the type `SimpleDateFormat` is not a field: not judged.	local_variable	static_type_only
+21	A parameter and the return type of a `static` method are not fields: not judged.	static_method	static_type_only
+22	`ThreadLocal<SimpleDateFormat>` initialised with `ThreadLocal.withInitial(...)` is not of the type `SimpleDateFormat` and is not initialised with `new`: not judged.	thread_local	initialiser_only
+23	`SimpleDateFormat` as a type argument, `List<SimpleDateFormat>` or `Map<String, SimpleDateFormat>`, is not the type of the field: not judged.	generic_argument	static_type_only
+24	A `static` `DateFormat` field initialised with a factory call, `DateFormat.getDateInstance()`, is not judged.	factory_call	initialiser_only
+25	A field of a class nested in an interface is static only when it says so: an instance field there is not judged.	nested_in_interface	interface_type_only
+26	Fields of an interface of other types, a `String` and a `DateTimeFormatter`, are not judged.	interface_other_fields	interface_initialiser_only
+27	A `SimpleDateFormat` with no import is not a JDK name: not judged.	no_import	static_type_only
+28	A `SimpleDateFormat` that is only imported with `import java.text.*;` is not a JDK name: not judged.	wildcard_import	static_type_only
+29	A `SimpleDateFormat` imported by name from another package is not a JDK name: not judged.	other_package_import	static_type_only
+30	A `SimpleDateFormat` that the file declares is not a JDK name: not judged.	declared_in_file	static_type_only
+31	`com.example.text.SimpleDateFormat` and `Other.SimpleDateFormat`, qualified names of another package, are not judged.	qualified_other_package	qualified_type
+32	Names that only resemble it, `DateFormatSymbols`, `SimpleDateFormatter` and `MySimpleDateFormat`, are not judged.	similar_names	static_type_only
+33	The text of a `static SimpleDateFormat` field in a comment or in a string literal is not a declaration.	comment_and_string	static_type_only
+34	A `static` field whose type is not a class type, `int` or the array `String[]`, is not of the type `SimpleDateFormat`: not judged, even when the file imports `java.text.SimpleDateFormat`.	non_class_type_fields	static_type_only
+35	A qualified name of another package, `Other.SimpleDateFormat`, is not a JDK name even when the file imports `java.text.SimpleDateFormat`: not judged.	qualified_other_with_import	qualified_type
+36	Only a plain `new SimpleDateFormat(...)` is an initialiser that counts: a parenthesised one, `(new SimpleDateFormat())`, is not judged (approved reading 19).	parenthesised_initialiser	initialiser_only
+37	A field with no modifier in a class is an instance field: `SimpleDateFormat format;` and `int count;` are not judged.	no_modifier_fields	static_type_only
+38	A file of kind test is not judged.	test_kind_not_judged	static_type_only
+39	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	static_type_only
+40	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	static_type_only

@@ -1,0 +1,17 @@
+1	A `void` method that ends without `return;` passes; one that ends with `return;` fails, at the `return` keyword.	no_final_return	void_method_ends_with_return
+2	A constructor that ends without `return;` passes; one that ends with `return;` fails.	constructor_without_return	constructor_ends_with_return
+3	A `void` method whose only statement is `return;` fails.	no_final_return	only_statement_return
+4	A `return;` that is not the last statement of the body, such as an early `return;` in an `if`, passes.	early_return	void_method_ends_with_return
+5	A final `if` whose block ends with `return;` is not `return;` as the last statement of the body, and passes.	final_if_with_return	void_method_ends_with_return
+6	A final `try` whose block ends with `return;` is not `return;` as the last statement of the body, and passes.	final_try_with_return	void_method_ends_with_return
+7	An interface method with no body has nothing to end with, and passes.	interface_method	void_method_ends_with_return
+8	An `abstract` method with no body passes.	abstract_method	void_method_ends_with_return
+9	A method that ends with a `return` of a value is not `void`.	value_return	void_method_ends_with_return
+10	A lambda body that ends with `return;` is not a method or a constructor, and passes.	lambda_ends_with_return	void_method_ends_with_return
+11	A `void` method of an anonymous class is a method: ending with `return;` fails.	no_final_return	anonymous_class_method
+12	A comment after the final `return;` does not change it.	no_final_return	comment_after_return
+13	Once per fault: two such methods are two findings.	no_final_return	two_methods
+14	A file of kind application is judged.	no_final_return	application_kind
+15	A file of kind test is judged.	no_final_return	test_kind
+16	A file with no valid kind line is judged too.	no_final_return	no_kind_line
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	void_method_ends_with_return

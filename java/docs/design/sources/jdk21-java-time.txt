@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of the java.time package summary in the Java SE 21 API documentation; nothing is quoted.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/package-summary.html. Retrieved 2026-12-21.
+
+- java.time is the main API for dates, times, instants and durations, on the ISO calendar. All its classes are immutable and thread-safe.
+- Main classes: Instant (a timestamp), LocalDate, LocalDateTime, ZonedDateTime, Duration and Period.
+- The page says Instant is the closest equivalent of java.util.Date and ZonedDateTime the closest equivalent of java.util.GregorianCalendar.

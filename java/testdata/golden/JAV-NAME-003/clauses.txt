@@ -1,0 +1,28 @@
+1	A field name that starts with an upper-case letter fails, at the name token.	lower_camel_values	instance_field_upper
+2	An underscore in a field name fails.	lower_camel_values	field_underscore
+3	A parameter name is judged.	lower_camel_values	parameter_upper
+4	A constructor parameter name is judged.	lower_camel_values	constructor_parameter_upper
+5	A local variable name is judged.	lower_camel_values	local_upper
+6	The variable of an enhanced for statement is judged.	lower_camel_values	enhanced_for_upper
+7	A record component name is judged.	lambda_pattern_record_lower	record_component_upper
+8	A lambda parameter name is judged.	lambda_pattern_record_lower	lambda_parameter_upper
+9	A pattern variable name is judged.	lambda_pattern_record_lower	pattern_variable_upper
+10	A catch parameter name is judged.	lower_camel_values	catch_parameter_upper
+11	Digits after the first letter are allowed.	lower_camel_values	instance_field_upper
+12	Once per fault: each badly named parameter is a finding.	lower_camel_values	two_bad_parameters
+13	A static final field may be written in lowerCamelCase or in UPPER_SNAKE_CASE.	static_final_either_style	final_field_upper
+14	A static final field is still judged: a name in neither style fails, whatever its type.	static_final_either_style	static_final_unlisted_bad_name
+15	A static final field of a listed type with a name in neither style fails too.	static_final_either_style	static_final_listed_bad_name
+16	A static final field of a listed type may be in lowerCamelCase here: NAME-004 judges that.	static_final_listed_lower_camel	static_final_listed_bad_name
+17	A field of an interface is static final without the modifiers, so UPPER_SNAKE_CASE is allowed.	interface_constant_upper	interface_constant_bad
+18	A field of an annotation type is static final too, and is judged the same way.	annotation_constant_upper	annotation_constant_bad
+19	A try-with-resources variable is a local variable and is judged, at its name token.	try_resource_good_name	try_resource_bad_name
+20	A resource that names an existing variable is not a declaration: the variable is judged where it is declared, and the resource adds no finding.	try_resource_existing_variable	try_resource_existing_bad_name
+21	A constant with exactly the modifiers static final is named in UPPER_SNAKE_CASE without a finding.	static_final_no_other_modifiers	final_field_upper
+22	A final field that is not static is not a constant.	lower_camel_values	final_field_upper
+23	A static field that is not final is not a constant.	lower_camel_values	static_not_final_upper
+24	A final local variable is not a constant.	lower_camel_values	final_local_upper
+25	A test is judged like any other file: no underscore in a local.	lower_camel_values	test_local_underscore
+26	An enum constant is judged by NAME-005 and not here.	enum_constants_not_judged	instance_field_upper
+27	A file with no valid kind line is judged too.	lower_camel_values	no_kind_line
+28	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	instance_field_upper

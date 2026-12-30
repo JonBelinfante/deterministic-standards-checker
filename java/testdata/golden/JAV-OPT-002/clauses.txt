@@ -1,0 +1,34 @@
+1	A method whose return type is `String` and that has `return null;` fails, at the `return` keyword.	non_null_return	null_string
+2	A type that the file declares is a reference type.	non_null_return	null_declared_type
+3	A type that the file neither declares nor imports is a reference type.	non_null_return	null_unknown_type
+4	A boxed type such as `Integer` is a reference type.	non_null_return	null_boxed
+5	A type variable is a reference type.	non_null_return	null_type_variable
+6	An array type, including an array of a collection type, is a reference type that OPT-001 does not judge.	non_null_return	null_array
+7	A reference type that OPT-001 does not name (`Iterable`, `OptionalInt`, `Stream`, `Map.Entry`, an array, `String`) is judged here.	non_null_return	null_unlisted_types
+8	A `List` that is imported from another package is not a JDK collection, so OPT-001 does not judge it and this rule does.	non_null_return	null_other_package_list
+9	The collection types and `Optional` that OPT-001 judges are not judged here.	listed_types_not_judged	null_string
+10	A method whose return type is `void` or a primitive type is not a method of a reference type.	void_and_primitive	null_string
+11	Once for each `return null;`: two in one method are two findings.	non_null_return	two_nulls_in_method
+12	A `return null;` inside a `catch` block is judged.	non_null_return	null_in_catch
+13	A `return` in a lambda is not counted; a `return null;` of the method itself, beside a lambda, still is.	lambda_return_not_counted	null_beside_lambda
+14	A method annotated `@Override` is exempt.	override_exempt	other_annotation
+15	A method annotated `@Nullable` is exempt.	nullable_exempt	other_annotation
+16	An annotation other than `@Override` or `@Nullable` does not exempt; `@Override` still exempts when another annotation stands beside it.	override_with_other_annotation	other_annotation
+17	The exemption belongs to the annotated method only; a second method of the class is still judged.	override_exempt	annotation_on_other_method
+18	A default method of an interface is judged too.	non_null_return	interface_default_method
+19	A method of a nested type is judged too.	non_null_return	nested_type
+20	Only the statement `return null;` is judged: a conditional that may give `null`, and a returned variable that holds `null`, are not.	null_by_other_forms	null_string
+21	A collection name that the file does not import is not a JDK name, so OPT-001 does not judge it and this rule does.	non_null_return	null_unimported_list
+22	A `return null;` in a method of an anonymous class belongs to that method, and is judged by its return type, here `String`.	anonymous_method_listed_type	anonymous_class_method
+23	A `return null;` in a method of a local class belongs to that method, and is judged by its return type, here `String`; one whose return type is `List` is not judged here.	anonymous_method_listed_type	local_class_method
+24	An annotation written qualified, `@java.lang.Override` or `@javax.annotation.Nullable`, exempts the method.	qualified_annotations_exempt	other_annotation
+25	`@Nullable` among the modifiers, after `public` and before the return type, annotates the method and exempts it.	nullable_after_modifier	other_annotation
+26	`@Nullable` inside the return type, on a type argument, does not annotate the method and does not exempt it.	nullable_exempt	type_argument_annotation
+27	`return (null);` and `return (String) null;` are not the statement `return null;` and are not findings.	parenthesised_null	null_string
+28	A two-part type name such as `Map.List` is a reference type that OPT-001 does not judge, so it is judged here.	non_null_return	two_part_type
+29	`java.util.List` written fully qualified, with no import, is a JDK name and is judged by OPT-001, so it is not judged here.	qualified_list_not_judged	null_string
+30	A file of kind library is judged.	non_null_return	null_string
+31	A file of kind application is judged.	non_null_return	application_kind
+32	A file of kind test is not judged.	test_kind_not_judged	null_string
+33	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	null_string
+34	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	null_string

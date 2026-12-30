@@ -1,0 +1,24 @@
+1	In a file of kind test, `@Disabled` with no parentheses fails, at the `@` of the annotation, and `@Disabled("ABC-123: fails on the build server")` with a reason passes, on a class and on a method.	has_reason	marker_disabled
+2	`@Disabled()` with empty parentheses fails, at its `@`.	has_reason	empty_parentheses
+3	`@Disabled("")`, an empty string, fails, at its `@`.	has_reason	empty_string
+4	A string of white space only fails, each annotation at its own `@`; a string of one character that is not white space passes, with or without white space around it.	one_character	spaces_only
+5	`@Ignore` is judged like `@Disabled`: with no parentheses it fails, at its `@`, and with a reason it passes.	ignore_with_reason	ignore_marker
+6	`@Ignore("")` fails, at its `@`.	ignore_with_reason	ignore_empty_string
+7	The name is judged by its last part: a qualified `@org.junit.jupiter.api.Disabled` and `@org.junit.Ignore` with no reason fail, at the `@`, and with a reason pass.	qualified_with_reason	qualified_no_reason
+8	The annotation is judged wherever it stands: on a class, a field, a method and a nested class each fail.	reasons_everywhere	bare_everywhere
+9	An annotation that shares its line with other code is reported at its own `@`, not at column 5.	shares_line_with_reason	shares_line
+10	An argument that is a constant, `@Disabled(SLOW)` or `@Disabled(Reasons.SLOW)`, is not a string literal and fails.	has_reason	constant_reason
+11	An argument that is a concatenation, `@Disabled("ABC-151: " + "slow")`, is not a string literal and fails.	has_reason	concatenation_reason
+12	An annotation whose argument runs over several lines passes with a reason, and fails with an empty string, at its `@` on the first line.	multiline_reason	multiline_empty
+13	Once for each annotation: two annotations with no reason are two findings, and an annotation with a reason beside them is not reported.	has_reason	two_findings
+14	Names that only look like the two are not judged: `@DisabledOnOs(OS.WINDOWS)`, `@DisabledIf("isSlow")`, `@Ignored`, `@com.example.Disabled.Marker` and `@Test`.	lookalike_names	marker_disabled
+15	The `@` of the keyword in a declaration, `@interface Disabled`, is not an annotation and is not judged.	declares_disabled	marker_disabled
+16	Text that looks like an annotation in a comment or in a string is not an annotation.	comment_and_string	marker_disabled
+17	A file of kind application is not judged.	application_kind	marker_disabled
+18	A file of kind library is not judged.	library_kind	marker_disabled
+19	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	marker_disabled
+20	White space is judged on the value of the literal: `"\t"` and `"\n"` are white space only and fail, each at its own `@`; `"\""` is a character that is not white space and `"\tx"` has one, so both pass.	escape_character_reason	escape_white_space
+21	A named element `value` counts like the plain argument: `@Disabled(value = "why")` passes, and `@Disabled(value = " ")` and `@Disabled(value = "")` fail, each at its own `@`.	named_value_reason	named_value_blank
+22	A text block is a string literal: one whose value has a character that is not white space passes, and one whose value is empty or white space only fails, at its `@`.	text_block_reason	text_block_blank
+23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	marker_disabled
+24	A text block whose only character that is not white space is the last one before the closing delimiter has a reason, and passes.	text_block_last_character	text_block_blank

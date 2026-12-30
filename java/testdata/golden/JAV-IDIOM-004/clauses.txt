@@ -1,0 +1,22 @@
+1	A test with a binding variable, `x instanceof T t`, is not judged; a test with none whose `if` body casts `x` to `T` fails, at the first token of the test.	instanceof_with_binding	cast_in_if_body
+2	The true branch is also the right operand of `&&`: the cast in `x instanceof T && ((T) x).m()` fails, in an `if` condition.	instanceof_with_binding	cast_in_and_operand
+3	The right operand of `&&` is judged wherever the `&&` is, not only in an `if`: in a `return` the finding is at the `x` of the test.	instanceof_with_binding	and_operand_in_return
+4	An `if` body with no braces is the `if` body too.	instanceof_with_binding	braceless_if_body
+5	The cast may be anywhere in the `if` body, in a nested block too.	instanceof_with_binding	cast_in_nested_block
+6	A cast to a type other than `T` is not the pattern.	other_type_cast	cast_in_if_body
+7	`x` must be a simple name: `this.field`, `holder.item` and `holder.get()` are not judged.	not_a_simple_name	cast_in_if_body
+8	A cast in the `else` branch is not in the true branch.	cast_in_else_branch	cast_in_if_body
+9	A cast after the `if` is not in the true branch.	cast_after_the_if	cast_in_if_body
+10	A cast in the left operand of `&&` comes before the test and is not in the true branch.	cast_in_left_operand	cast_in_and_operand
+11	A cast in the right operand of `||` is not in the true branch.	cast_in_or_operand	cast_in_and_operand
+12	A cast of another name than `x` is not the pattern.	cast_of_another_name	cast_in_if_body
+13	The list of true branches is complete: the true arm of a `?:` is not judged.	ternary_not_judged	cast_in_if_body
+14	The body of a `while` is not judged.	while_not_judged	cast_in_if_body
+15	A negated test, `!(x instanceof T)`, with the cast in the `if` body is not judged.	negated_test	cast_in_if_body
+16	The test must be the whole condition: in `flag && x instanceof T` with the cast in the `if` body it is not judged.	test_in_longer_condition	cast_in_if_body
+17	Once for each test: two such tests in one method are two findings, each at its own `x`.	instanceof_with_binding	two_tests
+18	Brackets round the test do not hide it: `if ((x instanceof T))` fails, at the first token of the test, the `x`, not at the bracket.	instanceof_with_binding	bracketed_test
+19	A file of kind application is judged.	instanceof_with_binding	application_kind
+20	A file of kind test is judged.	instanceof_with_binding	test_kind
+21	A file with no valid kind line is judged too.	instanceof_with_binding	no_kind_line
+22	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	cast_in_if_body

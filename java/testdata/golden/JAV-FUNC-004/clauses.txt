@@ -1,0 +1,34 @@
+1	Three nested `if` statements pass; four fail, at the name token of the method.	nesting_3	nesting_4
+2	A plain `for` counts as a level.	for_at_3	for_at_4
+3	An enhanced `for` counts as a level.	enhanced_for_at_3	enhanced_for_at_4
+4	A `while` counts as a level.	while_at_3	while_at_4
+5	A `do` counts as a level.	do_at_3	do_at_4
+6	A `switch` statement counts as a level, and a statement in the body of a `case` is nested in it.	switch_at_3	switch_at_4
+7	A `switch` expression counts as a level, like a `switch` statement, and a statement in a block arm is nested in it.	switch_expression_at_3	switch_expression_at_4
+8	A `try` counts as a level, and a statement in its block is nested in it.	try_at_3	try_at_4
+9	A statement in a `catch` block is nested in its `try`.	catch_body_at_3	catch_body_at_4
+10	A statement in a `finally` block is nested in its `try`.	finally_body_at_3	finally_body_at_4
+11	A `synchronized` statement counts as a level.	synchronized_at_3	synchronized_at_4
+12	A statement in the block of an `else` is nested in its `if`.	else_body_at_3	else_body_at_4
+13	An `else if` is not a new level: a statement nested in the last branch of a chain is one level below the first `if`.	else_if_chain_at_3	else_if_chain_at_4
+14	Only `else if` is exempt: an `if` inside the braces of an `else` block is a new level, even as its only statement.	else_if_chain_at_3	else_block_with_only_if
+15	Statements that follow one another are not nested: two chains of 3 in one method pass.	sibling_nests	nesting_4
+16	Only the listed statements count: a plain block, a label and a `?:` add no level.	other_constructs_not_levels	nesting_4
+17	A lambda body continues the count of its method, and the lambda is not a level itself.	lambda_continues_at_3	lambda_continues_at_4
+18	A method of a local class starts again at 0, and is counted on its own: the finding is at the name of the inner method.	local_class_starts_again	local_class_counted_alone
+19	A method of an anonymous class starts again at 0, and is counted on its own: the finding is at the name of the inner method.	anonymous_class_starts_again	anonymous_class_counted_alone
+20	A method of a local record starts again at 0, and is counted on its own.	local_record_starts_again	local_record_counted_alone
+21	A method of a local enum starts again at 0, and is counted on its own.	local_enum_starts_again	local_enum_counted_alone
+22	A method of a local interface starts again at 0, and is counted on its own.	local_interface_starts_again	local_interface_counted_alone
+23	A constructor is not judged.	constructor_not_judged	nesting_4
+24	A compact constructor of a record is not judged.	compact_constructor_not_judged	nesting_4
+25	A static initialiser block is not judged.	static_initialiser_not_judged	nesting_4
+26	An instance initialiser block is not judged.	instance_initialiser_not_judged	nesting_4
+27	A default method of an interface is a method, and is judged.	nesting_3	interface_default_method_at_4
+28	Once for each method: a method nested 6 deep gives one finding.	nesting_3	far_over_the_limit
+29	Once for each method: a method with two chains over the limit gives one finding.	sibling_nests	two_deep_chains
+30	Each method over the limit gives its own finding.	nesting_3	two_methods_at_4
+31	A file of kind application is judged.	nesting_3	application_kind_at_4
+32	A file of kind test is judged.	nesting_3	test_kind_at_4
+33	A file with no valid kind line is judged too.	nesting_3	no_kind_line_at_4
+34	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	nesting_4

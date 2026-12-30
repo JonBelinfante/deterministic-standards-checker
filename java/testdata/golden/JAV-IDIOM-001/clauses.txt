@@ -1,0 +1,14 @@
+1	A `switch` statement with arrow labels passes; one with a `case X:` label fails, at the `switch` keyword.	arrow_switch	colon_case
+2	A `default:` label is a colon label, and fails.	arrow_switch	default_colon
+3	A `switch` expression with colon labels fails, at its `switch` keyword.	ternary_in_arrow_arm	colon_switch_expression
+4	A pattern label with a colon (`case String text:`) fails.	arrow_switch	pattern_colon_label
+5	Once per `switch`, not each label: a `switch` with many colon labels is one finding.	arrow_switch	many_colon_labels
+6	Each `switch` is a finding of its own: two are two findings.	arrow_switch	two_switches
+7	A colon `switch` inside another colon `switch` is a second finding.	arrow_switch	nested_colon_switches
+8	A colon `switch` inside an arm of an arrow `switch` is one finding, at the inner `switch`.	arrow_switch	colon_inside_arrow_arm
+9	The colon of a conditional in an arrow arm is not a label, and passes.	ternary_in_arrow_arm	colon_case
+10	A statement label, an enhanced `for`, an `assert` message and an interface `default` method are not colon labels, and pass.	other_colons	colon_case
+11	A file of kind application is judged.	arrow_switch	application_kind
+12	A file of kind test is judged.	arrow_switch	test_kind
+13	A file with no valid kind line is judged too.	arrow_switch	no_kind_line
+14	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	colon_case

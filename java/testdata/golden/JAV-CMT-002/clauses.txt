@@ -1,0 +1,36 @@
+1	A `TODO` with no ticket fails, at the word `TODO`.	ticketed_todos	todo_without_ticket
+2	A `FIXME` with no ticket fails, at the word `FIXME`.	ticketed_todos	fixme_without_ticket
+3	An `XXX` with no ticket fails, at the word `XXX`.	ticketed_todos	xxx_without_ticket
+4	A `TODO` with a ticket and no colon fails.	ticketed_todos	todo_without_colon
+5	A `TODO` with empty parentheses names no ticket and fails.	ticketed_todos	todo_empty_parentheses
+6	A `TODO`, `FIXME` or `XXX` that names a person and not a ticket fails, each at its own word.	ticketed_todos	person_named
+7	The word is found in the middle of a comment, and the finding is at the word.	ticketed_todos	mid_comment
+8	A word in a `/* ... */` comment is judged, at the word.	ticketed_todos	block_comment
+9	A word on a later line of a block comment is reported on its own line and column.	ticketed_todos	block_comment_second_line
+10	A word in a Javadoc comment is judged, at the word.	ticketed_todos	javadoc_comment
+11	A word in a comment after code on the same line is judged.	ticketed_todos	trailing_comment
+12	Once for each fault: two words in one comment are two findings, each at its own word.	ticketed_todos	two_words
+13	`// TODO(ABC-123): text` conforms: it names a ticket.	ticketed_todos	todo_without_ticket
+14	The word in a string literal, or in an identifier, is not in a comment: not judged.	not_in_a_comment	todo_without_ticket
+15	`FIXME(ABC-123): text` and `XXX(ABC-123): text` conform.	ticketed_fixme_and_xxx	fixme_without_ticket
+16	A ticket in lower case (`abc-123`) is not a ticket and fails.	ticket_shapes	ticket_lower_case
+17	A ticket with no hyphen (`ABC123`) is not a ticket and fails.	ticket_shapes	ticket_without_hyphen
+18	A ticket written `#123` is not a ticket and fails.	ticket_shapes	ticket_hash
+19	A ticket is upper-case letters or digits starting with a letter, a hyphen and digits: `A-1`, `AB2C-45` conform.	ticket_shapes	ticket_lower_case
+20	Only whole upper-case words are judged: `todo`, `Todo`, `fixme`, `TODOS` and `XXXL` are not.	other_case_and_longer_words	todo_without_ticket
+21	The form is accepted in a `/* ... */` comment, in a Javadoc comment, in the middle of a comment and after code.	ticketed_in_any_comment	block_comment
+22	The text after the colon may be empty.	empty_text_after_colon	todo_without_ticket
+23	No space after the colon is not a finding.	no_space_after_colon	todo_without_ticket
+24	A file that ends in a `// TODO` comment with no final newline gives a finding, at the word.	ticketed_todos	todo_at_end_of_file
+25	A file that ends in `// TODO(ABC`, with no closing parenthesis and no final newline, gives a finding.	ticketed_todos	unclosed_parenthesis_at_end_of_file
+26	A file that ends in `// TODO(ABC-123`, with no closing parenthesis and no final newline, gives a finding.	ticketed_todos	unclosed_ticket_at_end_of_file
+27	A ticket with no opening parenthesis (`TODO ABC-123): text`) fails.	ticketed_todos	no_opening_parenthesis
+28	A ticket whose first character is a digit (`1-23`) is not a ticket and fails.	ticket_shapes	ticket_starts_with_digit
+29	A ticket whose first character is a hyphen (`-1`) is not a ticket and fails.	ticket_shapes	ticket_starts_with_hyphen
+30	A ticket with an underscore in place of the hyphen (`ABC_123`) fails.	ticket_shapes	ticket_with_underscore
+31	A ticket with a space in place of the hyphen (`ABC 123`) fails.	ticket_shapes	ticket_with_space
+32	A ticket with a letter after the hyphen (`ABC-x1`) is not a ticket and fails.	ticket_shapes	ticket_with_letter_after_hyphen
+33	A file of kind application is judged.	ticketed_todos	application_kind
+34	A file of kind test is judged.	ticketed_todos	test_kind_judged
+35	A file with no valid kind line is judged: the rule is for all kinds.	ticketed_todos	no_kind_line
+36	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	todo_without_ticket

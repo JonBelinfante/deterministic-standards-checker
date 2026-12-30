@@ -1,0 +1,17 @@
+1	A `public` field that is not `final` fails, at the name token of the field.	public_final	public_field
+2	A `public static` field that is not `final` fails too, at its name token.	public_final	public_static_field
+3	A `public final` field passes, whether it is an instance field or a static one and whatever the order of the modifiers.	public_final	public_field
+4	A `public` field with an annotation is exempt.	annotated	annotated_neighbour
+5	A field that is private, protected or package-private is not judged.	not_public	public_field
+6	An enum constant is not a non-final `public` field.	enum_constants	public_field
+7	A plain interface field, which is final, is not judged.	interface_constant	public_field
+8	An interface field written `public int X = 1;` is final by the language (implicit modifiers count) and is not a finding.	interface_public_field	public_field
+9	A `public` method, constructor or nested class is not a field.	public_not_a_field	public_field
+10	The field of a nested class is judged, at its own name token.	public_final	nested_class
+11	The finding is at the name token, which follows a generic type, and not at the modifier or the type.	public_final	generic_type
+12	Once for each fault: two such fields are two findings.	public_final	two_faults
+13	Once for each fault, even when two fields share one declaration: each name token is a finding.	public_final	two_declarators
+14	A file of kind application is judged.	public_final	application_kind
+15	A test is not judged.	test_kind_not_judged	public_field
+16	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	public_field
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	public_field

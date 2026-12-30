@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of the java.util.SequencedSet page in the Java SE 21 API documentation; nothing is quoted. Type and method names are given because they are identifiers.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedSet.html. Retrieved 2026-12-21.
+
+- SequencedSet, new in Java 21, is a Set that is also a SequencedCollection: its elements have a defined encounter order.
+- Direct superinterfaces: SequencedCollection and Set. Known subinterfaces: SortedSet and NavigableSet. Known implementing classes: LinkedHashSet, TreeSet and ConcurrentSkipListSet.
+- It declares one method of its own, reversed(), which returns a reverse-ordered view typed as SequencedSet. From SequencedCollection it has addFirst, addLast, getFirst, getLast, removeFirst and removeLast.
+- Consequence noted by the researcher: SequencedSet is the interface type to name where an ordered set such as LinkedHashSet would otherwise appear in a field, parameter or return type (TYPE-001 fix, Jon's decision D11). The original proposal is JEP 431, which could not be read (the server refused the request).

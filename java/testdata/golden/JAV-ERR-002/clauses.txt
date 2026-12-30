@@ -1,0 +1,45 @@
+1	A `catch` of `Exception` with no `throw` and no pass of the variable fails, at the `catch` keyword.	rethrown	catches_exception
+2	A `catch` of `Throwable` fails in the same way.	rethrown	catches_throwable
+3	A multi-catch that names `Exception` fails.	specific_catches	multi_catch
+4	A multi-catch that names both is one finding: once for each `catch` clause, not for each caught name.	specific_catches	two_names_one_clause
+5	A modifier on the parameter, `catch (final Exception e)`, does not change the finding.	rethrown	final_modifier
+6	A `throw` statement anywhere in the body exempts the clause, nested in an `if` as well.	throw_nested_in_if	catches_exception
+7	A `throw` in another `catch` clause of the same `try` does not exempt this one.	rethrown	throw_only_in_other_catch
+8	A `throw` in the `try` body and not in the `catch` does not exempt the clause.	rethrown	throw_in_try_only
+9	Passing the caught variable as an argument of a call exempts the clause, whatever the other arguments and whatever the name of the variable.	passed_to_call	catches_exception
+10	The same holds for a `Throwable` variable.	throwable_passed	catches_throwable
+11	A call on the caught variable, `e.getMessage()`, does not pass the variable as an argument.	passed_to_call	message_only
+12	A call with the caught variable as its receiver, `e.printStackTrace()`, does not pass it as an argument.	passed_to_call	print_stack_trace_only
+13	Passing another variable does not exempt the clause.	passed_to_call	other_variable_passed
+14	A `catch` in the `main` method of an application is exempt; the same `main` in a library is not.	main_in_application	main_in_library
+15	A `catch` in another method of an application is judged: only `main` is exempt. A file of kind application is judged.	main_in_application	other_method_in_application
+16	A `catch` of a specific exception, or of a name that only contains `Exception`, is not judged.	specific_catches	catches_exception
+17	A type named `Exception` that the file declares is not a JDK name: not judged.	declared_exception_class	catches_exception
+18	An `Exception` imported from another package is not a JDK name: not judged.	other_package_import	catches_exception
+19	An `Exception` written with the name of another package is not a JDK name: not judged.	qualified_other_package	catches_exception
+20	`java.lang.Exception` written fully qualified is judged.	qualified_other_package	qualified_exception
+21	`Exception` imported by name from `java.lang` is the JDK type: judged.	other_package_import	explicit_jdk_import
+22	Once for each `catch` clause: two clauses are two findings.	rethrown	two_findings
+23	A file of kind library is judged.	rethrown	catches_exception
+24	A file of kind test is not judged.	test_kind_not_judged	catches_exception
+25	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	catches_exception
+26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	catches_exception
+27	A creation that takes the variable, `new Wrapper(e)`, is not a call that passes it: the clause is judged.	passed_to_call	new_wrapper_passed
+28	A concatenation, `"failed: " + e`, is not the bare variable as an argument: the clause is judged.	passed_to_call	concatenation_passed
+29	A `throw` that sits only in a lambda in the body does not exempt the clause.	rethrown	throw_only_in_lambda
+30	A pass of the variable that sits only in a lambda in the body does not exempt the clause.	passed_to_call	pass_only_in_lambda
+31	A `throw` that sits only in a method of an anonymous class in the body does not exempt the clause.	rethrown	throw_only_in_anonymous_class
+32	The `main` of a nested type of an application is not exempt: only the `main` of the top-level type is.	main_in_application	main_in_nested_type
+33	An overload of `main`, `main(String name)`, is not `public static void main(String[])` and is not exempt.	main_in_application	main_overload
+34	A `catch` in a lambda inside `main` is not in the body of `main` itself and is not exempt.	main_in_application	catch_in_lambda_in_main
+35	A `throw` in an inner `catch` is contained in the body of the outer clause, which is exempt, and exempts the inner clause itself.	inner_throw_exempts_outer	catches_exception
+36	An inner `catch` is judged on its own body: the `throw` of the outer clause, outside it, does not exempt it.	inner_throw_exempts_outer	inner_judged_on_own_body
+37	`public static void main(String... args)`, with varargs, is the exempt `main` as well.	varargs_main	main_in_library
+38	A method of an application that is not named `main`, `public static void run(String[] a)`, is not exempt.	main_in_application	run_not_main
+39	A method `void main(String[] args)` with no modifiers is not the exempt `main`.	main_in_application	main_without_modifiers
+40	`public static void main(int[] args)` has the wrong parameter type and is not exempt.	main_in_application	main_int_array
+41	A swallowing `catch` in a constructor of an application fails.	main_in_application	catch_in_constructor
+42	A swallowing `catch` in a static initialiser of an application fails.	main_in_application	catch_in_static_initialiser
+43	A two-part name whose first part resolves to `java.lang`, `String.Exception`, is not `java.lang.Exception`: not judged.	qualified_first_part	qualified_exception
+44	`public static void main(String args[])`, with the brackets after the name, is the exempt `main` as well; `main(int args[])` is not.	array_declarator_main	main_int_array_declarator
+45	`main(String args[][])` has two dimensions, is none of the three forms and is not exempt.	array_declarator_main	main_two_dimensions_declarator

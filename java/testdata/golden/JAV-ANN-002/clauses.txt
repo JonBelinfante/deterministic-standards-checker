@@ -1,0 +1,18 @@
+1	A marker annotation written `@Override()` fails, at its `@`.	marker_without_parens	empty_parens_method
+2	A marker annotation on a class is judged.	marker_without_parens	empty_parens_class
+3	A marker annotation on a constructor is judged.	marker_without_parens	empty_parens_constructor
+4	A marker annotation on a field, on a parameter and on a local variable is judged.	marker_without_parens	empty_parens_variables
+5	A marker annotation on an enum constant is judged.	marker_without_parens	empty_parens_enum_constant
+6	A marker annotation on a record component is judged.	marker_without_parens	empty_parens_record_component
+7	A marker annotation inside a type, on a type argument, is judged.	marker_without_parens	empty_parens_type_argument
+8	An annotation written with its package, `@java.lang.Override()`, is judged.	marker_without_parens	qualified_empty_parens
+9	White space or a comment inside the parentheses, or white space before them, does not give the annotation an argument: `@Override( )`, `@Override ()` and `@Override(/* none */)` fail.	marker_without_parens	empty_parens_with_space
+10	Once for each annotation: two markers with `()` are two findings.	marker_without_parens	two_markers
+11	An annotation inside the arguments of another is judged on its own, at its own `@`: in `@Outer(@Inner())` the finding is at `@Inner`.	marker_without_parens	nested_empty_parens
+12	An annotation with an argument is not a marker annotation: `@Named("")`, `@Target({})` and `@Task(name = "run")` pass.	annotation_with_arguments	empty_parens_method
+13	The element of an annotation type, `String value();`, is not an annotation.	annotation_type_element	empty_parens_method
+14	Text in a comment, in a Javadoc comment and in a string that looks like `@Override()` is not an annotation.	text_not_annotation	empty_parens_method
+15	A file of kind application is judged.	marker_without_parens	application_kind
+16	A file of kind test is judged.	marker_without_parens	test_kind_judged
+17	A file with no valid kind line is judged: the rule is for all kinds.	marker_without_parens	no_kind_line
+18	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	empty_parens_method

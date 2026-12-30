@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of section 5.1.7 (Boxing Conversion) of the Java Language Specification, Java SE 21; nothing is quoted. Licence: see jls21-licence.
+Source: https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.7. Retrieved 2026-12-27.
+
+- Boxing turns a value of a primitive type into an object of the matching wrapper class: boolean to Boolean, byte to Byte, short to Short, char to Character, int to Integer, long to Long, float to Float, double to Double. (The section also lists the null type converting to itself, because the conditional operator needs it.)
+- Caching guarantee: if the boxed value is the result of a constant expression of type boolean, byte, char, short, int or long, and it is true, false, a char from \u0000 to \u007f, or an int or long from -128 to 127, then any two boxings of it give the same object, so a comparison of the two references holds. An implementation may cache more.
+- For every other value a program must not assume that two boxings give the same object; sharing is permitted but not required.
+- The section does not itself define what the equality operator does on two references. That is in section 15.21.3, which was not read for this register.
+- Consequence: the page bears out "== on two boxed values is not reliable outside the cached values". It does not say what == compares.

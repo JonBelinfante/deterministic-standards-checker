@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of the JDK 21 API page of java.io.ObjectInputFilter; nothing is quoted. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/ObjectInputFilter.html. Retrieved 2026-12-27.
+
+- ObjectInputFilter (since Java 9) is a functional interface for filtering classes, array lengths and graph metrics while objects are deserialised. Its checkInput method answers allowed, rejected or undecided.
+- The page warns that deserialising untrusted data is inherently dangerous and should be avoided. If it cannot be avoided, the data should be validated as the Secure Coding Guidelines for Java SE describe in their serialisation section.
+- Filters are set for the whole JVM (the jdk.serialFilter system property, or Config.setSerialFilter in code, from a pattern created by Config.createFilter), or per stream with ObjectInputStream.setObjectInputFilter. A filter factory can choose filters by context.
+- The page's recommendation is an allow-list: allow the application's own classes and java.base and reject everything else; classes left undecided can be mapped to rejected. Filters can also cap array length, number of references, depth and stream size.
+- Consequence: the page bears out "one file cannot show its input is trusted" only as the general warning; it does not say that creating an ObjectInputStream is forbidden.

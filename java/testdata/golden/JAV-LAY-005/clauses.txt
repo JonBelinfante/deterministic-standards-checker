@@ -1,0 +1,18 @@
+1	A line of 100 characters passes; one of 101 fails, at column 101.	exactly_100_characters	one_over_100
+2	A code line that is too long fails, at column 101.	exactly_100_characters	long_code_line
+3	Once per line: a line of 150 characters gives one finding.	exactly_100_characters	line_of_150
+4	Each line that is too long gives its own finding.	exactly_100_characters	two_long_lines
+5	Characters are counted, not bytes or UTF-16 units: 100 of them pass and 101 fail.	multibyte_100_characters	multibyte_101_characters
+6	A `package` line is exempt; a comment that looks like one is not.	package_line_is_exempt	comment_that_looks_like_package
+7	An `import` line is exempt; a comment that looks like one is not.	import_line_is_exempt	comment_that_looks_like_import
+8	A line inside a text block is exempt; a string literal is not a text block.	text_block_line_is_exempt	long_code_line
+9	A line whose only content is a URL is exempt.	url_only_line	url_with_words_before
+10	A `//` marker, blanks and one URL count as only a URL.	url_after_line_comment	url_with_words_after
+11	A `*` marker, blanks and one URL count as only a URL.	url_after_star	url_with_words_before
+12	A `/**` marker, blanks and one URL count as only a URL.	url_after_javadoc_open	url_with_words_after
+13	A URL may start with `http://` as well as `https://`.	http_url_is_exempt	url_with_words_before
+14	Only `http://` and `https://` count as a URL: `ftp://` does not.	url_after_line_comment	ftp_url_is_not_exempt
+15	The line with the opening delimiter of a text block is judged, not exempt.	text_block_line_is_exempt	long_opening_delimiter_line
+16	The line with the closing delimiter of a text block is judged, not exempt.	text_block_line_is_exempt	long_closing_delimiter_line
+17	The blanks between the marker and the URL are optional.	url_right_after_marker	url_with_words_before
+18	A URL in a string literal is not exempt: code is not a comment.	url_after_line_comment	url_in_string

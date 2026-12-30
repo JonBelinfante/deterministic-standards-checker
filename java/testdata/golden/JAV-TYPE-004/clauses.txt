@@ -1,0 +1,28 @@
+1	Brackets after the name of a field fail, at the opening bracket.	brackets_on_type	field_after_name
+2	Brackets after the name of a parameter fail.	parameter_on_type	parameter_after_name
+3	Brackets after the name of a local variable fail.	local_on_type	local_after_name
+4	Brackets after the name of the parameter of main fail.	main_on_type	main_after_name
+5	Brackets after the name of a for-each variable fail.	foreach_on_type	foreach_after_name
+6	Brackets on the type and again after the name fail, at the bracket after the name.	mixed_on_type	mixed_form
+7	The `...` of a varargs parameter has no brackets to judge.	varargs	parameter_after_name
+8	The brackets of an array creation and of an element access are not judged.	creation_and_access	local_after_name
+9	Brackets inside a type argument, a class literal or a cast are on a type and are not judged.	array_inside_type	field_after_name
+10	Each declarator with brackets after its name is a finding, at its own opening bracket.	brackets_on_type	two_declarators
+11	Once per fault: two fields with brackets after the name are two findings.	brackets_on_type	two_faults
+12	A declarator with several pairs of brackets is one finding, at its first opening bracket.	grid_on_type	two_pairs
+13	A method with brackets after its parameter list is judged, at the first bracket.	method_on_type	method_after_parameters
+14	The brackets of a method that has parameters are found after the parameter list.	method_on_type	method_with_parameters
+15	The rule applies to a test file.	brackets_on_type	test_kind
+16	A file with no valid kind line is judged too.	brackets_on_type	no_kind_line
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_after_name
+18	The brackets of a method are looked for after its parameter list: the `[` of an array parameter, `int[] sizes`, is on a type and is not the one reported.	method_parameters_on_type	method_array_parameter
+19	The parameter list ends at its own closing bracket, not at that of an annotation on a parameter.	method_parameters_on_type	method_annotated_parameter
+20	The `[` of a type argument in the parameter list, `List<int[]> rows`, is not the one reported for the method.	method_parameters_on_type	method_generic_parameter
+21	A method with an empty parameter list fails at the first `[` after `()`, not at a `[` in its body.	method_body_brackets	method_empty_list
+22	A parameter with brackets after its name and a method with brackets after its list are two findings, the parameter first.	method_parameters_on_type	method_and_parameter
+23	A parameter with no brackets is not a finding because a later parameter has some.	parameter_before_array	method_and_parameter
+24	A method with several pairs of brackets after its parameter list is one finding, at the first `[`.	method_body_brackets	method_two_pairs
+25	A method with brackets on its type and again after its parameter list fails, at the `[` after the list.	method_body_brackets	method_mixed_form
+26	Brackets in the body of a method are not brackets after its parameter list.	method_body_brackets	method_empty_list
+27	A `[` in the iterated expression of a for-each, `tables[0]`, is not judged: the finding is at the `[` after the variable.	foreach_element_on_type	foreach_over_element
+28	A declarator with a `[` only in its initialiser is not a finding, also when a later declarator of the same declaration is one.	brackets_in_initialiser	second_declarator_only

@@ -1,0 +1,7 @@
+// java-kind: library
+
+package com.example;
+
+public class Multibyte100Characters {
+    // 01234567890123456789012345678901234567890123456789012345678901234567890123456789ééééé😀😀😀😀😀012
+}

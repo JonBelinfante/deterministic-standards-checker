@@ -1,0 +1,26 @@
+1	An import that appears once passes; the second copy of a repeated import fails, at its `import` keyword, and the first copy does not.	needed_import	repeated_import
+2	Each copy after the first is a finding of its own.	needed_import	repeated_three_times
+3	A copy is a repeat even when other imports stand between them.	needed_import	repeated_not_adjacent
+4	A repeated static import fails.	java_lang_static_member	repeated_static_import
+5	A type, a nested type of it and a static member of it are three imports, not a repeat.	similar_imports_not_repeated	repeated_import
+6	A needed import passes; a single-type import of a top-level type of java.lang fails, at the `import` keyword.	needed_import	java_lang_string
+7	A type of a subpackage of java.lang is not of java.lang.	java_lang_subpackage	java_lang_string
+8	A nested type of a java.lang type is not a top-level type.	java_lang_nested_type	java_lang_string
+9	A wildcard import of java.lang is not a single-type import (IMP-001 judges it).	java_lang_wildcard	java_lang_string
+10	A static import of a member of a java.lang type is not a single-type import.	java_lang_static_member	java_lang_string
+11	An import of a top-level type of the file's own package fails.	needed_import	own_package_type
+12	An import of a nested type of the own package is not judged.	own_package_nested_type	own_package_type
+13	A static import of a member of the own package is not judged.	own_package_static_member	own_package_type
+14	A wildcard import of the own package is not judged here (IMP-001 bans it).	own_package_wildcard	own_package_type
+15	A type of a subpackage is not of the file's own package.	subpackage_type	own_package_type
+16	A type of the parent package is not of the file's own package.	parent_package_type	own_package_type
+17	Packages are compared as whole names: com.examples is not com.example.	similar_package_name	own_package_type
+18	A repeated java.lang single-type import is two findings: the first copy as a java.lang import and the second as a repeat, each at its own `import` keyword.	needed_import	java_lang_repeated_twice
+19	An import line is one finding at most: a line that is both a java.lang import and a repeat is one finding, so three copies are three findings.	needed_import	java_lang_repeated_three_times
+20	A wildcard import is judged as a repeat: the later copy of a repeated wildcard import fails, at its `import` keyword.	wildcard_once	repeated_wildcard
+21	A wildcard import and a single-type import of the same package are two imports, not a repeat.	wildcard_and_type_not_repeated	repeated_wildcard
+22	`import java.lang.*;` is judged only as a repeat: once it is no finding here, and only a later copy of it fails.	java_lang_wildcard	repeated_java_lang_wildcard
+23	Once per fault: two redundant imports are two findings.	needed_import	two_redundant_imports
+24	The rule applies to a test file.	needed_import	test_kind
+25	A file with no valid kind line is judged too.	needed_import	no_kind_line
+26	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	java_lang_string

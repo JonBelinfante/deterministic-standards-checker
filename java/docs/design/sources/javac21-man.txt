@@ -1,0 +1,10 @@
+Kind: summary in the researcher's words of the javac manual page for JDK 21; nothing is quoted.
+Source: https://docs.oracle.com/en/java/javase/21/docs/specs/man/javac.html. Retrieved 2026-12-21.
+
+- Annotation processing: -proc:none compiles without it; -proc:only runs it without compiling; -proc:full, or no -proc option, does both. Processors are found on the class path (unless -processorpath is given) through META-INF/services entries, or named with -processor. An annotation processor is code that javac runs.
+- --release N compiles to the language rules and API of release N; it cannot be combined with -source or -target.
+- --enable-preview turns on preview language features and is given with -source or --release. -Xlint:preview warns on their use.
+- -Xlint keys include all, deprecation, removal, rawtypes (raw types such as List l), unchecked and preview. Keys other than all and none can be suppressed with @SuppressWarnings.
+- Without -encoding, javac uses the platform's default encoding.
+- javac searches the class path or --source-path for the declarations of every type the code uses, and compiles source files it finds there unless -implicit:none is given.
+- Consequence noted by the researcher: javac can serve as a development-time oracle for "does this file parse as Java 21" only if run with -proc:none, --release 21, an explicit -encoding UTF-8 and no class path, so that it runs no processor and reads no other file. A full compile of a single file usually fails on unresolved imports, so a parse-only oracle is better.

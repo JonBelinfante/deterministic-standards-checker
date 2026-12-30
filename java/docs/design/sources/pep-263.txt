@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of PEP 263, Defining Python Source Code Encodings; nothing is quoted. The PEP states that it has been placed in the public domain.
+Source: https://peps.python.org/pep-0263/. Retrieved 2026-12-21.
+
+- Status: Final.
+- A Python source file declares its character encoding in a "magic comment" that must sit on the first or second line of the file. The PEP gives a regular expression that the line must match: optional leading whitespace, a hash, then the word coding followed by a colon or equals sign and the encoding name.
+- The second line is allowed so that a shebang line can come first.
+- What this is evidence for: an established, machine-read declaration about the whole file, made in a comment at a fixed position at the top of the file. It is about encoding, not about a file's kind or role. No Java equivalent was found: neither the JLS nor any Java style guide or linter read for this register defines a first-line comment that declares a file's kind.

@@ -1,0 +1,33 @@
+1	Three branches that compare one name with an integer literal by `==` pass; four fail, at the first `if`.	three_int_branches	four_int_branches
+2	Three branches that compare one name with a `char` literal by `==` pass; four fail.	three_char_branches	four_char_branches
+3	Three branches that compare one name with a string literal by `.equals` pass; four fail.	three_string_branches	four_string_branches
+4	Once per chain: a chain of five such branches is one finding, at its first `if`.	three_int_branches	five_branches
+5	Each chain is a finding of its own: two chains are two findings.	three_int_branches	two_chains
+6	Branches that compare different names are not the pattern.	different_names	four_int_branches
+7	A qualified name such as `this.code` is not a simple name.	qualified_name	four_int_branches
+8	A string compared by `==` is not compared by `.equals`, and is not counted.	string_by_double_equals	four_string_branches
+9	An integer compared by `.equals` is not compared by `==`, and is not counted.	integer_by_equals	four_int_branches
+10	A branch that compares the name with another name, not a literal, is not counted.	last_branch_not_literal	four_int_branches
+11	A branch that compares by `>`, not `==`, is not counted.	last_branch_other_operator	four_int_branches
+12	An `else` block that holds an `if` is not an `else if`: the two chains are judged apart.	else_block_holding_if	four_int_branches
+13	A final `else` is not counted: three branches and an `else` pass; four and an `else` fail, at the first `if`.	three_branches_and_else	four_branches_and_else
+14	The string literal written first, `"add".equals(name)`, counts.	three_string_branches	literal_first_string
+15	The integer literal written first, `1 == code`, counts.	three_int_branches	literal_first_int
+16	Branches that mix the two orders count together.	three_int_branches	mixed_order
+17	Every comparing branch must match: a first branch that compares by `>` clears the chain, even with four after it.	first_branch_other_operator	four_int_branches
+18	A branch in the middle that compares by `>` clears the chain, even with four matching branches around it.	middle_branch_other_operator	four_int_branches
+19	A branch that tests a plain boolean, `else if (flag)`, clears the chain, even with four matching branches.	flag_branch	four_int_branches
+20	`request.name.equals("add")` compares a qualified name, not a simple name, and is not counted.	qualified_equals	four_string_branches
+21	Branches that compare by `!=` are not counted.	not_equals_branches	four_int_branches
+22	A call of `startsWith` is not `.equals`, and is not counted.	starts_with_branches	four_string_branches
+23	An `equals` call with two arguments does not compare the name with one literal, and is not counted.	two_argument_equals	four_string_branches
+24	A comparison in extra brackets, `((code == 3))`, is counted: four such branches fail, at the first `if`.	three_int_branches	bracketed_comparison
+25	A bracketed receiver in extra brackets, `((name).equals("remove"))`, is counted.	three_string_branches	bracketed_receiver
+26	A minus sign directly before an integer literal counts as an integer literal: four negative branches fail, at the first `if`.	three_int_branches	negative_int_branches
+27	Negative and positive integer literals count together in one chain.	three_int_branches	mixed_sign_branches
+28	A file of kind application is judged.	three_int_branches	application_kind
+29	A file of kind test is judged.	three_int_branches	test_kind
+30	A file with no valid kind line is judged too.	three_int_branches	no_kind_line
+31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	four_int_branches
+32	A minus sign before a name, `code == -limit`, is not part of an integer literal: the branch compares something else, and the chain is not judged.	negative_name_branch	four_int_branches
+33	A comparison outside an `if` chain, `return (isReady(flag)) == true;`, is not judged.	returned_bracketed_call	four_int_branches

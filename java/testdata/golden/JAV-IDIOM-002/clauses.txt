@@ -1,0 +1,21 @@
+1	A `return switch ...;` passes; a `switch` statement that is the last statement of its method and has one `return` with a value in every arm, `default` included, fails, at the `switch` keyword.	return_switch_expression	return_arms_with_default
+2	An arm that is one `throw` counts with the arms that return: `default -> throw ...;` among returning arms fails.	return_switch_expression	return_and_throw_arms
+3	A `switch` that is followed by another statement is not the last statement, and passes.	switch_not_last	return_arms_with_default
+4	A `switch` that is last in an `if` block, with a statement after the `if`, is not the last statement of its method, and passes.	switch_in_if_block	return_arms_with_default
+5	An arm that has two statements is not one `return`, and the `switch` passes.	arm_with_two_statements	return_arms_with_default
+6	A `return;` with no value is not a `return` with a value, and passes.	bare_return_arms	return_arms_with_default
+7	Once per fault: two methods that each end in such a `switch` are two findings.	return_switch_expression	two_methods
+8	A `default` is not required: a `switch` with no `default` whose arms all return fails.	return_switch_expression	no_default_all_return
+9	At least one arm must be a `return` with a value: a `switch` whose arms all `throw` passes.	all_throw_arms	return_arms_with_default
+10	The colon form counts: `case 1: return 10;` in every arm fails.	return_switch_expression	colon_return_arms
+11	Stacked colon labels are one arm: a group such as `case 1: case 2: return 10;` in a `switch` where every group ends in one `return` with a value fails.	return_switch_expression	grouped_colon_return_arms
+12	A group of stacked colon labels that falls through without a `return` is not one `return`, and the `switch` passes.	grouped_colon_fall_through	return_arms_with_default
+13	A `switch` that is last in a trailing `if` is not the last statement of the method body, and passes.	switch_in_trailing_if	return_arms_with_default
+14	A `switch` that is last in a trailing block is not the last statement of the method body, and passes.	switch_in_trailing_block	return_arms_with_default
+15	A `switch` in a constructor is not in a method, and passes.	switch_in_constructor	return_arms_with_default
+16	A `switch` in the block body of a lambda passes.	switch_in_lambda_body	return_arms_with_default
+17	A colon `switch` whose last label has no statement after it is not all returns: that empty last arm is neither a `return` nor a `throw`, and the `switch` passes (Q161).	colon_empty_last_arm	return_arms_with_default
+18	A file of kind application is judged.	return_switch_expression	application_kind
+19	A file of kind test is judged.	return_switch_expression	test_kind
+20	A file with no valid kind line is judged too.	return_switch_expression	no_kind_line
+21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	return_arms_with_default

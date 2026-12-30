@@ -1,0 +1,23 @@
+1	A private `static` field that is not `final` fails, at the name token of the field.	static_final	private_static
+2	A public `static` field that is not `final` fails.	static_final	public_static
+3	A package-private `static` field that is not `final` fails.	static_final	package_static
+4	A protected `static` field that is not `final` fails.	static_final	protected_static
+5	A `static` field with no initialiser fails too.	static_final	no_initialiser
+6	A `static volatile` field is still not `final` and fails.	static_final	static_volatile
+7	An annotation does not exempt a `static` field that is not `final`.	static_final	annotated_static
+8	A `static final` field passes, whatever its visibility and the order of its modifiers.	static_final	private_static
+9	A field that is not `static` is not judged.	instance_field	private_static
+10	A `static` method, nested class or initialiser block, and a local variable in them, is not a field.	static_not_a_field	private_static
+11	An interface field written `static int X = 1;` is final by the language (implicit modifiers count) and is not a finding.	interface_static_field	private_static
+12	An enum constant is not a non-final `static` field.	enum_constants	private_static
+13	A plain interface field, which is final, is not judged.	interface_constant	private_static
+14	A `static` field of an enum is judged.	static_final	enum_static
+15	A `static` field of a record is judged.	static_final	record_static
+16	The field of a nested class is judged, at its own name token.	static_final	nested_class
+17	The finding is at the name token, which follows a generic type, and not at the modifier or the type.	static_final	generic_type
+18	Once for each fault: two such fields are two findings.	static_final	two_faults
+19	Once for each fault, even when two fields share one declaration: each name token is a finding.	static_final	two_declarators
+20	A file of kind application is judged.	static_final	application_kind
+21	A test is not judged.	test_kind_not_judged	private_static
+22	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	private_static
+23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	private_static

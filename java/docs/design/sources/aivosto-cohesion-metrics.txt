@@ -1,0 +1,9 @@
+Kind: summary in the researcher's words of Aivosto's help page on object-oriented cohesion metrics (a vendor's documentation for its Project Analyzer tool, written for Visual Basic); nothing is quoted.
+Source: https://aivosto.com/project/help/pm-oo-cohesion.html. Retrieved 2026-12-21.
+
+- LCOM1 (Chidamber and Kemerer): pairs of methods sharing no field minus pairs sharing one, floored at 0. An integer; criticised for giving 0 to very different classes.
+- LCOM2 and LCOM3 (Henderson-Sellers and others): ratios from per-field access counts.
+- LCOM4 (Hitz and Montazeri): the number of connected groups of methods, where two methods are connected if they use a common field or one calls the other. An integer. 1 is cohesive; 2 or more suggests the class could be split into that many parts. Constructors are left out (they touch every field and would join everything); empty methods are left out; accessors count as ordinary methods.
+- TCC and LCC (Bieman and Kang): ratios from 0 to 1 of directly (TCC) or indirectly (LCC) connected pairs of visible methods; below 0.5 is read as not cohesive.
+- The page notes that some kinds of class (user-interface forms and controls) score high for reasons of their design.
+- Consequence noted by the researcher: LCOM4 is a whole number, so a threshold on it needs no floating point (PRD section 10). TCC, which PMD's GodClass uses, is a ratio. Other sources found in a search differ on whether the method-call edges are Hitz and Montazeri's own or a later revision; the definition used must be written out in the standard rather than cited by name.

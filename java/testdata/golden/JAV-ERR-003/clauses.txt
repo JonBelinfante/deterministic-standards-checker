@@ -1,0 +1,21 @@
+1	`e.printStackTrace()` with no arguments fails, at the first token of the receiver.	print_with_argument	print_stack_trace
+2	The call is judged inside a `catch` clause too.	print_with_argument	in_catch
+3	A call that passes an argument, `printStackTrace(out)`, is not judged.	print_with_argument	print_stack_trace
+4	A chained receiver, `e.getCause().printStackTrace()`, is reported at the first token of the receiver, `e`.	print_with_argument	chained_receiver
+5	A receiver that is a creation, `new X(...)`, is reported at the `new`.	print_with_argument	new_receiver
+6	A receiver that is a cast in parentheses is reported at the opening parenthesis.	print_with_argument	cast_receiver
+7	A receiver that continues over several lines is reported at its first token, on the first line.	print_with_argument	multi_line_receiver
+8	A call with no receiver is judged too, at the name of the method.	print_with_argument	unqualified_call
+9	A call through `super` is judged, at the `super`.	print_with_argument	super_call
+10	Once for each fault: two calls on one line are two findings.	print_with_argument	two_calls_one_line
+11	A method reference, `Throwable::printStackTrace`, is not a call.	method_reference	print_stack_trace
+12	The declaration of a method called `printStackTrace` is not a call.	declaration_not_call	print_stack_trace
+13	The text of a call in a comment or in a string literal is not a call.	comment_and_string	print_stack_trace
+14	Methods with a similar name, `printStackTraceLater()` and `printStack()`, are not judged.	similar_names	print_stack_trace
+15	A file of kind application is judged.	print_with_argument	application_kind
+16	A file of kind test is judged.	print_with_argument	test_kind
+17	A file with no valid kind line is judged too.	print_with_argument	no_kind_line
+18	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	print_stack_trace
+19	A call that is the argument of another call, `consume(e.printStackTrace())`, is reported at its own receiver, `e`, not at `consume`.	print_with_argument	argument_of_call
+20	A receiver in parentheses, `consume((e).printStackTrace())`, is reported at the opening parenthesis.	print_with_argument	parenthesised_argument
+21	A receiver in two pairs of parentheses, `((e)).printStackTrace()`, is reported at the first parenthesis.	print_with_argument	double_parentheses

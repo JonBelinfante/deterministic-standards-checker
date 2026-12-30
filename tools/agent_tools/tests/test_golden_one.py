@@ -111,6 +111,55 @@ class Positions(unittest.TestCase):
         self.assertIn("a rule raised", err)
 
 
+    def test_a_report_that_is_not_json_cannot_answer(self):
+        self.run_checker.return_value = common.Done(1, "Traceback: broken")
+        code, report, err = self.repo.call("python", RULE)
+        self.assertEqual((code, report), (3, None))
+        self.assertIn("no report (exit 1): Traceback: broken", err)
+
+
+class JudgedPaths(unittest.TestCase):
+    def setUp(self):
+        self.repo = _repository(self)
+        self.repo.write(f"{FOLDER}/paths.json",
+                        json.dumps({"good": "a/b/good.py"}))
+        self.seen = []
+        patcher = mock.patch.object(common, "run", self._checker)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _checker(self, command, cwd, seconds):
+        root = Path(command[command.index("--root") + 1])
+        sample = Path(command[-1])
+        self.seen.append((root, sample, sample.is_file()))
+        if sample.name == "good.py":
+            return common.Done(0, _report({"a/b/good.py": []}))
+        found = [(RULE, 2, 1), (RULE, 5, 3)]
+        return common.Done(1, _report({"fail/bad.py": found}))
+
+    def test_a_listed_sample_is_judged_under_its_path_alone(self):
+        code, report, _ = self.repo.call("python", RULE)
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            [item["sample"] for item in report["samples"]], [GOOD, BAD]
+        )
+        plain, listed = self.seen
+        self.assertEqual(plain[0], self.repo.root / FOLDER)
+        root, sample, existed = listed
+        self.assertEqual(sample, root / "a/b/good.py")
+        self.assertTrue(existed)
+        self.assertNotEqual(root, self.repo.root / FOLDER)
+
+    def test_a_listed_sample_the_checker_does_not_report_has_no_findings(self):
+        self.repo.write(f"{FOLDER}/pass/good.expected", "1:1")
+        with mock.patch.object(
+            common, "run", return_value=common.Done(0, _report({}))
+        ):
+            code, report, _ = self.repo.call("python", RULE)
+        self.assertEqual(code, 1)
+        self.assertEqual(report["samples"][0]["missing"], ["1:1"])
+
+
 class WithoutPositions(unittest.TestCase):
     def setUp(self):
         self.repo = fixtures.Repository(self, golden_one)

@@ -1,0 +1,11 @@
+Kind: summary in the researcher's words of this repository's Python standard and the Python checker's README, on the profile declaration; nothing is quoted. This is a house source (the repository's own approved standard), not an outside one.
+Sources, both read 2026-12-21 at the commit the build/java branch was on:
+- python/docs/python-standard.md, section "Definitions", subsection "Profile", and the table "What every Python file must do" (the path registered for this file)
+- python/README.md, section "Use"
+
+- The Python standard (version 2, approved by Jon) judges each file as one of three profiles: script, library or test.
+- A file states its profile in its first line as a comment of the form # python-kind: followed by script, library or test (rule STRUCT-009). The checker never infers the profile.
+- A file without a valid declaration fails STRUCT-009, and only the rules that apply to every profile are judged on it.
+- The README repeats that a file declares its profile in a header comment.
+- What this is evidence for: the // java-kind: line that Jon chose for Java (decision A2: application, library or test on line 1) is the Python standard's convention carried over, with the Java comment marker. It is a house convention. No registered or outside source defines a kind declaration for Java files; the nearest outside precedent is PEP 263's magic comment on line 1 or 2 (source pep-263), which declares an encoding, not a kind.
+- The Bash standard does not use a kind comment: it sorts scripts into tiers by size (bash/README.md, section "Use", read the same day). The researcher did not find a kind comment in the Docker Compose or Dockerfile flavours, but did not read their standards in full.

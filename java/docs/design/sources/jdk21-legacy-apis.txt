@@ -1,0 +1,16 @@
+Kind: summary in the researcher's words of six class pages of the Java SE 21 API documentation (Object, Runtime, Vector, Hashtable, StringBuffer, Date). Nothing is quoted; method names are identifiers.
+Sources, all retrieved 2026-12-21:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html (the URL registered for this file)
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runtime.html
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Vector.html
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Hashtable.html
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuffer.html
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html
+
+- Object.finalize() is deprecated since 9 and marked for removal. The note points to Cleaner or PhantomReference, or an explicit close() with AutoCloseable and try-with-resources, and refers to JEP 421.
+- Runtime.exec(String), exec(String, String[]) and exec(String, String[], File) are deprecated since 18, because the command string is split on white space only; exec(String[]) or ProcessBuilder are recommended. Runtime.exit starts the JVM shutdown and never returns; System.exit is the usual way to call it.
+- Vector is not deprecated. Its page recommends ArrayList when thread safety is not needed.
+- Hashtable is not deprecated. Its page recommends HashMap when thread safety is not needed and ConcurrentHashMap for highly concurrent use.
+- StringBuffer is not deprecated. Its page says StringBuilder has been preferred for most uses since JDK 5, being unsynchronised and faster.
+- Date is not deprecated as a class. Its year/month/day constructors, Date(String), the field getters and setters, parse, UTC, toGMTString and toLocaleString are deprecated since JDK 1.1. Date.from(Instant) and toInstant() were added in Java 8.
+- Consequence noted by the researcher: of Jon's banned legacy list, only finalize and the string forms of Runtime.exec are deprecated by the JDK itself. Banning Vector, Hashtable, StringBuffer, Date and Calendar is a house choice resting on the JDK's own recommendations, and the rationale should say so.

@@ -1,0 +1,17 @@
+1	`return c;` and `return !c;` pass; `if (c) { return true; }` followed by `return false;` fails, at the `if` keyword.	return_condition	return_true_then_false
+2	The mirror image, `if (c) { return false; }` followed by `return true;`, fails.	return_condition	return_false_then_true
+3	With an `else`: `if (c) { return true; } else { return false; }` fails.	return_condition	else_return_false
+4	The mirror image with an `else`: `if (c) { return false; } else { return true; }` fails.	return_condition	else_return_true
+5	Without braces, `if (c) return true;` followed by `return false;` fails, at the `if` keyword.	return_condition	braceless_without_else
+6	Without braces and with an `else`, `if (c) return false; else return true;` fails.	return_condition	braceless_with_else
+7	The pattern in the statements of a colon `case` fails, at the `if` keyword.	return_condition	colon_case
+8	The pattern in the block of an arrow `case` fails, at the `if` keyword.	return_condition	arrow_case_block
+9	A final return that is not the literal `false` is not the pattern.	non_literal_return	return_true_then_false
+10	Both branches returning `true` is not the pattern.	same_value_both_branches	return_true_then_false
+11	A block that holds another statement before its `return true;` is not the pattern.	extra_statement_in_block	return_true_then_false
+12	An `if` that another statement separates from the `return false;` is not followed by it.	statement_between	return_true_then_false
+13	Once per fault: two such `if` statements are two findings.	return_condition	two_methods
+14	A file of kind application is judged.	return_condition	application_kind
+15	A file of kind test is judged.	return_condition	test_kind
+16	A file with no valid kind line is judged too.	return_condition	no_kind_line
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	return_true_then_false

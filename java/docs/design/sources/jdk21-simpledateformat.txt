@@ -1,0 +1,5 @@
+Kind: summary in the researcher's words of the JDK 21 API page of java.text.SimpleDateFormat; nothing is quoted. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/SimpleDateFormat.html. Retrieved 2026-12-27.
+
+- The page says date formats are not synchronised. It recommends creating a separate format instance for each thread, and says that if several threads share one, the application must synchronise access externally.
+- It suggests considering DateTimeFormatter from java.time.format as an immutable, thread-safe alternative.

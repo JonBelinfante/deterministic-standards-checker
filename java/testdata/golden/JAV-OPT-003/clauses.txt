@@ -1,0 +1,15 @@
+1	`x != null ? x : d` with `x` a name fails, at the first token of the conditional.	require_non_null_else	not_null_first
+2	`x == null ? d : x` with `x` a name fails.	require_non_null_else	null_first
+3	`x` may be a field access, `this.name` or `other.name`, in either form.	require_non_null_else	field_access
+4	`x` may be a chain of field accesses from a name or from `this`, `a.b.c` or `this.a.b`.	require_non_null_else	field_access_chain
+5	The conditional is judged wherever it stands, here in the initialiser of a variable, and is reported at its own first token.	require_non_null_else	conditional_in_declaration
+6	Once for each conditional: one in the else branch of another is a finding of its own.	require_non_null_else	nested_conditional
+7	A conditional whose branches are not `x` and `d` in that order is not the form: the branches swapped, another value, a test of another name, a test of a number.	not_the_form	not_null_first
+8	A call or an array element is not a name or a field access.	not_name_or_field	not_null_first
+9	A branch that uses `x` in a larger expression, and a condition that is more than the null test, are not the form.	other_branches	not_null_first
+10	`null` on the left of the test, and a parenthesised test, are not the form.	null_on_the_left	not_null_first
+11	A file of kind library is judged.	require_non_null_else	not_null_first
+12	A file of kind application is judged.	require_non_null_else	application_kind
+13	A file of kind test is not judged.	test_kind_not_judged	not_null_first
+14	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	not_null_first
+15	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	not_null_first

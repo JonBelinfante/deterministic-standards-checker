@@ -1,0 +1,19 @@
+1	A Javadoc comment of a type that contains an `@author` tag fails, at the `/**`.	no_author_tag	author_on_type
+2	A Javadoc comment of a method that contains an `@author` tag among other tags fails.	no_author_tag	author_on_method
+3	A Javadoc comment of a field that contains `@author` fails.	no_author_tag	author_on_field
+4	The comment of a private member is judged: the rule has no exemption for it.	no_author_tag	private_member
+5	The comment of a method annotated `@Override` is judged: the rule has no exemption for it.	no_author_tag	override_method
+6	A dangling Javadoc comment (DOC-005) that contains `@author` fails here too.	no_author_tag	dangling_comment
+7	An `@author` tag with no name after it is still the tag.	no_author_tag	tag_without_name
+8	An `@author` tag on the first line of a one-line comment, `/** @author Jane */`, is a tag.	no_author_tag	one_line_comment
+9	A `/*** ... */` comment is a Javadoc comment and is judged.	no_author_tag	banner_comment
+10	Once for each Javadoc comment: two `@author` tags in one comment are one finding.	no_author_tag	two_tags_in_one_comment
+11	Two comments with an `@author` tag are two findings.	no_author_tag	two_comments
+12	Comments with other tags (`@since`, `@see`, `@param`, `@return`, `@deprecated`) and no `@author` pass.	no_author_tag	author_on_type
+13	`@author` written inside a sentence, `{@code @author}` or after other words on a line, is not a tag.	tag_text_in_sentence	author_on_type
+14	`@authority` and `@authors` are other tags, not `@author`.	longer_tag_name	author_on_type
+15	A `//` comment, a `/* */` comment, a `///` comment and `/** @author Jane */` inside a string literal are not Javadoc comments: not judged.	not_javadoc_comments	author_on_type
+16	A file of kind application is judged.	no_author_tag	application_kind
+17	A file of kind test is judged.	no_author_tag	test_kind
+18	A file with no valid kind line is judged too.	no_author_tag	no_kind_line
+19	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	author_on_type

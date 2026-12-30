@@ -1,0 +1,9 @@
+Kind: summary in the researcher's words of RFC 6151 (Informational, March 2011, S. Turner and L. Chen), "Updated Security Considerations for the MD5 Message-Digest and the HMAC-MD5 Algorithms"; nothing is quoted. IETF documents carry their own reuse terms, which were not checked: link and summarise only.
+Source: https://www.rfc-editor.org/rfc/rfc6151. Retrieved 2026-12-27.
+
+- It updates RFC 1321 (MD5) and RFC 2104 (HMAC).
+- Collision attacks on MD5 were published from 1993 to 2005 and later became fast: about a minute on a 2006 notebook and seconds on 2007 hardware. They were applied to X.509 certificates and could threaten challenge-and-response schemes. The authors conclude MD5 should stop being used wherever collision resistance is needed, such as digital signatures.
+- Best known pre-image attack is faster than brute force but still very costly (about 2 to the power 123.4 operations).
+- Recommendations: MD5 must not be used for digital signatures; leaving MD5 in other roles such as HMAC-MD5 is not urgent, but new protocols should not include HMAC-MD5; alternatives named are HMAC-SHA256 and AES-CMAC.
+- The document says MD5 as a plain error-checking checksum is still acceptable and that a protocol using MD5 should state what security property it expects. A rule that bans every MD5 call is therefore stricter than the RFC.
+- The RFC does not mention MD2 or MD4 or SHA-1.

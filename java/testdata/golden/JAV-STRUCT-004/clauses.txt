@@ -1,0 +1,33 @@
+1	An application declares one `public static void main(String[] args)`.	main_with_array	no_main
+2	An application with no `main` fails, at the name token of its first top-level type.	main_with_array	no_main
+3	With two top-level types and no `main`, the finding is at the first type, once.	main_with_array	no_main_two_types
+4	An application with no top-level type at all fails, at line 1 column 1.	main_with_array	no_type_at_all
+5	`final` on the `main` does not make the signature wrong.	final_main	no_main
+6	`synchronized` on the `main` does not make it wrong.	synchronized_main	no_main
+7	`strictfp` on the `main` does not make it wrong.	strictfp_main	no_main
+8	An annotation on the `main` does not make it wrong.	annotated_main	no_main
+9	A later `main` that is also wrong gives two findings at its name token: one extra `main`, one wrong signature.	main_with_array	second_main_also_wrong
+10	The parameter may be written `String... args`.	main_with_varargs	no_main
+11	The name of the parameter does not matter.	parameter_named_other	no_main
+12	A `final` parameter is allowed.	final_parameter	no_main
+13	A `throws` clause is allowed.	throws_clause	no_main
+14	The array brackets may follow the name: `String args[]`.	c_style_array	no_main
+15	A second method named `main` fails, at its name token.	main_with_array	two_mains
+16	Once per fault: each `main` after the first fails, at its own name token.	main_with_array	three_mains
+17	A `main` with a wrong signature is a finding of its own, besides the one for the `main` after it.	main_with_array	wrong_first_then_second
+18	Only the methods of the top-level type count: a `main` in a nested type is ignored.	nested_main_ignored	no_main
+19	A file whose only `main` is in a nested type has none, and fails at the name token of the top-level type.	main_with_array	main_only_in_nested_type
+20	The `main` is public: a `main` without `public` fails.	main_with_array	not_public
+21	The `main` is static: an instance `main` fails.	main_with_array	instance_main
+22	The `main` returns void: a `main` that returns `int` fails.	main_with_array	main_returns_int
+23	The `main` takes a parameter: `main()` fails.	main_with_array	main_without_parameter
+24	The parameter is an array of String: `String args` fails.	main_with_array	main_with_string_parameter
+25	An array of a primitive type fails: `int[] args`.	main_with_array	main_with_int_array
+26	An array of another class type fails: `Object[] args`.	main_with_array	main_with_object_array
+27	Type arguments on `String` fail: `String<Integer>[] args`.	main_with_array	main_with_generic_string_array
+28	A fully qualified `java.lang.String[]` is accepted.	main_with_qualified_string	no_main
+29	The `main` takes one parameter and no more.	main_with_array	main_with_two_parameters
+30	A field, a variable and a method that only resemble `main` (`mainLoop`, `Main`) are not a `main`.	look_alike_names	only_look_alikes
+31	Only an application is judged: a library needs no `main`.	library_has_no_main	no_main
+32	A file with no valid kind line is not judged here.	no_kind_line_no_main	no_main
+33	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	no_main

@@ -1,0 +1,5 @@
+Kind: summary in the researcher's words of the "Python Language Services" index of the Python 3.12 library documentation.
+Source: https://docs.python.org/3.12/library/language.html. Retrieved 2026-12-21.
+
+- The page lists ast, symtable, token, keyword, tokenize, tabnanny, pyclbr, py_compile, compileall, dis and pickletools. All of them concern Python source, Python bytecode or pickle data.
+- Consequence: the Python standard library has no parser for Java. The checker must carry its own lexer and parser, as the Markdown checker carries its own CommonMark parser.

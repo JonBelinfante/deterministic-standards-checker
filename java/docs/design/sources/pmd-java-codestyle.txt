@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of PMD's Java "Code Style" rule pages (the first 100,000 characters were read); no rule text is quoted. Patterns are PMD's default values, given as data.
+Source: https://docs.pmd-code.org/latest/pmd_rules_java_codestyle.html (PMD 7.30.0). Retrieved 2026-12-21.
+
+- LambdaCanBeMethodReference flags an expression lambda whose body is one method call that passes all the lambda's parameters, in order (shapes such as x -> Foo.call(x), x -> call(x), () -> foo.get(), x -> x.foo()). It does not flag a call on a newly created object (the reference would create one object, not one per call). By default it ignores a call whose receiver is itself a method call (side effects). The page is inconsistent about whether a receiver that may be null is ignored by default (prose says yes, the property table says no).
+- ClassNamingConventions default: [A-Z][a-zA-Z0-9]* for classes, interfaces, enums, annotations and utility classes; test classes start with Test or IT, or end in Test, Tests, TestCase, IT or ITCase.
+- MethodNamingConventions default: [a-z][a-zA-Z0-9]* for instance, static and native methods.
+- FieldNamingConventions default: [A-Z][A-Z_0-9]* for constants and enum constants; [a-z][a-zA-Z0-9]* for other fields.
+- Consequence noted by the researcher: these defaults match the Google style's camel case and constant case, and use ASCII only.

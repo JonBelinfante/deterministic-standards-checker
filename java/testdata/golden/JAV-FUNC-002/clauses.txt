@@ -1,0 +1,23 @@
+1	A method of 40 lines passes; one of 41 fails, at its name token.	forty_lines	forty_one_lines
+2	The count starts at the first annotation: a method of 40 lines with its annotation passes, and a method that is 40 lines without its annotation fails with it, at the name token on the line below the annotation.	annotation_line_counts	annotation_makes_41
+3	A Javadoc comment before the declaration does not count.	javadoc_not_counted	forty_one_lines
+4	An ordinary comment before the first annotation does not count.	comment_above_annotation_not_counted	annotation_makes_41
+5	Blank lines count: 40 lines with blank lines pass, 41 fail.	blank_lines_at_40	blank_lines_at_41
+6	Comment lines count, line comments and the lines of a block comment alike: 40 pass, 41 fail.	comment_lines_at_40	comment_lines_at_41
+7	A constructor is judged like a method, at its name token.	constructor_at_40	constructor_at_41
+8	Once for each method: a method of 60 lines gives one finding.	forty_lines	sixty_lines
+9	Each method over the limit gives its own finding.	forty_lines	two_long_methods
+10	The lines of a class declared inside a method count in the method that holds it.	holder_includes_inner_at_40	holder_counts_inner_lines
+11	A method of a class declared inside is judged on its own, at its own name token, as well as the method that holds it.	holder_includes_inner_at_40	inner_method_over_40
+12	A default method of an interface is a method, and its modifier `default` starts the count.	default_method_at_40	default_method_at_41
+13	A method of an anonymous class is judged on its own, at its own name token, as well as the method that holds it.	holder_includes_inner_at_40	anonymous_class_method_over_40
+14	A method of a local record is judged on its own, at its own name token, as well as the method that holds it.	holder_includes_inner_at_40	local_record_method_over_40
+15	A method of a local enum is judged on its own, at its own name token, as well as the method that holds it.	holder_includes_inner_at_40	local_enum_method_over_40
+16	A method of a local interface is judged on its own, at its own name token, as well as the method that holds it.	holder_includes_inner_at_40	local_interface_method_over_40
+17	A method with neither annotation nor modifier is counted from the first token of its declaration: 40 lines pass, 41 fail.	no_modifier_at_40	no_modifier_at_41
+18	A compact constructor of a record is a constructor: it is judged, at its name.	compact_constructor_at_40	compact_constructor_at_41
+19	An initialiser block is not judged: a static block and an instance block of 46 lines pass.	initialiser_not_judged	forty_one_lines
+20	A file of kind application is judged.	forty_lines	application_kind_at_41
+21	A file of kind test is judged.	forty_lines	test_kind_at_41
+22	A file with no valid kind line is judged too.	forty_lines	no_kind_line_at_41
+23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	forty_one_lines

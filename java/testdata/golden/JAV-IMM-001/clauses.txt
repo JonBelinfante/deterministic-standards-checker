@@ -1,0 +1,40 @@
+1	A private instance field with no annotation and an initialiser fails unless it is `final`, at the name token of the field.	already_final	initialiser
+2	A private field assigned as `this.name` in a constructor fails unless it is `final`.	already_final	constructor_assignment
+3	A private field assigned as `name` in a constructor fails unless it is `final`.	already_final	constructor_assignment_bare
+4	A private field assigned in an instance initialiser block fails unless it is `final`.	already_final	initialiser_block
+5	A field with no initialiser and no assignment in a constructor or initialiser is not judged.	neither_initialised_nor_assigned	initialiser
+6	A field with no initialiser that is assigned only in a method is not judged.	assigned_only_in_method	initialiser
+7	A field with an annotation is not judged.	annotated	annotated_neighbour
+8	A static field is not judged.	static_field	initialiser
+9	A field that is not private (package-private, protected or public) is not judged.	not_private	initialiser
+10	A field assigned as `name` in a method outside constructors and initialisers is exempt.	assigned_elsewhere_bare	reads_only
+11	A field assigned as `this.name` in a method is exempt.	assigned_elsewhere_this	reads_only
+12	A field assigned as `other.name` in a method is exempt.	assigned_elsewhere_other	reads_only
+13	A field incremented as `name++` in a method is exempt.	incremented_postfix	reads_only
+14	A field incremented as `++name` in a method is exempt.	incremented_prefix	reads_only
+15	A field incremented as `this.name++` in a method is exempt.	incremented_this	reads_only
+16	A field incremented as `other.name++` in a method is exempt.	incremented_other	reads_only
+17	A field assigned with a compound assignment in a method is exempt.	compound_assignment	reads_only
+18	An assignment anywhere else in the file, as `other.name` in a nested class, exempts the field.	assigned_in_nested_class	reads_only
+19	A field that is only read or compared elsewhere is not exempt.	assigned_elsewhere_bare	reads_only
+20	A field is not exempt because a different name is assigned elsewhere.	assigned_elsewhere_bare	other_name_assigned
+21	A field with one annotated neighbour is judged on its own: the annotation exempts only its own field.	annotated	annotated_neighbour
+22	The field of a nested class is judged, at its own name token.	already_final	nested_class
+23	The name token is after a generic type, so the finding is not at the type or the modifier.	already_final	generic_type
+24	Once for each fault: two such fields are two findings.	already_final	two_faults
+25	Once for each fault, even when two fields share one declaration: each name token is a finding.	already_final	two_declarators
+26	A field decremented as `name--` in a method is exempt.	decremented_postfix	reads_only
+27	A field decremented as `--name` in a method is exempt.	decremented_prefix	reads_only
+28	The match is by name only: a local variable of the same name assigned in a method exempts the field.	assigned_local_elsewhere	reads_only
+29	The match is by name only: a parameter of the same name assigned in a method exempts the field.	assigned_parameter_elsewhere	reads_only
+30	The same name assigned in another class of the file exempts the field, by name for the whole file.	same_name_two_classes	reads_only
+31	An assignment inside a lambda in a constructor counts as in the constructor and does not exempt the field.	assigned_elsewhere_bare	lambda_in_constructor
+32	A field assigned twice in a constructor is still flagged: assignments in constructors never exempt.	already_final	assigned_twice_in_constructor
+33	A field with an initialiser that is also assigned in a constructor is flagged.	already_final	initialiser_and_constructor
+34	A parenthesised assignment target, `(name) = 1;`, in a method is an assignment of that name and exempts the field.	parenthesised_assignment_target	reads_only
+35	The constructor of a nested class that assigns its own `this.x` is not an assignment elsewhere: it does not exempt the outer field `x`, and the nested field is flagged too, each at its own name token.	already_final	nested_constructor_not_elsewhere
+36	An outer field with no initialiser and no assignment in its own constructors is not judged, although a nested class constructor assigns its own `this.x` of the same name: that assignment does not count for the outer class.	nested_constructor_not_outer	initialiser
+37	A file of kind application is judged.	already_final	application_kind
+38	A test is not judged.	test_kind_not_judged	initialiser
+39	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	initialiser
+40	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	initialiser

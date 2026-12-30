@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of the package summary of java.util.function in the Java SE 21 API documentation. Interface names are identifiers only.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/package-summary.html. Retrieved 2026-12-21.
+
+- The package holds 43 interfaces: BiConsumer, BiFunction, BinaryOperator, BiPredicate, BooleanSupplier, Consumer, DoubleBinaryOperator, DoubleConsumer, DoubleFunction, DoublePredicate, DoubleSupplier, DoubleToIntFunction, DoubleToLongFunction, DoubleUnaryOperator, Function, IntBinaryOperator, IntConsumer, IntFunction, IntPredicate, IntSupplier, IntToDoubleFunction, IntToLongFunction, IntUnaryOperator, LongBinaryOperator, LongConsumer, LongFunction, LongPredicate, LongSupplier, LongToDoubleFunction, LongToIntFunction, LongUnaryOperator, ObjDoubleConsumer, ObjIntConsumer, ObjLongConsumer, Predicate, Supplier, ToDoubleBiFunction, ToDoubleFunction, ToIntBiFunction, ToIntFunction, ToLongBiFunction, ToLongFunction, UnaryOperator.
+- Each is a functional interface: one abstract method, the target type for lambdas and method references.
+- The basic shapes are Function (T to R), Consumer (T to void), Predicate (T to boolean) and Supplier (nothing to R); Bi- raises the arity; UnaryOperator and BinaryOperator extend Function and BiFunction; Int, Long, Double, Obj and To- prefixes give primitive specialisations.
+- The package says the interfaces are general-purpose and do not cover every shape; purpose-specific interfaces (its example is FileFilter) belong in the packages that use them.
+- @FunctionalInterface is not needed for the compiler to treat an interface as functional; it records intent and makes the compiler reject an interface that is not.

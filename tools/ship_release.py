@@ -6,7 +6,7 @@ Usage:
     python3 tools/ship_release.py --flavour FLAVOUR --version X.Y.Z
         [--first] [--dry-run] [--no-install]
 
-The flavour is bash, docker-compose, docker, markdown or python. Run
+The flavour is bash, docker-compose, docker, java, markdown or python. Run
 it from anywhere in the repository, on a clean `main` level with
 origin/main. The steps each stop the whole run when they fail. Nothing
 is tagged before the last two:
@@ -70,6 +70,7 @@ FLAVOURS = {
                        "docker-compose-release.yml", "Compose"),
     "docker": ("docker", "dockerfile-v", "dockerfile-release.yml",
                "Dockerfile"),
+    "java": ("java", "java-v", "java-release.yml", "Java"),
     "markdown": ("markdown", "markdown-v", "markdown-release.yml",
                  "Markdown"),
     "python": ("python", "python-v", "python-release.yml", "Python"),

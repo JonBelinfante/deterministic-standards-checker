@@ -1,0 +1,25 @@
+1	A static final field of a primitive type is named in UPPER_SNAKE_CASE: one in lowerCamelCase fails, at the name token.	primitives_upper	primitives_lower
+2	The same holds for each boxed primitive type.	boxed_upper	boxed_lower
+3	The same holds for String, BigInteger, BigDecimal, Duration, Instant, LocalDate, LocalTime, LocalDateTime, Pattern and Path.	reference_types_upper	reference_types_lower
+4	A name in mixed case with an underscore fails.	boundary_names	mixed_case_name
+5	A name in lowerCamelCase fails.	boundary_names	camel_case_name
+6	Digits are allowed after the first letter and after an underscore.	boundary_names	camel_case_name
+7	A trailing underscore fails.	boundary_names	trailing_underscore
+8	A leading underscore fails.	boundary_names	leading_underscore
+9	Two underscores in a row fail.	boundary_names	double_underscore
+10	A field named serialVersionUID is exempt.	serial_version_uid	serial_version_uid_wrong_case
+11	A name that only resembles serialVersionUID is not exempt.	serial_version_uid	serial_version_uid_wrong_case
+12	A field that is final but not static, or static but not final, or a final local, is not judged.	not_static_final	camel_case_name
+13	A static final field of any other type is not judged: the list holds the types whose values cannot change.	other_types_not_judged	camel_case_name
+14	A field of an interface is static final without the modifiers, so a listed type in lowerCamelCase fails.	interface_constant_upper	interface_constant_lower
+15	A field of an annotation type is judged the same way.	annotation_constant_upper	annotation_constant_lower
+16	A listed type name that is not imported is not a JDK name, so the field is not judged.	listed_type_not_imported	camel_case_name
+17	A listed type name imported from another package is not a JDK name.	other_package_import	camel_case_name
+18	A listed type written fully qualified is a JDK name: judged.	qualified_type_upper	qualified_type_lower
+19	A type written Other.String is not java.lang.String: a two-part name whose first part is not a JDK package is not judged as a listed type.	qualified_other_package_type	camel_case_name
+20	An array is not a primitive, so an array constant is not judged.	array_types_not_judged	camel_case_name
+21	A field is static final whatever the order of its modifiers.	boundary_names	final_static_order
+22	A static final field of a nested type is judged too.	boundary_names	nested_type_constant
+23	Once per fault: each badly named constant is a finding.	boundary_names	two_bad_constants
+24	A file with no valid kind line is judged too.	boundary_names	no_kind_line
+25	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	camel_case_name

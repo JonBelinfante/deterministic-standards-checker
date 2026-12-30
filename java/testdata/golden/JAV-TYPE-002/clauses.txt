@@ -1,0 +1,53 @@
+1	A field declared with a raw List fails, at the type name.	type_arguments	field_raw_list
+2	A raw Collection fails.	type_arguments	field_raw_collection
+3	A raw Set fails.	type_arguments	field_raw_set
+4	A raw Map fails.	type_arguments	field_raw_map
+5	A raw Queue fails.	type_arguments	field_raw_queue
+6	A raw Deque fails.	type_arguments	field_raw_deque
+7	A raw Iterable fails, and java.lang needs no import.	type_arguments	field_raw_iterable
+8	A raw Iterator fails.	type_arguments	field_raw_iterator
+9	A raw Optional fails.	type_arguments	field_raw_optional
+10	A raw Comparable fails, and java.lang needs no import.	type_arguments	field_raw_comparable
+11	A raw Comparator fails.	type_arguments	field_raw_comparator
+12	A raw Class fails, and java.lang needs no import.	type_arguments	field_raw_class
+13	A raw ArrayList fails.	type_arguments	field_raw_array_list
+14	A raw HashMap fails.	type_arguments	field_raw_hash_map
+15	A raw HashSet fails.	type_arguments	field_raw_hash_set
+16	A type written with `<?>` is not raw.	wildcard_argument	field_raw_list
+17	A raw type as a method parameter fails.	type_arguments	parameter_raw_list
+18	A raw type as a return type fails.	type_arguments	return_raw_set
+19	A raw type nested in a type argument fails, at the inner name.	nested_with_arguments	argument_raw_list
+20	A raw type in a wildcard bound inside a type argument fails.	wildcard_bound_with_arguments	wildcard_bound_raw
+21	A raw type used as an array element type fails.	array_with_arguments	array_raw_list
+22	A cast to a raw type is not judged.	cast_raw	field_raw_list
+23	A name used as a qualifier, as Map in Map.Entry, is not judged.	qualifier_map_entry	field_raw_map
+24	A raw type in a throws clause fails, at the type name.	throws_not_on_list	throws_raw
+25	A raw type in a catch parameter fails, at the type name.	catch_not_on_list	catch_raw
+26	A raw type as an explicit type argument of a generic method call fails.	generic_call_with_arguments	generic_call_raw
+27	A raw type as a local variable fails.	type_arguments	local_raw_list
+28	A raw type as a record component fails.	type_arguments	component_raw_list
+29	A raw type after `new` fails, at the type name and not at the `new`.	new_with_arguments	new_raw_array_list
+30	The diamond after `new` is not a raw type (TYPE-001 and TYPE-003 prescribe it).	new_diamond	new_raw_array_list
+31	A class that extends a raw type fails.	extends_with_arguments	extends_raw
+32	A class that implements a raw type fails.	implements_with_arguments	implements_raw
+33	An interface that extends a raw type fails.	interface_extends_with_arguments	interface_extends_raw
+34	A type parameter bound is an `extends`, so a raw bound fails.	bound_with_arguments	bound_raw
+35	A fully qualified raw name fails, at its first part.	type_arguments	qualified_raw_list
+36	An annotation or a modifier before the type does not move the finding from the type name.	type_arguments	modifier_before_type
+37	A java.util name that is not imported is not a JDK name.	not_imported	field_raw_list
+38	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	field_raw_list
+39	A name imported or written in full from another package is not a JDK name.	other_package	field_raw_list
+40	A java.lang name that the file declares itself is not a JDK name.	declared_here	field_raw_comparable
+41	A java.lang name that the file imports from another package is not a JDK name.	java_lang_name_imported	field_raw_iterable
+42	A JDK generic type that is not on the pinned list is not judged.	not_on_the_list	field_raw_list
+43	A raw type after `instanceof` is not judged.	instanceof_raw	field_raw_list
+44	A class literal is not judged.	class_literal	field_raw_class
+45	A static call on a generic type is not a declaration.	static_call	field_raw_list
+46	Once per fault: two raw types on one line are two findings.	type_arguments	two_raw_one_line
+47	A two-part name whose first part is an imported JDK name, as List.ArrayList, is not judged.	qualified_by_jdk_name	field_raw_array_list
+48	A raw type in a type pattern, after instanceof or in a case label, is not judged.	type_pattern_raw	type_pattern_beside_raw_field
+49	A raw type in a record pattern is not judged.	record_pattern_raw	record_pattern_beside_raw_field
+50	A method reference such as ArrayList::new is not judged.	method_reference_raw	method_reference_beside_raw_field
+51	The rule applies to a test file.	type_arguments	test_kind
+52	A file with no valid kind line is judged too.	type_arguments	no_kind_line
+53	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_raw_list

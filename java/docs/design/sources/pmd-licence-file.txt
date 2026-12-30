@@ -1,0 +1,23 @@
+Kind: summary in the researcher's words of the full LICENSE file of pmd/pmd, and of the licence page of PMD's documentation site; nothing is quoted.
+Sources, both retrieved 2026-12-21:
+- https://raw.githubusercontent.com/pmd/pmd/main/LICENSE (the URL registered for this file)
+- https://docs.pmd-code.org/latest/license.html
+Completes pmd-licence, which summarised GitHub's licence record rather than the file itself.
+
+The LICENSE file, read in full
+1. A BSD-style licence, copyright InfoEther, LLC, 2003 to 2009. It permits redistribution and use, in source and binary forms, with or without change, if: the copyright notice, conditions and disclaimer are kept in source and reproduced in binary distributions; end-user documentation shipped with a redistribution acknowledges funding from DARPA; and the names of InfoEther and the contributors are not used to endorse derived products without written permission. No warranty, no liability.
+2. The Apache License, Version 2.0, in full, with no copyright holder named (the appendix has only the placeholder).
+The file itself does not say which part of the project each licence covers.
+
+The documentation site's licence page
+- It says the product is under the BSD-style licence, and that a part of it, mostly the package net.sourceforge.pmd.lang.vm, is under Apache 2.0.
+- It states no licence for the documentation itself.
+
+The rule documents already in the register (pmd-java-bestpractices, pmd-java-codestyle, pmd-java-design, pmd-java-rules-index)
+- These pages are generated from the project's sources. Their footer, read on the design page on 2026-12-21, says copyright 2026 PMD Open Source Project, all rights reserved; the page shows PMD 7.30.0, released 27 November 2026.
+- The researcher's reading: the BSD-style licence plausibly reaches the rule descriptions as part of the product's sources, but no page says so, and the site's footer reserves all rights. The licence of the rule text is therefore unclear.
+
+What the standard may do with it
+- Link: yes.
+- Name PMD rules and cite the ideas behind them in our own words: yes; names and ideas are not protected by the copyright in the text.
+- Quote PMD's rule descriptions: not recommended. The rights in the documentation text are reserved and no licence for it is stated.

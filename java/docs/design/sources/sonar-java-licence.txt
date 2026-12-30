@@ -1,0 +1,6 @@
+Kind: summary in the researcher's words of GitHub's licence record for the SonarSource/sonar-java repository.
+Source: https://api.github.com/repos/SonarSource/sonar-java/license. Retrieved 2026-12-21.
+
+- GitHub reports licence key "other" and SPDX NOASSERTION.
+- The licence text is titled "SONAR Source-Available License v1.0", last updated 13 November 2024. It is a source-available licence, not an open-source one.
+- Consequence for this project: SonarJava's rule descriptions are not used as a source of rule text, and its rule keys are not cited. Its terms are for a person to judge if it is ever wanted.

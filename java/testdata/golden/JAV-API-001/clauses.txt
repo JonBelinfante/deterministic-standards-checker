@@ -1,0 +1,45 @@
+1	A field declared `Vector` fails, at the first token of the type name.	modern_types	field_vector
+2	A field declared `Hashtable` fails.	modern_types	field_hashtable
+3	A field declared `Stack` fails.	modern_types	field_stack
+4	A field declared `Dictionary` fails.	modern_types	field_dictionary
+5	A field declared `StringBuffer` fails: the name is in `java.lang`, so it is a JDK name with no import.	modern_types	field_string_buffer
+6	A local variable declared with one of the types fails.	modern_types	local_variable
+7	A parameter declared with one of the types fails.	modern_types	parameter
+8	The return type of a method that is one of the types fails.	modern_types	return_type
+9	A record component declared with one of the types fails.	modern_types	record_component
+10	`new Vector<>()` fails, at the type name after `new`, whatever the declared type.	modern_types	new_vector
+11	`new StringBuffer()` fails, with no import.	modern_types	new_string_buffer
+12	A class that extends one of the types fails, at the type name.	modern_types	extends_class
+13	A class that implements one of the types fails, at the type name.	modern_types	implements_clause
+14	One of the types as a type argument, `List<Vector<String>>`, fails.	modern_types	type_argument
+15	`StringBuffer` as a type argument, `Map<String, StringBuffer>`, fails.	modern_types	type_argument_map
+16	A fully qualified `java.util.Vector` fails, at its first part, `java`.	modern_types	qualified_name
+17	A fully qualified `java.lang.StringBuffer` fails, at `java`.	modern_types	qualified_string_buffer
+18	Once for each fault: a declared type and a `new` of the same type on one line are two findings.	modern_types	two_findings
+19	A legacy type that is a type argument of another legacy type is a second finding, at its own name.	modern_types	nested_type_argument
+20	A method annotated `@Override` is not judged: a legacy type in its return type or parameter passes.	override_signature	parameter
+21	Only the annotated method is exempt: a legacy type in another method of the same class fails.	override_signature	override_other_method
+22	The exemption covers the signature only: a legacy type declared in the body of an `@Override` method fails.	override_signature	override_body
+23	An array is judged by its element type: `Vector<String>[]` fails, at `Vector`.	modern_types	array_field
+24	The type of a pattern variable is a declared type: `other instanceof Vector<?> items` fails, at `Vector`.	modern_types	pattern_variable
+25	A type variable bound, `<T extends Vector<String>>`, fails, at `Vector`.	modern_types	type_bound
+26	A method with no modifier and no annotation, `Vector make()`, is judged: its return type fails.	modern_types	no_modifier_method
+27	A two-part name, `Stack.Vector`, with `import java.util.Stack;` is not the type `Vector`: not judged.	two_part_name	field_vector
+28	A cast, `(Vector) other`, is not judged.	cast_not_judged	field_vector
+29	An `instanceof` test with no pattern variable is not judged.	instance_of_not_judged	field_vector
+30	A class literal, `Vector.class`, is not judged.	class_literal_not_judged	field_vector
+31	A static member access, `Stack.something()`, is not judged.	static_access_not_judged	field_vector
+32	A constructor reference, `Vector::new`, is not judged.	constructor_reference_not_judged	field_vector
+33	A name from a wildcard import, `import java.util.*;`, is not a JDK name: not judged.	wildcard_import	field_vector
+34	A `Stack` imported by name from another package is not a JDK name: not judged.	other_package_import	field_vector
+35	A name from `java.util` that the file does not import is not a JDK name: not judged.	no_import	field_vector
+36	A `StringBuffer` that the file declares is not a JDK name: not judged.	declared_string_buffer	field_string_buffer
+37	A `StringBuffer` imported from another package is not a JDK name: not judged.	imported_string_buffer	field_string_buffer
+38	The import line of a legacy type is not a use, and is not a finding.	import_line_only	field_vector
+39	A qualified name of another package, `com.example.legacy.Vector` or `com.example.text.StringBuffer`, is not a JDK name: not judged.	qualified_other_package	qualified_name
+40	Names that only look like one of the types, such as `StackTraceElement`, `Vectors`, `HashtableOwner`, a variable `stack` or `vector`, and `StringBuilder`, are not judged.	similar_names	field_vector
+41	The text of a type in a comment or in a string literal is not a use.	comment_and_string	field_vector
+42	A file of kind application is judged.	modern_types	application_kind
+43	A file of kind test is judged.	modern_types	test_kind
+44	A file with no valid kind line is judged too.	modern_types	no_kind_line
+45	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_vector

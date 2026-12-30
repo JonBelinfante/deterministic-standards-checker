@@ -31,7 +31,9 @@ from collections import Counter
 from collections.abc import Sequence
 import json
 from pathlib import Path
+import shutil
 import sys
+import tempfile
 
 from tools.agent_tools import common, golden
 
@@ -49,6 +51,7 @@ SAMPLE = "sample"
 RULE = "rule"
 PASSED = "passed"
 ENV_SUFFIX = ".env"
+PATHS = "paths.json"
 
 
 def _tier_limited(root: Path, flavour: common.Flavour, rule: str) -> bool:
@@ -61,11 +64,36 @@ def _tier_limited(root: Path, flavour: common.Flavour, rule: str) -> bool:
     return entries[0].get("tiers", "all") != "all"
 
 
-def _groups(found: list[golden.Sample]) -> list[list[golden.Sample]]:
-    # A sample with an env file beside it needs a run of its own.
-    plain = [item for item in found if not _env_of(item).is_file()]
-    alone = [[item] for item in found if _env_of(item).is_file()]
-    return ([plain] if plain else []) + alone
+def judged_path(folder: Path, sample: golden.Sample) -> str | None:
+    """Give the path a sample is judged under, when paths.json has one.
+
+    Args:
+        folder: The rule's golden folder.
+        sample: The sample.
+
+    Returns:
+        The path, or None when the sample is judged under its own.
+    """
+    # The path a sample is judged under, when paths.json gives one.
+    listing = folder / PATHS
+    if not listing.is_file():
+        return None
+    found = json.loads(listing.read_text(encoding=ENCODING))
+    return found.get(sample.path.stem)
+
+
+def _groups(
+    folder: Path, found: list[golden.Sample]
+) -> list[list[golden.Sample]]:
+    # A sample with an env file beside it, or with a path of its own,
+    # needs a run of its own.
+    def alone(item: golden.Sample) -> bool:
+        listed = judged_path(folder, item) is not None
+        return _env_of(item).is_file() or listed
+
+    plain = [item for item in found if not alone(item)]
+    single = [[item] for item in found if alone(item)]
+    return ([plain] if plain else []) + single
 
 
 def _env_of(sample: golden.Sample) -> Path:
@@ -83,6 +111,35 @@ def _command(
     return command + [str(item.path) for item in group]
 
 
+def _run(
+    root: Path,
+    flavour: common.Flavour,
+    folder: Path,
+    group: list[golden.Sample],
+    rule: str,
+) -> dict[str, list[str]]:
+    command = _command(flavour, folder, group)
+    done = common.run(command, root / flavour.folder, SECONDS)
+    if done.code not in ANSWERED:
+        text = done.output.replace(f"{root}/", "").strip()[:MAX_SHOWN]
+        message = f"the checker gave no verdict (exit {done.code}): {text}"
+        raise common.CannotRunError(message)
+    try:
+        files = json.loads(done.output)["files"]
+    except ValueError as error:
+        text = done.output.replace(f"{root}/", "").strip()[-MAX_SHOWN:]
+        message = f"the checker gave no report (exit {done.code}): {text}"
+        raise common.CannotRunError(message) from error
+    found = {}
+    for file in files:
+        places = [item["location"] for item in file["findings"]
+                  if item[RULE] == rule]
+        found[file["path"]] = [
+            f"{place['line']}:{place['column']}" for place in places
+        ]
+    return found
+
+
 def _positions(
     root: Path,
     flavour: common.Flavour,
@@ -90,20 +147,17 @@ def _positions(
     rule: str,
 ) -> dict[str, list[str]]:
     folder = golden.folder_of(root, flavour, rule)
-    command = _command(flavour, folder, group)
-    done = common.run(command, root / flavour.folder, SECONDS)
-    if done.code not in ANSWERED:
-        text = done.output.replace(f"{root}/", "").strip()[:MAX_SHOWN]
-        message = f"the checker gave no verdict (exit {done.code}): {text}"
-        raise common.CannotRunError(message)
-    found = {}
-    for file in json.loads(done.output)["files"]:
-        places = [item["location"] for item in file["findings"]
-                  if item[RULE] == rule]
-        found[file["path"]] = [
-            f"{place['line']}:{place['column']}" for place in places
-        ]
-    return found
+    judged = judged_path(folder, group[0]) if len(group) == 1 else None
+    if judged is None:
+        return _run(root, flavour, folder, group, rule)
+    with tempfile.TemporaryDirectory() as temporary:
+        base = Path(temporary).resolve()
+        target = base / judged
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(group[0].path, target)
+        staged = golden.Sample(group[0].kind, target)
+        found = _run(root, flavour, base, [staged], rule)
+    return {group[0].name: found.get(judged, [])}
 
 
 def _compare(
@@ -152,7 +206,7 @@ def results(
                    "fragments cannot show: use the flavour's own tests")
         raise common.CannotRunError(message)
     got: dict[str, list[str]] = {}
-    for group in _groups(found):
+    for group in _groups(folder, found):
         got.update(_positions(root, flavour, group, rule))
     return [
         _compare(item, got.get(item.name, []), positions=flavour.positions)

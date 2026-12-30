@@ -1,0 +1,24 @@
+1	`a != null && a.b() != null` fails, at the first token of the chain.	optional_chain	two_step_chain
+2	A chain of three tests, each built from the one before, is one finding, at the first token of the chain.	optional_chain	three_step_chain
+3	A later test may read a field of the earlier one, `a != null && a.b != null`.	optional_chain	field_chain
+4	The built-from test need not follow the first test directly: `a != null && b != null && b.c() != null` is reported at the `a`.	optional_chain	unrelated_head
+5	A chain in the condition of an `if` is judged too.	optional_chain	in_if_condition
+6	Once for each chain: two chains are two findings.	optional_chain	two_chains
+7	Two `!= null` tests of unrelated names, and a later test built from a name other than the earlier one, are not the form.	unrelated_tests	two_step_chain
+8	The later test is the one built from the earlier: the same two tests in the reverse order are not the form.	reversed_order	two_step_chain
+9	A name that only starts with the earlier name is not built from it.	name_prefix	two_step_chain
+10	A chain needs two `!= null` tests: one test beside another kind of operand, and a later `== null` test, are not the form.	single_null_test	two_step_chain
+11	A chain of `== null` tests joined by `||` is not the form.	or_form	two_step_chain
+12	Tests in nested `if` statements are not one chain.	nested_ifs	two_step_chain
+13	An operand before the run, `open && a != null && a.b() != null`, does not move the position: the finding is at the first `!= null` test.	optional_chain	operand_before
+14	An operand after the run, `a != null && a.b() != null && open`, does not stop it being a chain.	optional_chain	operand_after
+15	A later test that uses the earlier name as an argument, `a != null && find(a) != null`, is not built from it.	argument_use	two_step_chain
+16	Another operand between the tests, `a != null && x && a.b() != null` or `a != null && a.isOpen() && a.b() != null`, does not stop it being a chain: the finding is at the first `a != null`.	optional_chain	operand_between
+17	The same path tested twice, `a != null && a != null`, is not a later test built from an earlier one.	same_path_twice	two_step_chain
+18	A bracketed operand, `(a != null) && a.b() != null` or `a != null && (a.b() != null)`, is not a test, so the chain has one test only.	bracketed_operands	two_step_chain
+19	`null != a` with `null` on the left is not a test, so `null != a && null != a.b()` has no test and `null != a && a.b() != null` has one.	null_on_the_left	two_step_chain
+20	A file of kind library is judged.	optional_chain	two_step_chain
+21	A file of kind application is judged.	optional_chain	application_kind
+22	A file of kind test is not judged.	test_kind_not_judged	two_step_chain
+23	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	two_step_chain
+24	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	two_step_chain

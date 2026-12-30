@@ -1,0 +1,29 @@
+1	A `;` that is a statement by itself in a block, `x = 1;;`, fails, at the second `;`; a block with no stray `;` passes.	no_stray_semicolon	empty_in_block
+2	A `;` alone in a block, as its only statement, fails.	no_stray_semicolon	lone_in_method_body
+3	A `;` after the block of a statement, `};`, fails.	no_stray_semicolon	empty_after_block
+4	A `;` after a label, `done: ;`, fails, at the `;`.	no_stray_semicolon	empty_after_label
+5	Once per fault: `step();;;` has two stray semicolons, so two findings.	no_stray_semicolon	several_in_a_row
+6	A `;` between the members of a type, after a method, `void run() { };`, fails, at the `;`.	no_stray_semicolon	member_after_method
+7	A `;` between the members of a type, after a field, `int count;;`, fails, at the second `;`.	no_stray_semicolon	member_after_field
+8	A `;` after an import fails, at the second `;`.	no_stray_semicolon	after_import
+9	A `;` after a static import fails too.	no_stray_semicolon	after_static_import
+10	A `;` after a top-level type, `};`, fails, at the `;`.	no_stray_semicolon	after_top_level_type
+11	A `;` after each of two top-level types is two findings, one at each `;`.	no_stray_semicolon	after_each_top_level_type
+12	The `;` that ends the constant list of an enum is not judged, with or without members after it.	enum_constant_list	member_after_method
+13	The `;` that separates the resources of a `try`, and the one that ends them, are not judged.	try_resources	empty_in_block
+14	The `;` of a `for` header, `for (;;)`, is not judged.	for_header	empty_in_block
+15	A body that is only `;` after `if` or `else` is not judged: FLOW-001 reports it.	empty_body_after_if_else	empty_in_block
+16	A body that is only `;` after `for`, `while` or `do` is not judged: FLOW-001 reports it.	empty_body_after_loops	empty_in_block
+17	A `;` that the syntax needs is not a stray one: after an array initialiser, a lambda, an anonymous class, a `switch` expression, `do ... while (x);`, an abstract method, and inside a string, a character or a comment.	required_semicolons	member_after_field
+18	A file of kind application is judged.	no_stray_semicolon	application_kind
+19	A file of kind test is judged.	no_stray_semicolon	test_kind
+20	A file with no valid kind line is judged too.	no_stray_semicolon	no_kind_line
+21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	empty_in_block
+22	A `;` between the members of the body of an enum constant, `ON { void run() { }; }`, fails, at the `;`.	no_stray_semicolon	enum_constant_body
+23	A `;` between the members of an anonymous class body, `new Object() { void run() { }; }`, fails, at the `;`.	no_stray_semicolon	anonymous_class_body
+24	The `;` after the constant list of an enum is not judged but a second one, `ON;;`, is a stray `;` and fails, at the second `;`.	enum_constant_list	enum_second_semicolon
+25	A `;` after the `package` declaration is not judged: only the forms the text names are.	after_package	after_import
+26	A `;` between two imports is not judged: only the `;` after the last import is.	between_imports	after_import
+27	A `;` before the `package` declaration, the first token of the file, is not judged.	before_package	after_import
+28	A `;` in a type body with no member, `class A { ; }`, fails, at the `;` (approved reading 32).	no_stray_semicolon	only_semicolon_body
+29	A `;` before the first member of a type, `class B { ; int x; }`, fails, at the `;` (approved reading 32).	no_stray_semicolon	before_first_member

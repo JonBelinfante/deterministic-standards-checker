@@ -1,0 +1,36 @@
+1	A stream passes; a list declared with `new ArrayList<>()` and filled by an enhanced `for` that only adds fails, at the `for` keyword.	stream_used	list_loop
+2	`new LinkedList<>()` is judged like `new ArrayList<>()`.	stream_used	linked_list_loop
+3	The body may be one `if` around the `add`, a filter: the finding is at the `for`.	stream_used	filtering_loop
+4	A body with no braces is the body too.	stream_used	braceless_body
+5	An `if` with no braces around the `add` is the `if` too.	stream_used	braceless_if
+6	Only those two collections: a `HashSet` is not judged.	other_collection	list_loop
+7	`new ArrayList<String>()`, with the type argument written out and no constructor argument, is judged like the diamond.	stream_used	explicit_array_list
+8	`new LinkedList<String>()`, with the type argument written out and no constructor argument, is judged like the diamond.	stream_used	explicit_linked_list
+9	The initialiser is `new ArrayList<>()` with no argument: `new ArrayList<>(seed)` starts with elements and is not judged.	constructor_with_argument	list_loop
+10	Declared and initialised as one statement: a declaration followed by a separate assignment is not judged.	declared_then_assigned	list_loop
+11	Followed at once by the loop: another statement between the declaration and the loop is not judged.	statement_between	list_loop
+12	The loop is an enhanced `for`: a plain `for` is not judged.	plain_for_loop	list_loop
+13	The body is only the `add`: a body with another statement is not judged.	extra_statement_in_body	list_loop
+14	The `add` is to the declared variable: another list is not judged.	adds_to_other_list	list_loop
+15	The call is `name.add(expression)`: `addAll` is not judged.	other_method_call	list_loop
+16	The call has one argument: `add(0, item)`, with an index, is not judged.	add_with_index	list_loop
+17	One `if` around the `add`: two nested `if` statements are not judged.	two_ifs_nested	filtering_loop
+18	The `if` has no `else`: an `if` with an `else` around the `add` is not judged.	if_with_else	filtering_loop
+19	The `if` holds only the `add`: an `if` with another statement is not judged.	if_with_extra_statement	filtering_loop
+20	Once for each loop: two such loops are two findings, each at its own `for`.	stream_used	two_loops
+21	Brackets round the name do not hide it: `(names).add(item);` is the `add` of the declared variable.	stream_used	bracketed_receiver
+22	The `add` is on the declared variable: `this.add(item);` is a call on the object, and is not judged.	this_add_call	list_loop
+23	The declaration must be a list: an `int` followed by the loop passes.	declaration_not_a_list	list_loop
+24	A body of `count++;` is not an `add`.	increment_body	list_loop
+25	A body of `total += item;` is not an `add`.	compound_assignment_body	list_loop
+26	A body of `names.add(item).toString();` is not only the `add`: its value is used.	chained_call_body	list_loop
+27	A call with explicit method type arguments, `names.<String>add(item);`, is not judged.	explicit_method_type_arguments	list_loop
+28	The declaration and the loop are next to each other in a colon `case`: the loop is judged, at its `for`.	stream_used	colon_case
+29	The declaration and the loop are next to each other in the block of an arrow `case`: the loop is judged too.	stream_used	arrow_case_block
+30	A declaration in one arrow `case` and the loop in the next one are not next to each other, and are not judged.	cases_apart	arrow_case_block
+31	One statement that declares two lists is not the form: a loop that follows and adds to the first is not judged.	two_declarators	list_loop
+32	`new ArrayList<String>.Inner<>()` creates another class, and is not judged.	inner_class_creation	list_loop
+33	A file of kind application is judged.	stream_used	application_kind
+34	A test is not judged.	test_kind_not_judged	list_loop
+35	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	list_loop
+36	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	list_loop

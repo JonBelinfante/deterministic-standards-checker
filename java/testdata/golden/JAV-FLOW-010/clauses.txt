@@ -1,0 +1,32 @@
+1	An assignment in the condition of an `if`, `if (ready = check())`, fails, at the target of the assignment; an `if` with no assignment passes.	no_assignment_in_conditions	assignment_in_if
+2	An assignment in the condition of a `while` fails, at its target, when it is not the read idiom.	no_assignment_in_conditions	assignment_in_while
+3	An assignment in the condition of a `do`-`while` fails, at its target, when it is not the read idiom.	no_assignment_in_conditions	assignment_in_do_while
+4	An assignment in the condition of a `?:`, `(ready = check()) ? 1 : 2`, fails, at its target.	no_assignment_in_conditions	assignment_in_conditional
+5	An assignment in the condition (the middle part) of a `for` fails, at its target.	no_assignment_in_conditions	assignment_in_for
+6	A compound assignment, `+=`, `>>>=` or `|=`, fails like `=`, at its target.	no_assignment_in_conditions	compound_assignment
+7	An assignment under `!` fails.	no_assignment_in_conditions	assignment_under_not
+8	An assignment under `&&` or under `||` fails.	no_assignment_in_conditions	assignment_under_logical_operators
+9	An assignment at any depth of parentheses fails, at its target and not at the bracket.	no_assignment_in_conditions	assignment_in_parentheses
+10	The condition of an `if` has no exemption: the read idiom fails there, with the assignment on either side of the comparison.	read_idiom_in_while	read_idiom_in_if
+11	The condition of a `?:` has no exemption: the read idiom fails.	read_idiom_in_while	read_idiom_in_conditional
+12	The condition of a `for` has no exemption: the read idiom fails there.	read_idiom_in_while	read_idiom_in_for
+13	The position is the first token of the target: `this` for `this.ready = ...`, `flags` for `flags[0] = ...`.	no_assignment_in_conditions	target_forms
+14	Once per fault: two assignments in one condition are two findings.	no_assignment_in_conditions	two_assignments_in_if
+15	An assignment that is not a direct operand of a comparison, the inner one of `(a = (b = c)) != null`, is a finding, at its target (in an `if`, the outer one is a finding too).	read_idiom_in_while	nested_assignment_in_if
+16	`++` and `--` are not assignments: a condition with them passes.	increment_and_decrement	assignment_in_if
+17	An assignment inside a lambda or a class body that sits in the condition is not in the condition.	assignment_in_lambda_or_class_body	assignment_in_if
+18	An assignment that is not in a condition passes: the init and update of a `for`, a statement, the branch of a `?:`, the right side of an assignment.	assignment_outside_conditions	assignment_in_for
+19	The condition of a `while` that is one comparison whose operand is an assignment in its own parentheses passes: `!= null`, `> 0`, and `>= 0 && total < limit`.	read_idiom_in_while	assignment_in_while
+20	The same idiom in the condition of a `do`-`while` passes.	read_idiom_in_do_while	assignment_in_do_while
+21	The six operators `==`, `!=`, `<`, `<=`, `>` and `>=` all make the idiom.	read_idiom_operators	assignment_in_while
+22	The assignment may be the right operand of the comparison: `null != (line = next())`.	read_idiom_assignment_on_the_right	assignment_in_while
+23	An assignment in more than one pair of parentheses is still the idiom in a `while`; in an `if` it fails.	read_idiom_double_parentheses	assignment_in_parentheses
+24	Parentheses alone do not make the idiom: an assignment in its own parentheses that is not an operand of a comparison, `while ((ready = check()))`, fails.	read_idiom_double_parentheses	parenthesised_assignment_in_while
+25	A unary minus before a literal is part of the literal: `!= -1` is the idiom.	read_idiom_minus_literal	assignment_in_while
+26	Two or more comparisons joined by `&&`, each assignment in its own parentheses, are the idiom.	read_idiom_two_comparisons	two_assignments_in_if
+27	A condition joined by `||` is not the idiom: every assignment in it fails, at its target.	read_idiom_in_while	while_with_or
+28	A condition joined by `&&` to an operand that is not a comparison is not the idiom: the assignment fails.	read_idiom_in_while	while_and_with_plain_operand
+29	A file of kind application is judged.	no_assignment_in_conditions	application_kind
+30	A file of kind test is judged.	no_assignment_in_conditions	test_kind
+31	A file with no valid kind line is judged too.	no_assignment_in_conditions	no_kind_line
+32	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	assignment_in_if

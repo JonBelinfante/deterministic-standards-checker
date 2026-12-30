@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of Oracle's javadoc guide page "Markdown in Documentation Comments" (Java SE 23 documentation) and of the inside.java notice that JEP 467 was targeted to JDK 23; nothing is quoted.
+Sources, both retrieved 2026-12-21:
+- https://docs.oracle.com/en/java/javase/23/javadoc/using-markdown-documentation-comments.html (the URL registered for this file)
+- https://inside.java/2024/05/09/jep467-targeted-to-jdk23/
+
+- Markdown documentation comments are runs of adjacent end-of-line comments each starting with ///. The javadoc tool reads them as CommonMark with extensions for tags and links; a line without /// splits the comment.
+- The page is part of the Java SE 23 documentation; inside.java lists JEP 467 (Markdown Documentation Comments) as targeted to JDK 23. The javadoc guide page itself does not name the release.
+- Consequence noted by the researcher: under a Java 21 baseline, javadoc reads only /** ... */ as documentation; a /// line is an ordinary comment to the language and to the Java 21 javadoc tool. A "Javadoc on public API" rule for Java 21 would look for /** ... */.

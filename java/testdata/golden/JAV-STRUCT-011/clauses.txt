@@ -1,0 +1,22 @@
+1	Overloads declared next to each other are in order.	overloads_together	method_between
+2	A method with another name between two overloads fails, at the name token of the second overload.	overloads_together	method_between
+3	A field between two overloads fails.	overloads_together	field_between
+4	A nested type between two overloads fails.	overloads_together	nested_class_between
+5	A constructor between two overloads fails.	overloads_together	constructor_between
+6	An initialiser block between two overloads fails.	overloads_together	initialiser_between
+7	A static initialiser block between two overloads fails.	overloads_together	static_initialiser_between
+8	An overload that follows a separated one, and is next to it, adds no finding.	overloads_together	separated_overload_one_finding
+9	Once per fault: each overload that is not next to the one before it fails, at its name token.	overloads_together	separated_twice
+10	Each name is judged on its own: two names give two findings.	overloads_together	two_names_interleaved
+11	Constructors are not overloads that must be together.	constructors_apart	constructor_between
+12	The rule applies to the body of an anonymous class.	anonymous_class_together	anonymous_class_between
+13	The rule applies to the body of an enum constant, as to an anonymous class.	enum_constant_body_together	enum_constant_body_between
+14	The rule applies to the body of a local class.	local_class_together	local_class_between
+15	The rule applies to the body of an interface.	interface_together	interface_between
+16	The rule applies to the body of an enum.	enum_together	enum_between
+17	The rule applies to the body of a record.	record_together	record_between
+18	A comment or a blank line between overloads is no member.	comments_between	method_between
+19	Names that differ in letter case are different names.	case_differs	method_between
+20	A method of a nested class that has the same name is of another class.	same_name_in_two_classes	nested_class_between
+21	A file with no valid kind line is judged too.	overloads_together	no_kind_line_method_between
+22	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	method_between

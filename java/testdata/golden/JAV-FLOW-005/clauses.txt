@@ -1,0 +1,15 @@
+1	`"admin".equals(name)` passes; `name == "admin"` fails, at the opening quote of the literal.	equals_method	literal_on_right
+2	A string literal on the left of `==` fails, at the literal.	equals_method	literal_on_left
+3	`!=` with a string literal operand fails, at the literal.	equals_method	not_equals
+4	A text block as an operand of `==` fails, at its opening `"""`.	equals_method	text_block
+5	Once per fault: two such comparisons are two findings.	equals_method	two_comparisons
+6	Two string literals compared by `==` are two findings, one at each literal.	equals_method	two_literals
+7	A parenthesised string literal is still the operand: it fails, at the literal, not at the parenthesis.	equals_method	parenthesised_literal
+8	A parenthesised string literal on the left, `("admin") == name`, fails, at the literal.	equals_method	parenthesised_literal_on_left
+9	A parenthesised string literal after `!=` fails, at the literal.	equals_method	parenthesised_not_equals
+10	A concatenation is not a string literal: `name == "admin" + suffix` passes.	concatenation	literal_on_right
+11	`null`, a `char` literal and a number are not string literals: `==` and `!=` with them pass.	other_operands	literal_on_right
+12	A file of kind application is judged.	equals_method	application_kind
+13	A file of kind test is judged.	equals_method	test_kind
+14	A file with no valid kind line is judged too.	equals_method	no_kind_line
+15	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	literal_on_right

@@ -1,0 +1,17 @@
+Kind: summary in the researcher's words of five pages of Oracle's Java SE 21 "Java Language Updates" guide; nothing is quoted. Where the fetch tool supplied knowledge not on the page, it is marked "not on the page".
+Sources, all retrieved 2026-12-21:
+- https://docs.oracle.com/en/java/javase/21/language/records.html (the URL registered for this file)
+- https://docs.oracle.com/en/java/javase/21/language/switch-expressions-and-statements.html
+- https://docs.oracle.com/en/java/javase/21/language/pattern-matching.html
+- https://docs.oracle.com/en/java/javase/21/language/text-blocks.html
+- https://docs.oracle.com/en/java/javase/21/language/sealed-classes-and-interfaces.html
+
+Records. A record declares, for each component, a private final field and a public accessor of the same name, plus a canonical constructor, equals, hashCode and toString over the components. A record is implicitly final, may implement interfaces, and may not declare other instance fields or instance initialisers. A compact constructor validates or normalises the parameters, which are then assigned to the fields. Not on the page: final fields make a record only shallowly immutable, so a List component can still be changed unless the constructor copies it (for example with List.copyOf).
+
+Switch. An arrow label (case L ->) runs only its own expression, block or throw and never falls through; a colon label starts a statement group that falls through unless it ends with break or yield. The page recommends arrow labels as less error-prone. yield gives the value of a switch expression from a block or colon group. A switch expression must be exhaustive (an enum switch covering every constant needs no default). A switch statement must be exhaustive when it uses patterns or null labels or its selector is not a legacy type. Not on the page: whether arrow and colon labels may be mixed in one switch (the JLS forbids it).
+
+Patterns. instanceof takes a type pattern that binds a variable in the scope where the match is proved, including after a negated test that returns. Record patterns take a record apart and nest. A switch may use type and record patterns, guards with when, and case null; a switch over a sealed type or over all enum constants needs no default when every case is covered; a label that an earlier label dominates is a compile-time error. The page shows unnamed patterns (_) too; the fetch tool attributed their status (preview in 21, final in 22) to the JEPs, which agrees with the source oracle-language-changes-25.
+
+Text blocks. The Java 21 page is a stub pointing to the programmer's guide and JEP 378; the summary of when to use a text block (multi-line text, not single-line strings) and of the \s and line-continuation escapes came from that wider material, not from this page.
+
+Sealed types. sealed restricts which classes may extend or implement a type; permits lists them and may be left out when they are in the same compilation unit. Each permitted subclass is final, sealed or non-sealed (records are implicitly final), extends the sealed type directly and is in the same module (or package, in the unnamed module). Not on the page: an exhaustive switch over a sealed type needs no default and fails to compile when a new subtype is added.

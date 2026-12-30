@@ -1,0 +1,7 @@
+Kind: summary in the researcher's words of the JDK 21 API page of java.nio.charset.Charset; nothing is quoted. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/charset/Charset.html. Retrieved 2026-12-27.
+
+- Charset.defaultCharset() returns the JVM's default charset. The page says it is UTF-8 unless an implementation changes it. The page does not narrate the Java 18 change (see inside-java-jep400 for that).
+- The default can be changed with the file.encoding system property on the command line; if it is set to COMPAT, the default comes from native.encoding, which usually depends on the operating system's locale and charset.
+- The page notes that StandardCharsets defines constants for the required standard charsets (US-ASCII, ISO-8859-1, UTF-8, UTF-16BE, UTF-16LE, UTF-16).
+- The page does not advise naming a charset in code.

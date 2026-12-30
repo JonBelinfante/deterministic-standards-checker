@@ -1,0 +1,31 @@
+1	A method whose return type is `List` and that has `return null;` fails, at the `return` keyword.	empty_collection	null_list
+2	Each of the interfaces `Collection`, `Deque`, `List`, `Map`, `Queue` and `Set` is judged.	empty_collection	collection_interfaces
+3	Each of the nine concrete types `ArrayDeque`, `ArrayList`, `HashMap`, `HashSet`, `LinkedHashMap`, `LinkedHashSet`, `LinkedList`, `TreeMap` and `TreeSet` is judged.	empty_collection	collection_classes
+4	A method whose return type is `Optional` is judged too.	optional_empty	optional_null
+5	A collection type written fully qualified is judged.	empty_collection	qualified_list
+6	Once for each `return null;`: two in one method are two findings.	empty_collection	two_nulls_in_method
+7	A `return null;` inside a `catch` block is judged.	empty_collection	null_in_catch
+8	A `return` in a lambda is not counted; a `return null;` of the method itself, beside a lambda, still is.	lambda_return_not_counted	null_beside_lambda
+9	A method annotated `@Override` is exempt.	override_exempt	other_annotation
+10	A method annotated `@Nullable` is exempt.	nullable_exempt	other_annotation
+11	An annotation other than `@Override` or `@Nullable` does not exempt; `@Override` still exempts when another annotation stands beside it.	override_with_other_annotation	other_annotation
+12	The exemption belongs to the annotated method only; a second method of the class is still judged.	override_exempt	annotation_on_other_method
+13	A default method of an interface is judged too.	empty_collection	interface_default_method
+14	A method of a nested type is judged too.	empty_collection	nested_type
+15	A generic method is judged too.	empty_collection	generic_method
+16	Only the statement `return null;` is judged: a conditional that may give `null`, and a returned variable that holds `null`, are not.	null_by_other_forms	null_list
+17	A return type that the list does not name (`Iterable`, `OptionalInt`, `Stream`, `Map.Entry`, an array, `String`) is not judged by this rule.	unlisted_types	null_list
+18	A `List` that is imported from another package is not a JDK collection.	other_package_list	null_list
+19	A collection name that the file does not import is not a JDK name, so it is not judged by this rule.	no_import_list	null_list
+20	A `return null;` in a method of an anonymous class belongs to that method, and is judged by its return type; the outer method is not judged for it.	anonymous_method_other_type	anonymous_class_method
+21	A `return null;` in a method of a local class belongs to that method, and is judged by its return type.	anonymous_method_other_type	local_class_method
+22	An annotation written qualified, `@java.lang.Override` or `@javax.annotation.Nullable`, exempts the method.	qualified_annotations_exempt	other_annotation
+23	`@Nullable` among the modifiers, after `public` and before the return type, annotates the method and exempts it.	nullable_after_modifier	other_annotation
+24	`@Nullable` inside the return type, on a type argument, does not annotate the method and does not exempt it.	nullable_exempt	type_argument_annotation
+25	`return (null);` and `return (List<String>) null;` are not the statement `return null;` and are not findings.	parenthesised_null	null_list
+26	A two-part type name such as `Map.List` is not `List` or `Map`, even with `java.util.Map` imported, so it is not judged by this rule.	two_part_type	null_list
+27	A file of kind library is judged.	empty_collection	null_list
+28	A file of kind application is judged.	empty_collection	application_kind
+29	A file of kind test is not judged.	test_kind_not_judged	null_list
+30	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	null_list
+31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	null_list

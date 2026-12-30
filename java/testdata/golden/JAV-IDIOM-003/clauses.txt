@@ -1,0 +1,17 @@
+1	An assignment of a `switch` expression passes; a `switch` statement with a `default` arm and one assignment to the same variable in every arm fails, at the `switch` keyword.	assignment_of_switch_expression	assignments_with_default
+2	An arm that is one `throw` counts with the arms that assign: `default -> throw ...;` fails.	assignment_of_switch_expression	assignments_and_throw
+3	The same field in every arm, `this.label = ...`, fails.	assignment_of_switch_expression	field_target
+4	A `switch` with no `default` arm is not the pattern, and passes.	no_default	assignments_with_default
+5	Arms that assign different variables pass.	different_variables	assignments_with_default
+6	An arm that has two statements is not one assignment, and the `switch` passes.	arm_with_two_statements	assignments_with_default
+7	An arm that is a call, not an assignment, clears the `switch`.	arm_not_assignment	assignments_with_default
+8	Once per fault: two such `switch` statements are two findings.	assignment_of_switch_expression	two_switches
+9	Only a plain `=` is an assignment: arms of `+=` pass.	compound_assignments	assignments_with_default
+10	`this.label` and `label` are the same field: arms that mix the two forms fail.	assignment_of_switch_expression	this_and_plain_field
+11	Only the arrow form counts: a colon `switch` passes.	colon_assignments	assignments_with_default
+12	At least one arm must assign: a `switch` whose arms all `throw` passes.	all_throw_arms	assignments_with_default
+13	An arm that is one assignment inside braces, `case 1 -> { label = ...; }`, counts as one assignment: with a `default` the `switch` fails, at the `switch` keyword (Q161).	assignment_of_switch_expression	braced_assignments
+14	A file of kind application is judged.	assignment_of_switch_expression	application_kind
+15	A file of kind test is judged.	assignment_of_switch_expression	test_kind
+16	A file with no valid kind line is judged too.	assignment_of_switch_expression	no_kind_line
+17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	assignments_with_default

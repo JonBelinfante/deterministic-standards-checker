@@ -1,0 +1,27 @@
+1	`@Target({ElementType.TYPE})` fails, at its `@`; `@Target(ElementType.TYPE)` passes.	target_short	target_braces
+2	A named argument is judged: `roles = {"admin"}` fails, `roles = "admin"` passes.	no_braces	named_braces
+3	A trailing comma does not make a second element: `{"admin",}` fails.	two_with_trailing_comma	trailing_comma
+4	A comma inside a string is not a separator: `{"admin,staff"}` is one element and fails.	no_braces	comma_in_string
+5	An empty array `{}` is not judged.	empty_array	named_braces
+6	An array of two or more elements is not judged, also an array of annotations.	two_elements	named_braces
+7	Once for each annotation: two arguments at fault in one annotation are one finding.	no_braces	two_faulty_one_finding
+8	An annotation with one array at fault and one array that is sound is one finding.	no_braces	faulty_and_sound_array
+9	Once for each annotation: two annotations at fault are two findings.	no_braces	two_annotations
+10	The one element may be of any kind: a class literal, a number, a constant.	no_braces	elements_of_any_kind
+11	An array of one inner annotation fails, at the `@` of the outer annotation: `@Outer({@Inner("a")})`.	no_braces	outer_array_of_annotation
+12	An inner annotation is judged on its own, at its own `@`: in `@Outer(@Inner({"a"}))` the finding is at `@Inner`.	no_braces	inner_array
+13	An annotation written with its package, `@javax.annotation.security.RolesAllowed({"admin"})`, is judged.	no_braces	qualified_braces
+14	An annotation on a class is judged.	no_braces	braces_on_class
+15	An annotation on a field, on a parameter and on a local variable is judged.	no_braces	braces_on_variables
+16	An array whose braces and element stand on several lines is judged, at the `@` on its first line.	no_braces	braces_on_several_lines
+17	A comment and white space inside the braces do not make a second element.	no_braces	braces_with_comment
+18	An ordinary array initialiser is not an annotation argument: `String[] x = {"a"};` and `new String[] {"a"}` pass.	ordinary_arrays	named_braces
+19	The body of a `default` method of an interface is not the default value of an annotation element.	default_method_body	named_braces
+20	In an annotation type, a default written as a single value without braces passes; a default of `{}` or of two or more elements is not judged.	default_values_not_judged	named_braces
+21	In an annotation type, a default of one braced element fails, at the `{` of the default value: `String[] roles() default {"admin"};`.	default_values_not_judged	default_braces_single
+22	Once for each default: two defaults of one braced element in one annotation type are two findings, and a default of `{}` between them is not judged.	default_values_not_judged	default_braces_two_defaults
+23	Text in a comment, in a Javadoc comment and in a string that looks like `@Secured({"admin"})` is not an annotation.	text_not_annotation	named_braces
+24	A file of kind application is judged.	no_braces	application_kind
+25	A file of kind test is judged.	no_braces	test_kind_judged
+26	A file with no valid kind line is judged: the rule is for all kinds.	no_braces	no_kind_line
+27	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	named_braces

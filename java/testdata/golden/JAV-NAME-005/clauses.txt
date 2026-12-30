@@ -1,0 +1,18 @@
+1	An enum constant written with a capital first letter only fails, at its name token.	upper_snake_constants	capitalised
+2	An enum constant in lower case fails.	upper_snake_constants	lower_case
+3	An enum constant in lowerCamelCase fails.	upper_snake_constants	camel_case
+4	An enum constant in lower case with an underscore fails.	upper_snake_constants	lower_snake
+5	An enum constant in mixed case with an underscore fails.	upper_snake_constants	mixed_snake
+6	A leading underscore fails.	upper_snake_constants	leading_underscore
+7	A trailing underscore fails.	upper_snake_constants	trailing_underscore
+8	Two underscores in a row fail.	upper_snake_constants	double_underscore
+9	Once per fault: each badly named constant is a finding.	upper_snake_constants	two_bad_constants
+10	Two bad constants on one line are two findings.	upper_snake_constants	same_line
+11	A constant with arguments is judged by its name.	upper_snake_constants	with_arguments
+12	A constant with a class body is judged by its name.	upper_snake_constants	with_body
+13	An annotation before the constant does not move the finding.	upper_snake_constants	annotated
+14	The other members of an enum are not enum constants.	members_not_judged	capitalised
+15	The constants of a nested enum are judged.	nested_and_local_upper	nested_enum
+16	The constants of a local enum are judged.	nested_and_local_upper	local_enum
+17	A file with no valid kind line is judged too.	upper_snake_constants	no_kind_line
+18	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	capitalised

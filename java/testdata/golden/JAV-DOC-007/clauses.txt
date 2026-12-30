@@ -1,0 +1,27 @@
+1	A method with a `throws` clause and a comment with no `@throws` tag fails, at the `/**`.	throws_documented	missing_tag
+2	A tag for another type, `Exception` or `IllegalStateException`, does not stand in for the type in the clause.	throws_documented	other_type_tagged
+3	A type named in the comment's text, `{@link ...}` or `{@code @throws ...}`, is not a tag.	throws_documented	named_in_text
+4	Each type needs its tag: one tag for a clause of two types fails.	throws_documented	one_of_two
+5	Once for each Javadoc comment: two types with no tag in one comment are one finding.	throws_documented	several_missing
+6	Two comments with a missing tag are two findings.	throws_documented	two_comments
+7	The Javadoc of a constructor is judged too.	throws_documented	constructor
+8	The Javadoc of an interface method with no modifier is judged: the method is public API.	throws_documented	interface_method
+9	The Javadoc of a protected method is judged.	throws_documented	protected_method
+10	A type named qualified in the clause needs its tag: a qualified name with no tag fails.	qualified_names	qualified_missing
+11	Two qualified names are compared as written: `throws java.io.IOException` with `@throws com.other.IOException` has no tag for the clause type, and the equal qualified pair passes.	qualified_names	qualified_differ
+12	A type variable named in the clause needs its tag: `throws E` with `@throws E` passes and with no tag fails.	type_variable	type_variable_missing
+13	A type named twice in the clause needs one tag: with one tag it passes, and with none it is one finding.	named_twice	named_twice_missing
+14	An `@exception` tag counts like a `@throws` tag.	exception_tag	missing_tag
+15	A simple name in the clause with a qualified name in the tag, and the reverse, are the same type.	mixed_names	missing_tag
+16	The tags need not be in the order of the clause: the tags are matched by type.	tag_order	one_of_two
+17	A tag for a type that is not in the clause is not a finding, and a method with no `throws` clause needs no tag.	extra_tag	missing_tag
+18	A `@throws` tag with no description is still the tag: not a finding here (DOC-002 judges the description).	description_missing	missing_tag
+19	A method annotated `@Override` is exempt.	override_exempt	missing_tag
+20	`@java.lang.Override` exempts a method like `@Override`.	qualified_override	missing_tag
+21	A comment that contains `{@inheritDoc}`, alone or inside a longer comment, is exempt.	inherit_doc_exempt	missing_tag
+22	A private method, a package-private method and a public method of a private nested type are not covered by DOC-001, so not judged.	not_covered_member	missing_tag
+23	A method with a `throws` clause and no Javadoc is not judged here: DOC-001 reports it.	no_javadoc	missing_tag
+24	A file of kind application is judged.	throws_documented	application_kind
+25	A file of kind test is not judged.	test_kind_not_judged	missing_tag
+26	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	missing_tag
+27	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	missing_tag

@@ -1,0 +1,676 @@
+{
+  "sources": [
+    {
+      "file": "java/docs/design/sources/aivosto-cohesion-metrics.txt",
+      "id": "aivosto-cohesion-metrics",
+      "retrieved": "2026-12-21",
+      "sha256": "c705bee5112196f4a91da7524e4fc854a5bee4a2beda118ae98bf0461438b57b",
+      "size": 1590,
+      "url": "https://aivosto.com/project/help/pm-oo-cohesion.html"
+    },
+    {
+      "file": "java/docs/design/sources/checkstyle-annotationlocation.txt",
+      "id": "checkstyle-annotationlocation",
+      "retrieved": "2026-12-27",
+      "sha256": "bb559f9706732cd6ee43245f9d58ce5bd21eee806a7b001fcb6391f445a40b0c",
+      "size": 1595,
+      "url": "https://checkstyle.org/checks/annotation/annotationlocation.html"
+    },
+    {
+      "file": "java/docs/design/sources/checkstyle-annotationusestyle.txt",
+      "id": "checkstyle-annotationusestyle",
+      "retrieved": "2026-12-27",
+      "sha256": "5e2c6644d5074fc16f5c39e58fdec487593b558cd67c2cc46df540459657d543",
+      "size": 1386,
+      "url": "https://checkstyle.org/checks/annotation/annotationusestyle.html"
+    },
+    {
+      "file": "java/docs/design/sources/checkstyle-checks-index.txt",
+      "id": "checkstyle-checks-index",
+      "retrieved": "2026-12-21",
+      "sha256": "3070639ee43542c01d17af3d4d1ce54b1bbcf379edb48659e8f864673a1bc0ba",
+      "size": 2713,
+      "url": "https://checkstyle.org/checks.html"
+    },
+    {
+      "file": "java/docs/design/sources/checkstyle-cyclomatic-14.5.0.txt",
+      "id": "checkstyle-cyclomatic-14.5.0",
+      "retrieved": "2026-12-21",
+      "sha256": "f91d363e98e06045a9c2756c4c508ff23c8fbae5836dc1ea4bf809b6789e2110",
+      "size": 2137,
+      "url": "https://checkstyle.org/checks/metrics/cyclomaticcomplexity.html"
+    },
+    {
+      "file": "java/docs/design/sources/checkstyle-emptystatement.txt",
+      "id": "checkstyle-emptystatement",
+      "retrieved": "2026-12-27",
+      "sha256": "c8b38e7ffe7458f852bf7976432cb9277235eb16fd1ee9b97cfc977b71e515f3",
+      "size": 974,
+      "url": "https://checkstyle.org/checks/coding/emptystatement.html"
+    },
+    {
+      "file": "java/docs/design/sources/checkstyle-illegaltype.txt",
+      "id": "checkstyle-illegaltype",
+      "retrieved": "2026-12-21",
+      "sha256": "feba254e2d0c61930ac3e897be4782ddeb5a1c30e68856421ea0a9d4abfe5e97",
+      "size": 937,
+      "url": "https://checkstyle.org/checks/coding/illegaltype.html"
+    },
+    {
+      "file": "java/docs/design/sources/checkstyle-innerassignment.txt",
+      "id": "checkstyle-innerassignment",
+      "retrieved": "2026-12-27",
+      "sha256": "1fec56d10443a3b34b0168f10bb5038499b91225341e701883168dad0247c1aa",
+      "size": 1368,
+      "url": "https://checkstyle.org/checks/coding/innerassignment.html"
+    },
+    {
+      "file": "java/docs/design/sources/checkstyle-licence.txt",
+      "id": "checkstyle-licence",
+      "retrieved": "2026-12-21",
+      "sha256": "90b4f7824d2345649423182453c559c4bdc92df5f230c5332358f734cd6460ab",
+      "size": 404,
+      "url": "https://api.github.com/repos/checkstyle/checkstyle/license"
+    },
+    {
+      "file": "java/docs/design/sources/checkstyle-magicnumber.txt",
+      "id": "checkstyle-magicnumber",
+      "retrieved": "2026-12-21",
+      "sha256": "f92681d6d68113a573b8c3af5ef13b53327fc7cbfe64ab28bcf2cf340d8deeb6",
+      "size": 785,
+      "url": "https://checkstyle.org/checks/coding/magicnumber.html"
+    },
+    {
+      "file": "java/docs/design/sources/checkstyle-release-notes.txt",
+      "id": "checkstyle-release-notes",
+      "retrieved": "2026-12-21",
+      "sha256": "17d8048e58546ea9ced5cae6db52505fbc282a04dd4f3d3f8f0065912a704326",
+      "size": 1351,
+      "url": "https://checkstyle.org/release-notes.html"
+    },
+    {
+      "file": "java/docs/design/sources/endoflife-oracle-jdk.txt",
+      "id": "endoflife-oracle-jdk",
+      "retrieved": "2026-12-21",
+      "sha256": "00d2e9dee9fe401faa39b8c524140cc8f88a9848fd287a060fb9f87f0903e62e",
+      "size": 925,
+      "url": "https://endoflife.date/api/oracle-jdk.json"
+    },
+    {
+      "file": "java/docs/design/sources/errorprone-jdkobsolete.txt",
+      "id": "errorprone-jdkobsolete",
+      "retrieved": "2026-12-21",
+      "sha256": "3689145a49f7dd891e6a74839f04ba20ea313704438f27ec78a0785df87aa2f8",
+      "size": 942,
+      "url": "https://errorprone.info/bugpattern/JdkObsolete"
+    },
+    {
+      "file": "java/docs/design/sources/errorprone-licence.txt",
+      "id": "errorprone-licence",
+      "retrieved": "2026-12-21",
+      "sha256": "fa49968af43899cea6349ea11d2430d0181c30b15c030c13943b76ced4fa6994",
+      "size": 257,
+      "url": "https://api.github.com/repos/google/error-prone/license"
+    },
+    {
+      "file": "java/docs/design/sources/gjf-annotation-layout.txt",
+      "id": "gjf-annotation-layout",
+      "retrieved": "2026-12-27",
+      "sha256": "c55df383e748dbeabdca82b331694c0bbb725aa37ee755e0817065929fa76d46",
+      "size": 2371,
+      "url": "https://raw.githubusercontent.com/google/google-java-format/d7482b7b81ea697b5f1808e9d9d45c0374d14b3a/core/src/main/java/com/google/googlejavaformat/java/JavaInputAstVisitor.java"
+    },
+    {
+      "file": "java/docs/design/sources/gjf-readme.txt",
+      "id": "gjf-readme",
+      "retrieved": "2026-12-27",
+      "sha256": "df08874be78c218ae2344bf907bbc63cbcc0184497a5814c59daa9d6b62f4b7a",
+      "size": 2025,
+      "url": "https://raw.githubusercontent.com/google/google-java-format/master/README.md"
+    },
+    {
+      "file": "java/docs/design/sources/google-java-format-licence.txt",
+      "id": "google-java-format-licence",
+      "retrieved": "2026-12-21",
+      "sha256": "d0939e31d621a39ea149e7406790b0a4caf1c87464bdef3e6f752d1fc39b1c80",
+      "size": 2329,
+      "url": "https://raw.githubusercontent.com/google/google-java-format/master/LICENSE"
+    },
+    {
+      "file": "java/docs/design/sources/google-java-style.txt",
+      "id": "google-java-style",
+      "retrieved": "2026-12-21",
+      "sha256": "b5ce302d629669cdc4ac8006701647a19b2782f599e6fd4348b6738e375c02e8",
+      "size": 2639,
+      "url": "https://google.github.io/styleguide/javaguide.html"
+    },
+    {
+      "file": "java/docs/design/sources/google-java-style-annotations.txt",
+      "id": "google-java-style-annotations",
+      "retrieved": "2026-12-27",
+      "sha256": "5f14b0f4e3a4fe10905d288a1d0e60b680b9297cc6b77ee9765a25f06a9dfc2c",
+      "size": 1500,
+      "url": "https://google.github.io/styleguide/javaguide.html#s4.8.5-annotations"
+    },
+    {
+      "file": "java/docs/design/sources/google-java-style-naming.txt",
+      "id": "google-java-style-naming",
+      "retrieved": "2026-12-22",
+      "sha256": "39158679c15a7068d16e3d23bcf0a41f02d3718bdac36549edc02e46ae23e915",
+      "size": 1080,
+      "url": "https://google.github.io/styleguide/javaguide.html#s5.2.3-method-names"
+    },
+    {
+      "file": "java/docs/design/sources/google-styleguide-licence.txt",
+      "id": "google-styleguide-licence",
+      "retrieved": "2026-12-21",
+      "sha256": "e7bc6633a46d1347fed1743236ba6b4bb95b57c5842bb1c5b090edd279849884",
+      "size": 405,
+      "url": "https://api.github.com/repos/google/styleguide/license"
+    },
+    {
+      "file": "java/docs/design/sources/house-python-kind.txt",
+      "id": "house-python-kind",
+      "retrieved": "2026-12-21",
+      "sha256": "646862aef21e7d2d97f6200f234e8fd0b84ff4d275b6b11c6f68e7f655214cf2",
+      "size": 1715,
+      "url": "python/docs/python-standard.md#profile"
+    },
+    {
+      "file": "java/docs/design/sources/ietf-rfc6149-md2-historic.txt",
+      "id": "ietf-rfc6149-md2-historic",
+      "retrieved": "2026-12-30",
+      "sha256": "061cd943c018fe152961015dd0edf9875ed1fd4e652fbca967d134c37e83a950",
+      "size": 14158,
+      "url": "https://www.rfc-editor.org/rfc/rfc6149.txt"
+    },
+    {
+      "file": "java/docs/design/sources/ietf-rfc6150-md4-historic.txt",
+      "id": "ietf-rfc6150-md4-historic",
+      "retrieved": "2026-12-30",
+      "sha256": "cdbf326c9bf4bfe7885b823de5606c752b405682819be32d6d0deca6a483aa1e",
+      "size": 19583,
+      "url": "https://www.rfc-editor.org/rfc/rfc6150.txt"
+    },
+    {
+      "file": "java/docs/design/sources/inside-java-jep400.txt",
+      "id": "inside-java-jep400",
+      "retrieved": "2026-12-27",
+      "sha256": "3738507d2e6c6a1bd3ff2137d3215960665db1202ad85581f07588df770031df",
+      "size": 1631,
+      "url": "https://inside.java/2021/10/04/the-default-charset-jep400/"
+    },
+    {
+      "file": "java/docs/design/sources/javac21-man.txt",
+      "id": "javac21-man",
+      "retrieved": "2026-12-21",
+      "sha256": "a8a927a6f88997bc5e8df70d010b43ebc532d0cda39c4c30c181ee64c8a6e67d",
+      "size": 1545,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/man/javac.html"
+    },
+    {
+      "file": "java/docs/design/sources/javactask-api.txt",
+      "id": "javactask-api",
+      "retrieved": "2026-12-21",
+      "sha256": "114e4df524dff408e274f703534642cda1ee259c8f9d43116d85c6b9f538f28b",
+      "size": 934,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/jdk.compiler/com/sun/source/util/JavacTask.html"
+    },
+    {
+      "file": "java/docs/design/sources/javadoc-markdown-comments.txt",
+      "id": "javadoc-markdown-comments",
+      "retrieved": "2026-12-21",
+      "sha256": "8b3fc7214aa88622b3b11e2a4a4f25dcc5c9cab0a62b14f1038899333903d796",
+      "size": 1122,
+      "url": "https://docs.oracle.com/en/java/javase/23/javadoc/using-markdown-documentation-comments.html"
+    },
+    {
+      "file": "java/docs/design/sources/javalang-readme.txt",
+      "id": "javalang-readme",
+      "retrieved": "2026-12-21",
+      "sha256": "a53864b0df49ed50ee4d10c51596c1671b40494de007f33bb86b3076fa69092c",
+      "size": 926,
+      "url": "https://raw.githubusercontent.com/c2nes/javalang/master/README.rst"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-accessibleobject.txt",
+      "id": "jdk21-accessibleobject",
+      "retrieved": "2026-12-21",
+      "sha256": "d84c3f668b4c5695b94efb681f34e338cccbc6a9409a1a2c6a14f1016d351f13",
+      "size": 860,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/reflect/AccessibleObject.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-charset.txt",
+      "id": "jdk21-charset",
+      "retrieved": "2026-12-27",
+      "sha256": "2da3f485959c1a707be5a5b4bac69177a37daf89de8b1dc533cb2305994d847d",
+      "size": 913,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/charset/Charset.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-deprecated-list.txt",
+      "id": "jdk21-deprecated-list",
+      "retrieved": "2026-12-27",
+      "sha256": "fbc0bd64f9105e612c245d2b0c70d16cbab651e966efa7d050e6227ea549310c",
+      "size": 1321,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/deprecated-list.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-doc-comment-spec.txt",
+      "id": "jdk21-doc-comment-spec",
+      "retrieved": "2026-12-27",
+      "sha256": "806d68feff270e76e0a5586c6efb75170e6902a50e900e871555c04a90e310bc",
+      "size": 1477,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/javadoc/doc-comment-spec.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-formatter.txt",
+      "id": "jdk21-formatter",
+      "retrieved": "2026-12-27",
+      "sha256": "342fcfa6b495d306158c34cf898a6e8a2d514a1546f4624dfd783fc2a13e117c",
+      "size": 1445,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Formatter.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-integer.txt",
+      "id": "jdk21-integer",
+      "retrieved": "2026-12-27",
+      "sha256": "93357c8e076f134ce89e78bf05da766617bd2c6e8d0dbb8dacbe329194de46a9",
+      "size": 895,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-java-time.txt",
+      "id": "jdk21-java-time",
+      "retrieved": "2026-12-21",
+      "sha256": "649ed56cb1c611bf089781db5d751ac1a4a5793cddd0a156670bcba562863d94",
+      "size": 633,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/package-summary.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-java-util-function.txt",
+      "id": "jdk21-java-util-function",
+      "retrieved": "2026-12-21",
+      "sha256": "ea286102e0f5eb8ad040ef71b47d5aef0ed019d86b18739624bb0841eac3f29a",
+      "size": 1754,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/package-summary.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-java-util-stream.txt",
+      "id": "jdk21-java-util-stream",
+      "retrieved": "2026-12-21",
+      "sha256": "a0644c7be92c829ddbb2ab3600bbc7f7a8026966a9fac8d2b46cdc120d259b28",
+      "size": 1940,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/package-summary.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-legacy-apis.txt",
+      "id": "jdk21-legacy-apis",
+      "retrieved": "2026-12-21",
+      "sha256": "45a1fe9a2cc9538608d7a6e832bbfe5e2ce61744b7f3f9c6b9fb9fb7363bee7a",
+      "size": 2227,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-messagedigest.txt",
+      "id": "jdk21-messagedigest",
+      "retrieved": "2026-12-27",
+      "sha256": "952b37ff03cb7d22bf63c12a0f78bb86305d4297d22931f3aed01c1d7dfc2f95",
+      "size": 1138,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-object-wait.txt",
+      "id": "jdk21-object-wait",
+      "retrieved": "2026-12-27",
+      "sha256": "8b6702dfe5862352ffe14562ee1a092cd91d163a865c552bf9d59ae4112aa9b5",
+      "size": 1541,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-objectinputfilter.txt",
+      "id": "jdk21-objectinputfilter",
+      "retrieved": "2026-12-27",
+      "sha256": "641c4ea7eb2f9fc6954602b4386c5f97809a93072dc9acef2d3217421983626a",
+      "size": 1423,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/ObjectInputFilter.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-objects.txt",
+      "id": "jdk21-objects",
+      "retrieved": "2026-12-21",
+      "sha256": "455635800854824e4a27ee054335935c8f9f88be06491194f7f2c92460d64216",
+      "size": 1213,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Objects.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-optional-summary.txt",
+      "id": "jdk21-optional-summary",
+      "retrieved": "2026-12-21",
+      "sha256": "b18b2bb4c9651d00223623b439545788acfb7edb054094401027ac945a1ddce4",
+      "size": 2855,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-preparedstatement.txt",
+      "id": "jdk21-preparedstatement",
+      "retrieved": "2026-12-27",
+      "sha256": "baabc09bbdc1a598c471f591a71fcbb61c4ec1d8b440a150d740acd3d41d219a",
+      "size": 925,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-sequencedmap.txt",
+      "id": "jdk21-sequencedmap",
+      "retrieved": "2026-12-21",
+      "sha256": "4de97fc3f0bbff66582ae5dec7b5556705cf08a6d79e6e097d829e3a7bf2708f",
+      "size": 1064,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedMap.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-sequencedset.txt",
+      "id": "jdk21-sequencedset",
+      "retrieved": "2026-12-21",
+      "sha256": "0c50d5dae82912cd7f66ba5c3c6a9924ac309aa7640c1b86ac85c172fde5f159",
+      "size": 1138,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/SequencedSet.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-serializable.txt",
+      "id": "jdk21-serializable",
+      "retrieved": "2026-12-27",
+      "sha256": "463df7a60b1b628aacaf9d81f68139561cbfe6f336877e7ec07b99e41190180e",
+      "size": 1502,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Serializable.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-serialization-filtering.txt",
+      "id": "jdk21-serialization-filtering",
+      "retrieved": "2026-12-27",
+      "sha256": "aacf5b61e39c1c9b06778936d13efe28723a6cdfd99ad1a4069a67653374c7a9",
+      "size": 1258,
+      "url": "https://docs.oracle.com/en/java/javase/21/core/serialization-filtering1.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-simpledateformat.txt",
+      "id": "jdk21-simpledateformat",
+      "retrieved": "2026-12-27",
+      "sha256": "c18651d9f3ed105c6716af84d4b4a0e8e0c13537fc6bbc6f3ebaeb7d54b886d0",
+      "size": 609,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/SimpleDateFormat.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-string.txt",
+      "id": "jdk21-string",
+      "retrieved": "2026-12-27",
+      "sha256": "91fda8f7849690913bd11287a69d9d0c69a000fc15e9a57dd622caaad66385b5",
+      "size": 1928,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+    },
+    {
+      "file": "java/docs/design/sources/jdk21-thread.txt",
+      "id": "jdk21-thread",
+      "retrieved": "2026-12-21",
+      "sha256": "956d98356f31a7bf5cf02de6445a9470052a3b539f00d8007a97b5b671ec35bf",
+      "size": 1259,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html"
+    },
+    {
+      "file": "java/docs/design/sources/jls21-14-20-3.txt",
+      "id": "jls21-14-20-3",
+      "retrieved": "2026-12-21",
+      "sha256": "38f2f10fa3356e30e0c0670174f988e36254c5418235a8b1d8d82e19b3022859",
+      "size": 2084,
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3"
+    },
+    {
+      "file": "java/docs/design/sources/jls21-5-1-7-boxing.txt",
+      "id": "jls21-5-1-7-boxing",
+      "retrieved": "2026-12-27",
+      "sha256": "8b1e9f80709e9489ee53ef2e75757d2e484f288ba68cd42a7c73efe4ece3a984",
+      "size": 1365,
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-5.html#jls-5.1.7"
+    },
+    {
+      "file": "java/docs/design/sources/jls21-6-1-naming.txt",
+      "id": "jls21-6-1-naming",
+      "retrieved": "2026-12-22",
+      "sha256": "e40b19b9435630905623361b065f2521c6f774f14dfcd04679907cbdea88a3ed",
+      "size": 1755,
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.1"
+    },
+    {
+      "file": "java/docs/design/sources/jls21-9-7-annotations.txt",
+      "id": "jls21-9-7-annotations",
+      "retrieved": "2026-12-27",
+      "sha256": "8be4fb5ab908a2d6505f95e3ab1653cf33f3fcd8ca1e53cbf75a5687706c4545",
+      "size": 1759,
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-9.html#jls-9.7"
+    },
+    {
+      "file": "java/docs/design/sources/jls21-ch19-syntax.txt",
+      "id": "jls21-ch19-syntax",
+      "retrieved": "2026-12-21",
+      "sha256": "8ad7edcf0fbec897b67b8c6de6a55c37d44af12bbc04c11830df746136ae7337",
+      "size": 1483,
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-19.html"
+    },
+    {
+      "file": "java/docs/design/sources/jls21-ch3-lexical.txt",
+      "id": "jls21-ch3-lexical",
+      "retrieved": "2026-12-21",
+      "sha256": "95747739960a37bde2fbae7f3a00373db21cdb2eb7366b73f06f65625cad83cf",
+      "size": 2254,
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html"
+    },
+    {
+      "file": "java/docs/design/sources/jls21-ch7-packages.txt",
+      "id": "jls21-ch7-packages",
+      "retrieved": "2026-12-21",
+      "sha256": "0abc0bfbad73e250a57da16b5e51fb45ae89636c772bc7b992b1e61aa40f794a",
+      "size": 1776,
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html"
+    },
+    {
+      "file": "java/docs/design/sources/jls21-licence.txt",
+      "id": "jls21-licence",
+      "retrieved": "2026-12-21",
+      "sha256": "56a7e12a0b8e47b56eb009bdeb48af4fe1f8aa49476d11b1155dab346ebb458f",
+      "size": 2387,
+      "url": "https://docs.oracle.com/javase/specs/jls/se21/html/spec-license.html"
+    },
+    {
+      "file": "java/docs/design/sources/junit-disabling-tests.txt",
+      "id": "junit-disabling-tests",
+      "retrieved": "2026-12-27",
+      "sha256": "c3eaafb5af8b0912ea27538ca13ec4c4429140506538fcf39d1c9b3ffd53b6e6",
+      "size": 1078,
+      "url": "https://docs.junit.org/current/writing-tests/disabling-tests.html"
+    },
+    {
+      "file": "java/docs/design/sources/nist-hash-functions.txt",
+      "id": "nist-hash-functions",
+      "retrieved": "2026-12-27",
+      "sha256": "41571e6aafad5d1ad3bc17e9d8a0d2ccde8aaf48d64b8d6e03f664a63f70b50d",
+      "size": 873,
+      "url": "https://csrc.nist.gov/projects/hash-functions"
+    },
+    {
+      "file": "java/docs/design/sources/oracle-docs-legal-notice.txt",
+      "id": "oracle-docs-legal-notice",
+      "retrieved": "2026-12-21",
+      "sha256": "b104e83c856ea99a00723c9a930db24abcb5585c21e16c189f4c8a0ac9b4621e",
+      "size": 3343,
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/legal/copyright.html"
+    },
+    {
+      "file": "java/docs/design/sources/oracle-language-changes-25.txt",
+      "id": "oracle-language-changes-25",
+      "retrieved": "2026-12-21",
+      "sha256": "e96a03f264affc81afa299e4cac21eba2ff178228b26e584e74fa1d936b49ef5",
+      "size": 2327,
+      "url": "https://docs.oracle.com/en/java/javase/25/language/java-language-changes-release.html"
+    },
+    {
+      "file": "java/docs/design/sources/oracle-language-guide-21.txt",
+      "id": "oracle-language-guide-21",
+      "retrieved": "2026-12-21",
+      "sha256": "d5c8c6332e5f61e745e0a8c6cb403c916bd9fedfec1789265e4e9082db2c1751",
+      "size": 3257,
+      "url": "https://docs.oracle.com/en/java/javase/21/language/records.html"
+    },
+    {
+      "file": "java/docs/design/sources/oracle-tutorial-defining-methods.txt",
+      "id": "oracle-tutorial-defining-methods",
+      "retrieved": "2026-12-22",
+      "sha256": "132dd95336ea3eb8c06f89b434716086142439abe887843765619052a9075a9b",
+      "size": 1185,
+      "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html"
+    },
+    {
+      "file": "java/docs/design/sources/oracle-tutorial-lambdas.txt",
+      "id": "oracle-tutorial-lambdas",
+      "retrieved": "2026-12-21",
+      "sha256": "6282a86052c4bd83317970e6afca09121fd59993219a2ac341060e33e3d046f2",
+      "size": 1495,
+      "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/methodreferences.html"
+    },
+    {
+      "file": "java/docs/design/sources/owasp-sql-injection-cheatsheet.txt",
+      "id": "owasp-sql-injection-cheatsheet",
+      "retrieved": "2026-12-27",
+      "sha256": "de221e7744e2fd0f5abccf68664cefe572effb2fdd9172df54475d44143edf16",
+      "size": 1159,
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    },
+    {
+      "file": "java/docs/design/sources/pep-263.txt",
+      "id": "pep-263",
+      "retrieved": "2026-12-21",
+      "sha256": "da3fc583b6eb127b11b469dc4dd8fe1980c146063910a8008b7ee16386b1d2c5",
+      "size": 1001,
+      "url": "https://peps.python.org/pep-0263/"
+    },
+    {
+      "file": "java/docs/design/sources/pmd-java-bestpractices.txt",
+      "id": "pmd-java-bestpractices",
+      "retrieved": "2026-12-21",
+      "sha256": "80087ede91b2a651410f6a4f9278359d7c73be7b3ffa4376581b76a5579953cc",
+      "size": 2006,
+      "url": "https://docs.pmd-code.org/latest/pmd_rules_java_bestpractices.html"
+    },
+    {
+      "file": "java/docs/design/sources/pmd-java-codestyle.txt",
+      "id": "pmd-java-codestyle",
+      "retrieved": "2026-12-21",
+      "sha256": "5d5fe8ba824e29b963d4c3e6d8b8f4b7d0aeaf98ee75564fc7ec6407bad5f11d",
+      "size": 1389,
+      "url": "https://docs.pmd-code.org/latest/pmd_rules_java_codestyle.html"
+    },
+    {
+      "file": "java/docs/design/sources/pmd-java-design.txt",
+      "id": "pmd-java-design",
+      "retrieved": "2026-12-21",
+      "sha256": "a9b666ed351fe0a6ef6c0956d599a665ea577c814b1ce1ec910a2fbc617afd03",
+      "size": 1866,
+      "url": "https://docs.pmd-code.org/latest/pmd_rules_java_design.html"
+    },
+    {
+      "file": "java/docs/design/sources/pmd-java-rules-index.txt",
+      "id": "pmd-java-rules-index",
+      "retrieved": "2026-12-21",
+      "sha256": "ed5c6b5ec41205a127672241078556a0d6ee1cdd41b056aaeec29bbef1934d58",
+      "size": 2611,
+      "url": "https://docs.pmd-code.org/latest/pmd_rules_java.html"
+    },
+    {
+      "file": "java/docs/design/sources/pmd-java-security.txt",
+      "id": "pmd-java-security",
+      "retrieved": "2026-12-27",
+      "sha256": "ec6c07fe67daa4762fe98fd45652bb91953b84cedb5e49c8329290115d946cb6",
+      "size": 1203,
+      "url": "https://docs.pmd-code.org/latest/pmd_rules_java_security.html"
+    },
+    {
+      "file": "java/docs/design/sources/pmd-licence-file.txt",
+      "id": "pmd-licence-file",
+      "retrieved": "2026-12-21",
+      "sha256": "7592c22eebdf6f3ec7cc4aeee7128d6b6eadee004b4c6b36d8df012c42a41089",
+      "size": 2284,
+      "url": "https://raw.githubusercontent.com/pmd/pmd/main/LICENSE"
+    },
+    {
+      "file": "java/docs/design/sources/python312-language-services.txt",
+      "id": "python312-language-services",
+      "retrieved": "2026-12-21",
+      "sha256": "663d00b06310b90a370554e5c3ba1364dbc00a893a463599d26e2eda557579ee",
+      "size": 568,
+      "url": "https://docs.python.org/3.12/library/language.html"
+    },
+    {
+      "file": "java/docs/design/sources/repo-gson.txt",
+      "id": "repo-gson",
+      "retrieved": "2026-12-21",
+      "sha256": "3d265967b8bbba514842514be6fed182d327f93c85d50761c3a5880af8576fed",
+      "size": 1114,
+      "url": "https://api.github.com/repos/google/gson"
+    },
+    {
+      "file": "java/docs/design/sources/repo-helidon-4x.txt",
+      "id": "repo-helidon-4x",
+      "retrieved": "2026-12-21",
+      "sha256": "30ba5eb43f9da116726a806de0c788b536c95c17c8ca0b5d4d07904f97e28672",
+      "size": 1152,
+      "url": "https://api.github.com/repos/helidon-io/helidon"
+    },
+    {
+      "file": "java/docs/design/sources/repo-jsoup.txt",
+      "id": "repo-jsoup",
+      "retrieved": "2026-12-21",
+      "sha256": "222e6223c0961730c0b06c7394406e3382296a126d9a3573184bbe08e2a19d0d",
+      "size": 1084,
+      "url": "https://api.github.com/repos/jhy/jsoup"
+    },
+    {
+      "file": "java/docs/design/sources/repo-langchain4j.txt",
+      "id": "repo-langchain4j",
+      "retrieved": "2026-12-21",
+      "sha256": "e10ccb24ae2686e11f3abecad55bbfd31830ec156d458862c5ac9c48e4beabaf",
+      "size": 1132,
+      "url": "https://api.github.com/repos/langchain4j/langchain4j"
+    },
+    {
+      "file": "java/docs/design/sources/repo-spring-petclinic.txt",
+      "id": "repo-spring-petclinic",
+      "retrieved": "2026-12-21",
+      "sha256": "a6797cd62526b3f1f3f5c6f3912a6f3cb124e17b2cb3078166bacc5a23b77d6a",
+      "size": 948,
+      "url": "https://api.github.com/repos/spring-projects/spring-petclinic"
+    },
+    {
+      "file": "java/docs/design/sources/repo-tomcat.txt",
+      "id": "repo-tomcat",
+      "retrieved": "2026-12-21",
+      "sha256": "1fb1c4530aeaa3f2987b01915c0f0f68702615c37582975057f19b920e1346e8",
+      "size": 2052,
+      "url": "https://github.com/apache/tomcat"
+    },
+    {
+      "file": "java/docs/design/sources/rfc6151-md5.txt",
+      "id": "rfc6151-md5",
+      "retrieved": "2026-12-27",
+      "sha256": "be298878e221b876b2671df87b33ca84f0bcc00feb9bde43b1b39bf124927289",
+      "size": 1393,
+      "url": "https://www.rfc-editor.org/rfc/rfc6151"
+    },
+    {
+      "file": "java/docs/design/sources/sonar-java-licence.txt",
+      "id": "sonar-java-licence",
+      "retrieved": "2026-12-21",
+      "sha256": "1e0dcdcbad6e2bf1ac1da5d921fe0b56b921328027e764b8a95cb763c08e161f",
+      "size": 610,
+      "url": "https://api.github.com/repos/SonarSource/sonar-java/license"
+    }
+  ]
+}

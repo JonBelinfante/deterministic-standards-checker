@@ -1,0 +1,13 @@
+Kind: summary in the researcher's words of the endoflife.date record for Oracle JDK (a community-maintained site; Oracle's own roadmap page refused the fetch tool). Dates are data.
+Source: https://endoflife.date/api/oracle-jdk.json. Retrieved 2026-12-21.
+
+| Release | Released | Long-term support | End of premier support | End of extended support |
+| --- | --- | --- | --- | --- |
+| 17 | 2021-09-14 | yes | 2026-09-30 | 2029-09-30 |
+| 21 | 2023-09-19 | yes | 2028-09-30 | 2031-09-30 |
+| 25 | 2025-09-16 | yes | 2030-09-30 | 2033-09-30 |
+| 26 | 2026-03-17 | no | 2026-09-18 | none |
+| 27 | 2026-09-15 | no | 2027-03-31 | none |
+
+- Releases marked long-term support: 7, 8, 11, 17, 21, 25.
+- Consequence noted by the researcher: Java 21 is a long-term support release with premier support to September 2028; Java 25 is the newer long-term support release. These are Oracle's dates for its own JDK builds; other vendors differ.

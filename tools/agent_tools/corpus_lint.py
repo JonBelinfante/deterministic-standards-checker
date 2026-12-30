@@ -9,7 +9,8 @@ Run it as `python3 -B -m tools.agent_tools.corpus_lint`. The intent file
 is corpus/intent.json in the flavour's folder. It holds an object whose
 `files` is a list with one entry for each corpus file: its `path` inside
 corpus/, its `set` and, for a failing or near-miss file, the full `rule`
-it breaks or guards. The checker is not run.
+it breaks or guards. An entry with `"declares_kind": false` is exempt from
+the kind-line check; every other file needs the line. The checker is not run.
 
 Exit codes:
     0  the corpus and its intent file agree.
@@ -42,6 +43,7 @@ DECLARED_WITHIN = 2
 SET = "set"
 PATH = "path"
 RULE = "rule"
+DECLARES_KIND = "declares_kind"
 
 
 def _json(path: Path) -> object:
@@ -91,12 +93,21 @@ def _entry(entry: dict[str, str], approved: set[str]) -> Iterator[str]:
                f"rules-approved.json, and {entry.get(RULE)!r} is not one")
 
 
+def _exempt(entries: list[dict[str, str]]) -> set[str]:
+    # Only an explicit `false` exempts a file from the kind line.
+    return {
+        str(entry.get(PATH, ""))
+        for entry in entries
+        if entry.get(DECLARES_KIND, True) is False
+    }
+
+
 def _declarations(
-    corpus: Path, present: set[str], pattern: str
+    corpus: Path, present: set[str], pattern: str, exempt: set[str]
 ) -> Iterator[str]:
     if not pattern:
         return
-    for name in sorted(present):
+    for name in sorted(present - exempt):
         data = (corpus / name).read_bytes()
         lines = data.splitlines()[:DECLARED_WITHIN]
         if not any(line.startswith(pattern.encode()) for line in lines):
@@ -124,7 +135,9 @@ def _problems(flavour: common.Flavour) -> list[str]:
     found = list(_listing(named, present))
     for entry in entries:
         found += _entry(entry, approved)
-    found += _declarations(corpus, present, flavour.kind)
+    found += _declarations(
+        corpus, present, flavour.kind, _exempt(entries)
+    )
     return found + list(_uncovered(entries, approved))
 
 

@@ -1,0 +1,14 @@
+1	A package name in lower case passes; one in upper case fails.	lower_case_package	upper_start_single
+2	A package of one part is judged by the same pattern.	single_part	upper_start_single
+3	Digits are allowed after the first letter of a part.	digits_in_package	upper_start_single
+4	An underscore in a package name fails.	lower_case_package	underscore_single
+5	An upper-case letter inside a part fails.	lower_case_package	upper_inside_single
+6	A letter outside ASCII fails.	lower_case_package	non_ascii_single
+7	A package of several parts fails when its first part is bad.	lower_case_package	first_part_upper
+8	A package of several parts fails when its last part is bad, at the first token of the name.	lower_case_package	last_part_upper
+9	An underscore in a later part fails, at the first token.	lower_case_package	underscore_in_last_part
+10	Once per package declaration: two bad parts give one finding, at the first token of the name.	lower_case_package	two_bad_parts_one_finding
+11	A file with no package declaration gets no finding here.	no_package	upper_start_single
+12	The name of an import is not a package declaration.	import_not_judged	upper_start_single
+13	A file with no valid kind line is judged too.	lower_case_package	no_kind_line
+14	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	upper_start_single

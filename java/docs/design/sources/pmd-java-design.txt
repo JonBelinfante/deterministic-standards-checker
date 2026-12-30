@@ -1,0 +1,12 @@
+Kind: summary in the researcher's words of PMD's Java "Design" rule pages; no rule text is quoted. Numbers are PMD's defaults.
+Source: https://docs.pmd-code.org/latest/pmd_rules_java_design.html (PMD 7.30.0). Retrieved 2026-12-21.
+
+- CyclomaticComplexity counts one for the method plus one per decision point (if, while, for, case and the like); reports a method at 10 or more and a class whose methods total 80 or more. Options can count assert and ignore boolean operators.
+- CognitiveComplexity weights breaks in flow by nesting depth; reports at 15. NPathComplexity counts acyclic paths; reports at 200.
+- GodClass combines three metrics: high WMC (weighted method count, a sum of complexity), high ATFD (access to foreign data) and low TCC (tight class cohesion). The page gives no numbers.
+- TooManyMethods: more than 10 methods, not counting getters, setters and is-methods with at most one statement. TooManyFields: more than 15 fields, counting only non-final, non-static fields. ExcessiveParameterList: 10 or more parameters. NcssCount: 60 statements a method, 1,500 a class. ExcessivePublicCount: 45 public methods and attributes. CouplingBetweenObjects: more than 20 distinct types used. AvoidDeeplyNestedIfStmts: if nesting of 3.
+- MutableStaticState: a static field that is neither private nor final.
+- SignatureDeclareThrowsException: a method or constructor declared throws Exception.
+- AvoidThrowingRawExceptionTypes: throw new of Throwable, Exception, Error or RuntimeException.
+- AvoidCatchingGenericException (now in error prone): catching NullPointerException, Exception, RuntimeException, Throwable or Error.
+- ImmutableField: a private non-final field set only during initialisation. InstantiableUtilityClass (formerly UseUtilityClass): a static-only class that can be instantiated. DataClass: a class that exposes data with little behaviour.

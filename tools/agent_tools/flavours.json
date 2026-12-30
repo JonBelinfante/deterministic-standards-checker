@@ -66,5 +66,13 @@
     "test_workflow": "python-test.yml",
     "positions": true,
     "title": "Python"
+  },
+  "java": {
+    "folder": "java", "package": "javacheck", "interpreter": "python3.12",
+    "rule_prefix": "JAV-", "rule_scope_keys": ["profiles"],
+    "sample_suffixes": [".java"], "kind_pattern": "// java-kind:",
+    "positions": true, "title": "Java",
+    "plugin": "java-standard", "tag_prefix": "java-v",
+    "test_workflow": "java-test.yml", "release_workflow": "java-release.yml"
   }
 }

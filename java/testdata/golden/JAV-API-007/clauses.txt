@@ -1,0 +1,32 @@
+1	`System.out.println(x)` in a library fails, at the first token of the call, `System`.	no_printing	println_out
+2	`System.err.printf("%s", x)` fails, at `System`.	no_printing	printf_err
+3	Each of `print`, `println`, `printf`, `format`, `write` and `append` on `System.out` fails.	no_printing	six_names_out
+4	Each of `print`, `println`, `printf`, `format`, `write` and `append` on `System.err` fails.	no_printing	six_names_err
+5	A print call with no arguments, `System.out.println()`, fails.	no_printing	no_arguments
+6	`e.printStackTrace(System.out)` fails, at the first token of the receiver, `e`.	no_printing	stack_trace_out
+7	`e.printStackTrace(System.err)` fails, at `e`.	no_printing	stack_trace_err
+8	`printStackTrace(System.err)` with no receiver fails, at the name token.	no_printing	stack_trace_no_receiver
+9	`error.getCause().printStackTrace(System.err)` fails, at the first token of the receiver, `error`.	no_printing	stack_trace_chained_receiver
+10	`java.lang.System.out.println(x)` written in full is judged, at `java`.	no_printing	qualified_system
+11	A call on the result of a print call, `System.out.append("a").append("b")`, is not a second finding: the receiver of the second call is not `System.out`.	no_printing	chained_append
+12	A print call is judged anywhere: in a static initialiser, in a constructor and in a lambda body each fail.	no_printing	anywhere
+13	Once for each fault: a call on `System.out` and a call on `System.err` are two findings.	no_printing	two_findings
+14	A file of kind library is judged.	no_printing	println_out
+15	A file of kind application is not judged.	application_kind	println_out
+16	A file of kind test is not judged.	test_kind	println_out
+17	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	println_out
+18	`System.out` or `System.err` passed as an argument, `new PrintWriter(System.out, true)`, is not judged.	passed_as_argument	println_out
+19	`System.out` or `System.err` stored in a variable or a field, `PrintStream out = System.out;`, is not judged.	stored_in_variable_or_field	println_out
+20	`System.out` or `System.err` that is returned is not judged.	returned	println_out
+21	`System.setOut(...)` and `System.setErr(...)` are not judged.	set_out	println_out
+22	A print call on a variable that holds the stream, `out.println(x)` and `this.out.println(x)`, is not judged: its receiver is not `System.out`.	variable_receiver	println_out
+23	`printStackTrace()` with no argument, with another argument and with `System.out` only inside another argument, `printStackTrace(new PrintWriter(System.out))`, is not judged.	other_stack_trace	stack_trace_out
+24	Methods of the stream that are not print methods, `flush`, `close` and `checkError`, are not judged.	other_methods	println_out
+25	Calls that only look like them, `System.in.read()`, `System.console().printf(...)`, `holder.out.println(x)`, `System.getProperty(...)` and `System.lineSeparator()`, are not judged.	lookalikes	println_out
+26	A method reference, `System.out::println`, is not a call.	method_reference	println_out
+27	The text of a call in a comment or in a string literal is not a call.	comment_and_string	println_out
+28	A `System` that the file declares is not the JDK type: `System.out.println(x)` is not judged.	declared_system	println_out
+29	A `System` imported by name from another package is not the JDK type: `System.out.println(x)` is not judged.	imported_other_system	println_out
+30	A receiver that only looks like the stream is not judged: `java.lang.System` with no field, `System.in.println(x)`, `System.foo.println(x)` and `System.out().println(x)`.	stream_lookalike_receivers	println_out
+31	`System.out.println` with no call, `Object o = System.out.println;`, and `System.out` passed to a method of another name, `show(System.out);`, are not judged.	stream_not_called	println_out
+32	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	println_out

@@ -1,0 +1,32 @@
+1	`==` between two simple names declared `Integer` fails, at the first token of the comparison; `equals`, `Objects.equals` and unboxing pass.	equals_and_unboxing	integer_parameters
+2	`!=` between two boxed names fails too.	equals_and_unboxing	integer_not_equal
+3	Each of `Integer`, `Long`, `Short`, `Byte`, `Character`, `Boolean`, `Float` and `Double` is a boxed type.	equals_and_unboxing	each_boxed_type
+4	An operand written `this.name` is a simple name: the comparison fails, at the `this`.	equals_and_unboxing	boxed_fields_this
+5	A boxed field compared with another by its simple name fails.	equals_and_unboxing	boxed_fields
+6	Two boxed local variables compared fail.	equals_and_unboxing	boxed_locals
+7	A type written fully qualified, `java.lang.Integer`, counts.	equals_and_unboxing	fully_qualified_type
+8	A name declared more than once in the file, every time with a boxed type, is judged.	equals_and_unboxing	name_declared_twice_boxed
+9	The position is the first token of the comparison, after another operand: `ready && a == b` is at the `a`.	equals_and_unboxing	after_another_operand
+10	Once per fault: two comparisons on one line are two findings.	equals_and_unboxing	two_comparisons_on_a_line
+11	A comparison inside `!( ... )` is judged, at the first token of the comparison and not at the `!`.	equals_and_unboxing	negated_comparison
+12	A comparison with `null` is not judged.	with_null	integer_parameters
+13	A comparison with a literal is not judged.	with_literal	integer_parameters
+14	A comparison with a primitive is not judged.	with_primitive	integer_parameters
+15	An operand that is a call is not judged.	with_call_operand	integer_parameters
+16	A name that is also declared with a primitive type elsewhere in the file is not judged: not every declaration has a boxed type.	same_name_also_primitive	integer_parameters
+17	A name with no declaration in the file is not judged: the rule judges declared names only.	undeclared_names	integer_parameters
+18	`Integer` must be a JDK name: a type of that name declared in the file is not.	declared_own_integer	integer_parameters
+19	`Integer` must be a JDK name: a type of that name imported from another package is not.	imported_own_integer	integer_parameters
+20	A name declared with a type variable, `<T> ... (T a, T b)`, does not have a boxed type: not judged.	var_declarations	boxed_locals
+21	An array of a boxed type is not a boxed type, and an array element is not a simple name: not judged.	arrays_not_boxed_names	integer_parameters
+22	An operand that is a qualified name other than `this.name`, `other.value`, is not judged.	qualified_operand	boxed_fields_this
+23	Only `==` and `!=` are judged: `<` and `>=` pass.	ordering_comparison	integer_parameters
+24	A type that is not boxed, `String`, `Object`, `Number` or a generic collection, is not judged.	non_boxed_types	integer_parameters
+25	A comparison with one operand that is not boxed is not judged: both operands must be.	one_side_not_boxed	integer_parameters
+26	A file of kind application is judged.	equals_and_unboxing	application_kind
+27	A file of kind test is judged.	equals_and_unboxing	test_kind
+28	A file with no valid kind line is judged too.	equals_and_unboxing	no_kind_line
+29	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	integer_parameters
+30	A parenthesised operand, `(a) == b` or `a == (b)`, is not a simple name: the comparison is not judged.	parenthesised_operand_unjudged	integer_parameters
+31	A comparison in its own parentheses on the right of `&&`, `ready && (a == b)`, is judged, at the first token of the comparison and not at the bracket.	equals_and_unboxing	parenthesised_comparison_right
+32	A comparison in its own parentheses on the left of `&&`, `(a == b) && ready`, is judged, at the first token of the comparison and not at the bracket.	equals_and_unboxing	parenthesised_comparison_left

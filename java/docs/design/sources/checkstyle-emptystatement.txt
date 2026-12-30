@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of Checkstyle's EmptyStatement page; nothing is quoted. Licence of Checkstyle: see checkstyle-licence.
+Source: https://checkstyle.org/checks/coding/emptystatement.html (Checkstyle 14.5.0, last published 2026-11-06; the check exists since Checkstyle 3.1). Retrieved 2026-12-27.
+
+- The check reports stray semicolons that do nothing, on the ground that they often hide a bug.
+- It has no properties; the module is enabled with no settings.
+- The examples that are reported: a lone semicolon directly in a class body, a semicolon straight after an if condition (so the conditional does nothing), and a semicolon straight after a for header (so the loop body is empty).
+- The page does not say anything about a semicolon after an import, after a top-level type, or in an enum.
+- Consequence: the page supports reporting an empty statement as a body of if or for; it does not by itself settle the other places a stray semicolon can stand.

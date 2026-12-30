@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of the JDK 21 API page of java.util.Formatter (the first 100,000 of 101,641 characters were read); nothing is quoted. Licence and reuse: see oracle-docs-legal-notice.
+Source: https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Formatter.html. Retrieved 2026-12-27.
+
+- A format string is fixed text with format specifiers, each introduced by a percent sign. Arguments are matched by explicit index, by relative index or in order; arguments beyond the specifiers are ignored.
+- Errors are exceptions: an unknown conversion or flag, an invalid width or precision, a conversion that does not suit the argument, a missing argument (more specifiers than arguments), and incompatible flags. The format methods (Formatter.format, String.format, PrintStream.printf) document IllegalFormatException as the general exception for illegal syntax, incompatible specifiers or too few arguments.
+- The percent conversion produces a literal percent sign and takes no argument, so a literal percent in output is written as two percent signs. The page lists the conversion; it does not spell out this consequence.
+- A Formatter is not necessarily safe for use by several threads.
+- Consequence: a value joined into a format string is read as format text, so a percent sign in it can throw or print something else. The page bears out the exceptions; it does not mention concatenation or injection by name.

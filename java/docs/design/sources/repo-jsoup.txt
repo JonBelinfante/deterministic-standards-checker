@@ -1,0 +1,8 @@
+Kind: summary in the researcher's words of GitHub's repository, commit and contents records and the pom.xml at the pinned commit, from fetch-tool readings.
+Source: https://api.github.com/repos/jhy/jsoup (also /commits?per_page=1, /contents/src/main/java/org/jsoup, and raw pom.xml at the commit). Retrieved 2026-12-21.
+
+- An HTML parser library. Default branch master; licence MIT; not archived; last push 2026-12-09.
+- Latest commit on master: d90d57521d931db7bf7ee464a4c0a1a9293db088 (2026-11-04).
+- The main code is compiled for Java 8 (release 8, Animal Sniffer checks against the Java 8 and Android API 21 signatures), with a Java 11 multi-release overlay in src/main/java11.
+- src/main/java/org/jsoup holds Connection.java, Jsoup.java and other top-level files and the folders helper, internal, nodes, parser, safety, select and examples.
+- Suitability noted by the researcher: mature library code written to Java 8, so it predates records, switch expressions and patterns; useful for the legacy-API, exception and size rules, and expected to fail the modern-idiom rules often.
