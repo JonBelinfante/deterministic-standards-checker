@@ -1,5 +1,5 @@
 {
-  "standard": { "name": "Java standard", "version": 1 },
+  "standard": { "name": "Java standard", "version": 2 },
   "constitutionVersion": 1,
   "principles": [
     { "id": "P1", "name": "Fail predictably" },
@@ -14,9 +14,9 @@
   "rules": [
     {
       "id": "JAV-STRUCT-001", "family": "STRUCT", "stage": 1, "principles": ["P1"],
-      "text": "The file parses as Java 21, as an ordinary compilation unit. A file that does not parse fails here and gets no other findings, other than LAY-001.",
-      "why": "A file the parser cannot read cannot be judged, and a Java compiler would reject it too.",
-      "fix": "Find the syntax error and correct it. The finding is always at line 1, column 1, so it does not name the line; a Java 21 compiler run on the file does.",
+      "text": "The file parses as Java 21, as an ordinary compilation unit. A file that does not parse fails here and gets no other findings, other than LAY-001. Exception: a file whose name is exactly `module-info.java` is read as a modular compilation unit instead (its imports, then one module declaration, and nothing else). When it reads so, this rule reports nothing on it and no other rule judges it, except LAY-001. When it does not read so, it fails here like any file that does not parse. A module declaration in a file with any other name fails.",
+      "why": "A file the parser cannot read cannot be judged, and a Java compiler would reject it too. The module declaration of `module-info.java` is Java source that the compiler reads, and it has no package, kind or top-level type for the other rules to judge, so it is read as what it is and judged on its encoding only.",
+      "fix": "Find the syntax error and correct it. The finding is always at line 1, column 1, so it does not name the line; a Java 21 compiler run on the file does. Put a module declaration in a file named `module-info.java`.",
       "profiles": ["A", "L", "T"]
     },
     {
@@ -240,8 +240,8 @@
     },
     {
       "id": "JAV-NAME-011", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
-      "text": "A method name starts with a verb: its first word, the letters before the first upper-case letter, digit or underscore, is one of the verbs of the pinned list (Definitions). A name that does not start with a lower-case letter has an empty first word, which is not a verb, so it is a finding. Not judged: a constructor; a method annotated `@Override`; a method named `main`; `equals(Object)`, `hashCode()` and `toString()`, with or without `@Override`, and the exemptions for `equals(Object)` and `@Override` also apply when they are written `equals(java.lang.Object)` and `@java.lang.Override`; `builder(...)` with any parameters; a method declared in an annotation type (`@interface`), such as `String[] value()`; a method whose first word is `on` or `new` (`onResponse`, `newBuilder`); a method with no parameters that returns a value (its return type is not `void`), so that only a `void` method and a method with parameters are judged; a method with no parameters whose name is the name of a field or record component of its own class (a record's accessors); and every method of a type whose name ends in `Builder`, because a fluent builder names a method for what it sets, `name(String)`. A method of an anonymous class or of an enum constant body is judged like any other method.",
-      "why": "A method does something, so a name that starts with a verb tells the reader what it does. A name with no verb, such as `account`, could belong to a field or a type as well as a method, so the reader cannot tell them apart by the name.",
+      "text": "A method name starts with a verb: its first word, the letters before the first upper-case letter, digit or underscore, is one of the verbs of the pinned list (Definitions). A name that does not start with a lower-case letter has an empty first word, which is not a verb, so it is a finding. Not judged: a constructor; a method annotated `@Override`; a method named `main`; `equals(Object)`, `hashCode()` and `toString()`, with or without `@Override`, and the exemptions for `equals(Object)` and `@Override` also apply when they are written `equals(java.lang.Object)` and `@java.lang.Override`; `builder(...)` with any parameters; a method named exactly `flatMap`, `andThen` or `orElse`, with any parameters (`orElseGet`, `orElseThrow` and every other name are judged as before); a method declared in an annotation type (`@interface`), such as `String[] value()`; a method whose first word is `on` or `new` (`onResponse`, `newBuilder`); a method with no parameters that returns a value (its return type is not `void`), so that only a `void` method and a method with parameters are judged; a method with no parameters whose name is the name of a field or record component of its own class (a record's accessors); and every method of a type whose name ends in `Builder`, because a fluent builder names a method for what it sets, `name(String)`. A method of an anonymous class or of an enum constant body is judged like any other method.",
+      "why": "A method does something, so a name that starts with a verb tells the reader what it does. A name with no verb, such as `account`, could belong to a field or a type as well as a method, so the reader cannot tell them apart by the name. `flatMap`, `andThen` and `orElse` are the exception: they are the JDK's own names for the methods that chain `Optional` and `Function` values, and a type of the file that offers the same operations uses the same names.",
       "fix": "Rename the method so that its first word is a word on the standard's verb list (Definitions, Pinned lists, Verbs): `setAccount(Account account)` and `addItem(Item item)` start with `set` and `add`. The check compares the first word with that fixed list and nothing else. It cannot tell whether the verb you chose says what the method does, and a real verb that is not on the list is reported too. A method that implements a method of a supertype carries `@Override`.",
       "profiles": ["A", "L"]
     },
@@ -276,8 +276,8 @@
     },
     {
       "id": "JAV-IMP-005", "family": "IMP", "stage": 3, "principles": ["P1", "P6"],
-      "text": "No import from `sun.`, `com.sun.` or `jdk.internal.`.",
-      "why": "These are internal packages. They are not part of the platform's contract and can change or vanish between releases.",
+      "text": "No import from `sun.`, `com.sun.` or `jdk.internal.`. Not judged: an import of a type of the package `com.sun.net.httpserver` itself, or of a member of such a type (`import com.sun.net.httpserver.HttpServer;`). An import from a package inside it, such as `com.sun.net.httpserver.spi`, is judged.",
+      "why": "These are internal packages. They are not part of the platform's contract and can change or vanish between releases. The package `com.sun.net.httpserver` is the exception: the JDK documents it as an API of its own, in the module `jdk.httpserver`.",
       "fix": "Use the supported API of `java.*` or `javax.*`.",
       "profiles": ["A", "L", "T"]
     },
@@ -327,8 +327,8 @@
     },
     {
       "id": "JAV-FUNC-003", "family": "FUNC", "stage": 4, "principles": ["P3", "P5"],
-      "text": "A method or constructor has at most 5 parameters. A record's components are not parameters: an explicit canonical constructor of a record (one that declares the types and names of the record's components, in order) is exempt, and a compact constructor has no parameter list to count.",
-      "why": "A long parameter list is hard to call correctly, and the order is easy to get wrong.",
+      "text": "A method or constructor has at most 5 parameters. A record's components are not parameters: an explicit canonical constructor of a record (one that declares the types and names of the record's components, in order) is exempt, a compact constructor has no parameter list to count, and so is a constructor of a record whose whole body is one call `this(...)`.",
+      "why": "A long parameter list is hard to call correctly, and the order is easy to get wrong. A record constructor that only calls another constructor of the record takes its parameters from the record's components, which the rule does not count.",
       "fix": "Group related parameters in a record, and pass the record.",
       "profiles": ["A", "L", "T"]
     },
@@ -491,8 +491,8 @@
     },
     {
       "id": "JAV-IDIOM-008", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
-      "text": "A `final` class with no `extends` clause and no annotation on the class, whose instance members are only these, is a record: private final instance fields (at least one); one constructor whose parameters are the fields in the order declared and whose body is only the assignment of each field from the parameter of the same name, in the same order; for every field a method named like the field that returns it; and `equals`, `hashCode` and `toString`. Static members are not judged, and an annotation on a field or a method does not stop the rule: only an annotation on the class does.",
-      "why": "A record declares all of that in one line, and cannot get one of them wrong.",
+      "text": "A `final` class with no `extends` clause and no annotation on the class, whose instance members are only these, is a record: private final instance fields (at least one); one constructor whose parameters are the fields in the order declared and whose body is only the assignment of each field from the parameter of the same name, in the same order; for every field a method named like the field that returns it; and `equals`, `hashCode` and `toString`. Static members are not judged, and an annotation on a field or a method does not stop the rule: only an annotation on the class does. A `public` class whose constructor is `private` is not judged.",
+      "why": "A record declares all of that in one line, and cannot get one of them wrong. The canonical constructor of a record is as accessible as the record, so a public class that keeps its constructor private, for a factory method, cannot become a record without giving that up.",
       "fix": "Declare `record Name(Type field, ...) { }`.",
       "profiles": ["A", "L"]
     },
@@ -599,8 +599,8 @@
     },
     {
       "id": "JAV-ERR-002", "family": "ERR", "stage": 4, "principles": ["P1", "P8"],
-      "text": "A `catch` clause does not name `Throwable` or `Exception`, alone or in a multi-catch, unless its body contains a `throw` statement, or passes the bare caught variable as an argument of a call (for example to a logger), or it is in the `public static void main` method of the top-level type, whose parameter is `String[]`, `String...` or `String args[]`. Passing the variable inside another expression (`new Wrapper(e)`, a concatenation) is not passing it. A `throw` or a call inside a lambda or a nested class in the body does not exempt the clause. A `throw` in an inner `catch` clause exempts the outer clause, and the inner clause is judged on its own body. The name must be a JDK name (Definitions).",
-      "why": "Catching everything also catches faults the code cannot handle, and hides them.",
+      "text": "A `catch` clause does not name `Throwable` or `Exception`, alone or in a multi-catch, unless its body contains a `throw` statement, or passes the bare caught variable as an argument of a call (for example to a logger), or it is in the `public static void main` method of the top-level type, whose parameter is `String[]`, `String...` or `String args[]`. Passing the variable inside another expression (`new Wrapper(e)`, a concatenation) is not passing it. A `throw` or a call inside a lambda or a nested class in the body does not exempt the clause. A `throw` in an inner `catch` clause exempts the outer clause, and the inner clause is judged on its own body. Also not judged: a `catch` of a `try` whose body is only one call of `close()` with no arguments, with or without a receiver, as ERR-001 reads it (the resource-header clause of ERR-001 is not copied). The name must be a JDK name (Definitions).",
+      "why": "Catching everything also catches faults the code cannot handle, and hides them. A `try` that only closes a resource has no other fault to hide, and ERR-001 already lets its `catch` pass.",
       "fix": "Catch the specific exceptions the code can handle, or catch the general one and rethrow it with a cause.",
       "profiles": ["A", "L"]
     },
@@ -613,8 +613,8 @@
     },
     {
       "id": "JAV-ERR-004", "family": "ERR", "stage": 4, "principles": ["P1", "P2"],
-      "text": "No method or constructor declares `throws Exception` or `throws Throwable`, except a method annotated `@Override`. The name must be a JDK name (Definitions). A method of an anonymous class or of an enum constant body is judged like any other. A method or constructor whose `throws` clause lists both (`throws Exception, Throwable`) is one finding.",
-      "why": "A caller cannot tell what can fail, so it either catches everything or declares the same.",
+      "text": "No method or constructor declares `throws Exception` or `throws Throwable`, except a method annotated `@Override`. The name must be a JDK name (Definitions). A method of an anonymous class or of an enum constant body is judged like any other. A method or constructor whose `throws` clause lists both (`throws Exception, Throwable`) is one finding. Two more cases are not judged, and in each the clause names `Throwable` and does not name `Exception`: a method (never a constructor) whose access is not public or protected, that is, one declared `private`, or one with no access modifier in a class, enum, record or enum constant body (a method of an interface with no access modifier is public); and the one abstract method of an interface annotated `@FunctionalInterface` (a `default`, `static` or `private` method of it is judged as before). `FunctionalInterface` must be a JDK name.",
+      "why": "A caller cannot tell what can fail, so it either catches everything or declares the same. A method that is not part of the public API (private or package-private) is called by code that can see its body, and the one method of a functional interface exists so that a lambda may throw whatever its body throws, so neither makes a caller of the API guess. `throws Exception` is judged in every case.",
       "fix": "Declare the specific exceptions, or wrap them in an exception of your own.",
       "profiles": ["A", "L"]
     },
@@ -677,8 +677,8 @@
     },
     {
       "id": "JAV-IMM-006", "family": "IMM", "stage": 4, "principles": ["P2", "P3"],
-      "text": "No field, record component or parameter has the type `Optional`, `OptionalInt`, `OptionalLong` or `OptionalDouble`. The name must be a JDK name (Definitions). An array or a varargs parameter is judged by its element type. A lambda parameter and the variable of an enhanced `for` are not judged. A declaration of several names (`Optional<String> a, b;`) is one finding.",
-      "why": "`Optional` is meant mainly as the return type of a method, to say that there may be no result. A field or parameter of that type can itself be null, so a null check is still needed, and every caller must wrap its argument in `Optional`.",
+      "text": "No field, record component or parameter has the type `Optional`, `OptionalInt`, `OptionalLong` or `OptionalDouble`. The name must be a JDK name (Definitions). An array or a varargs parameter is judged by its element type. A lambda parameter and the variable of an enhanced `for` are not judged. A declaration of several names (`Optional<String> a, b;`) is one finding. A type written `Optional<?>`, with the simple name and an unbounded wildcard, is not judged (`Optional<? extends T>`, `java.util.Optional<?>`, `Optional` with any other argument, and the three primitive forms are).",
+      "why": "`Optional` is meant mainly as the return type of a method, to say that there may be no result. A field or parameter of that type can itself be null, so a null check is still needed, and every caller must wrap its argument in `Optional`. An `Optional<?>` names no element type, so it can only be tested for a value and never unwrapped to one, and the objection is weakest for it.",
       "fix": "Keep the field or parameter as the plain type, and return `Optional` from the method that can have no result.",
       "profiles": ["A", "L"]
     },
@@ -728,10 +728,10 @@
     },
     {
       "id": "JAV-API-002", "family": "API", "stage": 4, "principles": ["P4", "P5"],
-      "text": "No use of `java.util.Date`, `java.util.Calendar` or `java.util.GregorianCalendar`. The name must be a JDK name (Definitions). Every use of the name counts: a declared type (an array of the type too), `new`, a static call (`Calendar.getInstance()`), a class literal (`Date.class`), a method reference (`Date::new`), a type argument, the bound of a type variable and a pattern variable. The import line is not a use.",
-      "why": "The `java.time` package replaces them, and its types are immutable and say what they hold.",
+      "text": "No use of `java.util.Date`, `java.util.Calendar` or `java.util.GregorianCalendar`. The name must be a JDK name (Definitions). Every use of the name counts: a declared type (an array of the type too), `new`, a static call (`Calendar.getInstance()`), a class literal (`Date.class`), a method reference (`Date::new`), a type argument, the bound of a type variable and a pattern variable. The import line is not a use. Not judged: a use in the signature or the body of a method or constructor that itself converts between the old types and `java.time`, by a call of `toInstant` or `toZonedDateTime` (any receiver), or of `Date.from` or `GregorianCalendar.from` (JDK names). A lambda in it belongs to it, and a method of a local or an anonymous class is a method of its own. A use in a field, an initialiser or a method that does not convert is judged.",
+      "why": "The `java.time` package replaces them, and its types are immutable and say what they hold. Code that must pass a `Date` to an API that still takes one, or read one from it, converts at that boundary, and the conversion is the one place the old type is needed.",
       "fix": "Use `Instant`, `LocalDate`, `LocalDateTime` or `ZonedDateTime` from `java.time`.",
-      "profiles": ["A", "L", "T"]
+      "profiles": ["A", "L"]
     },
     {
       "id": "JAV-API-003", "family": "API", "stage": 4, "principles": ["P1", "P5"],
@@ -756,15 +756,15 @@
     },
     {
       "id": "JAV-API-006", "family": "API", "stage": 4, "principles": ["P1", "P2", "P6"],
-      "text": "No call of a method named `setAccessible` or `trySetAccessible`.",
-      "why": "It skips the language's access checks, so code reaches into what its owner made private.",
+      "text": "No call of a method named `setAccessible` or `trySetAccessible`. Not judged: a call in a method or constructor that itself calls `getRecordComponents()`. A lambda in it belongs to it, and a method of a local or an anonymous class is a method of its own.",
+      "why": "It skips the language's access checks, so code reaches into what its owner made private. Code that reads the components of a record by reflection has to make their accessor methods accessible, because a record class need not be public, and that is the one use the standard allows.",
       "fix": "Use the public API, or `MethodHandles.privateLookupIn` where the owner opens the package.",
       "profiles": ["A", "L"]
     },
     {
       "id": "JAV-API-007", "family": "API", "stage": 4, "principles": ["P2", "P8"],
-      "text": "A library does not print to `System.out` or `System.err`: no call of a print method on either, that is, no call of `print`, `println`, `printf`, `format`, `write` or `append` whose receiver is `System.out` or `System.err` (`System.out.println(x)`, `System.err.printf(\"%s\", x)`), and no call of `printStackTrace(System.out)` or `printStackTrace(System.err)`. Not judged: `System.out` or `System.err` passed as any other argument, stored in a variable or a field, or returned (`new PrintWriter(System.out, true)`, `PrintStream out = System.out;`, `System.setOut(...)`). `System` must be a JDK name (Definitions).",
-      "why": "A library cannot know where its caller wants output to go. One that prints decides for every program that uses it, and the caller cannot redirect, keep or silence the output. A caller can pass the destination in.",
+      "text": "A library does not print to `System.out` or `System.err`: no call of a print method on either, that is, no call of `print`, `println`, `printf`, `format`, `write` or `append` whose receiver is `System.out` or `System.err` (`System.out.println(x)`, `System.err.printf(\"%s\", x)`), and no call of `printStackTrace(System.out)` or `printStackTrace(System.err)`. Not judged: `System.out` or `System.err` passed as any other argument, stored in a variable or a field, or returned (`new PrintWriter(System.out, true)`, `PrintStream out = System.out;`, `System.setOut(...)`); and a call inside a top-level type whose last word is `Logger` (`ConsoleLogger`; a word ends at an upper-case letter, a digit or an underscore, as CLS-004 reads it). `System` must be a JDK name (Definitions).",
+      "why": "A library cannot know where its caller wants output to go. One that prints decides for every program that uses it, and the caller cannot redirect, keep or silence the output. A caller can pass the destination in. A type whose job is to write log lines has to write them somewhere. The test is the name of the type, which is a proxy: a type named for a logger that is not one passes, and a console helper with another name cannot conform.",
       "fix": "Take a `PrintStream` or an `Appendable` as a parameter, or log through the file's logger.",
       "profiles": ["L"]
     },
@@ -972,8 +972,8 @@
     },
     {
       "id": "JAV-TEST-002", "family": "TEST", "stage": 4, "principles": ["P1", "P3"],
-      "text": "A call of `Thread.sleep` is not made in a file of kind test. `Thread` must be a JDK name (Definitions).",
-      "why": "A sleep of a fixed time makes a test slow when it is long and unreliable when it is short.",
+      "text": "A call of `Thread.sleep` is not made in a file of kind test, unless it has one argument that is a decimal integer literal from 0 to 100: digits only, with no underscore, no suffix and no leading zero other than the literal `0` itself (`Thread.sleep(50)`; `Thread.sleep(100L)` and `Thread.sleep(50, 0)` are judged). `Thread` must be a JDK name (Definitions).",
+      "why": "A sleep of a fixed time makes a test slow when it is long, and unreliable when it stands in for waiting for an event, because the event may take longer than the sleep. A pause of 100 milliseconds or less adds little to the run, so it is not judged; the figure is the standard's own.",
       "fix": "Wait for the event itself: `CountDownLatch.await(timeout, unit)`, `Future.get(timeout, unit)`, or an injected clock.",
       "profiles": ["T"]
     }
