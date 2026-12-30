@@ -10,7 +10,12 @@ default, once for each fault: each call is a finding. The rule applies
 to the kinds application and library only: a file of kind test, and a
 file with no valid kind line, are not judged.
 
-Open points, not sampled: none.
+A call in a method or constructor that itself calls
+`getRecordComponents()` is not judged. A lambda in it belongs to it; a
+method of a local or an anonymous class is a method of its own; an
+initialiser is neither a method nor a constructor.
+
+Open points, not sampled: `getRecordComponents` called with an argument.
 """
 
 __all__ = ["CLAUSES"]
@@ -19,6 +24,7 @@ API_006 = "API-006"
 PUBLIC_API = "public_api"
 SET_ACCESSIBLE = "set_accessible"
 NOT_PARSED = "not_parsed"
+RECORD_COMPONENTS = "record_components"
 
 CLAUSES = [
     (
@@ -161,6 +167,60 @@ CLAUSES = [
         ),
         "comment_and_string",
         SET_ACCESSIBLE,
+    ),
+    (
+        API_006,
+        0,
+        (
+            "A call in a method or constructor that itself calls "
+            "`getRecordComponents()` is not judged; one in another method "
+            "of the same class is."
+        ),
+        RECORD_COMPONENTS,
+        "record_components_other_method",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "The method must call `getRecordComponents()`: `isRecord()`, "
+            "`getComponentType()` and `getDeclaredFields()` do not exempt."
+        ),
+        RECORD_COMPONENTS,
+        "similar_component_calls",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "An initialiser that calls `getRecordComponents()` is not a "
+            "method or a constructor: a call in it is judged."
+        ),
+        RECORD_COMPONENTS,
+        "record_components_initialiser",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "A lambda belongs to the method it is in, for either call; a "
+            "method of a local or an anonymous class does not, so the "
+            "`getRecordComponents()` of the method around it does not "
+            "exempt it."
+        ),
+        "record_components_lambda",
+        "record_components_outer_calls",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "A method of an anonymous class that calls "
+            "`getRecordComponents()` is exempt itself, and does not "
+            "exempt the method around it."
+        ),
+        "record_components_anonymous",
+        "record_components_inner_calls",
     ),
     (
         API_006,

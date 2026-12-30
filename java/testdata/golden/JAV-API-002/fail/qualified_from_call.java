@@ -3,7 +3,5 @@
 package com.example;
 
 public class QualifiedFromCall {
-    public void run(Object x) {
-        java.util.Date.from(x);
-    }
+    private Object made = java.util.Date.from(null);
 }

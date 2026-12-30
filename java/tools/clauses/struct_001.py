@@ -6,6 +6,7 @@ __all__ = ["CLAUSES"]
 STRUCT_001 = "STRUCT-001"
 PARSES = "parses"
 MISSING_SEMICOLON = "missing_semicolon"
+MODULE_INFO = "module_info"
 
 CLAUSES = [
     (
@@ -85,11 +86,98 @@ CLAUSES = [
         STRUCT_001,
         0,
         (
-            "A module declaration is not an ordinary compilation unit "
-            "(Known gaps, decision C11)."
+            "A module declaration reads in a file named `module-info.java`, "
+            "with every kind of directive; in a file with another name it "
+            "fails."
         ),
-        "package_info",
+        MODULE_INFO,
         "module_declaration",
+    ),
+    (
+        STRUCT_001,
+        0,
+        (
+            "The name is exactly `module-info.java`: `my-module-info.java` "
+            "is another name."
+        ),
+        MODULE_INFO,
+        "module_in_my_module_info",
+    ),
+    (
+        STRUCT_001,
+        0,
+        (
+            "The name is compared with letter case: `Module-Info.java` is "
+            "another name."
+        ),
+        MODULE_INFO,
+        "module_info_wrong_case",
+    ),
+    (
+        STRUCT_001,
+        0,
+        (
+            "Only the file name counts, not the folder: a "
+            "`module-info.java` in a folder reads as a module; one with a "
+            "broken body fails, at line 1 column 1."
+        ),
+        "module_info_in_folder",
+        "module_info_broken_body",
+    ),
+    (
+        STRUCT_001,
+        0,
+        (
+            "A modular compilation unit is imports, then the module "
+            "declaration, which may be `open` and have an annotation; "
+            "imports with no module declaration fail."
+        ),
+        "module_info_open",
+        "module_info_no_module",
+    ),
+    (
+        STRUCT_001,
+        0,
+        (
+            "Nothing else stands in it: a class after the module "
+            "declaration fails."
+        ),
+        MODULE_INFO,
+        "module_info_with_class",
+    ),
+    (
+        STRUCT_001,
+        0,
+        "It has one module declaration: two fail.",
+        MODULE_INFO,
+        "module_info_two_modules",
+    ),
+    (
+        STRUCT_001,
+        0,
+        "A package line before the module declaration fails.",
+        MODULE_INFO,
+        "module_info_package_line",
+    ),
+    (
+        STRUCT_001,
+        0,
+        (
+            "A `module-info.java` that holds an ordinary class and no "
+            "module declaration does not read as one, and fails."
+        ),
+        MODULE_INFO,
+        "module_info_ordinary_class",
+    ),
+    (
+        STRUCT_001,
+        0,
+        (
+            "`import module` in a `module-info.java` is newer syntax: "
+            "STRUCT-002 judges it, not this."
+        ),
+        "module_info_import_module",
+        "module_info_broken_body",
     ),
     (
         STRUCT_001,

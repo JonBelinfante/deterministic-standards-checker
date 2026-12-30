@@ -6,6 +6,6 @@ import java.lang.Thread;
 
 public class ImportedJdkThreadTest {
     public void run() throws InterruptedException {
-        Thread.sleep(100);
+        Thread.sleep(500);
     }
 }

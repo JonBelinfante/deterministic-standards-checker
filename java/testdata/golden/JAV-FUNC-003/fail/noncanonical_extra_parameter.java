@@ -16,5 +16,9 @@ public record NoncanonicalExtraParameter(
             int fifth,
             int sixth) {
         this(first, second, third, fourth, fifth);
+        check(sixth);
+    }
+
+    private static void check(int value) {
     }
 }

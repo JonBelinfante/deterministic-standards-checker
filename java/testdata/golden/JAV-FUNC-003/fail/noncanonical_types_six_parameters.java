@@ -17,5 +17,9 @@ public record NoncanonicalTypesSixParameters(
             long fifth,
             long sixth) {
         this((int) first, (int) second, (int) third, (int) fourth, (int) fifth, (int) sixth);
+        check(sixth);
+    }
+
+    private static void check(long value) {
     }
 }

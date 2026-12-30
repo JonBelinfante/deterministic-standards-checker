@@ -43,3 +43,10 @@
 43	A two-part name whose first part resolves to `java.lang`, `String.Exception`, is not `java.lang.Exception`: not judged.	qualified_first_part	qualified_exception
 44	`public static void main(String args[])`, with the brackets after the name, is the exempt `main` as well; `main(int args[])` is not.	array_declarator_main	main_int_array_declarator
 45	`main(String args[][])` has two dimensions, is none of the three forms and is not exempt.	array_declarator_main	main_two_dimensions_declarator
+46	A `catch` of `Exception` or `Throwable` of a `try` whose body is only one call of `close()` is not judged; one of a `try` body of another call is.	close_only_try	catches_exception
+47	An unqualified `close()` as the only statement of the `try` is exempt; `close()` and another statement are not.	close_unqualified	close_with_other_statement
+48	A `try` body of two calls of `close()` is not exempt.	close_only_try	two_close_calls
+49	A call of `close` with an argument is not `close()`: not exempt.	close_only_try	close_with_argument
+50	A `close()` inside an `if` is not the whole body of the `try`, and is not exempt.	close_only_try	close_in_if
+51	A `try` with a resource header is not exempt for the header, unlike in ERR-001.	close_only_try	try_with_resources
+52	The `close()` is the body of the `try`: one in the body of the `catch` does not exempt the clause.	close_only_try	close_in_catch_body

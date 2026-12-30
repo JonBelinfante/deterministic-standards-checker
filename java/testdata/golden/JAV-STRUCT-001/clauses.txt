@@ -8,13 +8,22 @@
 8	A statement directly in a class body is a syntax error.	parses	statement_in_class_body
 9	The finding is at line 1 column 1, wherever the error is in the file.	parses	error_on_a_late_line
 10	Once per file: two syntax errors give one finding.	parses	two_syntax_errors
-11	A module declaration is not an ordinary compilation unit (Known gaps, decision C11).	package_info	module_declaration
-12	A file with only a package declaration is an ordinary unit.	package_info	missing_semicolon
-13	Java 21 syntax parses: sealed types, records, patterns, text blocks.	java21_forms	missing_semicolon
-14	Words such as `record` and `sealed` are valid names, not syntax errors.	keywords_as_names	keyword_as_name
-15	The file is parsed, never compiled: a type error is not here.	compile_error_only	missing_semicolon
-16	Text that looks like an error in a comment or string is not one.	error_text_in_comment_and_string	missing_semicolon
-17	`import module` is newer syntax: STRUCT-002 judges it, not this.	newer_import_module	missing_semicolon
-18	An unnamed variable `_` is newer syntax: STRUCT-002 judges it.	newer_unnamed_variable	missing_semicolon
-19	A string template is newer syntax: STRUCT-002 judges it.	newer_string_template	missing_semicolon
-20	A file with no class declaration is newer syntax: STRUCT-002 judges it.	newer_compact_source	missing_semicolon
+11	A module declaration reads in a file named `module-info.java`, with every kind of directive; in a file with another name it fails.	module_info	module_declaration
+12	The name is exactly `module-info.java`: `my-module-info.java` is another name.	module_info	module_in_my_module_info
+13	The name is compared with letter case: `Module-Info.java` is another name.	module_info	module_info_wrong_case
+14	Only the file name counts, not the folder: a `module-info.java` in a folder reads as a module; one with a broken body fails, at line 1 column 1.	module_info_in_folder	module_info_broken_body
+15	A modular compilation unit is imports, then the module declaration, which may be `open` and have an annotation; imports with no module declaration fail.	module_info_open	module_info_no_module
+16	Nothing else stands in it: a class after the module declaration fails.	module_info	module_info_with_class
+17	It has one module declaration: two fail.	module_info	module_info_two_modules
+18	A package line before the module declaration fails.	module_info	module_info_package_line
+19	A `module-info.java` that holds an ordinary class and no module declaration does not read as one, and fails.	module_info	module_info_ordinary_class
+20	`import module` in a `module-info.java` is newer syntax: STRUCT-002 judges it, not this.	module_info_import_module	module_info_broken_body
+21	A file with only a package declaration is an ordinary unit.	package_info	missing_semicolon
+22	Java 21 syntax parses: sealed types, records, patterns, text blocks.	java21_forms	missing_semicolon
+23	Words such as `record` and `sealed` are valid names, not syntax errors.	keywords_as_names	keyword_as_name
+24	The file is parsed, never compiled: a type error is not here.	compile_error_only	missing_semicolon
+25	Text that looks like an error in a comment or string is not one.	error_text_in_comment_and_string	missing_semicolon
+26	`import module` is newer syntax: STRUCT-002 judges it, not this.	newer_import_module	missing_semicolon
+27	An unnamed variable `_` is newer syntax: STRUCT-002 judges it.	newer_unnamed_variable	missing_semicolon
+28	A string template is newer syntax: STRUCT-002 judges it.	newer_string_template	missing_semicolon
+29	A file with no class declaration is newer syntax: STRUCT-002 judges it.	newer_compact_source	missing_semicolon

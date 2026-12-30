@@ -14,4 +14,9 @@
 14	A method reference, `Field::trySetAccessible`, is not a call.	method_reference	set_accessible
 15	Methods with a similar name, such as `setAccessibility`, `setAccess`, `trySetAccess`, `isAccessible` and `setAccessibleName`, are not judged.	similar_names	set_accessible
 16	The text of a call in a comment or in a string literal is not a call.	comment_and_string	set_accessible
-17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	set_accessible
+17	A call in a method or constructor that itself calls `getRecordComponents()` is not judged; one in another method of the same class is.	record_components	record_components_other_method
+18	The method must call `getRecordComponents()`: `isRecord()`, `getComponentType()` and `getDeclaredFields()` do not exempt.	record_components	similar_component_calls
+19	An initialiser that calls `getRecordComponents()` is not a method or a constructor: a call in it is judged.	record_components	record_components_initialiser
+20	A lambda belongs to the method it is in, for either call; a method of a local or an anonymous class does not, so the `getRecordComponents()` of the method around it does not exempt it.	record_components_lambda	record_components_outer_calls
+21	A method of an anonymous class that calls `getRecordComponents()` is exempt itself, and does not exempt the method around it.	record_components_anonymous	record_components_inner_calls
+22	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	set_accessible

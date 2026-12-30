@@ -200,6 +200,27 @@ CLAUSES = [
         NAME_011,
         0,
         (
+            "`flatMap`, `andThen` and `orElse` are not judged, with any "
+            "parameters; `orElseGet` and `orElseThrow` are."
+        ),
+        "chaining_names",
+        "or_else_get",
+    ),
+    (
+        NAME_011,
+        0,
+        (
+            "The name is exactly one of the three, letter case included: "
+            "`flatMapToInt`, `flatmap`, `andThenRun` and `and` are "
+            "judged."
+        ),
+        "chaining_names",
+        "chaining_look_alikes",
+    ),
+    (
+        NAME_011,
+        0,
+        (
             "A method declared in an annotation type is not judged; a "
             "method of an interface is."
         ),

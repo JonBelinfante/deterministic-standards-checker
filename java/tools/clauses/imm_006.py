@@ -7,8 +7,11 @@ first token of the type name (a qualified name starts at its first
 part), never at the name of the field or parameter (the standard's table
 has the row for IMM-006), once for each fault. The name must be a JDK
 name: a single-type import from `java.util`, or the name written in
-full. A return type and a local variable are not in the list. The rule
-is judged in files of kind application and library only.
+full. A return type and a local variable are not in the list. A type
+written `Optional<?>`, with the simple name and an unbounded wildcard,
+is not judged; a bounded wildcard, any other argument and
+`java.util.Optional<?>` are. The rule is judged in files of kind
+application and library only.
 
 Assumed, not in the text: a type argument (`List<Optional<String>>`)
 does not make the field of type `Optional`; a raw `Optional` is still
@@ -30,6 +33,7 @@ __all__ = ["CLAUSES"]
 IMM_006 = "IMM-006"
 RETURN_TYPE = "return_type"
 FIELD_OPTIONAL = "field_optional"
+UNBOUNDED = "unbounded_wildcard"
 NOT_PARSED = "not_parsed"
 
 CLAUSES = [
@@ -174,6 +178,48 @@ CLAUSES = [
         "A raw `Optional` field is still an `Optional` and fails.",
         RETURN_TYPE,
         "raw_optional",
+    ),
+    (
+        IMM_006,
+        0,
+        (
+            "`Optional<?>` is not judged, as a field, a parameter or a "
+            "record component; a bounded wildcard, `Optional<? extends "
+            "T>` or `Optional<? super T>`, fails."
+        ),
+        UNBOUNDED,
+        "bounded_wildcard",
+    ),
+    (
+        IMM_006,
+        0,
+        (
+            "The simple name is needed: `java.util.Optional<?>` fails, at "
+            "its first part."
+        ),
+        UNBOUNDED,
+        "qualified_wildcard",
+    ),
+    (
+        IMM_006,
+        0,
+        (
+            "The wildcard is the argument itself: `Optional<List<?>>` and "
+            "`Optional<Object>` fail."
+        ),
+        UNBOUNDED,
+        "wildcard_deeper",
+    ),
+    (
+        IMM_006,
+        0,
+        (
+            "An array or varargs of `Optional<?>` is judged by its "
+            "element type, so it is not a finding; one of "
+            "`Optional<String>` is."
+        ),
+        "unbounded_wildcard_array",
+        "array_parameter",
     ),
     (
         IMM_006,

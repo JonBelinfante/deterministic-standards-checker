@@ -4,6 +4,6 @@ package com.example;
 
 public class QualifiedThreadTest {
     public void run() throws InterruptedException {
-        java.lang.Thread.sleep(100);
+        java.lang.Thread.sleep(500);
     }
 }

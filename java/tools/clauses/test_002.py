@@ -3,12 +3,15 @@
 
 A call of `Thread.sleep` is not made in a file of kind test. Every call
 whose receiver is `Thread` and whose method is named `sleep` is a
-finding, whatever its arguments (`sleep(long)`, `sleep(long, int)`,
-`sleep(Duration)`), and wherever it stands: in a method, a constructor,
-a static initialiser, a lambda body or a nested class. The finding is at
-the first token of the call (the standard's position row for TEST-002):
-`Thread` of `Thread.sleep(100)`, and `java` of
-`java.lang.Thread.sleep(100)`. The count is once for each fault: each
+finding, wherever it stands: in a method, a constructor, a static
+initialiser, a lambda body or a nested class. The one exception is a
+call with one argument that is a decimal integer literal from 0 to 100,
+digits only: no underscore, no suffix and no leading zero other than the
+literal `0` itself. Any other argument (a longer pause, `100L`, a name,
+a sum, `sleep(50, 0)`, `sleep(Duration)`) is a finding. The finding is
+at the first token of the call (the standard's position row for
+TEST-002): `Thread` of `Thread.sleep(500)`, and `java` of
+`java.lang.Thread.sleep(500)`. The count is once for each fault: each
 call is a finding. The rule is for a file of kind test only (the
 Profiles column): a file of kind application, a file of kind library and
 a file with no valid kind line are not judged. A file that does not
@@ -36,13 +39,14 @@ __all__ = ["CLAUSES"]
 TEST_002 = "TEST-002"
 NO_SLEEP = "no_sleep"
 SLEEP_CALL = "sleep_call"
+SHORT_SLEEP = "short_sleep"
 
 CLAUSES = [
     (
         TEST_002,
         0,
         (
-            "In a file of kind test, `Thread.sleep(100)` fails, at the "
+            "In a file of kind test, `Thread.sleep(500)` fails, at the "
             "first token of the call, `Thread`."
         ),
         NO_SLEEP,
@@ -52,8 +56,9 @@ CLAUSES = [
         TEST_002,
         0,
         (
-            "Every argument form fails: `Thread.sleep(Duration.ofMillis("
-            "10))`, `Thread.sleep(10, 500)` and `Thread.sleep(delay)`."
+            "An argument that is not a literal fails, however short the "
+            "pause: `Thread.sleep(Duration.ofMillis(10))`, "
+            "`Thread.sleep(10, 500)` and `Thread.sleep(delay)`."
         ),
         NO_SLEEP,
         "sleep_argument_forms",
@@ -62,7 +67,40 @@ CLAUSES = [
         TEST_002,
         0,
         (
-            "`java.lang.Thread.sleep(100)` written in full fails, at its "
+            "One decimal integer literal from 0 to 100 is not judged, "
+            "`Thread.sleep(0)` and `Thread.sleep(100)` included; "
+            "`Thread.sleep(101)` fails."
+        ),
+        SHORT_SLEEP,
+        "sleep_101",
+    ),
+    (
+        TEST_002,
+        0,
+        (
+            "The literal is digits only: a suffix (`100L`), an underscore "
+            "(`1_0`), a leading zero (`050`, `00`), and a hexadecimal or "
+            "binary literal each fail."
+        ),
+        SHORT_SLEEP,
+        "other_literal_forms",
+    ),
+    (
+        TEST_002,
+        0,
+        (
+            "The call has one argument and it is the literal itself: "
+            "`Thread.sleep(50, 0)`, a constant, `25 + 25`, `-1` and a "
+            "cast each fail."
+        ),
+        SHORT_SLEEP,
+        "not_one_literal",
+    ),
+    (
+        TEST_002,
+        0,
+        (
+            "`java.lang.Thread.sleep(500)` written in full fails, at its "
             "first token, `java`."
         ),
         NO_SLEEP,
@@ -73,7 +111,7 @@ CLAUSES = [
         0,
         (
             "`Thread` imported by name from `java.lang` is still the JDK "
-            "type: `Thread.sleep(100)` fails."
+            "type: `Thread.sleep(500)` fails."
         ),
         NO_SLEEP,
         "imported_jdk_thread",
@@ -100,7 +138,7 @@ CLAUSES = [
         TEST_002,
         0,
         (
-            "A call split over lines, `Thread` and then `.sleep(100)` on "
+            "A call split over lines, `Thread` and then `.sleep(500)` on "
             "the next line, fails at `Thread`, on its own line."
         ),
         NO_SLEEP,
@@ -232,6 +270,75 @@ CLAUSES = [
             "threads`, is not a call of `Thread.sleep` and is not judged."
         ),
         "array_element_receiver",
+        SLEEP_CALL,
+    ),
+    (
+        TEST_002,
+        0,
+        (
+            "A file of kind application is not judged, a pause over 100 "
+            "included."
+        ),
+        "application_kind_long",
+        SLEEP_CALL,
+    ),
+    (
+        TEST_002,
+        0,
+        "A file of kind library is not judged, a pause over 100 included.",
+        "library_kind_long",
+        SLEEP_CALL,
+    ),
+    (
+        TEST_002,
+        0,
+        (
+            "A file with no valid kind line is not judged by this rule, a "
+            "pause over 100 included."
+        ),
+        "no_kind_line_long",
+        SLEEP_CALL,
+    ),
+    (
+        TEST_002,
+        0,
+        (
+            "A `Thread` that the file declares is not judged, a pause over "
+            "100 included."
+        ),
+        "declared_thread_long",
+        SLEEP_CALL,
+    ),
+    (
+        TEST_002,
+        0,
+        (
+            "A `Thread` imported by name from another package is not "
+            "judged, a pause over 100 included."
+        ),
+        "imported_other_thread_long",
+        SLEEP_CALL,
+    ),
+    (
+        TEST_002,
+        0,
+        (
+            "A `sleep(500)` whose receiver is not the JDK `Thread` is not "
+            "judged: a `Thread` of another package, `Foo.Thread`, "
+            "`lang.Thread`, an array element, another variable, `this`, "
+            "or no receiver."
+        ),
+        "other_receivers_long",
+        SLEEP_CALL,
+    ),
+    (
+        TEST_002,
+        0,
+        (
+            "A file that does not parse gets no finding here, a pause "
+            "over 100 included."
+        ),
+        "not_parsed_long",
         SLEEP_CALL,
     ),
     (

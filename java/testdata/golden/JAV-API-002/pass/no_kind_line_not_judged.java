@@ -1,7 +1,5 @@
-// java-kind: test
-
 package com.example;
 
-public class TestKindTest {
+public class NoKindLineNotJudged {
     private java.util.Date created;
 }

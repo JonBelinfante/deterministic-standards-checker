@@ -1,0 +1,14 @@
+{
+  "module_info": "module-info.java",
+  "module_info_open": "open/module-info.java",
+  "module_info_in_folder": "src/main/java/module-info.java",
+  "module_info_import_module": "newer/module-info.java",
+  "module_info_broken_body": "broken/module-info.java",
+  "module_info_with_class": "with_class/module-info.java",
+  "module_info_two_modules": "two_modules/module-info.java",
+  "module_info_package_line": "package_line/module-info.java",
+  "module_info_ordinary_class": "ordinary_class/module-info.java",
+  "module_info_no_module": "no_module/module-info.java",
+  "module_in_my_module_info": "my-module-info.java",
+  "module_info_wrong_case": "wrong_case/Module-Info.java"
+}

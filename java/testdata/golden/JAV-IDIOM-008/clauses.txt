@@ -42,3 +42,7 @@
 42	A test is not judged.	test_kind_not_judged	canonical_class
 43	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	canonical_class
 44	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	canonical_class
+45	A `public` class whose constructor is `private` is not judged; one whose constructor has no access modifier fails.	public_private_constructor	public_package_constructor
+46	A `public` class whose constructor is `protected` fails.	public_private_constructor	public_protected_constructor
+47	The class must be `public`: a class with no access modifier and a `private` constructor fails.	public_private_constructor	package_class_private_constructor
+48	A nested `public` class with a `private` constructor is not judged; a nested `protected` or `private` one fails.	nested_public_private_constructor	nested_classes_private_constructor

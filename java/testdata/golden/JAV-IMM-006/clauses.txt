@@ -16,16 +16,20 @@
 16	An explicitly typed lambda parameter is not judged.	lambda_parameter	field_optional
 17	An enhanced `for` variable is not judged.	enhanced_for_variable	field_optional
 18	A raw `Optional` field is still an `Optional` and fails.	return_type	raw_optional
-19	A name written in full, `java.util.Optional`, is a JDK name and fails, at its first part.	return_type	qualified_optional
-20	An annotation or a modifier before the type does not move the finding from the type name.	return_type	modifier_before_type
-21	The field of a nested class is judged too.	return_type	nested_field
-22	Once for each fault: two fields are two findings.	return_type	two_faults
-23	Two declarators in one declaration, `Optional<String> a, b;`, are one finding, at the type token.	return_type	two_declarators
-24	A field and a parameter are two findings.	return_type	field_and_parameter
-25	A simple name that is not imported is not a JDK name.	no_import	field_optional
-26	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	field_optional
-27	A name imported or written in full from another package is not a JDK name.	other_package	field_optional
-28	A file of kind application is judged.	return_type	application_kind
-29	A test is not judged.	test_kind_not_judged	field_optional
-30	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	field_optional
-31	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_optional
+19	`Optional<?>` is not judged, as a field, a parameter or a record component; a bounded wildcard, `Optional<? extends T>` or `Optional<? super T>`, fails.	unbounded_wildcard	bounded_wildcard
+20	The simple name is needed: `java.util.Optional<?>` fails, at its first part.	unbounded_wildcard	qualified_wildcard
+21	The wildcard is the argument itself: `Optional<List<?>>` and `Optional<Object>` fail.	unbounded_wildcard	wildcard_deeper
+22	An array or varargs of `Optional<?>` is judged by its element type, so it is not a finding; one of `Optional<String>` is.	unbounded_wildcard_array	array_parameter
+23	A name written in full, `java.util.Optional`, is a JDK name and fails, at its first part.	return_type	qualified_optional
+24	An annotation or a modifier before the type does not move the finding from the type name.	return_type	modifier_before_type
+25	The field of a nested class is judged too.	return_type	nested_field
+26	Once for each fault: two fields are two findings.	return_type	two_faults
+27	Two declarators in one declaration, `Optional<String> a, b;`, are one finding, at the type token.	return_type	two_declarators
+28	A field and a parameter are two findings.	return_type	field_and_parameter
+29	A simple name that is not imported is not a JDK name.	no_import	field_optional
+30	A wildcard import does not make a simple name a JDK name, since only a single-type import does.	wildcard_import	field_optional
+31	A name imported or written in full from another package is not a JDK name.	other_package	field_optional
+32	A file of kind application is judged.	return_type	application_kind
+33	A test is not judged.	test_kind_not_judged	field_optional
+34	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	field_optional
+35	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_optional

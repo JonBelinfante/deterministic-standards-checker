@@ -21,8 +21,13 @@ its chain. The root must be a name of one of the types, so `new
 Foo().run()` and `"s".length()` are not judged, nor is a root that names
 another type (`java.util.List.of()`, `java.sql.Date.valueOf(s)`) or that
 has a call in its name (`java.util().Date.from(x)`).
-`java.util.Date.from(x)` and `java.util.Calendar.getInstance()` are
-findings, at `java`.
+`java.util.Date.from(x)` in a field and `java.util.Calendar.
+getInstance()` are findings, at `java`.
+
+The rule applies to the kinds application and library only: a test, and
+a file with no valid kind line, are not judged. A use in a method or
+constructor that itself converts to or from `java.time` is not judged;
+its clauses are in the second part, `api_002_b.py`.
 
 Open points, not sampled: none.
 """
@@ -247,7 +252,7 @@ CLAUSES = [
         API_002,
         0,
         (
-            "A static call on the fully qualified name, "
+            "A static call on the fully qualified name in a field, "
             "`java.util.Date.from(x)`, fails, at `java`."
         ),
         JAVA_TIME,
@@ -433,16 +438,19 @@ CLAUSES = [
     (
         API_002,
         0,
-        "A file of kind test is judged.",
-        JAVA_TIME,
-        "test_kind",
+        "A file of kind test is not judged.",
+        "test_kind_not_judged",
+        FIELD_DATE,
     ),
     (
         API_002,
         0,
-        "A file with no valid kind line is judged too.",
-        JAVA_TIME,
-        "no_kind_line",
+        (
+            "A file with no valid kind line is judged only by the rules "
+            "for every kind, so not by this one."
+        ),
+        "no_kind_line_not_judged",
+        FIELD_DATE,
     ),
     (
         API_002,

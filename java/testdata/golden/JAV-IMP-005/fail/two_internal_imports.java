@@ -2,10 +2,10 @@
 
 package com.example;
 
-import com.sun.net.httpserver.HttpServer;
+import com.sun.imageio.plugins.png.PNGMetadata;
 import sun.misc.Unsafe;
 
 public class TwoInternalImports {
-    private HttpServer server;
+    private PNGMetadata metadata;
     private Unsafe unsafe;
 }

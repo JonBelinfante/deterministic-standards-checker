@@ -2,8 +2,8 @@
 
 package com.example;
 
-import com.sun.net.httpserver.HttpServer;
+import com.sun.imageio.plugins.png.PNGMetadata;
 
 public class ComSunImport {
-    private HttpServer server;
+    private PNGMetadata metadata;
 }
