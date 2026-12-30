@@ -142,7 +142,7 @@ CHECKER = {
     "rules/__init__.py": (),
     "rules/base.py": FOUNDATION + FACTS + ("sources", "config", "deadline"),
     "rules/registry.py": ("rules", "config", "standard"),
-    "sources.py": ("syntax", "standard", "deadline"),
+    "sources.py": ("syntax", "standard", "deadline", "exits"),
     "standard.py": (),
     "standard_verbs.py": (),
     "verdict.py": ("catalogue", "config", "version", "exits", "standard"),

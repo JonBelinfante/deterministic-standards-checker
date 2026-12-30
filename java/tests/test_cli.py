@@ -96,6 +96,20 @@ class _Folder(unittest.TestCase):
 class TheExitCodes(_Folder):
     """The exit code of each way a check can end."""
 
+    def test_a_parser_that_raises_is_exit_3_and_no_verdict(self):
+        self.write("B.java", b"// java-kind: library\nclass SECRET {}\n")
+        with mock.patch(
+            "javacheck.syntax.parse.parse", side_effect=IndexError("SECRET")
+        ):
+            code, text, err = self.check(rules=[_Fake()], name="B.java")
+        self.assertEqual(code, 3)
+        self.assertEqual(text, "")
+        self.assertEqual(
+            err,
+            "javacheck: did not run: "
+            "the parser failed on B.java (IndexError)\n",
+        )
+
     def test_a_file_that_conforms_is_exit_0(self):
         code, text, _ = self.check(rules=[_Fake()])
         self.assertEqual(code, 0)

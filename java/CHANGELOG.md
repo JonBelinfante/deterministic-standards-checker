@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Two faults of the checker's own handling (design audit of 30 December 2026; no rule's result changed): a parser that raises an unexpected error now ends the run with exit 3, no verdict and the message `the parser failed on PATH (KIND)` (it was a traceback and exit 1), and a symbolic link loop is exit 2 (`NAME is outside the root`) on Python 3.12 as it was on 3.13 and 3.14.
+
 - JAV-TYPE-004 (11 new samples, frozen again as GAPS) and JAV-STRUCT-007 (3 new samples, with entries in `paths.json`): added after `mutate` showed that the samples did not notice a wrong search for the brackets of a method or of a for-each variable, nor a wrong test of the name `package-info.java` (30 December 2026, Jon agreed). No rule's behaviour changed; the checker already gave these results.
 
 - Golden results changed or added for the amended texts (R-23 to R-25 and R-36, 28 December 2026, under Jon's standing approval 4; each family is frozen again with its new samples, and no rule's behaviour changed, because the code already gave these results):

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from javacheck import deadline, sources
+from javacheck import deadline, exits, sources
 
 OK = b"class A {}\n"
 
@@ -132,6 +132,16 @@ class TheTimeLimit(WithFolder):
                 self.root, ["a.java"], deadline.factory(lambda: next(ticks))
             )
 
+    def test_a_time_limit_in_the_parser_is_not_a_parser_fault(self):
+        self.write("a.java")
+        error = deadline.TimeLimitError("a.java took too long")
+        with (
+            mock.patch("javacheck.syntax.parse.parse", side_effect=error),
+            self.assertRaises(deadline.TimeLimitError) as caught,
+        ):
+            sources.load(self.root, ["a.java"])
+        self.assertIs(caught.exception, error)
+
     def test_the_parser_polls_the_deadline(self):
         body = b"class A {\n" + b"int a;\n" * 400 + b"}\n"
         self.write("a.java", body)
@@ -200,6 +210,25 @@ class TheInputErrors(WithFolder):
             self.assertEqual(
                 self._refused("link.java"), "link.java is outside the root"
             )
+
+    def test_a_link_loop_is_outside_the_root_on_every_python(self):
+        with mock.patch.object(Path, "resolve", side_effect=RuntimeError):
+            self.assertEqual(
+                self._refused("loop.java"), "loop.java is outside the root"
+            )
+
+    def test_a_parser_that_raises_is_a_did_not_run(self):
+        self.write("a.java")
+        with (
+            mock.patch(
+                "javacheck.syntax.parse.parse", side_effect=IndexError("text")
+            ),
+            self.assertRaises(exits.DidNotRunError) as caught,
+        ):
+            sources.load(self.root, ["a.java"])
+        self.assertEqual(
+            caught.exception.reason, "the parser failed on a.java (IndexError)"
+        )
 
     def test_a_link_inside_the_root_is_read_at_its_target(self):
         self.write("Real.java")

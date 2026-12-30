@@ -15,6 +15,7 @@ from pathlib import Path
 import stat
 
 from javacheck import deadline
+from javacheck.exits import DidNotRunError
 from javacheck.syntax import parse
 
 
@@ -104,7 +105,7 @@ def resolve(root: Path, name: str) -> tuple[str, Path]:
         base = root.resolve()
         target = (base / name).resolve()
         relative = target.relative_to(base)
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, RuntimeError) as error:
         raise InputError(f"{name} is outside the root") from error
     return relative.as_posix(), target
 
@@ -138,6 +139,35 @@ def read(name: str, target: Path) -> bytes:
         raise InputError(f"{name} cannot be read") from error
 
 
+def parsed_of(
+    path: str, data: bytes, poll: Callable[[str], None] | None
+) -> parse.Parsed:
+    """Read the syntax of one file.
+
+    Args:
+        path: The path relative to the root, for the message.
+        data: The bytes of the file.
+        poll: Called by the parser to check the time limit, or None.
+
+    Returns:
+        The result of the parser.
+
+    Raises:
+        deadline.TimeLimitError: The file took more than the limit.
+        DidNotRunError: The parser raised. The message names the file
+            and the kind of fault, and never a value from the file.
+    """
+    try:
+        return parse.parse(data, poll)
+    except deadline.TimeLimitError:
+        raise
+    except Exception as error:
+        kind = type(error).__name__
+        raise DidNotRunError(
+            f"the parser failed on {path} ({kind})"
+        ) from error
+
+
 def load(
     root: Path,
     names: list[str],
@@ -160,8 +190,10 @@ def load(
 
     Raises:
         InputError: A name is outside the root, or its file cannot be
-            used. deadline.TimeLimitError: A file took more than the
-            limit to parse.
+            used.
+        deadline.TimeLimitError: A file took more than the limit to
+            parse.
+        DidNotRunError: The parser raised.
     """
     found: dict[str, Source] = {}
     for name in names:
@@ -170,7 +202,7 @@ def load(
             limit = deadline_factory() if deadline_factory else None
             data = read(name, target)
             poll = limit.check if limit else None
-            found[path] = Source(path, data, parse.parse(data, poll))
+            found[path] = Source(path, data, parsed_of(path, data, poll))
             if limit:
                 limit.check(path)
     order = sorted(found, key=lambda path: path.encode("utf-8"))
