@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The wording of 13 rules is settled before the build (Jon, 30 December 2026; no rule's behaviour, golden result or finding changed). Fix: JAV-NAME-011 (the verb list and its limit), JAV-SEC-002 (a digest used only as a checksum is flagged too), JAV-SEC-003 (every `new` of `ObjectInputStream` is a finding; a serialisation filter does not satisfy the rule) and JAV-DOC-007 (a tag for every type in `throws`). Reason: JAV-SEC-001 (a key or password, and an initialisation vector), JAV-SEC-002 (MD2 and MD4 are obsolete, from RFC 6149 and RFC 6150, now in the source register), JAV-SEC-003 (open to attack), JAV-CLS-007, JAV-ANN-003 and JAV-ANN-004. A sentence is deleted from the text, being a note on how the rule was built: JAV-API-001, JAV-API-002, JAV-STRUCT-007, JAV-ANN-001, and the decision number in JAV-FUNC-001. The proposal is `docs/design/java-why-rewrite-2.md`.
+
 - Documents brought up to date (design audit of 30 December 2026; Jon, 30 December 2026; no rule, text or result changed): the solution design (status, the trail, four CI cells, the kind in the text sample, the drift test compares with Markdown's, `publicity` used by DOC and IMM only), the test strategy (F11, AC22, AC3, four cells), Java decision 006 (four cells), the status lines of 11 Java decisions, `CLAUDE.md` and `java-remaining-work.md`.
 
 - Three small guards of the checker's own code (design audit of 30 December 2026; no rule's result changed): the catalogue refuses a rule that cites no principle; the ban on Unicode-data string methods now also covers `names.py` and `javadoc.py`; and the old `judges_unparsed` shorthand is removed (JAV-LAY-001 says its states in `states`).

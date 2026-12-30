@@ -513,3 +513,4 @@ None yet.
 - 30 Dec 2026: audit finding 11: catalogue refuses a rule with no principle, Unicode ban covers names.py and javadoc.py, judges_unparsed removed. Finding 12 (stale documents) awaits Jon.
 - 30 Dec 2026: audit finding 12: stale documents updated (design, test strategy, decisions 001 to 013 status lines and 006, CLAUDE.md, remaining-work). The definition of done is amended after the evidence re-run.
 - 30 Dec 2026: evidence re-run on a8196536 passed (3,840 tests, 12,622 lines, 2,758 arcs, build sha 22173eb9...). Definition of done amended (section 7); signed lines untouched. Audit findings 1 to 12 all decided.
+- 30 Dec 2026: reasons items 1 to 4 decided one at a time and applied: 13 rules (fix, reason, build notes); RFC 6149 and 6150 added to the source register for MD2 and MD4; blind-reader scores 3 to 5. ANN-003 and ANN-004: consistency sentence awaits Jon.

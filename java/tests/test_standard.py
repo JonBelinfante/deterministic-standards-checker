@@ -111,7 +111,7 @@ QUALIFIED = [("DATE_TYPES", standard.DATE_TYPES, "java.util.", "API-002")]
 
 # (rule short ID, phrase): the number written into the rule text.
 THRESHOLD_PHRASES = [
-    ("FUNC-001", f"is at most {standard.THRESHOLDS['complexity']} ("),
+    ("FUNC-001", f"is at most {standard.THRESHOLDS['complexity']}. It"),
     ("STRUCT-010", f"at most {standard.THRESHOLDS['file_lines']} lines."),
     ("FUNC-002", f"at most {standard.THRESHOLDS['method_lines']} lines,"),
     ("FUNC-003", f"at most {standard.THRESHOLDS['parameters']} parameters."),

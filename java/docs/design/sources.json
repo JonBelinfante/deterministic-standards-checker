@@ -177,6 +177,22 @@
       "url": "python/docs/python-standard.md#profile"
     },
     {
+      "file": "java/docs/design/sources/ietf-rfc6149-md2-historic.txt",
+      "id": "ietf-rfc6149-md2-historic",
+      "retrieved": "2026-12-30",
+      "sha256": "061cd943c018fe152961015dd0edf9875ed1fd4e652fbca967d134c37e83a950",
+      "size": 14158,
+      "url": "https://www.rfc-editor.org/rfc/rfc6149.txt"
+    },
+    {
+      "file": "java/docs/design/sources/ietf-rfc6150-md4-historic.txt",
+      "id": "ietf-rfc6150-md4-historic",
+      "retrieved": "2026-12-30",
+      "sha256": "cdbf326c9bf4bfe7885b823de5606c752b405682819be32d6d0deca6a483aa1e",
+      "size": 19583,
+      "url": "https://www.rfc-editor.org/rfc/rfc6150.txt"
+    },
+    {
       "file": "java/docs/design/sources/inside-java-jep400.txt",
       "id": "inside-java-jep400",
       "retrieved": "2026-12-27",
