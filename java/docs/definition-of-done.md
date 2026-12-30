@@ -160,7 +160,7 @@ These are open items for Jon. None is a pass.
 
 ## 7. Amendment of 30 December 2026
 
-After Jon signed, the checker was audited against the design and the constitution, and the findings were decided by Jon and applied (`java/CHANGELOG.md`, Unreleased). The lines signed above are left as they were, and this section records what changed. Evidence gathered on 30 December 2026, on commit `a8196536`, with `python3 -B -m tools.agent_tools.dod_evidence java`; every command passed and every cited file exists.
+After Jon signed, the checker was audited against the design and the constitution, and the findings were decided by Jon and applied (`java/CHANGELOG.md`, Unreleased). The lines signed above are left as they were, and this section records what changed. Evidence gathered on 30 December 2026, on commit `a8196536` (the wording of 13 rules was changed afterwards, with no change of behaviour: the tests were run again, 3,840 pass, and the checksum below is of the build after it), with `python3 -B -m tools.agent_tools.dod_evidence java`; every command passed and every cited file exists.
 
 | Point | Signed on 29 December 2026 | Now |
 | --- | --- | --- |
@@ -169,11 +169,11 @@ After Jon signed, the checker was audited against the design and the constitutio
 | AC3, no writes | No file is written | No file is written, except the trail file named by `--trail` (Java decision 016) |
 | The whole suite | 3,769 tests | 3,840 tests, 0 failures, 0 errors |
 | Line and branch coverage | 12,426 lines, 2,733 arcs | 12,622 of 12,622 lines and 2,758 of 2,758 arcs |
-| Reproducible build | SHA-256 `dd33991936078dd33186a4d2ad84e64a16063a9dc6d4d62f3f523f7da4b7d665` | SHA-256 `22173eb9422df49061caa2693813a2c65ca70c3b85eab66e5c7556c23723bfd8` |
+| Reproducible build | SHA-256 `dd33991936078dd33186a4d2ad84e64a16063a9dc6d4d62f3f523f7da4b7d665` | SHA-256 `9bc8376b01a39e6dede79245c6e7783be2bd554fce99b61f49fa86580c60c4f7` |
 | The verdict | Names no kind | The text form and the JSON name the kind of each file (`kind`, Java decision 002) |
 | Exits | A parser fault was a traceback with exit 1; a link loop was exit 1 on 3.12 | A parser fault is exit 3 with no verdict; a link loop is exit 2 |
 | Principle links | 135 rules | Seven links corrected. P7 has one rule and P8 nine (Java decision 018) |
-| Reasons and fixes | | The reasons of 22 rules and the fixes of three were rewritten. No rule's text or behaviour changed |
+| Reasons and fixes | | The reasons of 22 rules and the fixes of three were rewritten, and the wording of 13 more was settled (the MD2 and MD4 reason rests on RFC 6149 and RFC 6150). A sentence that described how a rule was built was deleted from the text of five rules. No rule's behaviour changed |
 | Fix examples | | Of 159 pieces of code in backticks in the fix texts, 100 were run through the checker. 55 bare words or fragments were **not tested**, and 4 are "not this" examples |
 | Import order | | IMP-004 differs from google-java-format and stays (Java decision 019) |
 | Syntax-error location | | Line 1, column 1, a recorded exception to P8 for 0.1.0 (Java decision 017) |
