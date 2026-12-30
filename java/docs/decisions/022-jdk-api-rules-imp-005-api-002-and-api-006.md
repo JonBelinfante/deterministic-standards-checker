@@ -35,6 +35,6 @@ Status: **Approved by Jon on 30 December 2026**, with the amendments for standar
 - A test file may use `Date` freely.
 - The standard names `toZonedDateTime` and `GregorianCalendar.from`, which the source register does not list.
 
-## Readings left open
+## Settled reading
 
-How one file tells a type of `com.sun.net.httpserver` from a package inside it is not said by the approved text. The recommendation put to Jon is that the next part of the name after `httpserver` starts with an upper-case letter for a type and a lower-case letter for a package.
+How one file tells a type of `com.sun.net.httpserver` from a package inside it: the part of the name after `httpserver.` decides. If it starts with an upper-case letter it is a type and is not judged. If it starts with a lower-case letter it is a package inside it, such as `com.sun.net.httpserver.spi`, and is judged (Jon, 30 December 2026). Jon checked that all 11 findings in the reference repository import upper-case types. The text of IMP-005 says so.

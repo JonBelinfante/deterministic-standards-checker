@@ -6,7 +6,7 @@ Status: **Approved by Jon on 30 December 2026**, with the amendments for standar
 
 **ERR-004.** Two more cases are not judged, and in each the `throws` clause names `Throwable` and does not name `Exception`:
 
-1. A method, never a constructor, whose access is not public or protected: one declared `private`, or one with no access modifier in a class, enum, record or enum constant body. A method of an interface with no access modifier is public, so it does not qualify.
+1. A method, never a constructor, whose access is not public or protected: one declared `private`, or one with no access modifier in a class, enum, record, anonymous class or enum constant body. A method of an interface with no access modifier is public, so it does not qualify.
 2. The one abstract method of an interface annotated `@FunctionalInterface`. A `default`, `static` or `private` method of that interface is judged as before. `FunctionalInterface` must be a JDK name.
 
 A `throws Exception` is judged in every case. A clause that lists both names is judged, and is still one finding.
@@ -29,6 +29,6 @@ A `throws Exception` is judged in every case. A clause that lists both names is 
 - The asymmetry is as requested: `throws Throwable` is exempt in these cases and `throws Exception`, the narrower type, is not. Jon approved the request as written. It is recorded here because a reader will find it odd.
 - A package-private method that declares `throws Throwable` is no longer reported, although other files of its package may call it and one file cannot see them.
 
-## Readings left open
+## Settled reading
 
-Whether a method with no access modifier in the body of an anonymous class counts as one with a non-public access is not said by the approved text, which names class, enum, record and enum constant bodies. It is put to Jon with the samples.
+A method with no access modifier in the body of an anonymous class is package-private like the same method in the four other bodies, so it is exempt too (Jon, 30 December 2026). The text of ERR-004 names the anonymous class body beside the others.

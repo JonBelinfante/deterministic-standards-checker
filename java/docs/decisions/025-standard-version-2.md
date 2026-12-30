@@ -6,6 +6,8 @@ Status: **Approved by Jon on 30 December 2026**, with the amendments for standar
 
 The Java standard is version 2. It has the same 135 rules in 21 families as version 1, and no principle link changes, so the counts of the principles do not move. Twelve rules change their text, reason or fix, and API-002 changes its profiles: STRUCT-001, ERR-002, ERR-004, IMP-005, API-002, API-006, API-007, TEST-002, FUNC-003, IDIOM-008, IMM-006 and NAME-011 (Java decisions 020 to 024). `docs/rules-approved.json` takes `"version": 2`, and the checker's own `rules.json` must equal it, so the build imports the file. The checker is 0.2.0.
 
+The reasons of NAME-011, API-007, ERR-004 and IMM-006 were shortened to 63 words or fewer, as Jon asked on 30 December 2026: the detail of each exemption is in the rule's text, and the reason says in plain words what the rule is for. The reasons of IMM-006, API-007 and TEST-002 keep the current approved reason and add one new sentence (Jon accepted this).
+
 Every change only loosens. A file that conforms to version 1 conforms to version 2, because each change removes findings and none adds one. Two cases are worth naming: API-002 no longer judges a test file, and STRUCT-001 passes a `module-info.java` that version 1 failed.
 
 ## Why
