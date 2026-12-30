@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Java decision 018 records why principle P7 has one rule and P8 nine (Jon, 30 December 2026). No rule, text or result changed.
+
 - The principle links of seven rules are corrected (design audit of 30 December 2026; Jon, 30 December 2026): JAV-LAY-003 cites P3 and P4 (was P1 and P4); JAV-ANN-002 adds P4; JAV-SEC-003 and JAV-API-006 add P6; JAV-ERR-007 adds P8; JAV-CMT-003 and JAV-CMT-004 add P8. No rule's text, reason, fix, behaviour or golden result changed; the principles shown in the findings of these rules changed.
 
 - The fix text of JAV-IDIOM-004, JAV-IDIOM-007 and JAV-CONC-004 is corrected (Jon, 30 December 2026), because the code it showed broke other rules if copied: one-letter pattern variables (NAME-009) and a statement on the line of an opening brace (LAY-008). No rule's text, behaviour or golden result changed.
