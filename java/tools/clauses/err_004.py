@@ -22,8 +22,9 @@ access modifier (in a class, enum, record, anonymous class or enum
 constant body: in an interface it is public); and the one abstract
 method of an interface annotated with the JDK `@FunctionalInterface`.
 
-Open point, not sampled: a `private` method of a functional interface
-that declares `throws Throwable`.
+Jon's reading of 30 December 2026: a `private` method of a functional
+interface that declares `throws Throwable` is not judged, by the first
+of the two cases.
 """
 
 __all__ = ["CLAUSES"]
@@ -385,6 +386,17 @@ CLAUSES = [
             "judged for `throws Throwable`."
         ),
         FUNCTIONAL,
+        "functional_interface_other_methods",
+    ),
+    (
+        ERR_004,
+        0,
+        (
+            "A `private` method of a functional interface is not judged "
+            "for `throws Throwable`, like any private method; a `default` "
+            "or `static` one is."
+        ),
+        "functional_private_method",
         "functional_interface_other_methods",
     ),
     (

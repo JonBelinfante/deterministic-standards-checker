@@ -87,6 +87,16 @@ CLAUSES = [
         STRUCT_002,
         0,
         (
+            "`import module` in a `module-info.java` fails too, at the "
+            "`import` keyword."
+        ),
+        "import_look_alikes",
+        "module_info_import_module",
+    ),
+    (
+        STRUCT_002,
+        0,
+        (
             "A statement before `super(...)` fails, at the first "
             "token of the statement."
         ),

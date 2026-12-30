@@ -13,9 +13,10 @@ file with no valid kind line, are not judged.
 A call in a method or constructor that itself calls
 `getRecordComponents()` is not judged. A lambda in it belongs to it; a
 method of a local or an anonymous class is a method of its own; an
-initialiser is neither a method nor a constructor.
+initialiser is neither a method nor a constructor. Only a call with no
+arguments exempts (Jon's reading of 30 December 2026).
 
-Open points, not sampled: `getRecordComponents` called with an argument.
+Open points, not sampled: none.
 """
 
 __all__ = ["CLAUSES"]
@@ -188,6 +189,16 @@ CLAUSES = [
         ),
         RECORD_COMPONENTS,
         "similar_component_calls",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "The call has no arguments: a method that calls "
+            "`getRecordComponents(type)` is not exempt."
+        ),
+        RECORD_COMPONENTS,
+        "record_components_argument",
     ),
     (
         API_006,

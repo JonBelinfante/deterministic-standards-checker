@@ -10,8 +10,8 @@ use in its signature or its body is not judged. A lambda in it belongs
 to it, and a method of a local or an anonymous class is a method of its
 own. A method reference is not a call, as for API-006 and API-007.
 
-Open points, not sampled: a call of `toInstant()` or
-`toZonedDateTime()` with no receiver.
+Jon's reading of 30 December 2026: a call of `toInstant()` or
+`toZonedDateTime()` with no receiver converts too.
 """
 
 __all__ = ["CLAUSES"]
@@ -38,6 +38,16 @@ CLAUSES = [
         0,
         "A use in a method that calls `toZonedDateTime` is not judged.",
         "converts_to_zoned",
+        BESIDE,
+    ),
+    (
+        API_002,
+        0,
+        (
+            "A call of `toInstant()` with no receiver converts too: a use "
+            "in the method is not judged."
+        ),
+        "converts_no_receiver",
         BESIDE,
     ),
     (
