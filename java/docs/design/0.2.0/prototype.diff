@@ -1,0 +1,263 @@
+diff -ru -x __pycache__ orig/javacheck/rules/api.py chk2/src/javacheck/rules/api.py
+--- orig/javacheck/rules/api.py	1980-01-01 00:00:00
++++ chk2/src/javacheck/rules/api.py	2026-12-30 21:26:06
+@@ -216,7 +216,7 @@
+     def check_node(
+         self, node: Node, parents: tuple[Node, ...], source: Source
+     ) -> base.Outcome:
+-        if self._is_use(node, source):
++        if self._is_use(node, source) and not (source.profile == "test" or _converts_time(source)):
+             detail = "a java.util date or calendar type is used"
+             return base.report((base.at_node(source, node, detail),))
+         return base.report(())
+@@ -463,6 +463,8 @@
+                 _is_call(chain.links, index, wanted, texts)
+                 for index, _ in enumerate(chain.links)
+             )
++        if "getRecordComponents" in texts:
++            count = 0
+         detail = "a method that skips the access checks is called"
+         return base.report([base.at_node(source, node, detail)] * count)
+ 
+@@ -475,3 +477,10 @@
+     Api005,
+     Api006,
+ )
++
++
++def _converts_time(source):
++    texts = [t.text for t in source.parsed.tokens]
++    return any(
++        texts[i : i + 4] == ["import", "java", ".", "time"] for i in range(len(texts))
++    )
+diff -ru -x __pycache__ orig/javacheck/rules/api_output.py chk2/src/javacheck/rules/api_output.py
+--- orig/javacheck/rules/api_output.py	1980-01-01 00:00:00
++++ chk2/src/javacheck/rules/api_output.py	2026-12-30 21:26:06
+@@ -102,6 +102,8 @@
+             count = int(named and _prints_trace(node.arguments, use))
+         else:
+             count = _calls(cast(tree_exprs.MemberChain, node), use)
++        if _is_logger(source):
++            count = 0
+         detail = "a library prints to a standard stream"
+         return base.report([base.at_node(source, node, detail)] * count)
+ 
+@@ -131,3 +133,10 @@
+ 
+ 
+ RULES: tuple[type[base.Rule], ...] = (Api007, Api008)
++
++
++def _is_logger(source):
++    return any(
++        source.parsed.tokens[t.name].text.endswith("Logger")
++        for t in source.parsed.unit.types
++    )
+diff -ru -x __pycache__ orig/javacheck/rules/concurrency.py chk2/src/javacheck/rules/concurrency.py
+--- orig/javacheck/rules/concurrency.py	1980-01-01 00:00:00
++++ chk2/src/javacheck/rules/concurrency.py	2026-12-30 21:26:06
+@@ -334,7 +334,9 @@
+             if method.modifiers is None
+             else {tokens[word].text for word in method.modifiers.words}
+         )
+-        if "public" not in words or "synchronized" not in words:
++        owner = parents[-1].modifiers
++        final = owner is not None and "final" in {tokens[w].text for w in owner.words}
++        if "public" not in words or "synchronized" not in words or final:
+             return base.report(())
+         detail = "a public method is declared synchronized"
+         return base.report(
+diff -ru -x __pycache__ orig/javacheck/rules/errors.py chk2/src/javacheck/rules/errors.py
+--- orig/javacheck/rules/errors.py	1980-01-01 00:00:00
++++ chk2/src/javacheck/rules/errors.py	2026-12-30 21:26:06
+@@ -147,7 +147,11 @@
+         empty = all(
+             isinstance(one, tree_stmts.EmptyStatement) for one in statements
+         )
+-        if not empty or _only_closes(parents[-1], source):
++        named = _text(source, node.name) == "ignored"
++        specific = not any(
++            source.parsed.tokens[t.last].text in _GENERAL for t in node.types
++        )
++        if not empty or (named and specific) or _only_closes(parents[-1], source):
+             return base.report(())
+         detail = "a catch clause has an empty body"
+         return base.report((base.at_node(source, node, detail),))
+@@ -249,7 +253,7 @@
+             self._named(one, _lang_general, source) for one in node.types
+         )
+         variable = _text(source, node.name)
+-        if not general or _throws(node.body):
++        if not general or _throws(node.body) or _only_closes(parents[-1], source):
+             return base.report(())
+         if _passes(node.body, variable, source):
+             return base.report(())
+@@ -335,7 +339,11 @@
+         general = any(
+             self._named(one, _lang_general, source) for one in node.throws
+         )
+-        if not general or _overrides(node, source):
++        if (
++            not general
++            or _overrides(node, source)
++            or _passes_on(node, parents, source)
++        ):
+             return base.report(())
+         detail = "a method declares that it throws Exception or Throwable"
+         return base.report(
+@@ -344,3 +352,24 @@
+ 
+ 
+ RULES: tuple[type[base.Rule], ...] = (Err001, Err002, Err003, Err004)
++
++
++def _words(node, source):
++    if node.modifiers is None:
++        return set()
++    return {source.parsed.tokens[w].text for w in node.modifiers.words}
++
++
++def _passes_on(method, parents, source):
++    # `throws Throwable` (never Exception) on a method that is not public
++    # or protected, or on the method of a functional interface.
++    names = [source.parsed.tokens[t.last].text for t in method.throws]
++    if "Exception" in names:
++        return False
++    owner = parents[-1]
++    if isinstance(owner, tree_decls.InterfaceDecl):
++        notes = owner.modifiers.annotations if owner.modifiers else ()
++        return any(
++            _text(source, n.name.parts[-1]) == "FunctionalInterface" for n in notes
++        )
++    return not _words(method, source) & {"public", "protected"}
+diff -ru -x __pycache__ orig/javacheck/rules/idioms_data.py chk2/src/javacheck/rules/idioms_data.py
+--- orig/javacheck/rules/idioms_data.py	1980-01-01 00:00:00
++++ chk2/src/javacheck/rules/idioms_data.py	2026-12-30 21:26:06
+@@ -91,6 +91,12 @@
+     ) -> base.Outcome:
+         if not _is_plain(node, source) or not _is_data_class(node, source):
+             return base.report(())
++        if any(
++            isinstance(m, tree_decls.ConstructorDecl)
++            and _has_word(source, m.modifiers, "private")
++            for m in node.members
++        ) and _has_word(source, node.modifiers, "public"):
++            return base.report(())
+         detail = (
+             "the class only holds its fields, one constructor that assigns "
+             "them and an accessor for each: declare a record"
+diff -ru -x __pycache__ orig/javacheck/rules/immutability_types.py chk2/src/javacheck/rules/immutability_types.py
+--- orig/javacheck/rules/immutability_types.py	1980-01-01 00:00:00
++++ chk2/src/javacheck/rules/immutability_types.py	2026-12-30 21:26:06
+@@ -299,7 +299,7 @@
+         found = []
+         for declared in _declared_types(node):
+             written = class_type_of(declared)
+-            if written is not None and self.is_jdk_type(
++            if written is not None and not _any_optional(written, tokens) and self.is_jdk_type(
+                 written, _OPTIONALS, source.parsed
+             ):
+                 token = tokens[written.segments[0].name]
+@@ -308,3 +308,8 @@
+ 
+ 
+ RULES: tuple[type[base.Rule], ...] = (Imm005, Imm006)
++
++
++def _any_optional(written, tokens):
++    spelled = [t.text for t in tokens[written.first : written.last + 1]]
++    return spelled == ["Optional", "<", "?", ">"]
+diff -ru -x __pycache__ orig/javacheck/rules/imports.py chk2/src/javacheck/rules/imports.py
+--- orig/javacheck/rules/imports.py	1980-01-01 00:00:00
++++ chk2/src/javacheck/rules/imports.py	2026-12-30 21:26:06
+@@ -187,7 +187,12 @@
+         Returns:
+             The outcome.
+         """
+-        return _judge(unit, source, _internal)
++        def reason(fact):
++            if fact.name.startswith("com.sun.net.httpserver."):
++                return None
++            return _internal(fact)
++
++        return _judge(unit, source, reason)
+ 
+ 
+ RULES: tuple[type[base.Rule], ...] = (Imp001, Imp002, Imp003, Imp004, Imp005)
+diff -ru -x __pycache__ orig/javacheck/rules/methods.py chk2/src/javacheck/rules/methods.py
+--- orig/javacheck/rules/methods.py	1980-01-01 00:00:00
++++ chk2/src/javacheck/rules/methods.py	2026-12-30 21:26:06
+@@ -186,6 +186,10 @@
+             member, enclosing, source
+         ):
+             return base.report(())
++        if isinstance(member, tree_decls.ConstructorDecl) and _delegates(
++            member, enclosing, source
++        ):
++            return base.report(())
+         return _finding(source, member, "this method has too many parameters")
+ 
+ 
+@@ -317,3 +321,11 @@
+     Func005,
+     Func006,
+ )
++
++
++def _delegates(constructor, enclosing, source):
++    # A record constructor whose whole body is a call of `this(...)`.
++    if not enclosing or not isinstance(enclosing[-1], tree_decls.RecordDecl):
++        return False
++    body = constructor.body.statements
++    return len(body) == 1 and source.parsed.tokens[body[0].first].text == "this"
+diff -ru -x __pycache__ orig/javacheck/rules/optional.py chk2/src/javacheck/rules/optional.py
+--- orig/javacheck/rules/optional.py	1980-01-01 00:00:00
++++ chk2/src/javacheck/rules/optional.py	2026-12-30 21:26:06
+@@ -168,6 +168,11 @@
+     def check_node(
+         self, node: Node, parents: tuple[Node, ...], source: Source
+     ) -> base.Outcome:
++        method = _enclosing_method(parents)
++        if method is not None and method.return_type is not None:
++            last = source.parsed.tokens[method.return_type.last].text
++            if last == "Object":
++                return base.report(())
+         return self._judge(node, parents, source)
+ 
+ 
+diff -ru -x __pycache__ orig/javacheck/rules/structure.py chk2/src/javacheck/rules/structure.py
+--- orig/javacheck/rules/structure.py	1980-01-01 00:00:00
++++ chk2/src/javacheck/rules/structure.py	2026-12-30 21:26:06
+@@ -33,7 +33,9 @@
+     @override
+     def check_source(self, source: Source) -> base.Outcome:
+         error = source.parsed.error
+-        if error is None:
++        if error is None or (
++            error.kind == "module" and source.path.endswith("module-info.java")
++        ):
+             return base.report(())
+         return base.report((base.Finding(1, 1, errors.describe(error)),))
+ 
+diff -ru -x __pycache__ orig/javacheck/rules/testfiles.py chk2/src/javacheck/rules/testfiles.py
+--- orig/javacheck/rules/testfiles.py	1980-01-01 00:00:00
++++ chk2/src/javacheck/rules/testfiles.py	2026-12-30 21:26:06
+@@ -162,8 +162,18 @@
+             )
+         if not same:
+             return base.report(())
++        if _is_short(node, texts):
++            return base.report(())
+         detail = "a test calls Thread.sleep"
+         return base.report((base.at_node(source, node, detail),))
+ 
+ 
+ RULES: tuple[type[base.Rule], ...] = (Test001, Test002)
++
++
++def _is_short(node, texts):
++    spelled = texts[node.first : node.last + 1]
++    if "(" not in spelled:
++        return False
++    args = spelled[spelled.index("(") + 1 : -1]
++    return len(args) == 1 and args[0].isdigit() and int(args[0]) <= 100
