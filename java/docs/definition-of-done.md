@@ -38,7 +38,7 @@ Re-check everything with `make py-release` from `java/` (about 8 minutes), then 
 | A corpus with recorded verdicts | 215 files (good, near-miss, failing for every rule, poor, legacy) behave as their intent says | `tests/test_corpus.py`, `tests/test_make_corpus.py`; the corpus record is checked by `make py-release` |
 | One file to ship, with a checksum | `javacheck.pyz` and its checksum, reproducible | `tests/test_build.py`; `make py-build` |
 | A Claude plugin | `java-standard`: two skills (`java-standard`, `java-check`), a wrapper that carries the checker with its checksum, and a hook that is off unless switched on; no rules of its own | `tests/test_plugin.py`, `tests/test_plugin_install.py`, `tests/test_plugin_skills.py` |
-| A repeatable release | The release command (`tools/release.py`), the release pack, the version bump, `java-test.yml` and `java-release.yml` | `tests/test_release_tools.py`, `tests/test_release_run.py`, `java-test.yml`, `java-release.yml`; the whole sequence is `make py-release`. The two workflows have never run on GitHub (open item 3) |
+| A repeatable release | The release command (`tools/release.py`), the release pack, the version bump, `java-test.yml` and `java-release.yml` | `tests/test_release_tools.py`, `tests/test_release_run.py`, `java-test.yml`, `java-release.yml`; the whole sequence is `make py-release`. `java-test.yml` has run green on GitHub (pull request 48); `java-release.yml` has never run (item 14 of section 5) |
 | Validation on real files | 1,332 proxy files parse and are judged by every rule with no failure (task A-6, state file of 29 December 2026); 207 held-back files exit 0 or 1, never 2 or 3 (task V-1; see open item 1). Both were recorded when run and were not re-run in this audit, because the real files are git-ignored and not in the repository. | [java-checker-validation.md](design/java-checker-validation.md) |
 
 ## 2. Quality gates
@@ -78,7 +78,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 
 | ID | Criterion in brief | Evidence | Status |
 | --- | --- | --- | --- |
-| AC1 | Identical bytes on repeat, shuffled files, a file named twice, another working folder and a separate process (met on this machine); and the same bytes on at least two operating systems and every interpreter, 3.12 to 3.14 (not shown) | `tests/test_determinism.py` and `tests/test_syntax_digest.py` passed on this machine on Python 3.12 only; the four-cell `compare` job of `java-test.yml` has never run on GitHub (open item 3) | Open |
+| AC1 | Identical bytes on repeat, shuffled files, a file named twice, another working folder and a separate process (met on this machine); and the same bytes on at least two operating systems and every interpreter, 3.12 to 3.14 (shown on GitHub) | `tests/test_determinism.py` and `tests/test_syntax_digest.py` passed on this machine; the four-cell `compare` job passed on GitHub (`java-test.yml` run 52619150186, pull request 48, 29 December 2026): the verdict on the corpus is byte-identical on Ubuntu 3.12, 3.13 and 3.14 and on macOS 3.12 (macOS runs on 3.12 only, item 3 of section 5) | Met |
 | AC2 | Unchanged by locale, folder, environment (including a `JAVA_HOME` that does not exist and a `PATH` with no `java`), host and time | `tests/test_determinism.py` (including that the output has no time and no host); `tests/test_architecture.py` (bans the clock and the host name outside the deadline) | Met |
 | AC3 | No network; no file outside the inputs; no writes | `tests/test_safety.py`; `tests/test_architecture.py` (no network or process module) | Met |
 | AC4 | Line endings and encodings handled on purpose | `tests/test_encoding.py`, `tests/test_syntax_decode.py`, `tests/test_rules_layout_bytes.py`; golden LAY-001 and LAY-002 | Met |
@@ -92,27 +92,27 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 | AC12 | Input is never run, compiled, sourced or evaluated | `tests/test_safety.py`, `tests/test_architecture.py` | Met |
 | AC13 | The comfort files and the good corpus pass in full | `tests/test_comfort.py`, `tests/test_corpus.py`; `make py-run` | Met |
 | AC14 | The checker meets its own standard | Not applicable: the PRD says AC14 does not apply to the Java checker, and the Java standard is not a standard for Python. The Python checker is run on the checker's own Python by `py-own` in `make py-release` (Java decision 012) | N/A |
-| AC15 | Runs on a clean machine with only Python | `tests/test_build.py` and `tests/test_release_run.py` (the built file runs alone) passed; the `clean` job of `java-test.yml`, which would prove it on a fresh runner, has never run on GitHub (open item 3) | Open |
+| AC15 | Runs on a clean machine with only Python | `tests/test_build.py` and `tests/test_release_run.py` (the built file runs alone) passed; the `clean` job of `java-test.yml` passed on a fresh runner (`java-test.yml` run 52619150186, pull request 48, 29 December 2026) | Met |
 | AC16 | The plugin runs the checker after a file is written, adds no rules, and gives the same verdict as a plain command line | `tests/test_plugin.py` (the plugin's `bin/check.py` gives the checker's own bytes for a conforming and a failing file; the hook checks a written file and gives the checker's own text, and does nothing unless `JAVACHECK_HOOK=1` is set), `tests/test_plugin_install.py`, `tests/test_plugin_skills.py`; the comparison with a released file cannot be made before a release (open item 11) | Met |
 | AC17 | A checksum a user can verify | `tests/test_build.py`, `tests/test_plugin.py`; `make py-build` | Met |
-| AC18 | A changed golden result needs a changelog entry | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` and tested in `tools/test_changelog_check.py`. Neither was run by the commands of this audit, and no run of the workflow for the Java folder is recorded (open item 4) | Open |
+| AC18 | A changed golden result needs a changelog entry | `tools/changelog_check.py`, run on every pull request by `changelog-check.yml` and tested in `tools/test_changelog_check.py`. `changelog-check.yml` passed on pull request 48 (run 52619150207, 29 December 2026) and `python3 -B tools/changelog_check.py --base origin/main` exits 0 with the Java folder in its list | Met |
 | AC19 | A `RUN` beyond simple limits | Not applicable: Dockerfile only | N/A |
 | AC20 | Nested location | Not applicable: no embedded code | N/A |
 | AC21 | Comfort Dockerfiles pass | Not applicable: Dockerfile only (AC13 covers this flavour) | N/A |
 | AC22 | The optional trail | not built for Java in 0.1.0 | N/A |
 | AC23 | A file declares its own kind; the checker never infers it; no valid declaration fails under its own rule | `tests/test_syntax_kind.py`, `tests/test_rules_structure.py`; golden STRUCT-003 | Met |
-| AC24 | Newer syntax fails the same way on every interpreter | `tests/test_syntax_newer.py` and golden STRUCT-002 passed on Python 3.12 only; `tests/test_syntax_digest.py` and the `compare` job would show the other interpreters, and the job has never run on GitHub (open item 3) | Open |
+| AC24 | Newer syntax fails the same way on every interpreter | `tests/test_syntax_newer.py` and golden STRUCT-002 passed on Python 3.12, 3.13 and 3.14 on Ubuntu and on 3.12 on macOS in `java-test.yml` (`java-test.yml` run 52619150186, pull request 48, 29 December 2026), and the `compare` job passed | Met |
 | PRD section 10 | A file over five seconds ends the run with exit 3 and no verdict | `tests/test_limits.py`, `tests/test_deadline.py` | Met |
 
 ### Product integrity checks (PRD section 17)
 
 | Check | Required | Evidence | Result |
 | --- | --- | --- | --- |
-| Determinism violations | zero | AC1 and AC2 tests found none on this machine. Across systems and interpreters it is not shown (open item 3) | Zero on this machine; Open across systems |
+| Determinism violations | zero | AC1 and AC2 tests found none on this machine. Across systems and interpreters the `compare` job found none (`java-test.yml` run 52619150186, pull request 48, 29 December 2026) | Zero |
 | Network or out-of-scope file access | zero | AC3 tests | zero |
 | Findings with no rule, principle or reason | zero | `tests/test_verdict.py`, `tests/test_catalogue.py` | zero |
 | Comfort corpus pass rate | 100% | AC13 | 100% |
-| Releases that change a golden result without a changelog entry | zero | AC18 (the release gate and the CI check; neither was run by this audit) | Open (open item 4) |
+| Releases that change a golden result without a changelog entry | zero | AC18 (the CI check passed on pull request 48, and the tool exits 0 on the branch) | Zero |
 
 ## 4. The test strategy, level by level
 
@@ -126,7 +126,7 @@ Status: **Met** (automated), **N/A** (with the reason), **Open**.
 | Delivery | the single file, release tools, plugin | `test_build`, `test_release_tools`, `test_release_run`, `test_plugin`, `test_plugin_skills` |
 | Gates | layering, complexity at most 8, full coverage | `test_architecture`, `python3 tools/complexity.py`, `make py-branch` |
 | Real files (section 7) | proxy files parse and are judged; held-back files reviewed once | Done as a development tool, not a test, because the files are not in the repository (task A-6 for the proxy files, task V-1 for the held-back files); recorded in [java-checker-validation.md](design/java-checker-validation.md), not re-run here; the review of the held-back files is by sampling (open item 1) |
-| Release acceptance | the built file runs on a clean machine with only the interpreter | `test_build`, `test_release_run`; `make py-release`; the CI `clean` job has not run on GitHub (open item 3) |
+| Release acceptance | the built file runs on a clean machine with only the interpreter | `test_build`, `test_release_run`; `make py-release`; the CI `clean` job passed on GitHub (pull request 48) |
 
 ## 5. Open items and accepted gaps
 
@@ -136,8 +136,8 @@ These are open items for Jon. None is a pass.
 | --- | --- | --- |
 | 1 | **Validation on the held-back files was by sampling.** All 207 held-back files (87 gson, 120 Helidon) were run and exit 0 or 1, none 2 or 3, and none fails to parse apart from the two `module-info.java` files (STRUCT-001 by design). The 2,354 findings in 54 rules were reviewed by sampling, not one by one, and the independent probes for misses are textual. All 207 files were judged as `library`, because none has `static void main(` or lies in a folder named `test` or `tests`, so the application and test rules (STRUCT-004, TEST-001, TEST-002 and the test exemptions) were not exercised on the held-back files. | **Accepted by Jon, 29 December 2026,** with this limit recorded: the sampling and the single kind stand, and the application and test rules have not been shown on real files. A later release can add unseen files that include applications and tests, because the held-back files were opened once (V-1). Showing the application and test rules on unseen real files needs new files that include applications and tests, because the held-back files were opened once (V-1). |
 | 2 | **Two behaviours of the standard for Jon to see** (V-1): FUNC-006 flags `return value ? A : B;`, and LAY-007 flags a Unicode escape in a Javadoc comment, both as the rule texts say. | **Accepted by Jon, 29 December 2026:** both rules stand as written, with no rule change. |
-| 3 | **Platforms and interpreters.** `make py-release` and this audit ran on one machine, on Python 3.12. The four-cell `compare` job (Ubuntu on 3.12 to 3.14, macOS on 3.12), the `clean` job and the whole of `java-test.yml` have never run on GitHub, so AC1 across systems, AC15 on a clean runner and AC24 on every interpreter rest on local runs only, and the determinism line of section 17 is shown only on this machine. Windows is out of scope. | **Accepted by Jon as open, 29 December 2026.** It closes with a green run of `java-test.yml` on GitHub (all four cells, `compare` and `clean`), made after Jon pushes the branch. |
-| 4 | **AC18 not shown by these commands.** `tools/changelog_check.py` and `tools/test_changelog_check.py` are not run by the commands of this document, and no run of `changelog-check.yml` for the Java folder is recorded. | A passing `changelog-check.yml` run on the pull request, or a run of the tool and its test, recorded here. |
+| 3 | **Platforms and interpreters. Closed on 29 December 2026.** `java-test.yml` ran green on GitHub (run 52619150186 on pull request 48): Ubuntu on Python 3.12, 3.13 and 3.14, macOS on 3.12, `compare` and `clean`. macOS runs on 3.12 only, because GitHub's macOS runners queued for 15 minutes and failed three jobs; the macOS cell passed on its third attempt. Windows is out of scope. | Closed. The macOS runner review is a retrospective to-do (`docs/flavour-builds/java-remaining-work.md`). |
+| 4 | **AC18. Closed on 29 December 2026.** `changelog-check.yml` passed on pull request 48 (run 52619150207) and the tool exits 0 on the branch with Java in its list. | Closed. |
 | 5 | **The GitHub rule "Release tags are fixed"** does not yet name `java-v*`. | **Done, 29 December 2026:** `java-v*` was added to the rule at Jon's request (rule 28353725, enforcement active, the three protections unchanged). |
 | 6 | **DYN-003 cleared by form.** A few tests clear the Python-standard rule DYN-003 by the form of the code (`attrgetter`, `__setattr__`) and not by a change of what they test (A-5). | **Accepted by Jon, 29 December 2026:** the tests stand as they are. |
 | 7 | **The mutation check is incomplete.** `mutate` ran on 132 of 135 rules. It cannot run on TYPE-004, STRUCT-007 and STRUCT-009 because of defects in the shared tool, so those three rules have golden samples and unit tests but no mutation evidence. | **Accepted by Jon, 29 December 2026,** as a recorded gap. It closes when the shared mutation tool is fixed and run on the three rules. |
@@ -154,6 +154,6 @@ These are open items for Jon. None is a pass.
 | | |
 | --- | --- |
 | Verified against | checker 0.1.0, Java standard version 1, commit `02f8cfdf`, 29 December 2026 (not yet released) |
-| Result | every requirement is Met or Not applicable, except AC1, AC15, AC18, AC24 and two lines of section 17, which are Open |
+| Result | every requirement is Met or Not applicable (AC1, AC15, AC18, AC24 and the two lines of section 17 were closed on 29 December 2026 by a green GitHub run) |
 | Owner's decision on the open items | Decided by Jon on 29 December 2026: items 1 to 4, 6 and 8 accepted, item 5 kept as built (Java decision 015), item 7 accepted as open until a green GitHub run, item 9 done. Section 5 records each answer. |
 | Signed | Jon Belinfante, 29 December 2026 (signed with the AC1, AC15, AC18, AC24 and section 17 lines still Open, as accepted in item 7) |
