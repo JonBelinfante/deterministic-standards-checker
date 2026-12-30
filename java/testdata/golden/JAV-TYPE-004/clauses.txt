@@ -15,3 +15,14 @@
 15	The rule applies to a test file.	brackets_on_type	test_kind
 16	A file with no valid kind line is judged too.	brackets_on_type	no_kind_line
 17	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_after_name
+18	The brackets of a method are looked for after its parameter list: the `[` of an array parameter, `int[] sizes`, is on a type and is not the one reported.	method_parameters_on_type	method_array_parameter
+19	The parameter list ends at its own closing bracket, not at that of an annotation on a parameter.	method_parameters_on_type	method_annotated_parameter
+20	The `[` of a type argument in the parameter list, `List<int[]> rows`, is not the one reported for the method.	method_parameters_on_type	method_generic_parameter
+21	A method with an empty parameter list fails at the first `[` after `()`, not at a `[` in its body.	method_body_brackets	method_empty_list
+22	A parameter with brackets after its name and a method with brackets after its list are two findings, the parameter first.	method_parameters_on_type	method_and_parameter
+23	A parameter with no brackets is not a finding because a later parameter has some.	parameter_before_array	method_and_parameter
+24	A method with several pairs of brackets after its parameter list is one finding, at the first `[`.	method_body_brackets	method_two_pairs
+25	A method with brackets on its type and again after its parameter list fails, at the `[` after the list.	method_body_brackets	method_mixed_form
+26	Brackets in the body of a method are not brackets after its parameter list.	method_body_brackets	method_empty_list
+27	A `[` in the iterated expression of a for-each, `tables[0]`, is not judged: the finding is at the `[` after the variable.	foreach_element_on_type	foreach_over_element
+28	A declarator with a `[` only in its initialiser is not a finding, also when a later declarator of the same declaration is one.	brackets_in_initialiser	second_declarator_only

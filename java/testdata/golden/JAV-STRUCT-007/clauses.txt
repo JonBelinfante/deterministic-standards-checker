@@ -18,3 +18,5 @@
 18	A test with two top-level types fails.	one_class	test_two_classes
 19	A file with no valid kind line is judged too.	one_class	no_kind_line_two_classes
 20	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	two_classes
+21	The exemption is judged on the file's own name, the last part of its path: `a/b/package-info.java` is exempt, and `my-package-info.java` is another name and fails, at line 1 column 1.	package_info_in_folder	my_package_info
+22	A name in a folder that only ends in `package-info.java`, `b/xpackage-info.java`, is not exempt: it fails, at line 1 column 1.	package_info_in_folder	xpackage_info_in_folder

@@ -3,7 +3,9 @@
 
 The exemption of `package-info.java` depends on the file name, so its
 sample is judged under that path (`paths.json`). Its fail partner has
-the same text and is judged under its own name.
+the same text and is judged under its own name. The samples of a file
+in a folder, and of a name that only ends in `package-info.java`, are
+judged under paths from `paths.json` too.
 """
 
 __all__ = ["CLAUSES"]
@@ -11,6 +13,7 @@ __all__ = ["CLAUSES"]
 STRUCT_007 = "STRUCT-007"
 ONE_CLASS = "one_class"
 TWO_CLASSES = "two_classes"
+PACKAGE_INFO_IN_FOLDER = "package_info_in_folder"
 
 CLAUSES = [
     (
@@ -170,5 +173,28 @@ CLAUSES = [
         ),
         "not_parsed",
         TWO_CLASSES,
+    ),
+    (
+        STRUCT_007,
+        0,
+        (
+            "The exemption is judged on the file's own name, the last "
+            "part of its path: `a/b/package-info.java` is exempt, and "
+            "`my-package-info.java` is another name and fails, at line "
+            "1 column 1."
+        ),
+        PACKAGE_INFO_IN_FOLDER,
+        "my_package_info",
+    ),
+    (
+        STRUCT_007,
+        0,
+        (
+            "A name in a folder that only ends in `package-info.java`, "
+            "`b/xpackage-info.java`, is not exempt: it fails, at line 1 "
+            "column 1."
+        ),
+        PACKAGE_INFO_IN_FOLDER,
+        "xpackage_info_in_folder",
     ),
 ]

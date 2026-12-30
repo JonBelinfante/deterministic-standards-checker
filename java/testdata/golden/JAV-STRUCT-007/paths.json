@@ -1,3 +1,6 @@
 {
-  "package_info": "package-info.java"
+  "package_info": "package-info.java",
+  "package_info_in_folder": "a/b/package-info.java",
+  "my_package_info": "my-package-info.java",
+  "xpackage_info_in_folder": "b/xpackage-info.java"
 }

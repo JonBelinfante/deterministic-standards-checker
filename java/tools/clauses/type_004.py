@@ -13,6 +13,9 @@ TYPE_004 = "TYPE-004"
 ON_TYPE = "brackets_on_type"
 FIELD_AFTER_NAME = "field_after_name"
 NOT_PARSED = "not_parsed"
+METHOD_PARAMETERS_ON_TYPE = "method_parameters_on_type"
+METHOD_BODY_BRACKETS = "method_body_brackets"
+METHOD_AND_PARAMETER = "method_and_parameter"
 
 CLAUSES = [
     (
@@ -160,5 +163,119 @@ CLAUSES = [
         ),
         NOT_PARSED,
         FIELD_AFTER_NAME,
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "The brackets of a method are looked for after its parameter "
+            "list: the `[` of an array parameter, `int[] sizes`, is on a "
+            "type and is not the one reported."
+        ),
+        METHOD_PARAMETERS_ON_TYPE,
+        "method_array_parameter",
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "The parameter list ends at its own closing bracket, not at "
+            "that of an annotation on a parameter."
+        ),
+        METHOD_PARAMETERS_ON_TYPE,
+        "method_annotated_parameter",
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "The `[` of a type argument in the parameter list, "
+            "`List<int[]> rows`, is not the one reported for the method."
+        ),
+        METHOD_PARAMETERS_ON_TYPE,
+        "method_generic_parameter",
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "A method with an empty parameter list fails at the first "
+            "`[` after `()`, not at a `[` in its body."
+        ),
+        METHOD_BODY_BRACKETS,
+        "method_empty_list",
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "A parameter with brackets after its name and a method with "
+            "brackets after its list are two findings, the parameter "
+            "first."
+        ),
+        METHOD_PARAMETERS_ON_TYPE,
+        METHOD_AND_PARAMETER,
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "A parameter with no brackets is not a finding because a "
+            "later parameter has some."
+        ),
+        "parameter_before_array",
+        METHOD_AND_PARAMETER,
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "A method with several pairs of brackets after its parameter "
+            "list is one finding, at the first `[`."
+        ),
+        METHOD_BODY_BRACKETS,
+        "method_two_pairs",
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "A method with brackets on its type and again after its "
+            "parameter list fails, at the `[` after the list."
+        ),
+        METHOD_BODY_BRACKETS,
+        "method_mixed_form",
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "Brackets in the body of a method are not brackets after its "
+            "parameter list."
+        ),
+        METHOD_BODY_BRACKETS,
+        "method_empty_list",
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "A `[` in the iterated expression of a for-each, "
+            "`tables[0]`, is not judged: the finding is at the `[` after "
+            "the variable."
+        ),
+        "foreach_element_on_type",
+        "foreach_over_element",
+    ),
+    (
+        TYPE_004,
+        0,
+        (
+            "A declarator with a `[` only in its initialiser is not a "
+            "finding, also when a later declarator of the same "
+            "declaration is one."
+        ),
+        "brackets_in_initialiser",
+        "second_declarator_only",
     ),
 ]
