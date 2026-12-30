@@ -157,3 +157,26 @@ These are open items for Jon. None is a pass.
 | Result | every requirement is Met or Not applicable (AC1, AC15, AC18, AC24 and the two lines of section 17 were closed on 29 December 2026 by a green GitHub run) |
 | Owner's decision on the open items | Decided by Jon on 29 December 2026: items 1 to 4, 6 and 8 accepted, item 5 kept as built (Java decision 015), item 7 accepted as open until a green GitHub run, item 9 done. Section 5 records each answer. |
 | Signed | Jon Belinfante, 29 December 2026 (signed with the AC1, AC15, AC18, AC24 and section 17 lines still Open, as accepted in item 7) |
+
+## 7. Amendment of 30 December 2026
+
+After Jon signed, the checker was audited against the design and the constitution, and the findings were decided by Jon and applied (`java/CHANGELOG.md`, Unreleased). The lines signed above are left as they were, and this section records what changed. Evidence gathered on 30 December 2026, on commit `a8196536`, with `python3 -B -m tools.agent_tools.dod_evidence java`; every command passed and every cited file exists.
+
+| Point | Signed on 29 December 2026 | Now |
+| --- | --- | --- |
+| F11, the optional trail | N/A (not built) | **Met.** `check --trail FILE` (Java decision 016); `test_cli_trail`, `test_cli_trail_files`, `test_cli_trail_lineage`, `test_trail_support` |
+| AC22, the optional trail | N/A (not built) | **Met**, by the same tests: the verdict is byte-identical with and without the trail, two trails of one run are identical, and a trail that cannot be written is exit 2 |
+| AC3, no writes | No file is written | No file is written, except the trail file named by `--trail` (Java decision 016) |
+| The whole suite | 3,769 tests | 3,840 tests, 0 failures, 0 errors |
+| Line and branch coverage | 12,426 lines, 2,733 arcs | 12,622 of 12,622 lines and 2,758 of 2,758 arcs |
+| Reproducible build | SHA-256 `dd33991936078dd33186a4d2ad84e64a16063a9dc6d4d62f3f523f7da4b7d665` | SHA-256 `22173eb9422df49061caa2693813a2c65ca70c3b85eab66e5c7556c23723bfd8` |
+| The verdict | Names no kind | The text form and the JSON name the kind of each file (`kind`, Java decision 002) |
+| Exits | A parser fault was a traceback with exit 1; a link loop was exit 1 on 3.12 | A parser fault is exit 3 with no verdict; a link loop is exit 2 |
+| Principle links | 135 rules | Seven links corrected. P7 has one rule and P8 nine (Java decision 018) |
+| Reasons and fixes | | The reasons of 22 rules and the fixes of three were rewritten. No rule's text or behaviour changed |
+| Fix examples | | Of 159 pieces of code in backticks in the fix texts, 100 were run through the checker. 55 bare words or fragments were **not tested**, and 4 are "not this" examples |
+| Import order | | IMP-004 differs from google-java-format and stays (Java decision 019) |
+| Syntax-error location | | Line 1, column 1, a recorded exception to P8 for 0.1.0 (Java decision 017) |
+| Mutation | 7 surviving mutants judged equivalent by reading | Unchanged: not proven |
+| "No Java on the clean runner" | Stated as shown | Not shown on a machine known to have no Java. The `clean` job runs the file with only the interpreter |
+| Cell count | Four | Four, as in the solution design, the test strategy and Java decision 006 |
