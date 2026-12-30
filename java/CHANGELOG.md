@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- JAV-TYPE-004 (11 new samples, frozen again as GAPS) and JAV-STRUCT-007 (3 new samples, with entries in `paths.json`): added after `mutate` showed that the samples did not notice a wrong search for the brackets of a method or of a for-each variable, nor a wrong test of the name `package-info.java` (30 December 2026, Jon agreed). No rule's behaviour changed; the checker already gave these results.
+
 - Golden results changed or added for the amended texts (R-23 to R-25 and R-36, 28 December 2026, under Jon's standing approval 4; each family is frozen again with its new samples, and no rule's behaviour changed, because the code already gave these results):
   - JAV-TYPE-001 (frozen as TYPE-A): `ArrayDeque` and `PriorityQueue` are concrete collections. New failing samples for each as a field, a parameter, a return type, a record component and an array element; new passing samples for each inside a type argument, as a class of that name declared in the same file, and for `Deque` and `Queue`. The one golden result that changed is the passing sample `not_on_the_list`, which named `ArrayDeque` and `PriorityQueue` and now names `Stack` and `Vector`, because the first two are on the list.
   - JAV-IMP-003 (frozen as IMP-A): a repeated `import java.lang.String;` is two findings, each at its own `import` keyword; a line that is both is one finding; a repeated `import java.util.*;` is a finding at the later copy; `import java.lang.*;` is not this rule's finding. New samples for each.
