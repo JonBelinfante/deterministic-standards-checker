@@ -1,6 +1,6 @@
 # Changelog: the Java checker
 
-## Unreleased
+## 0.1.0 (in preparation)
 
 - The wording of 13 rules is settled before the build (Jon, 30 December 2026; no rule's behaviour, golden result or finding changed). Fix: JAV-NAME-011 (the verb list and its limit), JAV-SEC-002 (a digest used only as a checksum is flagged too), JAV-SEC-003 (every `new` of `ObjectInputStream` is a finding; a serialisation filter does not satisfy the rule) and JAV-DOC-007 (a tag for every type in `throws`). Reason: JAV-SEC-001 (a key or password, and an initialisation vector), JAV-SEC-002 (MD2 and MD4 are obsolete, from RFC 6149 and RFC 6150, now in the source register), JAV-SEC-003 (open to attack), JAV-CLS-007, JAV-ANN-003 and JAV-ANN-004 (the last two end with the sentence of JAV-ANN-002, "With one form, every use looks the same to a reader and to a text search."). A sentence is deleted from the text, being a note on how the rule was built: JAV-API-001, JAV-API-002, JAV-STRUCT-007, JAV-ANN-001, and the decision number in JAV-FUNC-001. The proposal is `docs/design/java-why-rewrite-2.md`.
 
