@@ -48,7 +48,7 @@ The tool therefore has two jobs, and both use the same rules.
 - **A guide to writing.** The standard, with the reason behind every rule and the way to comply, is a skill. An agent or a person reads it before writing.
 - **A deterministic check.** A program runs the same rules and gives the same pass or fail every time. "Good" stops being an opinion, and it stops costing tokens to find.
 
-The last realisation was that this is a pattern, not a one-off. Writing a script, a Compose file or a Dockerfile to a standard follows a family of rules. Each rule is kept with an explanation of **why it is there** and **how to comply**. The result can then be reused, with the same constitution, the same verdict format and the same shape of checker for each new language. That is why there are five flavours today (Bash, Docker Compose, Dockerfile, Python and Markdown), and why Java is planned.
+The last realisation was that this is a pattern, not a one-off. Writing a script, a Compose file or a Dockerfile to a standard follows a family of rules. Each rule is kept with an explanation of **why it is there** and **how to comply**. The result can then be reused, with the same constitution, the same verdict format and the same shape of checker for each new language. That is why there are six flavours today (Bash, Docker Compose, Dockerfile, Python, Markdown and Java). Five are released and Java is built and awaiting release.
 
 ## What it is
 
@@ -58,7 +58,7 @@ The same rules, files and version give byte-identical output on any machine, tod
 
 The checker is safe to use in a pre-commit hook, in continuous integration (CI), or inside an agent's own loop. In each place, "is this compliant?" has one answer.
 
-Five flavours are built, tested and released: **Bash** at version 1.2.0, **Docker Compose** and **Dockerfile** at version 1.1.0, **Python** at version 1.1.0 and **Markdown** at version 0.4.0. Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All six share one constitution and one verdict format. **Java** is built and tested (checker 0.1.0, Java standard version 1, 135 rules in 21 families) and not yet released: it has no tag, no download and no Claude plugin yet.
+Five flavours are built, tested and released: **Bash** at version 1.2.0, **Docker Compose** and **Dockerfile** at version 1.1.0, **Python** at version 1.1.0 and **Markdown** at version 0.4.0. Each flavour is independent. It has its own standard, rules, checker file, tests and release tags. All six share one constitution and one verdict format. **Java** is built and tested (checker 0.1.0, Java standard version 1, 135 rules in 21 families) and not yet released: it has no tag and no download yet, and its Claude plugin is built but not yet released.
 
 **What it is not.** It will not tell you whether code is correct, secure or fit for purpose. It checks only that code is written the way your standard says. It has no inline waivers and no per-project dialects. It is not for teams who want case-by-case exceptions.
 
@@ -88,7 +88,7 @@ The [constitution](docs/deterministic-standards-constitution.md) is a short docu
 **Why it is there.**
 
 - **A rule needs a reason beyond taste.** Without a shared foundation, each rule is one person's preference, and a standard grows by argument. With it, a rule must name the principle it serves and say why, in plain words, so a failure explains itself and a rule that cannot justify itself is not admitted.
-- **The flavours stay consistent.** Bash, Compose, Dockerfile, Python and Markdown files are different things. The same eight principles sit under all five, so a new flavour inherits the foundation and does not start again. A finding in one flavour reads like a finding in another.
+- **The flavours stay consistent.** Bash, Compose, Dockerfile, Python, Markdown and Java files are different things. The same eight principles sit under all six, so a new flavour inherits the foundation and does not start again. A finding in one flavour reads like a finding in another.
 - **It limits what a standard can ask.** Each principle is about how code is written, so the checker can decide it from the syntax tree, without running anything or guessing at intent. This keeps the rules few, explainable and the same on every run.
 - **It makes a change visible.** The principles are the part that rarely moves. A rule that proves wrong is fixed in a new release of its flavour. A principle changes only as a new version of the constitution.
 
@@ -107,7 +107,7 @@ A rule enters the standard only when it meets five tests. It cites its principle
 
 ## What it must do: the requirements
 
-The [requirements](docs/prd-deterministic-standards-checker.md) (PRD, version 1.8) and the [product brief](docs/product-brief.md) fix what every flavour guarantees. These are constraints, not aims. Automated tests back most of them. A few are kept by discipline, such as the changelog entry for every changed golden result.
+The [requirements](docs/prd-deterministic-standards-checker.md) (PRD, version 1.9) and the [product brief](docs/product-brief.md) fix what every flavour guarantees. These are constraints, not aims. Automated tests back most of them. A few are kept by discipline, such as the changelog entry for every changed golden result.
 
 - **Deterministic.** The same rules, files and version give byte-identical output. The verdict reads no environment, locale, hostname, network or clock. Ordering is stable, and paths are relative to a declared root.
 - **Pass or fail only.** There is no warning tier and no "cannot determine". A file that cannot be parsed fails under its own rule.
@@ -122,16 +122,16 @@ Some things are out of scope by design. The checker does not judge correctness, 
 
 ## The flavours
 
-| | Bash | Docker Compose | Dockerfile | Python | Markdown |
-| --- | --- | --- | --- | --- | --- |
-| Judges | Bash scripts (`.sh`). | Compose files (`compose.yaml`, `docker-compose.yml` and overrides). | Dockerfiles for Linux images. | Python files (`.py`) written for Python 3.12. | Markdown files (`.md`). |
-| Folder | [bash/](bash/README.md) | [docker-compose/](docker-compose/README.md) | [docker/](docker/README.md) | [python/](python/README.md) | [markdown/](markdown/README.md) |
-| Standard | [Bash standard](bash/docs/bash-standard.md): 177 rules in 30 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families | [Dockerfile standard](docker/docs/dockerfile-standard.md): 52 rules in fifteen families | [Python standard](python/docs/python-standard.md): 189 Python rules in 23 rule families | [Markdown standard](markdown/docs/markdown-standard.md): 18 rules in 4 families |
-| Latest release | `v1.2.0` (Bash standard version 9) | `compose-v1.1.0` (Compose standard version 1) | `dockerfile-v1.1.0` (Dockerfile standard version 1) | `python-v1.1.0` (Python standard version 2) | `markdown-v0.4.0` (Markdown standard version 9) |
-| Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` | `pythoncheck.pyz` | `markdowncheck.pyz` |
-| Claude plugin | `bash-standard` | `compose-standard` | `dockerfile-standard` | `python-standard` | `markdown-standard` |
-| Tests | 1,625; 1,355 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 450; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 482; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 1,208; 2,242 Python clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 1,504; 277 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage; compared with the cmark reference parser on 1,087 examples |
-| Settings | Eleven numeric limits, such as line length, and nothing else. | None. | None. | None. | None. |
+| | Bash | Docker Compose | Dockerfile | Python | Markdown | Java |
+| --- | --- | --- | --- | --- | --- | --- |
+| Judges | Bash scripts (`.sh`). | Compose files (`compose.yaml`, `docker-compose.yml` and overrides). | Dockerfiles for Linux images. | Python files (`.py`) written for Python 3.12. | Markdown files (`.md`). | Java 21 files (`.java`), without preview features. |
+| Folder | [bash/](bash/README.md) | [docker-compose/](docker-compose/README.md) | [docker/](docker/README.md) | [python/](python/README.md) | [markdown/](markdown/README.md) | [java/](java/README.md) |
+| Standard | [Bash standard](bash/docs/bash-standard.md): 177 rules in 30 families | [Compose standard](docker-compose/docs/compose-standard.md): 43 rules in 9 families | [Dockerfile standard](docker/docs/dockerfile-standard.md): 52 rules in fifteen families | [Python standard](python/docs/python-standard.md): 189 Python rules in 23 rule families | [Markdown standard](markdown/docs/markdown-standard.md): 20 rules in 4 families | [Java standard](java/docs/java-standard.md): 135 rules in 21 families |
+| Latest release | `v1.2.0` (Bash standard version 9) | `compose-v1.1.0` (Compose standard version 1) | `dockerfile-v1.1.0` (Dockerfile standard version 1) | `python-v1.1.0` (Python standard version 2) | `markdown-v0.4.0` (Markdown standard version 9) | None yet (Java standard version 1, checker 0.1.0) |
+| Checker file | `bashcheck.pyz` | `composecheck.pyz` | `dockerfilecheck.pyz` | `pythoncheck.pyz` | `markdowncheck.pyz` | `javacheck.pyz` (built, not released) |
+| Claude plugin | `bash-standard` | `compose-standard` | `dockerfile-standard` | `python-standard` | `markdown-standard` | `java-standard` (built, not released) |
+| Tests | 1,625; 1,355 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 450; 219 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 482; 223 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 1,208; 2,242 Python clauses, each with a passing and a failing sample; 100 per cent line and branch coverage | 1,508; 309 clauses, each with a passing and a failing sample; 100 per cent line and branch coverage; compared with the cmark reference parser on 1,087 examples | 3,840; every clause of 135 rules with a passing and a failing sample; 100 per cent line and branch coverage |
+| Settings | Eleven numeric limits, such as line length, and nothing else. | None. | None. | None. | None. | Three numeric limits: file lines, class methods and class fields. |
 
 ## Try it
 
@@ -182,6 +182,18 @@ count-lines.md: conforms to the Markdown standard, version 9
 markdowncheck 0.4.0; constitution 1; 20 of 20 rules checked
 ```
 
+**Java**, from `java/`, with Python 3.12 or later (built, not yet released):
+
+```bash
+python3.12 -m javacheck check --root testdata/comfort com/example/comfort/Currency.java
+```
+
+```text
+com/example/comfort/Currency.java (library): conforms to the Java standard, version 1
+javacheck 0.1.0; constitution 1; 135 of 135 rules checked
+thresholds: max_class_fields 10, max_class_methods 15, max_file_lines 500
+```
+
 **Python**, from `python/`, with Python 3.12 or later:
 
 ```bash
@@ -192,7 +204,7 @@ python3 -m pythoncheck check --root testdata/comfort inventory.py
 inventory.py: conforms to the Python standard, version 2
 ```
 
-A file that does not conform gets one entry per finding. Each entry has the line and column, the rule, the principle, the reason and the fix. The example below is from Bash. The Compose, Dockerfile, Python and Markdown output have the same shape.
+A file that does not conform gets one entry per finding. Each entry has the line and column, the rule, the principle, the reason and the fix. The example below is from Bash. The Compose, Dockerfile, Python, Markdown and Java output have the same shape.
 
 ```text
 f.sh:3:6  BSH-QUO-001  (P2 Explicit over implicit)
@@ -248,7 +260,7 @@ Each flavour adds its own parts.
 - **Docker Compose.** It has its own parser for the YAML data format (YAML Ain't Markup Language). A Compose Specification schema is pinned by commit and checksum. It is built into the checker with its own validator (STRUCT-002), so Docker is not needed. Anchors, aliases and merge keys are reported, never resolved. Each file declares on line 1 whether it is a complete file or a component. Each file is judged on its own, and the `.env` file beside it supplies the port rule.
 - **Python.** It reads a file with the standard library's own parser and tokeniser (`ast` and `tokenize`), and never imports or runs it. A file declares its profile on its first lines (`# python-kind: script`, `library` or `test`), and the profile decides which rules apply. A file that does not parse, or that uses syntax newer than Python 3.12, fails STRUCT-001. No setting exists at all. The checker needs Python 3.12 or later, and its own code, tools and tests meet its standard.
 - **Markdown.** It has its own parser for CommonMark 0.31.2 ([decision 001](markdown/docs/decisions/001-own-commonmark-parser.md)). It never renders or runs the file, and it has no Unicode data.
-- **Java.** It has its own lexer and parser for Java 21 ([decision 001](java/docs/decisions/001-own-java-lexer-and-parser.md)). It never runs, compiles or loads the file, and no compiler or Java tool is ever run ([decision 007](java/docs/decisions/007-no-compiler-oracle.md)). It has no Unicode data ([decision 013](java/docs/decisions/013-no-unicode-data-escapes-and-columns.md)).
+- **Java.** It has its own lexer and parser for Java 21 ([decision 001](java/docs/decisions/001-own-java-lexer-and-parser.md)). It never runs, compiles or loads the file, and no compiler or Java tool is ever run ([decision 007](java/docs/decisions/007-no-compiler-oracle.md)). It has no Unicode data ([decision 013](java/docs/decisions/013-no-unicode-data-escapes-and-columns.md)). The option `--trail FILE` writes a record of every rule execution for audit, as in Bash ([decision 016](java/docs/decisions/016-optional-per-rule-trail.md)).
 
 ## Is it safe to run?
 
@@ -283,7 +295,9 @@ The results for each flavour follow.
 - **Python.** There are 1,208 tests and 2,242 Python clauses, with 100 per cent line and branch coverage of the package. Four reference files conform to all 189 Python rules. A corpus of 269 files behaves as recorded, and the checker's own code, tools and tests conform to its standard. A planted secret appears in no output. Validation on real public files is still to do.
 - **Markdown.** There are 1,508 tests and 309 clauses, with 100 per cent line and branch coverage of the package (2,608 lines and 464 branches). Two reference files conform to all 20 rules, and a corpus of 58 files behaves as recorded. The checker's own parser agrees with the cmark reference parser on 1,084 of the 1,087 CommonMark examples and files compared, and the other 3 are recorded differences. It ran on 134 real public files, held back until then: it gave a verdict on every one, and no finding was a false positive on review. Every tracked Markdown file of this repository outside the test data conforms to the standard. CI runs on Ubuntu and macOS with Python 3.12, 3.13 and 3.14. A Definition of Done checks each requirement against its evidence ([Markdown](markdown/docs/definition-of-done.md)).
 
-Bash, Compose, Dockerfile and Markdown each have a Definition of Done ([Bash](bash/docs/definition-of-done.md), [Compose](docker-compose/docs/definition-of-done.md), [Dockerfile](docker/docs/definition-of-done.md), [Markdown](markdown/docs/definition-of-done.md)) that checks every requirement against its evidence. What is not tested yet, and why, is listed there and in [Repository decision 005](docs/decisions/005-version-1-0-0.md). Python has no Definition of Done yet; its [delivery plan](python/docs/design/python-checker-delivery-plan.md) records what is built and what is still to do.
+- **Java.** There are 3,840 tests, with 100 per cent line and branch coverage of the package (12,622 lines and 2,758 arcs). Every clause of the 135 rules has a passing and a failing sample, and six reference files conform to every rule. The checker was run on 207 real public files, held back until then, and the review of the findings was by sampling. CI runs on Ubuntu with Python 3.12, 3.13 and 3.14 and on macOS with 3.12, and compares the verdicts of every cell. The checker's own code meets the Python standard. The plugin has not yet been run live in Claude Code, and the release workflow has never run.
+
+Bash, Compose, Dockerfile, Markdown and Java each have a Definition of Done ([Bash](bash/docs/definition-of-done.md), [Compose](docker-compose/docs/definition-of-done.md), [Dockerfile](docker/docs/definition-of-done.md), [Markdown](markdown/docs/definition-of-done.md), [Java](java/docs/definition-of-done.md)) that checks every requirement against its evidence. What is not tested yet, and why, is listed there and in [Repository decision 005](docs/decisions/005-version-1-0-0.md). Python has no Definition of Done yet; its [delivery plan](python/docs/design/python-checker-delivery-plan.md) records what is built and what is still to do.
 
 ## Releases and plugins
 
@@ -294,9 +308,9 @@ Bash, Compose, Dockerfile and Markdown each have a Definition of Done ([Bash](ba
 | Dockerfile | `dockerfile-v1.1.0` (7 December 2026), on GitHub with its checksum, plugin and release pack | `dockerfile-standard` ([decision 008](docker/docs/decisions/008-claude-plugin.md)). It has the same shape for Dockerfiles. |
 | Python | `python-v1.1.0` (8 December 2026), on GitHub with its checksum, plugin and release pack | `python-standard`. It has the same shape for Python files. |
 | Markdown | `markdown-v0.4.0` (21 December 2026), on GitHub with its checksum, plugin and release pack | `markdown-standard`, built by `make plugin-build` in `markdown/` and installed and run live on 19 December 2026. It has the same shape for Markdown files, and a fixer for the mechanical findings. |
-| Java | None yet. It will be tagged `java-vX.Y.Z` when Jon asks. | `java-standard`, not yet built. |
+| Java | None yet. It will be tagged `java-vX.Y.Z` when Jon asks. | `java-standard`, built by `make plugin-build` in `java/` and not yet run live. It has the same shape for Java files. |
 
-The flavours release the same way, with `make bump`, `make release` and `make plugin-install`. The shared strategy is in [docs/releasing.md](docs/releasing.md). The commands are in the pages for [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md), [Dockerfile](docker/docs/releasing.md), [Python](python/docs/releasing.md) and [Markdown](markdown/docs/releasing.md). The tags differ, so no release workflow runs for another flavour's tag. Bash uses `vX.Y.Z`, Compose uses `compose-vX.Y.Z`, Dockerfile uses `dockerfile-vX.Y.Z`, Python uses `python-vX.Y.Z`, and Markdown uses `markdown-vX.Y.Z`.
+The flavours release the same way, with `make bump`, `make release` and `make plugin-install`. The shared strategy is in [docs/releasing.md](docs/releasing.md). The commands are in the pages for [Bash](bash/docs/releasing.md), [Compose](docker-compose/docs/releasing.md), [Dockerfile](docker/docs/releasing.md), [Python](python/docs/releasing.md) and [Markdown](markdown/docs/releasing.md). The tags differ, so no release workflow runs for another flavour's tag. Bash uses `vX.Y.Z`, Compose uses `compose-vX.Y.Z`, Dockerfile uses `dockerfile-vX.Y.Z`, Python uses `python-vX.Y.Z`, Markdown uses `markdown-vX.Y.Z`, and Java will use `java-vX.Y.Z`.
 
 ## Questions, feedback and contributions
 
@@ -329,7 +343,7 @@ Third-party material keeps its own licence. The Compose checker bundles the Comp
 | [markdown/](markdown/README.md) | The Markdown flavour: the checker, its tests, the standard, the design, the delivery plan and the decisions. |
 | [java/](java/README.md) | The Java flavour, built and not yet released: the checker, its tests, the standard, the sample corpus, the design, the delivery plan and the decisions. |
 | [docs/](docs/) | The documents shared by every flavour: the [requirements](docs/prd-deterministic-standards-checker.md), the [constitution](docs/deterministic-standards-constitution.md), the [product brief](docs/product-brief.md) and the [proposal](docs/proposal.md). |
-| [tools/](tools/README.md) and [vendor/](vendor/python_code_coverage_check/SOURCE) | The tools shared by every flavour (shipping, releasing, the complexity limit) and a pinned copy of `covtrace`, the coverage tool, which is kept in its own repository ([python_code_coverage_check](https://github.com/JonBelinfante/python_code_coverage_check)) and measures all five flavours ([Repository decision 004](docs/decisions/004-shared-coverage-tool.md)). |
+| [tools/](tools/README.md) and [vendor/](vendor/python_code_coverage_check/SOURCE) | The tools shared by every flavour (shipping, releasing, the complexity limit) and a pinned copy of `covtrace`, the coverage tool, which is kept in its own repository ([python_code_coverage_check](https://github.com/JonBelinfante/python_code_coverage_check)) and measures all six flavours ([Repository decision 004](docs/decisions/004-shared-coverage-tool.md)). |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Why outside changes are not accepted, and how to raise a concern about a rule. |
 | [SECURITY.md](SECURITY.md) | How to report a vulnerability privately, what counts as one, and how to verify a download. |
 | [CITATION.cff](CITATION.cff) | How to cite the project. |
@@ -338,12 +352,12 @@ Third-party material keeps its own licence. The Compose checker bundles the Comp
 
 ## Where to read next
 
-| | Bash | Docker Compose | Dockerfile | Python | Markdown |
-| --- | --- | --- | --- | --- | --- |
-| To use it | [bash/README.md](bash/README.md) | [docker-compose/README.md](docker-compose/README.md) | [docker/README.md](docker/README.md) | [python/README.md](python/README.md) | [markdown/README.md](markdown/README.md) |
-| To understand the rules | [Bash standard](bash/docs/bash-standard.md) | [Compose standard](docker-compose/docs/compose-standard.md) | [Dockerfile standard](docker/docs/dockerfile-standard.md) | [Python standard](python/docs/python-standard.md) | [Markdown standard](markdown/docs/markdown-standard.md) |
-| To change it | [Solution design](bash/docs/design/bash-checker-solution-design.md), [test strategy](bash/docs/design/bash-checker-test-strategy.md), and the checklist for adding a rule in [bash/README.md](bash/README.md). | [Solution design](docker-compose/docs/design/compose-checker-solution-design.md), [test strategy](docker-compose/docs/design/compose-checker-test-strategy.md) and [delivery plan](docker-compose/docs/design/compose-checker-delivery-plan.md). | [Solution design](docker/docs/design/dockerfile-checker-solution-design.md), [test strategy](docker/docs/design/dockerfile-checker-test-strategy.md) and [delivery plan](docker/docs/design/dockerfile-checker-delivery-plan.md). | [Solution design](python/docs/design/python-checker-solution-design.md), [test strategy](python/docs/design/python-checker-test-strategy.md) and the checklist for adding a rule in [python/README.md](python/README.md). | [Design and test strategy](markdown/docs/design/) |
-| To check it is done | [Definition of done](bash/docs/definition-of-done.md) | [Definition of done](docker-compose/docs/definition-of-done.md) | [Definition of done](docker/docs/definition-of-done.md) | [Delivery plan](python/docs/design/python-checker-delivery-plan.md) | [Definition of done](markdown/docs/definition-of-done.md) (signed off by Jon on 19 December 2026) |
-| The decisions taken | [bash/docs/decisions/](bash/docs/decisions/) | [docker-compose/docs/decisions/](docker-compose/docs/decisions/) | [docker/docs/decisions/](docker/docs/decisions/) | [python/docs/decisions/](python/docs/decisions/) | [markdown/docs/decisions/](markdown/docs/decisions/) |
+| | Bash | Docker Compose | Dockerfile | Python | Markdown | Java |
+| --- | --- | --- | --- | --- | --- | --- |
+| To use it | [bash/README.md](bash/README.md) | [docker-compose/README.md](docker-compose/README.md) | [docker/README.md](docker/README.md) | [python/README.md](python/README.md) | [markdown/README.md](markdown/README.md) | [java/README.md](java/README.md) |
+| To understand the rules | [Bash standard](bash/docs/bash-standard.md) | [Compose standard](docker-compose/docs/compose-standard.md) | [Dockerfile standard](docker/docs/dockerfile-standard.md) | [Python standard](python/docs/python-standard.md) | [Markdown standard](markdown/docs/markdown-standard.md) | [Java standard](java/docs/java-standard.md) |
+| To change it | [Solution design](bash/docs/design/bash-checker-solution-design.md), [test strategy](bash/docs/design/bash-checker-test-strategy.md), and the checklist for adding a rule in [bash/README.md](bash/README.md). | [Solution design](docker-compose/docs/design/compose-checker-solution-design.md), [test strategy](docker-compose/docs/design/compose-checker-test-strategy.md) and [delivery plan](docker-compose/docs/design/compose-checker-delivery-plan.md). | [Solution design](docker/docs/design/dockerfile-checker-solution-design.md), [test strategy](docker/docs/design/dockerfile-checker-test-strategy.md) and [delivery plan](docker/docs/design/dockerfile-checker-delivery-plan.md). | [Solution design](python/docs/design/python-checker-solution-design.md), [test strategy](python/docs/design/python-checker-test-strategy.md) and the checklist for adding a rule in [python/README.md](python/README.md). | [Design and test strategy](markdown/docs/design/) | [Solution design](java/docs/design/java-checker-solution-design.md), [test strategy](java/docs/design/java-checker-test-strategy.md) and [delivery plan](java/docs/design/java-checker-delivery-plan.md) |
+| To check it is done | [Definition of done](bash/docs/definition-of-done.md) | [Definition of done](docker-compose/docs/definition-of-done.md) | [Definition of done](docker/docs/definition-of-done.md) | [Delivery plan](python/docs/design/python-checker-delivery-plan.md) | [Definition of done](markdown/docs/definition-of-done.md) (signed off by Jon on 19 December 2026) | [Definition of done](java/docs/definition-of-done.md) (signed off by Jon on 29 December 2026) |
+| The decisions taken | [bash/docs/decisions/](bash/docs/decisions/) | [docker-compose/docs/decisions/](docker-compose/docs/decisions/) | [docker/docs/decisions/](docker/docs/decisions/) | [python/docs/decisions/](python/docs/decisions/) | [markdown/docs/decisions/](markdown/docs/decisions/) | [java/docs/decisions/](java/docs/decisions/) |
 
 All start from the [constitution](docs/deterministic-standards-constitution.md). To see why the project exists and what it must do, read the [product brief](docs/product-brief.md) and the [requirements](docs/prd-deterministic-standards-checker.md).
