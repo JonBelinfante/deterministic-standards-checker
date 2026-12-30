@@ -241,7 +241,7 @@
     {
       "id": "JAV-NAME-011", "family": "NAME", "stage": 3, "principles": ["P3", "P4"],
       "text": "A method name starts with a verb: its first word, the letters before the first upper-case letter, digit or underscore, is one of the verbs of the pinned list (Definitions). A name that does not start with a lower-case letter has an empty first word, which is not a verb, so it is a finding. Not judged: a constructor; a method annotated `@Override`; a method named `main`; `equals(Object)`, `hashCode()` and `toString()`, with or without `@Override`, and the exemptions for `equals(Object)` and `@Override` also apply when they are written `equals(java.lang.Object)` and `@java.lang.Override`; `builder(...)` with any parameters; a method declared in an annotation type (`@interface`), such as `String[] value()`; a method whose first word is `on` or `new` (`onResponse`, `newBuilder`); a method with no parameters that returns a value (its return type is not `void`), so that only a `void` method and a method with parameters are judged; a method with no parameters whose name is the name of a field or record component of its own class (a record's accessors); and every method of a type whose name ends in `Builder`, because a fluent builder names a method for what it sets, `name(String)`. A method of an anonymous class or of an enum constant body is judged like any other method.",
-      "why": "A method does something, so a name that starts with a verb says what, and a reader can tell a method from a field or a type at a glance. This is a house rule. The Java Language Specification (6.1) says method names should be verbs or verb phrases, the Java Tutorials say the same as a convention, and the Google guide says they are typically verbs. None of them makes it mandatory, and the compiler accepts any identifier: the standard hardens that \"should\" into a \"must\" so that one style holds across the code. A method with no parameters that returns a value is not judged, because it is named for what it returns (`name()`, `value()`): noun-named accessors of that kind were a large part of the plain-noun hits of the first proxy test. The verb list is a proxy: it cannot tell a good verb from a poor one.",
+      "why": "A method does something, so a name that starts with a verb tells the reader what it does. A name with no verb, such as `account`, could belong to a field or a type as well as a method, so the reader cannot tell them apart by the name.",
       "fix": "Rename the method to start with a verb that says what it does: `setAccount(Account account)`, not `account(Account account)`; `addItem(Item item)`, not `item(Item item)`. A method that implements a method of a supertype carries `@Override`.",
       "profiles": ["A", "L"]
     },
@@ -414,21 +414,21 @@
     {
       "id": "JAV-FLOW-008", "family": "FLOW", "stage": 4, "principles": ["P1", "P3"],
       "text": "No empty statement and no stray semicolon: a `;` that is a statement by itself in a block or after a label (`x = 1;;`), a `;` in the body of a type, wherever it stands among the members, including before the first member and in a body with no member (`void run() { };`, `class A { ; }`, `class B { ; int x; }`), a `;` after the last import, and a `;` after a top-level type. Not judged: the `;` that ends the constant list of an enum, the `;` that separates or ends the resources of a `try`, the `;` of a `for` header, a `;` after the package declaration or between two imports, and a body that is only `;` after `if`, `else`, `for`, `while` or `do`, which FLOW-001 reports.",
-      "why": "A stray semicolon does nothing and is usually a typing slip. Checkstyle's `EmptyStatement` reports stray semicolons because they often hide a bug; its examples are a lone semicolon in a class body and one straight after an `if` or `for` header (that last case is FLOW-001's here). Reporting one inside a block, after the last import and after a top-level type is a house addition: the Checkstyle page does not speak of them, and the Java grammar has a production for each (JLS chapter 19).",
+      "why": "A stray semicolon does nothing, and is usually a typing slip. Such a slip can hide a bug: a semicolon after `if (done)` ends the `if` there, so the line meant to depend on it always runs.",
       "fix": "Delete the `;`.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-FLOW-009", "family": "FLOW", "stage": 4, "principles": ["P1", "P2"],
       "text": "A `switch` statement whose case labels are all string literals, or all constants of one enum declared in the same file (as IDIOM-006 reads them, a qualified label included), has a `default`, unless its labels name every constant of that enum, where IDIOM-006 says it has none. `case null, default` counts as a `default`. A `switch` expression, a `switch` with a pattern label, and a `switch` over any other labels are not judged.",
-      "why": "A value that no `case` names passes through a `switch` statement without a word. Unlike a `switch` expression, a statement over an enum or a string need not cover every value, so the compiler says nothing when a constant is added to the enum later. A `default` says what happens to the rest. With IDIOM-006 the pair settles it: a statement that names every constant has no `default`, and when a constant is added later it no longer names them all, so this rule reports it. PMD's `NonExhaustiveSwitch` and Checkstyle's `MissingSwitchDefault` ask for the same.",
+      "why": "A `switch` statement over an enum or strings does not have to cover every value. A value that no `case` names is ignored, and the program carries on with no error. The same happens when a constant is added to the enum later, because the compiler does not report it. A `default` says what to do with every other value.",
       "fix": "Add `default -> throw new IllegalArgumentException(\"mode\");` to refuse other values, or a `default` arm that handles them. `default -> { }` says that nothing is to be done.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-FLOW-010", "family": "FLOW", "stage": 4, "principles": ["P3", "P5"],
       "text": "The condition of an `if`, `while`, `do` or `?:`, and the condition (the middle part) of a `for`, contains no assignment, `=` or a compound form such as `+=`, at any depth of parentheses, `!`, `&&`, `||` or comparison. `++` and `--` are not assignments here, and an assignment inside a lambda or class body that sits in the condition is not in the condition. Not judged: the condition of a `while` or of a `do`-`while` that is one comparison, or two or more comparisons joined by `&&`, in which every assignment is written in its own parentheses (one pair or more) and is a direct operand of a comparison, by `==`, `!=`, `<`, `<=`, `>` or `>=` (`while ((line = reader.readLine()) != null)`, `while ((count = in.read(buffer)) > 0)`, `while ((count = in.read(buffer)) >= 0 && total < limit)`). An assignment that is not such an operand, such as the inner one of `(a = (b = c)) != null`, is still a finding. The condition of a `for` and of an `if` or `?:` has no exemption. A unary minus directly before a literal is part of the literal.",
-      "why": "An assignment inside a condition reads like a comparison (`if (ready = check())` for `==`) and hides a side effect in a test. Checkstyle's `InnerAssignment` gives the same reason: each assignment should be a statement of its own, so that a reader sees where a variable gets its value. Reading until the end of a stream is an everyday loop, and the other forms (`for` with the read twice, or `while (true)` with a `break`) are worse, so that one form is exempt in a `while` and a `do`-`while`. The standard is narrower than Checkstyle in two places only: Checkstyle also exempts the form in a `for` condition, and this standard does not; and it judges conditions only, where Checkstyle also judges call arguments and returned values. The Checkstyle page names a comparison with a value such as `null` or `-1` and does not list the operators or a join by `&&`, so the six operators and the `&&` join are this standard's reading of the idiom, taken from the proxy test, where `>= 0`, `> 0` and a second test joined by `&&` are common in read loops.",
+      "why": "An assignment inside a condition can be mistaken for a comparison: `if (ready = check())` looks like `==`. It also hides a side effect in the condition, so a reader can miss where a variable gets its value.",
       "fix": "Assign on its own line before the condition (`next = lookup(key);` then `if (next != null)`), or in the update part of a `for`. For a `while`, assign at the top of the body and `break` when the value ends the loop.",
       "profiles": ["A", "L", "T"]
     },
@@ -513,7 +513,7 @@
     {
       "id": "JAV-IDIOM-011", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
       "text": "A `String` is not extended with `+=` in a loop: a `+=` statement in the body of a `for`, enhanced `for`, `while` or `do` loop, whose target is a simple name or `this.name` that is declared outside the innermost such loop and every declaration of which in the file has the type `String`, is a finding. A lambda body or a class body is a boundary.",
-      "why": "A `String` cannot be changed once it is created, so each `+=` makes a new `String`, and the JDK `String` page points to `StringBuilder` for text that changes. The page does not give the cost of repeated concatenation, and this rule makes no claim about it. A loop of many steps is the case where building with a `StringBuilder` is the clearer form.",
+      "why": "A `String` cannot be changed once it is created, so each `+=` in a loop makes a new `String` instead of changing the old one. A `StringBuilder` is made for text that changes, and in a loop of many steps it is the clearer form.",
       "fix": "Append to a `StringBuilder` declared before the loop and call `toString()` after it, or use `String.join(...)` or `Collectors.joining(...)`.",
       "profiles": ["A", "L"]
     },
@@ -535,7 +535,7 @@
     {
       "id": "JAV-LAMBDA-005", "family": "LAMBDA", "stage": 4, "principles": ["P3", "P5"],
       "text": "A chain of calls that starts at a call of `stream()` or `parallelStream()` with no arguments, `Stream.of(...)` or `Arrays.stream(...)` has at most 6 calls after that call. A lambda or a call inside an argument starts a chain of its own. `Stream` and `Arrays` must be JDK names.",
-      "why": "A long pipeline hides which step does what. The JDK's page on streams advises that the functions passed in are stateless and side-effect free and that a reduction is preferred to a mutable accumulator; it says nothing about length, so the limit of 6 is a house number.",
+      "why": "A long chain of stream calls is hard to follow: a reader must read every step to see which one does what.",
       "fix": "Extract the first steps into a method with a name that says what they produce.",
       "profiles": ["A", "L"]
     },
@@ -585,7 +585,7 @@
     {
       "id": "JAV-CLS-008", "family": "CLS", "stage": 4, "principles": ["P1", "P2"],
       "text": "A class whose own `implements` clause names `Serializable` (a JDK name, or `java.io.Serializable`) declares a field `static final long serialVersionUID`. An enum, a record, an interface and an anonymous class are not judged, and neither is a class that is serialisable only through a supertype.",
-      "why": "If a class does not declare it, the serialisation runtime computes a default from details of the class, and the JDK page says that computation is highly sensitive to details that can vary between compiler implementations, so an unexpected `InvalidClassException` can follow. The page strongly recommends that every serialisable class other than an enum declare the value explicitly, and advises `private`. The exemption of a record, an interface, an anonymous class and a class that is serialisable only through a supertype is the standard's own narrowing: the page exempts an enum only.",
+      "why": "Without a declared `serialVersionUID`, the runtime works one out from details of the class, and those details can differ between compiler implementations. Data written by a class built with one compiler can then fail to read back in a class built with another, with an `InvalidClassException`.",
       "fix": "Declare `private static final long serialVersionUID = 1L;`.",
       "profiles": ["A", "L", "T"]
     },
@@ -678,7 +678,7 @@
     {
       "id": "JAV-IMM-006", "family": "IMM", "stage": 4, "principles": ["P2", "P3"],
       "text": "No field, record component or parameter has the type `Optional`, `OptionalInt`, `OptionalLong` or `OptionalDouble`. The name must be a JDK name (Definitions). An array or a varargs parameter is judged by its element type. A lambda parameter and the variable of an enhanced `for` are not judged. A declaration of several names (`Optional<String> a, b;`) is one finding.",
-      "why": "The JDK documentation says `Optional` is meant mainly as the return type of a method, and says nothing about fields or parameters. Keeping it out of them is the house reading of that intent: a field or parameter of that type can itself be null, which defeats the point of the type, and every caller must wrap its argument.",
+      "why": "`Optional` is meant mainly as the return type of a method, to say that there may be no result. A field or parameter of that type can itself be null, so a null check is still needed, and every caller must wrap its argument in `Optional`.",
       "fix": "Keep the field or parameter as the plain type, and return `Optional` from the method that can have no result.",
       "profiles": ["A", "L"]
     },
@@ -764,14 +764,14 @@
     {
       "id": "JAV-API-007", "family": "API", "stage": 4, "principles": ["P2", "P8"],
       "text": "A library does not print to `System.out` or `System.err`: no call of a print method on either, that is, no call of `print`, `println`, `printf`, `format`, `write` or `append` whose receiver is `System.out` or `System.err` (`System.out.println(x)`, `System.err.printf(\"%s\", x)`), and no call of `printStackTrace(System.out)` or `printStackTrace(System.err)`. Not judged: `System.out` or `System.err` passed as any other argument, stored in a variable or a field, or returned (`new PrintWriter(System.out, true)`, `PrintStream out = System.out;`, `System.setOut(...)`). `System` must be a JDK name (Definitions).",
-      "why": "A library cannot know where its caller wants output to go, so one that prints decides for every program that uses it, and its output cannot be redirected, kept or silenced by the caller. A caller can pass the destination in. PMD's `SystemPrintln` is a check of this kind. The rule is narrower than the plain ban on the two names: the proxy test found that a library which saves, wraps or restores the standard stream (`System.setOut(new Handler(System.out))`, `PrintStream out = System.out;`) cannot conform without a redesign, and those uses print nothing themselves.",
+      "why": "A library cannot know where its caller wants output to go. One that prints decides for every program that uses it, and the caller cannot redirect, keep or silence the output. A caller can pass the destination in.",
       "fix": "Take a `PrintStream` or an `Appendable` as a parameter, or log through the file's logger.",
       "profiles": ["L"]
     },
     {
       "id": "JAV-API-008", "family": "API", "stage": 4, "principles": ["P1", "P5"],
       "text": "No `new` of a boxed primitive class: `new Integer(...)`, `new Long(...)`, `new Short(...)`, `new Byte(...)`, `new Character(...)`, `new Boolean(...)`, `new Float(...)` or `new Double(...)`. The name must be a JDK name (Definitions).",
-      "why": "The JDK's list of deprecated API shows the constructors of all eight wrapper classes deprecated since Java 9 and marked for removal. The page of `Integer` names `Integer.valueOf` as the replacement and says it can give much better space and time, because it caches the values -128 to 127 where a constructor always allocates a new object. The register read the class page for `Integer` only, and the other seven are taken to be the same.",
+      "why": "The constructors of all eight wrapper classes (`Integer`, `Long` and the rest) have been deprecated since Java 9 and are marked for removal (a later release may remove them). `Integer.valueOf` is the replacement for the `Integer` constructor, and it can use much less space and time, because it caches the values -128 to 127 where a constructor always allocates a new object.",
       "fix": "Write `Integer.valueOf(x)`, or let the compiler box the value.",
       "profiles": ["A", "L", "T"]
     },
@@ -785,14 +785,14 @@
     {
       "id": "JAV-API-010", "family": "API", "stage": 4, "principles": ["P2"],
       "text": "A character set is named where text and bytes meet. These are findings: a call of `getBytes()` with no arguments whose receiver is a string literal (`\"abc\".getBytes()`) or a simple name (or `this.name`) every declaration of which in the file has the type `String`; `new FileReader(x)` or `new FileWriter(x)` with one argument, or with two when the second is the literal `true` or `false`; and `new String(x)` where `x` is a name every declaration of which in the file has the type `byte[]`. The `new` forms must be JDK names (Definitions).",
-      "why": "The call says which character set the bytes use, so the code does not rely on a default. From Java 18 the default is UTF-8 on every platform unless the `file.encoding` property is set to `COMPAT`, so this rule is about saying it in the code and not about a platform default that differs. Naming the charset in code is the advice of an Oracle engineer's article on JEP 400 (the JEP itself could not be read), and the JDK `String` page says that `getBytes()` and `new String(bytes)` use the default charset. A `getBytes()` with no argument is judged only on a receiver that one file shows to be a `String`: other classes have a method of that name that has nothing to do with a character set (`ByteChunk.getBytes()`), as proxy test 5 found.",
+      "why": "This code turns text into bytes, or bytes into text, without naming the character set. It relies on the default character set, which the code does not show, so a reader cannot see which one is meant.",
       "fix": "Write `text.getBytes(StandardCharsets.UTF_8)`, `new FileReader(file, StandardCharsets.UTF_8)` or `new String(bytes, StandardCharsets.UTF_8)`.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-API-011", "family": "API", "stage": 4, "principles": ["P1"],
       "text": "The format of `String.format` and of `formatted` is not built from a value in the call. For `String.format(format, ...)` the format is the first argument, or the second when the first is `Locale.` followed by an upper-case name, `Locale.of(...)`, `Locale.forLanguageTag(...)` or `new Locale(...)`. For `formatted` it is the receiver. It is a finding when the format is a `+` concatenation that has an operand which is not a string literal or a constant. A constant is a string literal, or a name or a qualified name (`Messages.GREETING`) whose last part is written in UPPER_SNAKE_CASE (NAME-004). A format held in a variable is not followed. `String` must be a JDK name.",
-      "why": "A format string is fixed text with format specifiers, and a value joined into it is read as format text, so a `%` in the value can make the call throw `IllegalFormatException` or print something else (JDK `Formatter` page; the page does not speak of concatenation by name). `formatted` uses the string itself as the format.",
+      "why": "A format string is fixed text in which `%` marks where a value goes, as in `%s`. A value joined into that text is read as part of the format, so a `%` in the value can make the call throw `IllegalFormatException` or give a different result. The same holds for `formatted`, which uses the string it is called on as the format.",
       "fix": "Keep the format a literal and pass the value as an argument: `String.format(\"user %s\", name)`.",
       "profiles": ["A", "L", "T"]
     },
@@ -864,14 +864,14 @@
     {
       "id": "JAV-DOC-006", "family": "DOC", "stage": 4, "principles": ["P3", "P4"],
       "text": "No Javadoc comment contains an `@author` tag.",
-      "why": "A name in a comment goes stale when people move on, and version control already records who wrote what. CMT-002 says the same of to-dos. This is a house rule: the Javadoc specification does not forbid the tag, it says only that `@author` is shown in the output when the tool is run with the `-author` option and not by default.",
+      "why": "A name in a comment goes stale when people move on, and version control already records who wrote what.",
       "fix": "Delete the tag.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-DOC-007", "family": "DOC", "stage": 4, "principles": ["P3", "P4"],
       "text": "The Javadoc of a method or constructor that DOC-001 covers has a `@throws` (or `@exception`) tag for each type named in its `throws` clause, by simple name or qualified. A method annotated `@Override` or `@java.lang.Override`, and a comment that contains `{@inheritDoc}`, are exempt. A type named twice in the clause needs one tag.",
-      "why": "A caller learns from the documentation what can fail and why, without opening the code. This is a house rule: the Javadoc specification recommends `@throws` and says a tag names an exception the method might throw and says when, but does not require a tag for each exception of the `throws` clause (the standard doclet lists a checked exception that has no tag, with no description). One file cannot tell whether a name is checked (`IOException` is, `IllegalStateException` is not), so the rule uses the `throws` clause as it is written.",
+      "why": "Without a `@throws` tag, a caller must open the code to learn why the method can fail with that exception.",
       "fix": "Write `@throws IOException when the file cannot be read`.",
       "profiles": ["A", "L"]
     },
@@ -908,14 +908,14 @@
     {
       "id": "JAV-ANN-001", "family": "ANN", "stage": 4, "principles": ["P3", "P4"],
       "text": "The annotations that stand before the modifiers of a type, method or constructor declaration are each on a line of their own: nothing but white space or a comment is on the line before the annotation's first token, and nothing but a comment is after its last token. A type or a constructor that has no modifier is judged too (`@Entity class Order {`, `@Inject Service(Dep dep) {`). This is stricter than the Google Java Style Guide and than the defaults of Checkstyle's `AnnotationLocation`, which let one annotation without parameters share the line. Not judged: an annotation that follows a modifier (`public @Nullable String name()`); a leading annotation of a method that has no modifier (`@Nullable String find(String key);` in an interface); an annotation on a parameter, a local variable, a record component, an enum constant or a field; and an annotation inside a type (`List<@Nullable String>`).",
-      "why": "An annotation on its own line keeps a declaration's line for the declaration, and a diff that adds or removes an annotation touches one line. This is a house rule, stricter than the Google Java Style Guide (section 4.8.5), which lets a method or constructor with a single annotation without parameters keep it on the signature line, and stricter than Checkstyle's `AnnotationLocation`, whose defaults let one annotation without parameters share its element's line. It agrees with the layout that google-java-format gives to the annotations of a type, a method and a constructor, as the register reads that tool's source. A method with no modifier is not judged because one file cannot tell a declaration annotation from a type annotation, and the formatter may keep a type annotation on the return type's line. A type or a constructor has no return type, so a leading annotation of one is a declaration annotation whether or not it has a modifier, and both are judged (Jon, 28 December 2026).",
+      "why": "When an annotation shares a line with the declaration, adding or removing the annotation changes the declaration's line as well. On its own line, a diff that adds or removes it touches that one line.",
       "fix": "Put each annotation on a line of its own, above the modifiers.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-ANN-002", "family": "ANN", "stage": 4, "principles": ["P3", "P5"],
       "text": "A marker annotation, one with no arguments, is written without parentheses: `@Override`, not `@Override()`.",
-      "why": "The language defines a marker annotation as an at sign and a type name with no parentheses, and `@Override()` is the longer form of the same annotation (JLS 9.7.2). One form means a reader and a search find every use the same way. Checkstyle's `AnnotationUseStyle` reports empty parentheses by default, and google-java-format's default cleanup removes them. The Google Java Style Guide says nothing on it.",
+      "why": "The longer form `@Override()` means the same as `@Override`, so the parentheses add nothing. With one form, every use looks the same to a reader and to a text search.",
       "fix": "Delete the `()`.",
       "profiles": ["A", "L", "T"]
     },
@@ -937,28 +937,28 @@
     {
       "id": "JAV-SEC-001", "family": "SEC", "stage": 4, "principles": ["P1", "P7"],
       "text": "The key, password or initialisation vector of a cipher is not written in the file: the first argument of `new SecretKeySpec(...)`, `new PBEKeySpec(...)` and `new IvParameterSpec(...)` is not a string literal, a call of `getBytes` or `toCharArray` on a string literal, or an array creation with an initialiser. A text block counts as a string literal. A call of `getBytes` on a call, as in `\"..\".trim().getBytes()`, is not judged. The names must be JDK names (Definitions).",
-      "why": "A key in the source goes into every copy of the program and of its history, and cannot be changed without a release. PMD has two checks of this kind, `HardCodedCryptoKey` and `InsecureCryptoIv`, and its guidance is to keep keys outside the code or generate them randomly, and to generate the initialisation vector randomly. The choice of these three constructors is the standard's: the PMD page does not say which constructors its checks look at.",
+      "why": "A key in the source goes into every copy of the program and of its history, so anyone with a copy can read it, and it cannot be changed without a release. Keep keys outside the code or generate them randomly, and generate an initialisation vector (the starting value of a cipher) randomly.",
       "fix": "Read the key from a key store or the environment and pass it in: `new SecretKeySpec(keyBytes, \"AES\")`. Generate an initialisation vector with `SecureRandom`.",
       "profiles": ["A", "L"]
     },
     {
       "id": "JAV-SEC-002", "family": "SEC", "stage": 4, "principles": ["P1"],
       "text": "`MessageDigest.getInstance` is not called with a string literal that names `MD2`, `MD4`, `MD5`, `SHA-1` or `SHA1`, in any letter case. A text block counts as a string literal. `MessageDigest` must be a JDK name (Definitions).",
-      "why": "NIST deprecated SHA-1 in 2011 and disallowed it for digital signatures from the end of 2013, citing a published collision attack. RFC 6151 says collision attacks on MD5 are fast and that it should not be used where collision resistance is needed, such as digital signatures. The same RFC accepts MD5 as a plain error-checking checksum, so this rule is stricter than it: one file cannot tell a checksum from a signature, so the rule bans the name. `MD2` and `MD4` are house additions: no registered source names them. The JDK `MessageDigest` page says nothing on the strength of any algorithm.",
+      "why": "Someone can build two different inputs that give the same SHA-1 or MD5 digest (a short fingerprint of the input). That is why neither should be used for a digital signature.",
       "fix": "Use `MessageDigest.getInstance(\"SHA-256\")` or a stronger digest. NIST names the SHA-2 and SHA-3 families as approved.",
       "profiles": ["A", "L"]
     },
     {
       "id": "JAV-SEC-003", "family": "SEC", "stage": 4, "principles": ["P1"],
       "text": "No `new ObjectInputStream(...)`. `ObjectInputStream` must be a JDK name (`java.io`). A named class that extends it is not judged; an anonymous class `new ObjectInputStream(in) { ... }` is judged like the plain `new`.",
-      "why": "The JDK's page on serialisation filters warns that deserialising untrusted data is inherently dangerous and should be avoided, and says that where it cannot be avoided the data is to be validated, for example with a filter. One file cannot show that the bytes it reads are trusted, so this rule bans the constructor. That is stricter than the JDK, which allows it with a filter, and the page does not forbid the class.",
+      "why": "Turning bytes back into objects (deserialising) is inherently dangerous when the bytes come from a source that is not trusted, and should be avoided.",
       "fix": "Read a data format that carries no code, such as JSON, with a library that reads it.",
       "profiles": ["A", "L"]
     },
     {
       "id": "JAV-SEC-004", "family": "SEC", "stage": 4, "principles": ["P1"],
       "text": "The query passed to a call of `executeQuery`, `executeUpdate`, `executeLargeUpdate`, `prepareStatement`, `prepareCall`, `createQuery` or `createNativeQuery` is not built in the call from a value: the argument is not a `+` concatenation, and not a call of `String.format` or `formatted`, that has an operand or an argument which is not a string literal or a constant. A text block counts as a string literal. For `formatted` the receiver counts as an operand (the receiver is the format). A call of the listed names is judged with or without a receiver, and only the first argument of the call is the query. A constant is a string literal, or a name or a qualified name (`Queries.SELECT_BY_ID`) whose last part is written in UPPER_SNAKE_CASE (NAME-004): a number literal is not a constant, and `TABLE_` with a trailing underscore is not UPPER_SNAKE_CASE. A query held in a variable first is not followed.",
-      "why": "SQL injection happens when untrusted input is merged into the text of a query and so changes what the query does. The OWASP cheat sheet names the parameterised query, with placeholders for the data values, as the first primary defence: the database then receives the values apart from the SQL. The JDK page of `PreparedStatement` describes placeholders but does not speak of injection.",
+      "why": "SQL injection happens when untrusted input is merged into the text of a query and so changes what the query does. A parameterised query keeps the data apart: it has placeholders for the data values, and the database receives the values separately from the SQL.",
       "fix": "Write the query with `?` placeholders and set the values on a `PreparedStatement`: `connection.prepareStatement(\"SELECT name FROM account WHERE id = ?\")`.",
       "profiles": ["A", "L"]
     },
@@ -966,14 +966,14 @@
     {
       "id": "JAV-TEST-001", "family": "TEST", "stage": 4, "principles": ["P3", "P8"],
       "text": "An annotation named `Disabled` or `Ignore` (judged by the last part of its name, so a qualified one counts) has an argument that is a string literal with at least one character that is not white space.",
-      "why": "A disabled test with no reason is forgotten, and no one can tell whether its cause was fixed. The JUnit user guide makes the reason optional, recommends a short explanation and says that some teams require an issue-tracker number in it; this standard makes the reason required, which is a house rule. `@Ignore` is the JUnit 4 annotation, and the page does not mention it: the rule judges it by name beside `@Disabled`.",
+      "why": "A disabled test with no reason is forgotten, and no one can tell whether its cause was fixed.",
       "fix": "Write `@Disabled(\"ABC-123: fails on the build server\")`.",
       "profiles": ["T"]
     },
     {
       "id": "JAV-TEST-002", "family": "TEST", "stage": 4, "principles": ["P1", "P3"],
       "text": "A call of `Thread.sleep` is not made in a file of kind test. `Thread` must be a JDK name (Definitions).",
-      "why": "A sleep of a fixed time makes a test slow when it is long and unreliable when it is short. This is a house rule: no registered source speaks of waiting in tests.",
+      "why": "A sleep of a fixed time makes a test slow when it is long and unreliable when it is short.",
       "fix": "Wait for the event itself: `CountDownLatch.await(timeout, unit)`, `Future.get(timeout, unit)`, or an injected clock.",
       "profiles": ["T"]
     }
