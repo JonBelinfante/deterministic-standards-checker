@@ -515,3 +515,4 @@ None yet.
 - 30 Dec 2026: evidence re-run on a8196536 passed (3,840 tests, 12,622 lines, 2,758 arcs, build sha 22173eb9...). Definition of done amended (section 7); signed lines untouched. Audit findings 1 to 12 all decided.
 - 30 Dec 2026: reasons items 1 to 4 decided one at a time and applied: 13 rules (fix, reason, build notes); RFC 6149 and 6150 added to the source register for MD2 and MD4; blind-reader scores 3 to 5. ANN-003 and ANN-004: consistency sentence awaits Jon.
 - 30 Dec 2026: ANN-003 and ANN-004 consistency sentence added. All reasons items decided and applied. Build sha 9bc8376b.... Next: Jon decides whether to push.
+- 30 Dec 2026: pushed build/java at 54092aa4 (draft PR 48). Evidence re-run passed. GitHub: all green; the macOS cell timed out waiting for a runner twice (15 min, no steps) and passed on retry 2 (1m53s); compare and clean passed. No release, tag or merge.
