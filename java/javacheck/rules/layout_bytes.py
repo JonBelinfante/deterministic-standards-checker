@@ -13,7 +13,7 @@ from typing import override
 
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax.parse import NEWER, NOT_PARSED, NOT_UTF8, PARSED
+from javacheck.syntax.parse import MODULE, NEWER, NOT_PARSED, NOT_UTF8, PARSED
 
 # U+202A to U+202E and U+2066 to U+2069 (Trojan Source).
 _BIDI = frozenset(range(0x202A, 0x202F)) | frozenset(range(0x2066, 0x206A))
@@ -28,7 +28,7 @@ class Lay001(base.Rule):
     """JAV-LAY-001: the file is valid UTF-8 with no byte order mark."""
 
     rule_id = "JAV-LAY-001"
-    states = (PARSED, NEWER, NOT_PARSED, NOT_UTF8)
+    states = (PARSED, NEWER, NOT_PARSED, NOT_UTF8, MODULE)
 
     @override
     def check_source(self, source: Source) -> base.Outcome:

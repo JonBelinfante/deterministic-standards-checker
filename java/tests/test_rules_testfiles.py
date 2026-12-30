@@ -188,15 +188,15 @@ class TheTest002Rule(unittest.TestCase):
         self.assertIn(testfiles.Test002, testfiles.RULES)
 
     def test_a_call_is_reported_at_thread(self):
-        body = in_method("Thread.sleep(1);")
+        body = in_method("Thread.sleep(101);")
         self.assertEqual(found(testfiles.Test002, body), [(7, 1)])
 
     def test_a_call_written_in_full_is_reported_at_its_first_token(self):
-        body = in_method("java.lang.Thread.sleep(1);")
+        body = in_method("java.lang.Thread.sleep(101);")
         self.assertEqual(found(testfiles.Test002, body), [(7, 1)])
 
     def test_the_jdk_type_imported_by_name_is_judged(self):
-        body = in_method("Thread.sleep(1);")
+        body = in_method("Thread.sleep(101);")
         got = found(
             testfiles.Test002, body, imports="import java.lang.Thread;"
         )

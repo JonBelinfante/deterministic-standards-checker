@@ -10,14 +10,14 @@ the first token of the type name or of the call (Java decision Q177).
 
 __all__ = ["Api001", "Api002", "Api003", "Api004", "Api005", "Api006", "RULES"]
 
-from collections.abc import Collection, Sequence
+from collections.abc import Callable, Collection, Iterator, Sequence
 import itertools
 from typing import cast, override
 
 from javacheck import jdk, nodes, standard
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax.tree_base import Node
+from javacheck.syntax.tree_base import Node, child_nodes
 from javacheck.syntax.tree_decls import (
     CompactConstructorDecl,
     CompilationUnit,
@@ -182,6 +182,61 @@ def _is_judged_use(parents: tuple[Node, ...]) -> bool:
     return True
 
 
+_OWNERS = (MethodDecl, ConstructorDecl, CompactConstructorDecl)
+
+
+def _owned(member: Node) -> Iterator[Node]:
+    # Walk the nodes a method or constructor holds itself.
+    #
+    # A lambda belongs to it. A local type and the body of an anonymous
+    # class do not: their methods are methods of their own.
+    pending = [member]
+    while pending:
+        item = pending.pop()
+        yield item
+        if isinstance(item, TypeDecl):
+            continue
+        below = child_nodes(item)
+        if isinstance(item, ClassCreation) and item.body:
+            skipped = {id(one) for one in item.body}
+            below = tuple(one for one in below if id(one) not in skipped)
+        pending.extend(below)
+
+
+def _owner_of(node: Node, parents: tuple[Node, ...]) -> Node | None:
+    # The method or constructor whose signature or body holds a node.
+    index = _own_member(node, parents)
+    if index is None or not isinstance(parents[index], _OWNERS):
+        return None
+    return parents[index]
+
+
+class _ScanMixin:
+    """Remember what the methods of the file judged last hold."""
+
+    _scanned: tuple[Source, dict[tuple[int, str], bool]] | None = None
+
+    def _holds(
+        self,
+        member: Node,
+        source: Source,
+        key: str,
+        found: Callable[[Node], bool],
+    ) -> bool:
+        # Say whether a node of the member itself satisfies `found`.
+        #
+        # The answer is kept under the key, for the member, so a member
+        # with many uses is read once.
+        seen = self._scanned
+        if seen is None or seen[0] is not source:
+            seen = (source, {})
+            self._scanned = seen
+        place = (id(member), key)
+        if place not in seen[1]:
+            seen[1][place] = any(found(item) for item in _owned(member))
+        return seen[1][place]
+
+
 class Api001(_LookupMixin, base.NodeRule):
     """JAV-API-001: no legacy JDK type."""
 
@@ -206,20 +261,53 @@ class Api001(_LookupMixin, base.NodeRule):
 _DATE_PACKAGE = dict.fromkeys(standard.DATE_TYPES, _UTIL)
 
 
-class Api002(_LookupMixin, base.NodeRule):
+_TO_JAVA_TIME = ("toInstant", "toZonedDateTime")
+_FROM_TYPES = ("Date", "GregorianCalendar")
+
+
+class Api002(_ScanMixin, _LookupMixin, base.NodeRule):
     """JAV-API-002: no `java.util` date or calendar type."""
 
     rule_id = "JAV-API-002"
+    profiles = (base.APPLICATION, base.LIBRARY)
     node_types = (ClassType, NameExpression, MemberChain)
 
     @override
     def check_node(
         self, node: Node, parents: tuple[Node, ...], source: Source
     ) -> base.Outcome:
-        if self._is_use(node, source):
-            detail = "a java.util date or calendar type is used"
-            return base.report((base.at_node(source, node, detail),))
-        return base.report(())
+        if not self._is_use(node, source):
+            return base.report(())
+        owner = _owner_of(node, parents)
+        if owner is not None and self._converts(owner, source):
+            return base.report(())
+        detail = "a java.util date or calendar type is used"
+        return base.report((base.at_node(source, node, detail),))
+
+    def _converts(self, owner: Node, source: Source) -> bool:
+        # Say whether a method converts to or from `java.time`.
+        texts = self._names(source)[1]
+
+        def converts(item: Node) -> bool:
+            if isinstance(item, UnqualifiedCall):
+                return texts[item.name] in _TO_JAVA_TIME
+            if not isinstance(item, MemberChain):
+                return False
+            return any(
+                isinstance(link, CallLink) and texts[link.name] in _TO_JAVA_TIME
+                for link in item.links
+            ) or self._is_from(item, source, texts)
+
+        return self._holds(owner, source, "converts", converts)
+
+    def _is_from(
+        self, chain: MemberChain, source: Source, texts: Sequence[str]
+    ) -> bool:
+        # Say whether a chain starts with `Date.from(` or the like.
+        index = self._prefix(chain, _FROM_TYPES, _UTIL, source)
+        return index is not None and _is_call(
+            chain.links, index, ("from",), texts
+        )
 
     def _is_use(self, node: Node, source: Source) -> bool:
         if isinstance(node, ClassType):
@@ -442,7 +530,25 @@ class Api005(_LookupMixin, base.NodeRule):
         return False
 
 
-class Api006(base.NodeRule):
+_RECORD_COMPONENTS = "getRecordComponents"
+
+
+def _is_named_call(item: Node, name: str, texts: Sequence[str]) -> bool:
+    # Say whether a node is a call of a name with no arguments, with or
+    # without a receiver.
+    if isinstance(item, UnqualifiedCall):
+        return texts[item.name] == name and not item.arguments
+    if not isinstance(item, MemberChain):
+        return False
+    return any(
+        isinstance(link, CallLink)
+        and texts[link.name] == name
+        and not link.arguments
+        for link in item.links
+    )
+
+
+class Api006(_ScanMixin, base.NodeRule):
     """JAV-API-006: no `setAccessible` or `trySetAccessible` call."""
 
     rule_id = "JAV-API-006"
@@ -463,6 +569,14 @@ class Api006(base.NodeRule):
                 _is_call(chain.links, index, wanted, texts)
                 for index, _ in enumerate(chain.links)
             )
+        owner = _owner_of(node, parents) if count else None
+        if owner is not None and self._holds(
+            owner,
+            source,
+            _RECORD_COMPONENTS,
+            lambda item: _is_named_call(item, _RECORD_COMPONENTS, texts),
+        ):
+            return base.report(())
         detail = "a method that skips the access checks is called"
         return base.report([base.at_node(source, node, detail)] * count)
 

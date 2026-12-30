@@ -119,14 +119,18 @@ class _LookupMixin:
         # package.
         if not isinstance(declared, tree_types.ClassType):
             return False
-        names, texts = self._facts(source)
+        texts = self._facts(source)[1]
         parts = [texts[segment.name] for segment in declared.segments]
         package = wanted(parts[-1])
-        if package is None:
-            return False
+        return package is not None and self._jdk_parts(parts, package, source)
+
+    def _jdk_parts(
+        self, parts: list[str], package: str, source: Source
+    ) -> bool:
+        # Say whether written parts are a JDK name of a package.
         if len(parts) > 1:
             return jdk.is_qualified_jdk_name(parts, package)
-        return names.is_jdk_name(parts[0], package)
+        return self._facts(source)[0].is_jdk_name(parts[0], package)
 
 
 class Err001(base.NodeRule):
@@ -253,6 +257,8 @@ class Err002(_LookupMixin, base.NodeRule):
             return base.report(())
         if _passes(node.body, variable, source):
             return base.report(())
+        if _only_closes(parents[-1], source):
+            return base.report(())
         if source.profile == "application" and _is_main(parents, source):
             return base.report(())
         detail = "a catch clause names Throwable or Exception and drops it"
@@ -317,6 +323,19 @@ def _overrides(method: tree_base.Node, source: Source) -> bool:
     return False
 
 
+_ACCESS = ("public", "protected")
+_NOT_ABSTRACT = ("default", "static", "private")
+_FUNCTIONAL = "FunctionalInterface"
+
+
+def _words(declaration: tree_base.Node, source: Source) -> set[str]:
+    # The modifier words of a method, constructor or type.
+    modifiers = getattr(declaration, "modifiers", None)
+    if modifiers is None:
+        return set()
+    return {_text(source, index) for index in modifiers.words}
+
+
 class Err004(_LookupMixin, base.NodeRule):
     """JAV-ERR-004: no method throws `Exception` or `Throwable`."""
 
@@ -332,15 +351,65 @@ class Err004(_LookupMixin, base.NodeRule):
         source: Source,
     ) -> base.Outcome:
         node = cast(tree_decls.MethodDecl | tree_decls.ConstructorDecl, node)
-        general = any(
-            self._named(one, _lang_general, source) for one in node.throws
-        )
-        if not general or _overrides(node, source):
+        named = {
+            _text(source, one.segments[-1].name)
+            for one in node.throws
+            if isinstance(one, tree_types.ClassType)
+            and self._named(one, _lang_general, source)
+        }
+        if not named or _overrides(node, source):
+            return base.report(())
+        if "Exception" not in named and self._hidden(node, parents, source):
             return base.report(())
         detail = "a method declares that it throws Exception or Throwable"
         return base.report(
             (base.at_token(source, source.parsed.tokens[node.name], detail),)
         )
+
+    def _hidden(
+        self,
+        node: tree_base.Node,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
+    ) -> bool:
+        # Say whether a method that throws only `Throwable` is not judged.
+        if not isinstance(node, tree_decls.MethodDecl):
+            return False
+        words = _words(node, source)
+        outside = "private" in words or (
+            not words.intersection(_ACCESS)
+            and not isinstance(parents[-1], tree_decls.InterfaceDecl)
+        )
+        return outside or self._functional_abstract(node, parents, source)
+
+    def _functional_abstract(
+        self,
+        node: tree_decls.MethodDecl,
+        parents: tuple[tree_base.Node, ...],
+        source: Source,
+    ) -> bool:
+        # Say whether a method is an abstract one of a functional
+        # interface.
+        owner = parents[-1]
+        if not isinstance(owner, tree_decls.InterfaceDecl):
+            return False
+        if _words(node, source).intersection(_NOT_ABSTRACT):
+            return False
+        return self._is_functional(owner, source)
+
+    def _is_functional(
+        self, owner: tree_decls.InterfaceDecl, source: Source
+    ) -> bool:
+        # Say whether an interface carries the JDK `@FunctionalInterface`.
+        if owner.modifiers is None:
+            return False
+        for note in owner.modifiers.annotations:
+            parts = [_text(source, index) for index in note.name.parts]
+            if parts[-1] == _FUNCTIONAL and self._jdk_parts(
+                parts, jdk.JAVA_LANG, source
+            ):
+                return True
+        return False
 
 
 RULES: tuple[type[base.Rule], ...] = (Err001, Err002, Err003, Err004)
