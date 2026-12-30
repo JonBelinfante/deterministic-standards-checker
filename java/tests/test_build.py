@@ -89,6 +89,26 @@ class TheSingleFile(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertEqual(run.stdout.count("conforms to"), len(names))
 
+    def test_it_writes_the_trail_when_asked_and_the_same_as_the_package(self):
+        build_zipapp.build(self.out)
+        names = comfort_names()
+        trails = {}
+        for label, command, cwd in (
+            ("file", [str(self.out / "javacheck.pyz")], self.out),
+            ("package", ["-m", "javacheck"], ROOT),
+        ):
+            target = self.out / f"{label}.trail"
+            run = subprocess.run(
+                [sys.executable, "-I" if label == "file" else "-B", *command,
+                 "check", "--root", str(COMFORT), "--trail", str(target),
+                 *names],
+                cwd=cwd, env={"PATH": "", "PYTHONPATH": str(ROOT)},
+                capture_output=True, text=True, check=False, timeout=TIMEOUT)
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            trails[label] = target.read_bytes()
+        self.assertEqual(trails["file"], trails["package"])
+        self.assertEqual(trails["file"].count(b"\n"), 2 + 136 * len(names))
+
     def test_an_older_interpreter_gets_no_verdict_and_exit_3(self):
         build_zipapp.build(self.out)
         run = subprocess.run(

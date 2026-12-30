@@ -7,10 +7,20 @@ root, a file that is missing and a file that cannot be read are input
 errors, and the command line gives them exit 2.
 """
 
-__all__ = ["InputError", "Source", "load", "read_config"]
+__all__ = [
+    "InputError",
+    "Source",
+    "check_trail_path",
+    "load",
+    "read_config",
+    "remove_trail",
+    "write_trail",
+]
 
 from collections.abc import Callable
+import contextlib
 from dataclasses import dataclass
+import os
 from pathlib import Path
 import stat
 
@@ -225,3 +235,114 @@ def read_config(name: str) -> str:
     """
     data = read(name, Path(name))
     return data.decode("utf-8", "surrogateescape")
+
+
+def lexical_absolute(name: str) -> str:
+    """Make a path absolute and drop each `..` with the part before it.
+
+    It works on the text alone: no link is followed.
+
+    Args:
+        name: A path.
+
+    Returns:
+        The absolute path.
+    """
+    path = Path(name).absolute()
+    kept: list[str] = []
+    for part in path.parts[1:]:
+        if part != "..":
+            kept.append(part)
+        elif kept:
+            kept.pop()
+    return str(Path(path.anchor, *kept))
+
+
+def is_folder(path: Path) -> bool:
+    """Say whether a path names a folder, links followed.
+
+    A path that cannot be looked up for any reason is not a folder.
+
+    Args:
+        path: The path.
+
+    Returns:
+        True if it is a folder.
+    """
+    try:
+        return path.is_dir()
+    except OSError:
+        return False
+
+
+def check_trail_path(trail: str, root: str, files: list[str]) -> None:
+    """Check the path of the trail before any work is done.
+
+    The trail must not be one of the inputs, whether it is spelled as
+    one or is a link to one, and its folder must exist.
+
+    Args:
+        trail: The name of the trail file.
+        root: The root that the input names are relative to.
+        files: The names of the input files, as the caller wrote them.
+
+    Raises:
+        InputError: The path cannot be used.
+    """
+    here = lexical_absolute(trail)
+    named = [lexical_absolute(str(Path(root) / name)) for name in files]
+    if here in named or _linked(here) in {_linked(name) for name in named}:
+        raise InputError(f"the trail file {trail} is one of the input files")
+    if not is_folder(Path(here).parent):
+        raise InputError(
+            f"cannot write the trail {trail}: its folder does not exist"
+        )
+
+
+def _linked(name: str) -> str:
+    """Give the location of a path with its links followed.
+
+    Args:
+        name: An absolute path.
+
+    Returns:
+        The location, or the path itself when it cannot be followed.
+    """
+    try:
+        return str(Path(name).resolve())
+    except (OSError, RuntimeError):
+        return name
+
+
+def write_trail(name: str, data: bytes) -> None:
+    """Write the optional trail, the one file the checker writes.
+
+    The file is whole or absent: if the write fails part-way it is
+    removed.
+
+    Args:
+        name: The name of the file.
+        data: The bytes to write.
+
+    Raises:
+        OSError: The file cannot be written.
+    """
+    try:
+        with open(name, "wb") as handle:
+            handle.write(data)
+    except OSError:
+        with contextlib.suppress(OSError):
+            os.remove(name)
+        raise
+
+
+def remove_trail(name: str) -> None:
+    """Remove a trail left by an earlier run.
+
+    A run that stops early then leaves none. Nothing to remove is fine.
+
+    Args:
+        name: The name of the file.
+    """
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(name)

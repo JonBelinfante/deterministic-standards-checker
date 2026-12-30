@@ -81,9 +81,17 @@ STDLIB = {
     "declared_types.py": ("collections.abc",),
     "built_text.py": ("collections.abc",),
     "jdk_use.py": ("collections.abc", "typing"),
-    "sources.py": ("collections.abc", "dataclasses", "pathlib", "stat"),
+    "sources.py": (
+        "collections.abc",
+        "contextlib",
+        "dataclasses",
+        "os",
+        "pathlib",
+        "stat",
+    ),
     "standard.py": (),
     "standard_verbs.py": (),
+    "trail.py": ("collections.abc", "hashlib", "json", "typing"),
     "verdict.py": ("dataclasses", "json"),
     "version.py": (),
     "syntax/__init__.py": (),
@@ -134,17 +142,26 @@ CHECKER = {
     "__init__.py": (),
     "__main__.py": ("cli",),
     "catalogue.py": (),
-    "cli.py": ("exits", "orchestrator", "rules", "verdict", "version") + INPUT,
+    "cli.py": (
+        "exits",
+        "orchestrator",
+        "rules",
+        "trail",
+        "verdict",
+        "version",
+    )
+    + INPUT,
     "config.py": SYNTAX,
     "deadline.py": (),
     "exits.py": (),
-    "orchestrator.py": ("exits", "rules.base", "verdict") + INPUT,
+    "orchestrator.py": ("exits", "rules.base", "syntax", "verdict") + INPUT,
     "rules/__init__.py": (),
     "rules/base.py": FOUNDATION + FACTS + ("sources", "config", "deadline"),
     "rules/registry.py": ("rules", "config", "standard"),
     "sources.py": ("syntax", "standard", "deadline", "exits"),
     "standard.py": (),
     "standard_verbs.py": (),
+    "trail.py": ("verdict",),
     "verdict.py": ("catalogue", "config", "version", "exits", "standard"),
     "version.py": (),
     **{f"{fact}.py": FOUNDATION + FACTS for fact in FACTS},
@@ -243,4 +260,5 @@ REGEX_FUNCTIONS = frozenset(
     }
 )
 FILE_MODULES = ("sources.py", "catalogue.py")
+HASH_MODULES = ("catalogue.py", "trail.py")
 TEXT_MODULES = ("sources.py", "standard.py", "standard_verbs.py")

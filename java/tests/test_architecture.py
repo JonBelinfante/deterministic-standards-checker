@@ -25,6 +25,7 @@ from tests.test_architecture_table import (
     FAMILY_CHECKER,
     FILE_MODULES,
     FOUNDATION,
+    HASH_MODULES,
     STDLIB,
     SYNTAX,
     UNICODE_METHODS,
@@ -59,6 +60,20 @@ class ThePackage(unittest.TestCase):
 
     def test_only_the_modules_of_the_design_read_a_file(self):
         self.assertEqual(FILE_MODULES, ("sources.py", "catalogue.py"))
+
+
+    def test_only_the_catalogue_and_the_trail_import_hashlib(self):
+        found = {name for name, used in STDLIB.items() if "hashlib" in used}
+        self.assertEqual(found, set(HASH_MODULES))
+
+    def test_the_trail_imports_only_the_verdict(self):
+        self.assertEqual(CHECKER["trail.py"], ("verdict",))
+
+    def test_only_the_cli_imports_the_trail(self):
+        for name, allowed in CHECKER.items():
+            if name not in ("cli.py", "trail.py"):
+                with self.subTest(module=name):
+                    self.assertFalse(covered("trail", allowed))
 
 
 class TheLayers(unittest.TestCase):
@@ -131,6 +146,21 @@ IMPORT_CASES = {
         "rules/base.py",
         b"from javacheck import orchestrator\n",
     ),
+    "a rule importing the trail": (
+        "rules/doc.py",
+        b"from javacheck import trail\n",
+    ),
+    "the trail importing the catalogue": (
+        "trail.py",
+        b"from javacheck import catalogue\n",
+    ),
+    "the verdict importing the trail": (
+        "verdict.py",
+        b"from javacheck import trail\n",
+    ),
+    "a fact importing hashlib": ("names.py", b"import hashlib\n"),
+    "the verdict importing hashlib": ("verdict.py", b"import hashlib\n"),
+    "the trail opening a file": ("trail.py", b"open('x', 'wb')\n"),
     "a relative import": ("names.py", b"from . import ascii\n"),
     "a library outside the standard library": (
         "names.py",

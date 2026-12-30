@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `--trail FILE` added to `check` (PRD F11 and AC22, Constitution P8; Java decision 016; Jon, 30 December 2026): an optional record of every rule on every file, in the format of Bash decision 017. No rule's result and no verdict byte changed without it.
+
 - The reason (`why`) of 22 rules is rewritten, at Jon's approval of 30 December 2026, so that it says in plain words what goes wrong and no longer carries notes about how the standard was built (proxy tests, the source register, dates, "house rule"); none is over 63 words (the longest was 189). The rules are JAV-NAME-011, FLOW-008 to 010, IMM-006, CLS-008, DOC-006, DOC-007, API-007, API-008, API-010, API-011, ANN-001, ANN-002, SEC-001 to 004, TEST-001, TEST-002, LAMBDA-005 and IDIOM-011. No rule's text, fix, behaviour or golden result changed; the reasons shown in the text and JSON verdicts and in the generated standard changed.
 
 - The verdict names the kind of each file (Java decision 002, item 4; Jon, 30 December 2026; no rule's result changed): the JSON field of each file is `kind` (it was `profile`, in the same place in the order), and the text form prints the kind after the path, as `PATH (KIND): conforms to the Java standard, version 1`, or `PATH (no kind): ...` for a file with no valid declaration.

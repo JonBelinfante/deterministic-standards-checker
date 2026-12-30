@@ -21,6 +21,7 @@ from javacheck import catalogue, deadline, verdict
 from javacheck.exits import DidNotRunError
 from javacheck.rules import base
 from javacheck.sources import Source
+from javacheck.syntax.parse import PARSED
 
 
 class Orchestrator:
@@ -88,6 +89,7 @@ class Orchestrator:
         limit = self.deadline_factory()
         applied: list[str] = []
         skipped: list[str] = []
+        reasons: list[str] = []
         staged: list[tuple[int, verdict.Report]] = []
         for rule in self.rules:
             outcome = self.run(rule, source, limit)
@@ -96,6 +98,7 @@ class Orchestrator:
                 staged += self.join(rule, outcome)
             else:
                 skipped.append(rule.rule_id)
+                reasons.append(not_applicable_reason(rule, source))
         staged.sort(key=report_order)
         reports = tuple(report for _, report in staged)
         return verdict.FileResult(
@@ -104,6 +107,8 @@ class Orchestrator:
             reports,
             tuple(applied),
             tuple(skipped),
+            source.parsed.state,
+            tuple(reasons),
         )
 
     def run(
@@ -194,6 +199,28 @@ class Orchestrator:
             )
             for found in outcome.findings
         ]
+
+
+def not_applicable_reason(rule: base.Rule, source: Source) -> str:
+    """Say why a rule did not apply to a file (for the optional trail).
+
+    The order is the one of `Rule.check`: the kind first, then the
+    state. It reads what the rule and the file already say and changes
+    no result.
+
+    Args:
+        rule: The rule.
+        source: The file.
+
+    Returns:
+        `outside-tier` when the rule is not for the kind of the file,
+        `no-tree` when the file has no tree, else `nothing-to-check`.
+    """
+    if not rule.applies_to(source.profile):
+        return verdict.OUTSIDE_TIER
+    if source.parsed.state != PARSED:
+        return verdict.NO_TREE
+    return verdict.NOTHING_TO_CHECK
 
 
 class ReportOrder(NamedTuple):

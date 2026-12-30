@@ -30,6 +30,7 @@ come with a `.sha256` file once a version is released.
 python3.12 -B -m javacheck check --root DIR FILE...
 python3.12 -B -m javacheck check --root DIR --format json FILE...
 python3.12 -B -m javacheck check --root DIR --config FILE FILE...
+python3.12 -B -m javacheck check --root DIR --trail FILE FILE...
 python3.12 -B -m javacheck rules
 python3.12 -B -m javacheck explain JAV-STRUCT-001
 python3.12 -B -m javacheck version
@@ -41,6 +42,12 @@ python3.12 -B -m javacheck version
   A file without a valid declaration fails under its own rule (JAV-STRUCT-003), and only the rules for every kind are judged on it.
 - The only configuration is the three thresholds, `max_file_lines`, `max_class_methods` and `max_class_fields`, in a file of
   `name = integer` lines given with `--config` (Java decision 010). No option names a rule, and none switches one off.
+- `--trail FILE` also writes a record of every rule execution to the one file you name (Java decision 016): the
+  SHA-256 of each input, the hash of the rule catalogue, the versions and thresholds, and a record for each of the 135 rules
+  on each file (clean, findings with their places, or not applicable with the reason `outside-tier`, `no-tree` or
+  `nothing-to-check`). It holds no time, host, user, environment value or absolute path, so the same inputs give the same
+  trail byte for byte. It is written only after a complete run, so exit 3 leaves none, and a trail that cannot be written is
+  exit 2. The file may not be one of the inputs and its folder must exist. Without the option the checker writes nothing.
 - The exit code is 0 when every file conforms, 1 when a file does not, 2 for an input error and 3 when the run did not
   finish (for example a file that takes more than 5 seconds).
 - The output depends only on the rules, the thresholds, the files and the checker version. It does not depend on the locale,

@@ -10,6 +10,9 @@ good.
 __all__ = [
     "CHECKER",
     "FileResult",
+    "NOTHING_TO_CHECK",
+    "NO_TREE",
+    "OUTSIDE_TIER",
     "Report",
     "Verdict",
     "build",
@@ -26,6 +29,12 @@ NEWLINE = "\n"
 RESULT = "result"
 
 CHECKER = "javacheck"
+
+# Why a rule did not apply to a file. They are for the optional trail
+# only (Java decision 016); the verdict does not print them.
+OUTSIDE_TIER = "outside-tier"
+NO_TREE = "no-tree"
+NOTHING_TO_CHECK = "nothing-to-check"
 
 
 @dataclass(frozen=True)
@@ -62,6 +71,11 @@ class FileResult:
         reports: The findings, in report order.
         applied: The rules that were judged on the file.
         not_applicable: The rules that had nothing to judge.
+        state: The state of the file (Java decision 005): `parsed`,
+            `newer`, `not-parsed` or `not-utf8`. For the optional trail
+            only.
+        reasons: For each rule of `not_applicable`, in the same order,
+            why it did not apply. For the optional trail only.
     """
 
     path: str
@@ -69,6 +83,8 @@ class FileResult:
     reports: tuple[Report, ...]
     applied: tuple[str, ...]
     not_applicable: tuple[str, ...]
+    state: str = "parsed"
+    reasons: tuple[str, ...] = ()
 
     @property
     def conforms(self) -> bool:
