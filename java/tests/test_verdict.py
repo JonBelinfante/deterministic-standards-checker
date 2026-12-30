@@ -78,7 +78,7 @@ class TheText(unittest.TestCase):
     def test_a_conforming_run(self):
         self.assertEqual(
             verdict.render_text(_made(PASSING)),
-            "B.java: conforms to the Java standard, version 1\n"
+            "B.java (no kind): conforms to the Java standard, version 1\n"
             f"javacheck {version.__version__}; constitution 1; "
             "2 of 2 rules checked\n"
             f"{THRESHOLDS}\n",
@@ -91,8 +91,9 @@ class TheText(unittest.TestCase):
             "  Found: public function `parse` has no docstring\n"
             "  Why: A public name is used by others.\n"
             "  Fix: Add a docstring.\n"
-            "src/A.java: does not conform to the Java standard, version 1\n"
-            "B.java: conforms to the Java standard, version 1\n"
+            "src/A.java (library): does not conform to the Java standard, "
+            "version 1\n"
+            "B.java (no kind): conforms to the Java standard, version 1\n"
             f"javacheck {version.__version__}; constitution 1; "
             "2 of 2 rules checked\n"
             f"{THRESHOLDS}\n",
@@ -158,7 +159,7 @@ class TheJson(unittest.TestCase):
             first,
             {
                 "path": "src/A.java",
-                "profile": "library",
+                "kind": "library",
                 "result": "does-not-conform",
                 "rulesApplied": ["JAV-DOC-001"],
                 "rulesNotApplicable": ["JAV-DOC-002"],
@@ -175,7 +176,7 @@ class TheJson(unittest.TestCase):
                 ],
             },
         )
-        self.assertEqual(second["profile"], None)
+        self.assertEqual(second["kind"], None)
         self.assertEqual(second["result"], "conforms")
         self.assertEqual(second["findings"], [])
 

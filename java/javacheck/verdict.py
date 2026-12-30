@@ -57,7 +57,7 @@ class FileResult:
 
     Attributes:
         path: The path relative to the root.
-        profile: `application`, `library` or `test`, or None when the
+        kind: `application`, `library` or `test`, or None when the file
             has no valid declaration.
         reports: The findings, in report order.
         applied: The rules that were judged on the file.
@@ -65,7 +65,7 @@ class FileResult:
     """
 
     path: str
-    profile: str | None
+    kind: str | None
     reports: tuple[Report, ...]
     applied: tuple[str, ...]
     not_applicable: tuple[str, ...]
@@ -144,12 +144,13 @@ def wording(result: FileResult, header: dict[str, object]) -> str:
         header: The header.
 
     Returns:
-        The line, such as `A.java: conforms to the Java standard,
-        version 1`.
+        The line, such as `A.java (library): conforms to the Java
+        standard, version 1`.
     """
     verb = "conforms to" if result.conforms else "does not conform to"
+    kind = result.kind if result.kind is not None else "no kind"
     return (
-        f"{result.path}: {verb} the {header['standard']}, "
+        f"{result.path} ({kind}): {verb} the {header['standard']}, "
         f"version {header['standardVersion']}"
     )
 
@@ -212,7 +213,7 @@ def file_data(result: FileResult) -> dict[str, object]:
     """
     return {
         "path": result.path,
-        "profile": result.profile,
+        "kind": result.kind,
         RESULT: "conforms" if result.conforms else "does-not-conform",
         "rulesApplied": list(result.applied),
         "rulesNotApplicable": list(result.not_applicable),

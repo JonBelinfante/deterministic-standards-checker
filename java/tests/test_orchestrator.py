@@ -115,10 +115,10 @@ class TheJoin(unittest.TestCase):
     def test_the_file_carries_its_path_and_profile(self):
         (result,) = _run([_fake(1)], [_source("p/A.java")])
         self.assertEqual(
-            (result.path, result.profile), ("p/A.java", "library")
+            (result.path, result.kind), ("p/A.java", "library")
         )
         (result,) = _run([_fake(1)], [_source(text="class A {}\n")])
-        self.assertIsNone(result.profile)
+        self.assertIsNone(result.kind)
 
     def test_a_rule_that_applies_is_listed_and_one_that_does_not_is_not(self):
         (result,) = _run(

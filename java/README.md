@@ -49,7 +49,7 @@ python3.12 -B -m javacheck version
 A file that conforms:
 
 ```text
-com/example/comfort/Currency.java: conforms to the Java standard, version 1
+com/example/comfort/Currency.java (library): conforms to the Java standard, version 1
 javacheck 0.1.0; constitution 1; 135 of 135 rules checked
 thresholds: max_class_fields 10, max_class_methods 15, max_file_lines 500
 ```
@@ -62,7 +62,7 @@ failures/com/example/lay/Lay004TrailingSpace.java:23:1  JAV-LAY-004  (P3, P4)
   Found: the file ends with more than one newline
   Why: Trailing white space is invisible noise in a diff, and a missing final newline breaks some tools.
   Fix: Remove the white space and end the file with one newline.
-failures/com/example/lay/Lay004TrailingSpace.java: does not conform to the Java standard, version 1
+failures/com/example/lay/Lay004TrailingSpace.java (library): does not conform to the Java standard, version 1
 javacheck 0.1.0; constitution 1; 135 of 135 rules checked
 thresholds: max_class_fields 10, max_class_methods 15, max_file_lines 500
 ```

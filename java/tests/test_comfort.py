@@ -76,7 +76,7 @@ class TheComfortFiles(unittest.TestCase):
     def test_each_file_is_judged_as_the_kind_it_declares(self):
         verdict = _verdict(FILES)
         self.assertEqual(
-            {one["path"]: one["profile"] for one in verdict["files"]},
+            {one["path"]: one["kind"] for one in verdict["files"]},
             {FOLDER + name: kind for name, kind in PROFILES.items()},
         )
 
@@ -91,7 +91,9 @@ class TheComfortFiles(unittest.TestCase):
         self.assertEqual(code, 0)
         for name in FILES:
             self.assertIn(
-                f"{name}: conforms to the Java standard, version 1", out
+                f"{name} ({PROFILES[name[len(FOLDER):]]}): conforms to "
+                "the Java standard, version 1",
+                out,
             )
 
     def test_each_file_conforms_when_it_is_checked_alone(self):

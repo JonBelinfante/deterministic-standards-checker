@@ -113,7 +113,7 @@ class TheExitCodes(_Folder):
     def test_a_file_that_conforms_is_exit_0(self):
         code, text, _ = self.check(rules=[_Fake()])
         self.assertEqual(code, 0)
-        self.assertIn("A.java: conforms to the Java standard", text)
+        self.assertIn("A.java (library): conforms to the Java standard", text)
 
     def test_a_file_that_does_not_conform_is_exit_1(self):
         code, text, _ = self.check(rules=[_Finds()])
