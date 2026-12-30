@@ -200,16 +200,21 @@ class Unit(unittest.TestCase):
                 self.assertEqual(result.state, "not-parsed")
                 self.assertEqual(result.error.kind, "module")
 
-    def test_an_ordinary_class_in_module_info_is_still_ordinary(self):
-        text = "package p;\n\npublic class A {\n}\n"
-        self.assertEqual(read(text), read(text, "A.java"))
-        self.assertEqual(read(text).state, "parsed")
-        self.assertIsNone(read(text).module)
-
-    def test_imports_only_and_empty_files_keep_their_result(self):
-        for text in ("", "import a.B;\n", "// only a comment\n"):
+    def test_a_file_that_is_not_a_module_is_not_parsed(self):
+        for text in (
+            "package p;\n\npublic class A {\n}\n",
+            "",
+            "import a.B;\n",
+            "// only a comment\n",
+            "interface A { }",
+        ):
             with self.subTest(text=text):
-                self.assertEqual(read(text), read(text, "A.java"))
+                result = read(text)
+                self.assertEqual(result.state, "not-parsed")
+                self.assertEqual(result.error.kind, "module")
+                self.assertIsNone(result.module)
+                self.assertIsNone(result.unit)
+                self.assertEqual(read(text, "A.java").state, "parsed")
 
     def test_the_path_is_optional(self):
         self.assertEqual(parse(b"module m { }").state, "not-parsed")

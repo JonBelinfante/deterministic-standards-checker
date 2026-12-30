@@ -12,7 +12,8 @@ A file is in one of five states (Java decision 005, amended by 020):
   tokens, the comments and the modular unit.
 - "not-parsed": the lexer or the grammar refused it, a limit was
   reached, or it is a `module` declaration that is not read as above:
-  in another file name, or with a body that does not read.
+  in another file name, or with a body that does not read. So is a
+  `module-info.java` that holds no module declaration.
 - "not-utf8": the bytes are not valid UTF-8, so there is no text.
 
 `parse` never raises for any bytes. Its one deliberate exception is
@@ -241,15 +242,19 @@ def _after_lexing(
 ) -> Parsed:
     # Read the tokens as a modular unit when the name is that of one
     # and a module declaration begins the file, else as an ordinary
-    # unit.
+    # unit. An ordinary unit is not what a `module-info.java` holds, so
+    # it is not parsed (Java decision 020).
+    is_module_info = path.rpartition("/")[2] == MODULE_INFO
     modular = None
-    if path.rpartition("/")[2] == MODULE_INFO:
+    if is_module_info:
         modular = _module_result(decoded, profile, lexed, poll)
     if modular is not None:
         return modular
     found = _read_tree(lexed.tokens, lexed.comments, poll)
     if isinstance(found, RefusalError):
         return _after_refusal(decoded, profile, lexed, found, poll)
+    if is_module_info:
+        return _failed(decoded, profile, MODULE, None)
     return Parsed(
         PARSED, decoded, profile, None, lexed.tokens, lexed.comments, found
     )
