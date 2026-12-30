@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The fix text of JAV-IDIOM-004, JAV-IDIOM-007 and JAV-CONC-004 is corrected (Jon, 30 December 2026), because the code it showed broke other rules if copied: one-letter pattern variables (NAME-009) and a statement on the line of an opening brace (LAY-008). No rule's text, behaviour or golden result changed.
+
 - `--trail FILE` added to `check` (PRD F11 and AC22, Constitution P8; Java decision 016; Jon, 30 December 2026): an optional record of every rule on every file, in the format of Bash decision 017. No rule's result and no verdict byte changed without it.
 
 - The reason (`why`) of 22 rules is rewritten, at Jon's approval of 30 December 2026, so that it says in plain words what goes wrong and no longer carries notes about how the standard was built (proxy tests, the source register, dates, "house rule"); none is over 63 words (the longest was 189). The rules are JAV-NAME-011, FLOW-008 to 010, IMM-006, CLS-008, DOC-006, DOC-007, API-007, API-008, API-010, API-011, ANN-001, ANN-002, SEC-001 to 004, TEST-001, TEST-002, LAMBDA-005 and IDIOM-011. No rule's text, fix, behaviour or golden result changed; the reasons shown in the text and JSON verdicts and in the generated standard changed.

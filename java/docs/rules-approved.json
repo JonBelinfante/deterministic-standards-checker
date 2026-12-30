@@ -465,7 +465,7 @@
       "id": "JAV-IDIOM-004", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
       "text": "A test `x instanceof T`, with no binding variable and `x` a simple name, whose true branch (the `if` body, or the right operand of `&&`) casts `x` to the same type `T`, is `x instanceof T t`. The test is judged only when it is the whole condition of the `if`, or the direct left operand of the `&&` that holds the cast.",
       "why": "A pattern tests and binds in one step, so the test and the cast cannot disagree.",
-      "fix": "Write `x instanceof T t` and use `t`.",
+      "fix": "Write `x instanceof String text` and use `text`.",
       "profiles": ["A", "L", "T"]
     },
     {
@@ -486,7 +486,7 @@
       "id": "JAV-IDIOM-007", "family": "IDIOM", "stage": 4, "principles": ["P3", "P5"],
       "text": "An `if` / `else if` chain of 3 or more branches that each test the same simple name with `instanceof` is a pattern `switch`. A branch tests when its whole condition is `x instanceof T`, with or without a binding variable. `x instanceof T && flag` and `!(x instanceof T)` are not tests, and an `else { if ... }` is not an `else if`. A final `else` is not counted as a branch. If one branch tests anything else, the chain is not judged.",
       "why": "A pattern `switch` states that one value is being classified, and the compiler checks the cases.",
-      "fix": "Write `switch (x) { case A a -> ...; case B b -> ...; }`.",
+      "fix": "Write `switch (x) { case Circle circle -> ...; case Square square -> ...; }`.",
       "profiles": ["A", "L", "T"]
     },
     {
@@ -822,7 +822,7 @@
       "id": "JAV-CONC-004", "family": "CONC", "stage": 4, "principles": ["P1"],
       "text": "A call of `wait()`, `wait(timeout)` or `wait(timeout, nanos)` is inside the body of a `while` or `do` loop of the same method. A lambda body or a class body is a boundary: a loop outside it does not count. The rule reads the method name and the number of arguments and does not look at the receiver.",
       "why": "A waiting thread can wake with no notification, interrupt or timeout, and the JDK page says that code must guard against that by testing the condition and waiting again if it does not hold. The pattern it recommends is a `while` loop round the `wait` call.",
-      "fix": "Write `while (!ready) { lock.wait(); }`.",
+      "fix": "Write `while (!ready) {`, then `lock.wait();` on a line of its own, then `}` on the line after it.",
       "profiles": ["A", "L"]
     },
 

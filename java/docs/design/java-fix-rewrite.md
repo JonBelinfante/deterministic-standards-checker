@@ -1,6 +1,6 @@
 # Java fix rewrite: three examples that broke another rule
 
-Status: proposal of 30 December 2026. No rule data has been changed. Jon approved the correction of these three fixes and wants to see the old and the new wording before it is applied.
+Status: proposal of 30 December 2026. **Approved and applied by Jon on 30 December 2026:** the three new fixes below are in `rules-approved.json`, `rules.json` and the generated standard, as written. The checker was run on each new example and found no finding.
 
 A check ran the checker on every code example in the `fix` of every rule in `java/javacheck/data/rules.json`. Exactly three fixes show code that breaks another rule of the standard, so a user who copies the example gets a new finding. This note gives the old and the new `fix` of each. Only the `fix` of these three rules changes: not the `text`, the `why`, the ID, the principles, the tiers or the profiles.
 
