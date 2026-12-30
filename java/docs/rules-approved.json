@@ -678,7 +678,7 @@
     {
       "id": "JAV-IMM-006", "family": "IMM", "stage": 4, "principles": ["P2", "P3"],
       "text": "No field, record component or parameter has the type `Optional`, `OptionalInt`, `OptionalLong` or `OptionalDouble`. The name must be a JDK name (Definitions). An array or a varargs parameter is judged by its element type. A lambda parameter and the variable of an enhanced `for` are not judged. A declaration of several names (`Optional<String> a, b;`) is one finding. A type written `Optional<?>`, with the simple name and an unbounded wildcard, is not judged (`Optional<? extends T>`, `java.util.Optional<?>`, `Optional` with any other argument, and the three primitive forms are).",
-      "why": "`Optional` is meant mainly as the return type of a method, to say that there may be no result. A field or parameter of that type can itself be null, so a null check is needed, and every caller must wrap its argument. An `Optional<?>` names no element type, so it can only be tested for a value, and the objection is weakest for it.",
+      "why": "`Optional` is meant mainly as a method's return type, to say there may be no result. A field or parameter of that type can itself be null, so a null check is needed, and every caller must wrap its argument. An `Optional<?>` names no element type, so it can only be tested for a value, and the objection is weakest for it.",
       "fix": "Keep the field or parameter as the plain type, and return `Optional` from the method that can have no result.",
       "profiles": ["A", "L"]
     },
