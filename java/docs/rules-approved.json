@@ -922,14 +922,14 @@
     {
       "id": "JAV-ANN-003", "family": "ANN", "stage": 4, "principles": ["P3", "P5"],
       "text": "An annotation whose only argument is named `value` is written without the name: `@Retention(RetentionPolicy.RUNTIME)`, not `@Retention(value = RetentionPolicy.RUNTIME)`.",
-      "why": "The language gives a short form for an annotation with one argument named `value`: the value alone in the parentheses stands for the whole pair. The longer form says the same in more words.",
+      "why": "The language gives a short form for an annotation with one argument named `value`: the value alone in the parentheses stands for the whole pair. The longer form says the same in more words. With one form, every use looks the same to a reader and to a text search.",
       "fix": "Delete `value =`.",
       "profiles": ["A", "L", "T"]
     },
     {
       "id": "JAV-ANN-004", "family": "ANN", "stage": 4, "principles": ["P3", "P5"],
       "text": "An annotation argument that is an array with exactly one element is written without braces: `@Target(ElementType.TYPE)`, not `@Target({ElementType.TYPE})`, and `roles = \"admin\"`, not `roles = {\"admin\"}`. A trailing comma does not make a second element. An empty array `{}` and an array of two or more elements are not judged. The same holds for the default value of an element in an annotation type.",
-      "why": "The language lets a single value stand for an array of one element, as in `@Target(ElementType.TYPE)`, so the braces add nothing.",
+      "why": "The language lets a single value stand for an array of one element, as in `@Target(ElementType.TYPE)`, so the braces add nothing. With one form, every use looks the same to a reader and to a text search.",
       "fix": "Delete the braces, and the trailing comma if there is one.",
       "profiles": ["A", "L", "T"]
     },
