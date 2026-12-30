@@ -13,16 +13,17 @@ source without preview features. It never runs the file, never compiles it, neve
 Pass or fail only: there is no warning tier. No compiler and no Java tool is run, by the checker or by its tests, and the
 checker has its own lexer and parser (Java decisions 001 and 007).
 
-This flavour is built and not yet released. There is no tag and no download. The Claude plugin
-(`java-standard`) is built (`java/plugin/`, `make plugin-build`) but has not been run live in Claude Code. Run the checker from a clone of this repository, as below.
+This flavour is released as `java-v0.1.0` (30 December 2026). The release has the checker, its checksum, the Claude plugin
+archive and the release pack. The Claude plugin (`java-standard`) is built from `java/plugin/` and installed with
+`python3.12 -B -m tools.plugin_install`, run in `java/`.
 
 ## Use
 
 Python 3.12 or later. No other tool is needed at run time, and the checker uses the standard library only.
 
 **Where the file is.** Built from a clone of this repository, `make py-build`, run in `java/`, writes `java/dist/javacheck.pyz`. The
-`dist/` folder is not in git, so a fresh clone does not have it until you build. Release downloads (tags `java-vX.Y.Z`) will
-come with a `.sha256` file once a version is released.
+`dist/` folder is not in git, so a fresh clone does not have it until you build. Release downloads (tags `java-vX.Y.Z`) come
+with a `.sha256` file.
 
 **Run it** from `java/`, from the package or from the built file:
 
