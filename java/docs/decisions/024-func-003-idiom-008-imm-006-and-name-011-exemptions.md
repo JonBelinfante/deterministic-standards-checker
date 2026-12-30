@@ -19,5 +19,5 @@ Status: **Approved by Jon on 30 December 2026**, with the amendments for standar
 ## What it costs
 
 - NAME-011 still fails `orElseGet`, `orElseThrow` and `flatMapToInt`, which a type that offers the same chain would also use. Jon asked for three names only.
-- IMM-006: a reader may ask why `Optional<?>` is exempt and `Optional<? extends T>` is not. The reason says that an `Optional<?>` names no element type, so it can only be tested for a value, which is the standard's reading and not the JDK's.
+- IMM-006: a reader may ask why `Optional<?>` is exempt and `Optional<? extends T>` is not. The reason says that an `Optional<?>` names no element type and can only be tested for a value, so it is allowed. That is the standard's reading and not the JDK's.
 - IDIOM-008 stays narrow: a package-private class with a private constructor is still reported.

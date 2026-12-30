@@ -678,7 +678,7 @@
     {
       "id": "JAV-IMM-006", "family": "IMM", "stage": 4, "principles": ["P2", "P3"],
       "text": "No field, record component or parameter has the type `Optional`, `OptionalInt`, `OptionalLong` or `OptionalDouble`. The name must be a JDK name (Definitions). An array or a varargs parameter is judged by its element type. A lambda parameter and the variable of an enhanced `for` are not judged. A declaration of several names (`Optional<String> a, b;`) is one finding. A type written `Optional<?>`, with the simple name and an unbounded wildcard, is not judged (`Optional<? extends T>`, `java.util.Optional<?>`, `Optional` with any other argument, and the three primitive forms are).",
-      "why": "`Optional` is meant mainly as a method's return type, to say there may be no result. A field or parameter of that type can itself be null, so a null check is needed, and every caller must wrap its argument. An `Optional<?>` names no element type, so it can only be tested for a value, and the objection is weakest for it.",
+      "why": "`Optional` is meant mainly as a method's return type, to say there may be no result. A field or parameter of that type can itself be null, so a null check is needed, and every caller must wrap its argument. An `Optional<?>` names no element type and can only be tested for a value, so `Optional<?>` is allowed.",
       "fix": "Keep the field or parameter as the plain type, and return `Optional` from the method that can have no result.",
       "profiles": ["A", "L"]
     },
@@ -764,7 +764,7 @@
     {
       "id": "JAV-API-007", "family": "API", "stage": 4, "principles": ["P2", "P8"],
       "text": "A library does not print to `System.out` or `System.err`: no call of a print method on either, that is, no call of `print`, `println`, `printf`, `format`, `write` or `append` whose receiver is `System.out` or `System.err` (`System.out.println(x)`, `System.err.printf(\"%s\", x)`), and no call of `printStackTrace(System.out)` or `printStackTrace(System.err)`. Not judged: `System.out` or `System.err` passed as any other argument, stored in a variable or a field, or returned (`new PrintWriter(System.out, true)`, `PrintStream out = System.out;`, `System.setOut(...)`); and a call inside a top-level type whose last word is `Logger` (`ConsoleLogger`; a word ends at an upper-case letter, a digit or an underscore, as CLS-004 reads it). `System` must be a JDK name (Definitions).",
-      "why": "A library cannot know where its caller wants output to go. One that prints decides for every program that uses it, and the caller cannot redirect or silence it. A type whose job is to write log lines has to print. The test is the type's name, a proxy: a type called a logger that logs nothing passes.",
+      "why": "A library cannot know where its caller wants output to go. One that prints decides for every program that uses it, and the caller cannot redirect or silence it. A type whose job is to write log lines has to print. The check goes by the type's name alone, so any type named like a logger is not judged.",
       "fix": "Take a `PrintStream` or an `Appendable` as a parameter, or log through the file's logger.",
       "profiles": ["L"]
     },
