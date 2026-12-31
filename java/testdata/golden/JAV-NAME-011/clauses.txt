@@ -29,8 +29,9 @@
 29	A field of another class, here the enclosing one, does not exempt the method.	void_named_for_field	field_of_other_class
 30	No method of a type whose name ends in `Builder` is judged; a type whose name starts with `Builder` gets no exemption.	widget_builder	builder_prefix_type
 31	A nested type named `Builder` ends in `Builder`.	builder_nested_type	builder_prefix_type
-32	A static method is judged.	verb_first	static_method
-33	Once per fault: each badly named method is a finding.	verb_first	two_bad_methods
-34	A test is not judged.	test_not_judged	noun_with_parameter
-35	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	noun_with_parameter
-36	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	noun_with_parameter
+32	A method of a `PizzaBuilder` that is named for no field, `cheese(String)`, is not judged.	pizza_builder	builder_prefix_type
+33	A static method is judged.	verb_first	static_method
+34	Once per fault: each badly named method is a finding.	verb_first	two_bad_methods
+35	A test is not judged.	test_not_judged	noun_with_parameter
+36	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	noun_with_parameter
+37	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	noun_with_parameter

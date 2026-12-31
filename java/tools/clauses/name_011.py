@@ -318,6 +318,16 @@ CLAUSES = [
     (
         NAME_011,
         0,
+        (
+            "A method of a `PizzaBuilder` that is named for no field, "
+            "`cheese(String)`, is not judged."
+        ),
+        "pizza_builder",
+        BUILDER_PREFIX_TYPE,
+    ),
+    (
+        NAME_011,
+        0,
         "A static method is judged.",
         VERB_FIRST,
         "static_method",

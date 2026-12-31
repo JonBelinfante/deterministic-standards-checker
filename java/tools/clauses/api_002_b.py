@@ -53,6 +53,23 @@ CLAUSES = [
     (
         API_002,
         0,
+        "The return type of a method that converts is not judged.",
+        "converts_return_type",
+        "return_type",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "A use in a nested block of a method that converts, here in "
+            "an `if`, is not judged."
+        ),
+        "converts_nested_use",
+        BESIDE,
+    ),
+    (
+        API_002,
+        0,
         (
             "A use in a method that calls `Date.from` or "
             "`GregorianCalendar.from`, in full too, is not judged; "

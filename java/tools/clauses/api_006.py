@@ -237,6 +237,17 @@ CLAUSES = [
         API_006,
         0,
         (
+            "A call in a nested block belongs to the method, and is "
+            "exempt with it; a `getRecordComponents()` in a method of a "
+            "local class does not exempt the method around it."
+        ),
+        "record_components_nested_block",
+        "local_class_reads_components",
+    ),
+    (
+        API_006,
+        0,
+        (
             "A call in a field initialiser of an anonymous class is "
             "judged, inside a method that calls `getRecordComponents()` "
             "too."
