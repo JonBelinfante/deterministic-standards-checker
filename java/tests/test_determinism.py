@@ -190,7 +190,7 @@ class TheOutput(WithFolder):
     def test_the_text_output_is_stable_too(self):
         text = self.run_check(NAMES, "text")
         self.assertEqual(text, self.run_check(NAMES, "text"))
-        self.assertIn("conforms to the Java standard, version 1", text[1])
+        self.assertIn("conforms to the Java standard, version 2", text[1])
 
     def test_a_name_that_is_not_ascii_is_written_as_it_is(self):
         name = "caf\u00e9/\u4e2d\u6587/Ke\u0301.java"
@@ -338,4 +338,4 @@ class TheProcess(WithFolder):
     def test_the_clean_file_alone_conforms_in_a_process(self):
         code, out, err = self._process([CLEAN_NAME], "text")
         self.assertEqual((code, err), (0, b""))
-        self.assertIn(b"conforms to the Java standard, version 1", out)
+        self.assertIn(b"conforms to the Java standard, version 2", out)

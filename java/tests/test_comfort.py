@@ -92,7 +92,7 @@ class TheComfortFiles(unittest.TestCase):
         for name in FILES:
             self.assertIn(
                 f"{name} ({PROFILES[name[len(FOLDER):]]}): conforms to "
-                "the Java standard, version 1",
+                "the Java standard, version 2",
                 out,
             )
 

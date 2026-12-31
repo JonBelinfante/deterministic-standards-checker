@@ -55,7 +55,7 @@ BOM = b"\xef\xbb\xbf"
 FORMATS = ("json", "text")
 FAILS = {
     "json": '"result": "does-not-conform"',
-    "text": "does not conform to the Java standard, version 1",
+    "text": "does not conform to the Java standard, version 2",
 }
 DATA = catalogue.Catalogue.load()
 RULES = registry.all_rules(config.Thresholds())
@@ -126,7 +126,7 @@ class TheCleanFile(unittest.TestCase):
         self.assertEqual(_found(CLEAN), [])
         code, out, err = _run(CLEAN, "text")
         self.assertEqual((code, err), (0, ""))
-        self.assertIn("conforms to the Java standard, version 1", out)
+        self.assertIn("conforms to the Java standard, version 2", out)
 
 
 class TheByteOrderMark(unittest.TestCase):
