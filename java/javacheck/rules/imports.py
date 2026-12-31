@@ -17,8 +17,9 @@ from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree_decls
 
-INTERNAL_PREFIXES = (("sun",), ("com", "sun"), ("jdk", "internal"))
-HTTPSERVER = ("com", "sun", "net", "httpserver")
+_SUN = "sun"
+INTERNAL_PREFIXES = ((_SUN,), ("com", _SUN), ("jdk", "internal"))
+HTTPSERVER = ("com", _SUN, "net", "httpserver")
 
 
 def _read(

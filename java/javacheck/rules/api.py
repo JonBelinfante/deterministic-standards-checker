@@ -10,11 +10,16 @@ the first token of the type name or of the call (Java decision Q177).
 
 __all__ = ["Api001", "Api002", "Api003", "Api004", "Api005", "Api006", "RULES"]
 
-from collections.abc import Callable, Collection, Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 import itertools
 from typing import cast, override
 
 from javacheck import jdk, nodes, standard
+from javacheck.api_support import (
+    LookupMixin,
+    in_override_signature,
+    is_call,
+)
 from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax.tree_base import Node, child_nodes
@@ -64,114 +69,6 @@ _LEGACY_PACKAGE = {
 # A type written directly in one of these is not a use API-001 judges.
 _NOT_JUDGED_BY_001 = (Cast, InstanceOf, MethodReference)
 _METHODS = (MethodDecl, ConstructorDecl, CompactConstructorDecl, Initializer)
-type _Seen = tuple[Source, jdk.JdkNames, list[str]]
-
-
-class _LookupMixin:
-    """Remember the JDK names of the file a rule judged last."""
-
-    _seen: _Seen | None = None
-
-    def _names(self, source: Source) -> tuple[jdk.JdkNames, list[str]]:
-        seen = self._seen
-        if seen is None or seen[0] is not source:
-            unit = source.parsed.unit
-            texts = [token.text for token in source.parsed.tokens]
-            unit = cast(CompilationUnit, unit)
-            seen = (source, jdk.JdkNames(unit, texts), texts)
-            self._seen = seen
-        return seen[1], seen[2]
-
-    def _is_jdk_type(
-        self, declared: ClassType, wanted: dict[str, str], source: Source
-    ) -> bool:
-        # Say whether a class type names a JDK type of the wanted names.
-        names, texts = self._names(source)
-        parts = [texts[segment.name] for segment in declared.segments]
-        package = wanted.get(parts[-1])
-        if package is None:
-            return False
-        if len(parts) > 1:
-            return jdk.is_qualified_jdk_name(parts, package)
-        return names.is_jdk_name(parts[0], package)
-
-    def _prefix(
-        self,
-        chain: MemberChain,
-        wanted: Collection[str],
-        package: str,
-        source: Source,
-    ) -> int | None:
-        # Count the links that finish a JDK type written at a chain's
-        # start.
-        #
-        # Returns:
-        #     0 for a simple name, the number of dots for a qualified
-        #     name, or None when the chain does not start with a wanted
-        #     type.
-        names, texts = self._names(source)
-        root = chain.root
-        if not isinstance(root, NameExpression):
-            return None
-        first = texts[root.name]
-        if first in wanted and names.is_jdk_name(first, package):
-            return 0
-        return _qualified_prefix(chain, first, wanted, package, texts)
-
-
-def _qualified_prefix(
-    chain: MemberChain,
-    first: str,
-    wanted: Collection[str],
-    package: str,
-    texts: Sequence[str],
-) -> int | None:
-    # Count the links of `package.Name` written out at a chain's start.
-    package_parts = package.split(".")
-    count = len(package_parts)
-    links = chain.links[:count]
-    if first != package_parts[0] or len(links) < count:
-        return None
-    if not all(isinstance(link, FieldLink) for link in links):
-        return None
-    parts = [first] + [texts[cast(FieldLink, item).name] for item in links]
-    if parts[:-1] == package_parts and parts[-1] in wanted:
-        return count
-    return None
-
-
-def _is_call(
-    links: Sequence[Node],
-    index: int,
-    wanted: Collection[str],
-    texts: Sequence[str],
-) -> bool:
-    # Say whether a link is a call of one of the wanted names.
-    if index >= len(links):
-        return False
-    link = links[index]
-    return isinstance(link, CallLink) and texts[link.name] in wanted
-
-
-def _has_override(method: MethodDecl, texts: Sequence[str]) -> bool:
-    # Say whether a method is annotated with `@Override`.
-    if method.modifiers is None:
-        return False
-    return any(
-        texts[annotation.name.parts[-1]] == "Override"
-        for annotation in method.modifiers.annotations
-    )
-
-
-def _in_override_signature(
-    node: Node, parents: tuple[Node, ...], texts: Sequence[str]
-) -> bool:
-    # Say whether a node is in the signature of an `@Override` method.
-    for found in reversed(parents):
-        if isinstance(found, MethodDecl):
-            outside = found.body is None or node.first < found.body.first
-            return outside and _has_override(found, texts)
-    return False
 
 
 def _is_judged_use(parents: tuple[Node, ...]) -> bool:
@@ -237,7 +134,7 @@ class _ScanMixin:
         return seen[1][place]
 
 
-class Api001(_LookupMixin, base.NodeRule):
+class Api001(LookupMixin, base.NodeRule):
     """JAV-API-001: no legacy JDK type."""
 
     rule_id = "JAV-API-001"
@@ -252,7 +149,7 @@ class Api001(_LookupMixin, base.NodeRule):
             return base.report(())
         if not _is_judged_use(parents):
             return base.report(())
-        if _in_override_signature(node, parents, self._names(source)[1]):
+        if in_override_signature(node, parents, self._names(source)[1]):
             return base.report(())
         detail = "a type of the legacy JDK collections or buffers is used"
         return base.report((base.at_node(source, node, detail),))
@@ -265,7 +162,7 @@ _TO_JAVA_TIME = ("toInstant", "toZonedDateTime")
 _FROM_TYPES = ("Date", "GregorianCalendar")
 
 
-class Api002(_ScanMixin, _LookupMixin, base.NodeRule):
+class Api002(_ScanMixin, LookupMixin, base.NodeRule):
     """JAV-API-002: no `java.util` date or calendar type."""
 
     rule_id = "JAV-API-002"
@@ -294,7 +191,8 @@ class Api002(_ScanMixin, _LookupMixin, base.NodeRule):
             if not isinstance(item, MemberChain):
                 return False
             return any(
-                isinstance(link, CallLink) and texts[link.name] in _TO_JAVA_TIME
+                isinstance(link, CallLink)
+                and texts[link.name] in _TO_JAVA_TIME
                 for link in item.links
             ) or self._is_from(item, source, texts)
 
@@ -305,7 +203,7 @@ class Api002(_ScanMixin, _LookupMixin, base.NodeRule):
     ) -> bool:
         # Say whether a chain starts with `Date.from(` or the like.
         index = self._prefix(chain, _FROM_TYPES, _UTIL, source)
-        return index is not None and _is_call(
+        return index is not None and is_call(
             chain.links, index, ("from",), texts
         )
 
@@ -398,7 +296,7 @@ def _is_main_of_application(
     return isinstance(member, MethodDecl) and texts[member.name] == "main"
 
 
-class Api004(_LookupMixin, base.NodeRule):
+class Api004(LookupMixin, base.NodeRule):
     """JAV-API-004: only an application's `main` ends the process."""
 
     rule_id = "JAV-API-004"
@@ -424,13 +322,13 @@ class Api004(_LookupMixin, base.NodeRule):
     ) -> bool:
         index = self._prefix(chain, ("System",), _LANG, source)
         if index is not None:
-            return _is_call(chain.links, index, ("exit",), texts)
+            return is_call(chain.links, index, ("exit",), texts)
         index = self._prefix(chain, (_RUNTIME,), _LANG, source)
         if index is None:
             return False
-        return _is_call(
+        return is_call(
             chain.links, index, ("getRuntime",), texts
-        ) and _is_call(chain.links, index + 1, ("exit", "halt"), texts)
+        ) and is_call(chain.links, index + 1, ("exit", "halt"), texts)
 
 
 def _declares_runtime(
@@ -470,7 +368,7 @@ def _declares_one_variable(node: Node) -> bool:
     return isinstance(node, (ForEachStatement, TypePattern))
 
 
-class Api005(_LookupMixin, base.NodeRule):
+class Api005(LookupMixin, base.NodeRule):
     """JAV-API-005: no `exec` on the `Runtime`."""
 
     rule_id = "JAV-API-005"
@@ -510,14 +408,14 @@ class Api005(_LookupMixin, base.NodeRule):
         texts = self._names(source)[1]
         index = self._prefix(chain, (_RUNTIME,), _LANG, source)
         if index is not None:
-            return _is_call(chain.links, index, ("getRuntime",), texts) and (
-                _is_call(chain.links, index + 1, (_EXEC,), texts)
+            return is_call(chain.links, index, ("getRuntime",), texts) and (
+                is_call(chain.links, index + 1, (_EXEC,), texts)
             )
         variables = self._runtime_variables(source)
         root = chain.root
         links = chain.links
         if isinstance(root, NameExpression):
-            return texts[root.name] in variables and _is_call(
+            return texts[root.name] in variables and is_call(
                 links, 0, (_EXEC,), texts
             )
         if isinstance(root, ThisExpression):
@@ -525,7 +423,7 @@ class Api005(_LookupMixin, base.NodeRule):
             return (
                 isinstance(field, FieldLink)
                 and texts[field.name] in variables
-                and _is_call(links, 1, (_EXEC,), texts)
+                and is_call(links, 1, (_EXEC,), texts)
             )
         return False
 
@@ -566,7 +464,7 @@ class Api006(_ScanMixin, base.NodeRule):
         else:
             chain = cast(MemberChain, node)
             count = sum(
-                _is_call(chain.links, index, wanted, texts)
+                is_call(chain.links, index, wanted, texts)
                 for index, _ in enumerate(chain.links)
             )
         owner = _owner_of(node, parents) if count else None

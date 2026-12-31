@@ -253,13 +253,16 @@ class Err002(_LookupMixin, base.NodeRule):
             self._named(one, _lang_general, source) for one in node.types
         )
         variable = _text(source, node.name)
-        if not general or _throws(node.body):
-            return base.report(())
-        if _passes(node.body, variable, source):
-            return base.report(())
-        if _only_closes(parents[-1], source):
-            return base.report(())
-        if source.profile == "application" and _is_main(parents, source):
+        dropped = (
+            general
+            and not _throws(node.body)
+            and not _passes(node.body, variable, source)
+            and not _only_closes(parents[-1], source)
+            and not (
+                source.profile == "application" and _is_main(parents, source)
+            )
+        )
+        if not dropped:
             return base.report(())
         detail = "a catch clause names Throwable or Exception and drops it"
         return base.report((base.at_node(source, node, detail),))
@@ -372,7 +375,8 @@ class Err004(_LookupMixin, base.NodeRule):
         parents: tuple[tree_base.Node, ...],
         source: Source,
     ) -> bool:
-        # Say whether a method that throws only `Throwable` is not judged.
+        # Say whether a method that throws only `Throwable` is not
+        # judged.
         if not isinstance(node, tree_decls.MethodDecl):
             return False
         words = _words(node, source)
@@ -400,7 +404,8 @@ class Err004(_LookupMixin, base.NodeRule):
     def _is_functional(
         self, owner: tree_decls.InterfaceDecl, source: Source
     ) -> bool:
-        # Say whether an interface carries the JDK `@FunctionalInterface`.
+        # Say whether an interface carries the JDK
+        # `@FunctionalInterface`.
         if owner.modifiers is None:
             return False
         for note in owner.modifiers.annotations:

@@ -26,6 +26,7 @@ FACTS = (
     "declared_types",
     "built_text",
     "jdk_use",
+    "api_support",
 )
 FOUNDATION = ("syntax", "standard", "standard_verbs", "exits", "version")
 INPUT = ("sources", "catalogue", "deadline", "config")
@@ -81,6 +82,7 @@ STDLIB = {
     "declared_types.py": ("collections.abc",),
     "built_text.py": ("collections.abc",),
     "jdk_use.py": ("collections.abc", "typing"),
+    "api_support.py": ("collections.abc", "typing"),
     "sources.py": (
         "collections.abc",
         "contextlib",
