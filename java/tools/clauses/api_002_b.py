@@ -114,6 +114,46 @@ CLAUSES = [
         API_002,
         0,
         (
+            "A method of a local class that converts does not exempt the "
+            "method around it."
+        ),
+        "converting_anonymous",
+        "local_class_converts",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "A use in a field is judged, in a local class inside a method "
+            "that converts too; the method's own use is not."
+        ),
+        TO_INSTANT,
+        "local_class_field",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "A use in a field of an anonymous class inside a method that "
+            "converts is judged; the method's own use is not."
+        ),
+        TO_INSTANT,
+        "anonymous_class_field",
+    ),
+    (
+        API_002,
+        0,
+        (
+            "A constructor reference in full, `java.util.Date::new`, is a "
+            "use, at `java`, and does not convert."
+        ),
+        TO_INSTANT,
+        "qualified_constructor_reference",
+    ),
+    (
+        API_002,
+        0,
+        (
             "A method reference, `Date::toInstant`, is a use and is not a "
             "call: the method is judged."
         ),

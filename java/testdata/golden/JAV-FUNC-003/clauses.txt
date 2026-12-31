@@ -9,13 +9,15 @@
 9	The same holds when the parameters have other types than the components, and a comment in the body is not a statement; a second statement is.	record_this_call_other_types	noncanonical_types_six_parameters
 10	A constructor of a class whose whole body is one call `this(...)` is judged: only a record's is exempt.	record_this_call_only	class_this_call_only
 11	The constructor belongs to the nearest type: one of a class nested in a record is judged.	record_this_call_only	class_nested_in_record
-12	A compact constructor has no parameter list to count.	compact_constructor_no_list	six_parameters
-13	The type parameters of a method are not parameters.	type_parameters_not_counted	six_parameters
-14	The parameters of a lambda are not parameters of a method.	lambda_parameters_not_counted	six_parameters
-15	A method without a body, in an interface, is judged too.	five_parameters	interface_method_six_parameters
-16	Once for each method: a method with 9 parameters gives one finding.	five_parameters	nine_parameters
-17	Each method over the limit gives its own finding.	five_parameters	two_methods_six_parameters
-18	A file of kind application is judged.	five_parameters	application_kind_six_parameters
-19	A file of kind test is judged.	five_parameters	test_kind_six_parameters
-20	A file with no valid kind line is judged too.	five_parameters	no_kind_line_six_parameters
-21	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	six_parameters
+12	The one statement is a call: a constructor of a record whose only statement is an `if` is judged.	record_this_call_only	record_if_only
+13	The one call is `this(...)`: a constructor of a record whose only statement is `init();` is judged.	record_this_call_only	record_other_call_only
+14	A compact constructor has no parameter list to count.	compact_constructor_no_list	six_parameters
+15	The type parameters of a method are not parameters.	type_parameters_not_counted	six_parameters
+16	The parameters of a lambda are not parameters of a method.	lambda_parameters_not_counted	six_parameters
+17	A method without a body, in an interface, is judged too.	five_parameters	interface_method_six_parameters
+18	Once for each method: a method with 9 parameters gives one finding.	five_parameters	nine_parameters
+19	Each method over the limit gives its own finding.	five_parameters	two_methods_six_parameters
+20	A file of kind application is judged.	five_parameters	application_kind_six_parameters
+21	A file of kind test is judged.	five_parameters	test_kind_six_parameters
+22	A file with no valid kind line is judged too.	five_parameters	no_kind_line_six_parameters
+23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	six_parameters

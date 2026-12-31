@@ -21,6 +21,7 @@ SUN_IMPORT = "sun_import"
 COM_SUN_IMPORT = "com_sun_import"
 JDK_INTERNAL_IMPORT = "jdk_internal_import"
 NOT_PARSED = "not_parsed"
+HTTPSERVER_TYPE_NAMES = "httpserver_type_names"
 
 CLAUSES = [
     (
@@ -72,6 +73,37 @@ CLAUSES = [
         ),
         "httpserver_type",
         "httpserver_look_alikes",
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "Any upper-case first letter after com.sun.net.httpserver. "
+            "is a type and is not judged; the name "
+            "com.sun.net.httpserver with nothing after it fails."
+        ),
+        HTTPSERVER_TYPE_NAMES,
+        "httpserver_no_type",
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "The wildcard import com.sun.net.httpserver.* names no type, "
+            "and fails (Jon's reading of 30 December 2026)."
+        ),
+        HTTPSERVER_TYPE_NAMES,
+        "wildcard_from_internal",
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "The import must be from inside the prefix: com.sun and "
+            "jdk.internal with nothing after them are not judged."
+        ),
+        "prefix_itself",
+        COM_SUN_IMPORT,
     ),
     (
         IMP_005,

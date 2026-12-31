@@ -403,6 +403,26 @@ CLAUSES = [
         ERR_004,
         0,
         (
+            "The annotation exempts a method of an interface only: a "
+            "`public` or `protected` method of a class that has it fails."
+        ),
+        FUNCTIONAL,
+        "functional_interface_on_class",
+    ),
+    (
+        ERR_004,
+        0,
+        (
+            "A `public` or `protected` method of an anonymous class is "
+            "judged for `throws Throwable`."
+        ),
+        PACKAGE_THROWABLE,
+        "anonymous_public_throwable",
+    ),
+    (
+        ERR_004,
+        0,
+        (
             "`FunctionalInterface` must be a JDK name: one imported from "
             "another package does not exempt."
         ),

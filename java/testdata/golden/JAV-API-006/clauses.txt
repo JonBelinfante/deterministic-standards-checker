@@ -17,7 +17,9 @@
 17	A call in a method or constructor that itself calls `getRecordComponents()` is not judged; one in another method of the same class is.	record_components	record_components_other_method
 18	The method must call `getRecordComponents()`: `isRecord()`, `getComponentType()` and `getDeclaredFields()` do not exempt.	record_components	similar_component_calls
 19	The call has no arguments: a method that calls `getRecordComponents(type)` is not exempt.	record_components	record_components_argument
-20	An initialiser that calls `getRecordComponents()` is not a method or a constructor: a call in it is judged.	record_components	record_components_initialiser
-21	A lambda belongs to the method it is in, for either call; a method of a local or an anonymous class does not, so the `getRecordComponents()` of the method around it does not exempt it.	record_components_lambda	record_components_outer_calls
-22	A method of an anonymous class that calls `getRecordComponents()` is exempt itself, and does not exempt the method around it.	record_components_anonymous	record_components_inner_calls
-23	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	set_accessible
+20	A call of `getRecordComponents()` with no receiver exempts too; another call with no receiver, `helper()`, does not.	record_components_unqualified	other_unqualified_call
+21	A `setAccessible` call in a method of a local class is not exempt by the `getRecordComponents()` of the method around it.	record_components	record_components_local_class
+22	An initialiser that calls `getRecordComponents()` is not a method or a constructor: a call in it is judged.	record_components	record_components_initialiser
+23	A lambda belongs to the method it is in, for either call; a method of a local or an anonymous class does not, so the `getRecordComponents()` of the method around it does not exempt it.	record_components_lambda	record_components_outer_calls
+24	A method of an anonymous class that calls `getRecordComponents()` is exempt itself, and does not exempt the method around it.	record_components_anonymous	record_components_inner_calls
+25	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	set_accessible

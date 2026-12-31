@@ -204,6 +204,27 @@ CLAUSES = [
         API_006,
         0,
         (
+            "A call of `getRecordComponents()` with no receiver exempts "
+            "too; another call with no receiver, `helper()`, does not."
+        ),
+        "record_components_unqualified",
+        "other_unqualified_call",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "A `setAccessible` call in a method of a local class is not "
+            "exempt by the `getRecordComponents()` of the method around "
+            "it."
+        ),
+        RECORD_COMPONENTS,
+        "record_components_local_class",
+    ),
+    (
+        API_006,
+        0,
+        (
             "An initialiser that calls `getRecordComponents()` is not a "
             "method or a constructor: a call in it is judged."
         ),

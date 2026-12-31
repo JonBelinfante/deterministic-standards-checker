@@ -46,3 +46,7 @@
 46	A `public` class whose constructor is `protected` fails.	public_private_constructor	public_protected_constructor
 47	The class must be `public`: a class with no access modifier and a `private` constructor fails.	public_private_constructor	package_class_private_constructor
 48	A nested `public` class with a `private` constructor is not judged; a nested `protected` or `private` one fails.	nested_public_private_constructor	nested_classes_private_constructor
+49	With one field, a constructor whose one statement is an `if` is not only the assignment, and the class passes.	constructor_if_only	one_field
+50	With one field, a constructor whose one statement is a call, `init(count);`, assigns nothing, and the class passes.	constructor_call_only	one_field
+51	A method named like the field with an empty body does not return it, and the class passes.	accessor_empty_body	one_field
+52	An accessor body is the one `return`: a body with a statement after it is not an accessor, and the class passes.	accessor_statement_after	one_field

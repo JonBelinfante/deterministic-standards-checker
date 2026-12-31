@@ -129,6 +129,26 @@ CLAUSES = [
     (
         FUNC_003,
         0,
+        (
+            "The one statement is a call: a constructor of a record whose "
+            "only statement is an `if` is judged."
+        ),
+        RECORD_THIS_CALL,
+        "record_if_only",
+    ),
+    (
+        FUNC_003,
+        0,
+        (
+            "The one call is `this(...)`: a constructor of a record whose "
+            "only statement is `init();` is judged."
+        ),
+        RECORD_THIS_CALL,
+        "record_other_call_only",
+    ),
+    (
+        FUNC_003,
+        0,
         "A compact constructor has no parameter list to count.",
         "compact_constructor_no_list",
         SIX,
