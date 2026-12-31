@@ -756,7 +756,7 @@
     },
     {
       "id": "JAV-API-006", "family": "API", "stage": 4, "principles": ["P1", "P2", "P6"],
-      "text": "No call of a method named `setAccessible` or `trySetAccessible`. Not judged: a call in a method or constructor that itself calls `getRecordComponents()`. A lambda in it belongs to it, and a method of a local or an anonymous class is a method of its own.",
+      "text": "No call of a method named `setAccessible` or `trySetAccessible`. Not judged: a call in a method or constructor that itself calls `getRecordComponents()`. A lambda in it belongs to it, and a method of a local or an anonymous class is a method of its own. A call in a field initialiser or an initialiser block of a local or an anonymous class is judged, even inside such a method.",
       "why": "It skips the language's access checks, so code reaches into what its owner made private. Code that reads the components of a record by reflection has to make their accessor methods accessible, because a record class need not be public, and that is the one use the standard allows.",
       "fix": "Use the public API, or `MethodHandles.privateLookupIn` where the owner opens the package.",
       "profiles": ["A", "L"]

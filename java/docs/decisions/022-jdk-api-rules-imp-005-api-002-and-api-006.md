@@ -8,7 +8,7 @@ Status: **Approved by Jon on 30 December 2026**, with the amendments for standar
 
 **API-002.** A use of `Date`, `Calendar` or `GregorianCalendar` is not judged in the signature or the body of a method or constructor that itself converts between the old types and `java.time`: by a call of `toInstant` or `toZonedDateTime` (any receiver), or of `Date.from` or `GregorianCalendar.from` (JDK names). A lambda in it belongs to it, and a method of a local or an anonymous class is a method of its own. A use in a field, an initialiser or a method that does not convert is judged. The profiles change from every kind to A and L: **a file of kind test is no longer judged**, and API-002 leaves the test-file exemption as API-006 has it.
 
-**API-006.** A call of `setAccessible` or `trySetAccessible` is not judged in a method or constructor that itself calls `getRecordComponents()`. A lambda in it belongs to it, and a method of a local or an anonymous class is a method of its own.
+**API-006.** A call of `setAccessible` or `trySetAccessible` is not judged in a method or constructor that itself calls `getRecordComponents()`. A lambda in it belongs to it, and a method of a local or an anonymous class is a method of its own. A call in a field initialiser or an initialiser block of a local or an anonymous class is judged, even inside such a method (Jon, 31 December 2026).
 
 ## What it supersedes or amends
 
