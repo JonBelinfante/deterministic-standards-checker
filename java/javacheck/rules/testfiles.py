@@ -19,6 +19,7 @@ from typing import override
 from javacheck import jdk
 from javacheck.rules import base
 from javacheck.sources import Source
+from javacheck.syntax import ascii as ascii_sets
 from javacheck.syntax import (
     escapes,
     tree_base,
@@ -36,6 +37,10 @@ _LINE_ENDS = ("\n", "\r")
 _STRINGS = ("string", "textblock")
 _THREAD = "Thread"
 _SLEEP = "sleep"
+_LONGEST_PAUSE = 100
+_PAUSE_DIGITS = 3
+# The token of a lone argument is two after the name: `sleep`, `(`, it.
+_AFTER_BRACKET = 2
 
 
 def _is_blank(raw: str) -> bool:
@@ -129,6 +134,41 @@ def _call_path(
     return []
 
 
+def _is_short_number(digits: str) -> bool:
+    # Say whether a literal's text is digits only, with no leading zero
+    # other than `0` itself, and at most 100.
+    if len(digits) > _PAUSE_DIGITS:
+        return False
+    if not all(char in ascii_sets.DIGITS for char in digits):
+        return False
+    return (digits == "0" or digits[0] != "0") and int(
+        digits
+    ) <= _LONGEST_PAUSE
+
+
+def _lone_literal(call: tree_exprs.CallLink) -> tree_exprs.Literal | None:
+    # The one argument of a call when it is an integer literal written
+    # with no bracket of its own, else None.
+    if len(call.arguments) != 1:
+        return None
+    only = call.arguments[0]
+    if not isinstance(only, tree_exprs.Literal) or only.kind != "int":
+        return None
+    return only if only.first == call.name + _AFTER_BRACKET else None
+
+
+def _is_short_pause(
+    chain: tree_exprs.MemberChain, texts: Sequence[str]
+) -> bool:
+    # Say whether the first call of a chain has one argument that is a
+    # decimal integer literal from 0 to 100.
+    call = next(
+        link for link in chain.links if isinstance(link, tree_exprs.CallLink)
+    )
+    only = _lone_literal(call)
+    return only is not None and _is_short_number(texts[only.first])
+
+
 class Test002(base.NodeRule):
     """JAV-TEST-002: no call of `Thread.sleep`."""
 
@@ -160,9 +200,11 @@ class Test002(base.NodeRule):
             same = jdk.JdkNames(unit, texts).is_jdk_name(
                 _THREAD, jdk.JAVA_LANG
             )
-        if not same:
+        if not same or _is_short_pause(
+            cast(tree_exprs.MemberChain, node), texts
+        ):
             return base.report(())
-        detail = "a test calls Thread.sleep"
+        detail = "a test calls Thread.sleep with more than a short pause"
         return base.report((base.at_node(source, node, detail),))
 
 

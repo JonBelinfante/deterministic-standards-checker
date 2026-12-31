@@ -17,7 +17,9 @@ from javacheck.rules import base
 from javacheck.sources import Source
 from javacheck.syntax import tree_decls
 
-INTERNAL_PREFIXES = (("sun",), ("com", "sun"), ("jdk", "internal"))
+_SUN = "sun"
+INTERNAL_PREFIXES = ((_SUN,), ("com", _SUN), ("jdk", "internal"))
+HTTPSERVER = ("com", _SUN, "net", "httpserver")
 
 
 def _read(
@@ -73,8 +75,19 @@ def _redundant(fact: facts.ImportFact) -> str | None:
     return None
 
 
+def _is_httpserver_type(parts: tuple[str, ...]) -> bool:
+    # Say whether a name is a type of `com.sun.net.httpserver`, or a
+    # member of one: the part after the package starts upper-case.
+    size = len(HTTPSERVER)
+    if len(parts) <= size or parts[:size] != HTTPSERVER:
+        return False
+    return "A" <= parts[size][:1] <= "Z"
+
+
 def _internal(fact: facts.ImportFact) -> str | None:
     parts = tuple(fact.name.split("."))
+    if _is_httpserver_type(parts):
+        return None
     for prefix in INTERNAL_PREFIXES:
         if len(parts) > len(prefix) and parts[: len(prefix)] == prefix:
             return "An import from an internal package of the JDK."

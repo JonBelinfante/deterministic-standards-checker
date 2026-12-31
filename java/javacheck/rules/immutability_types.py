@@ -275,6 +275,24 @@ def _declared_types(node: tree_base.Node) -> Iterator[tree_base.Node | None]:
         yield from (part.type for part in node.parameters)
 
 
+def _is_open_optional(
+    written: tree_types.ClassType, tokens: Sequence[Token]
+) -> bool:
+    # Say whether a type is written `Optional<?>`: the simple name and
+    # one unbounded wildcard.
+    if len(written.segments) != 1:
+        return False
+    segment = written.segments[0]
+    arguments = segment.arguments
+    if tokens[segment.name].text != "Optional" or arguments is None:
+        return False
+    return (
+        len(arguments) == 1
+        and isinstance(arguments[0], tree_types.Wildcard)
+        and arguments[0].bound_kind is None
+    )
+
+
 class Imm006(JdkLookupMixin, base.NodeRule):
     """JAV-IMM-006: no field, component or parameter is an Optional."""
 
@@ -299,8 +317,10 @@ class Imm006(JdkLookupMixin, base.NodeRule):
         found = []
         for declared in _declared_types(node):
             written = class_type_of(declared)
-            if written is not None and self.is_jdk_type(
-                written, _OPTIONALS, source.parsed
+            if (
+                written is not None
+                and not _is_open_optional(written, tokens)
+                and self.is_jdk_type(written, _OPTIONALS, source.parsed)
             ):
                 token = tokens[written.segments[0].name]
                 found.append(base.at_token(source, token, detail))

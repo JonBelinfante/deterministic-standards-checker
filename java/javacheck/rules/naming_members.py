@@ -19,6 +19,9 @@ from javacheck.syntax.tokens import Token
 
 _VERBS = frozenset(standard_verbs.VERBS)
 _FREE_WORDS = frozenset(("on", "new"))
+_EXEMPT_NAMES = frozenset(
+    ("main", "builder", "flatMap", "andThen", "orElse")
+)
 _BUILDER = "Builder"
 _VOID = "void"
 _OBJECT_NAMES = ("Object", "java.lang.Object")
@@ -83,7 +86,7 @@ def _is_exempt_by_name(
 ) -> bool:
     # Say whether the name or the annotations of a method exempt it.
     name = tokens[method.name].text
-    if name in ("main", "builder") or _is_object_method(method, tokens):
+    if name in _EXEMPT_NAMES or _is_object_method(method, tokens):
         return True
     if names.first_word(name) in _FREE_WORDS:
         return True

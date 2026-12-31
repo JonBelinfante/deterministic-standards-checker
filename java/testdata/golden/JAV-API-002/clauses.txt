@@ -23,7 +23,7 @@
 23	An array of the type, `Date[]`, fails, at `Date`.	java_time_types	array_field
 24	A type variable bound, `T extends Date`, fails, at `Date`.	java_time_types	type_bound
 25	The type of a pattern variable, `other instanceof Date day`, fails, at `Date`.	java_time_types	pattern_variable
-26	A static call on the fully qualified name, `java.util.Date.from(x)`, fails, at `java`.	java_time_types	qualified_from_call
+26	A static call on the fully qualified name in a field, `java.util.Date.from(x)`, fails, at `java`.	java_time_types	qualified_from_call
 27	`java.util.Calendar.getInstance()` fails, at `java`.	java_time_types	qualified_get_instance
 28	A two-part type name, `Calendar.Date`, with `import java.util.Calendar;` is not judged.	calendar_nested_date	field_date
 29	A call chain whose root is not a name, `new Foo().run()` and `"s".length()`, is not judged.	non_name_chain	field_date
@@ -42,6 +42,24 @@
 42	Names that only look like one of the types, such as `LocalDate`, `DateTimeFormatter`, `Dates`, `CalendarView` and a variable `date`, are not judged.	similar_names	field_date
 43	The text of a type in a comment or in a string literal is not a use.	comment_and_string	field_date
 44	A file of kind application is judged.	java_time_types	application_kind
-45	A file of kind test is judged.	java_time_types	test_kind
-46	A file with no valid kind line is judged too.	java_time_types	no_kind_line
+45	A file of kind test is not judged.	test_kind_not_judged	field_date
+46	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line_not_judged	field_date
 47	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	field_date
+48	A use in the signature or the body of a method that calls `toInstant`, on any receiver, is not judged; a field, and a method beside it that does not convert, are.	converts_to_instant	beside_converting_method
+49	A use in a method that calls `toZonedDateTime` is not judged.	converts_to_zoned	beside_converting_method
+50	A call of `toInstant()` with no receiver converts too: a use in the method is not judged.	converts_no_receiver	beside_converting_method
+51	The return type of a method that converts is not judged.	converts_return_type	return_type
+52	A use in a nested block of a method that converts, here in an `if`, is not judged.	converts_nested_use	beside_converting_method
+53	A use in a method that calls `Date.from` or `GregorianCalendar.from`, in full too, is not judged; `Date.from` in a field is.	converts_from	qualified_from_call
+54	The `from` is that of the JDK `Date` or `GregorianCalendar`: a `Date.from` of another package, `LocalDate.from`, `Calendar.from` and a `getInstant` do not exempt.	converts_from	from_other_types
+55	A use in a constructor that converts is not judged.	converting_constructor	beside_converting_method
+56	An initialiser that converts is not a method or a constructor: a use in it is judged.	converts_to_instant	converting_initialiser
+57	A lambda belongs to the method it is in, for the use and for the conversion; a method of a local or an anonymous class does not, so a use in one is judged.	converting_lambda	outer_method_converts
+58	A method of an anonymous class that converts is exempt itself, and does not exempt the method around it.	converting_anonymous	inner_method_converts
+59	A method of a local class that converts does not exempt the method around it.	converting_anonymous	local_class_converts
+60	A use in a field is judged, in a local class inside a method that converts too; the method's own use is not.	converts_to_instant	local_class_field
+61	A use in a field of an anonymous class inside a method that converts is judged; the method's own use is not.	converts_to_instant	anonymous_class_field
+62	A constructor reference in full, `java.util.Date::new`, is a use, at `java`, and does not convert.	converts_to_instant	qualified_constructor_reference
+63	A method reference, `Date::toInstant`, is a use and is not a call: the method is judged.	converts_to_instant	to_instant_reference
+64	A root that is a call, `java.util().Calendar.getInstance()`, is not a use, in a method that does not convert.	call_on_call_get_instance	qualified_get_instance
+65	A use in no type at all, in the annotation of the package line of a `package-info.java`, is judged, at `java`.	java_time_types	package_annotation

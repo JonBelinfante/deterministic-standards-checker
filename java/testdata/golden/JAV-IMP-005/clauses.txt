@@ -1,13 +1,19 @@
 1	An import from a public package passes; an import from sun. fails, at the `import` keyword.	public_api_import	sun_import
 2	An import from com.sun. fails.	public_api_import	com_sun_import
-3	An import from jdk.internal. fails.	public_api_import	jdk_internal_import
-4	A static import from a public type passes; a static import from an internal package fails.	static_public_import	static_import_from_sun
-5	A wildcard import from an internal package fails.	public_api_import	wildcard_from_internal
-6	sun. is a whole first part: sunrise., and a later part named sun, are not internal.	sun_look_alikes	sun_import
-7	com.sun. is two whole first parts: com.sunny., and com.sun later in a name, are not internal.	com_sun_look_alikes	com_sun_import
-8	jdk.internal. is two whole first parts: jdk.internals. and jdk.jfr. are not internal.	jdk_internal_look_alikes	jdk_internal_import
-9	An internal name written in full in code, or in a string, is not an import.	not_an_import	sun_import
-10	Once per fault: two internal imports are two findings.	public_api_import	two_internal_imports
-11	The rule applies to a test file.	public_api_import	test_kind
-12	A file with no valid kind line is judged too.	public_api_import	no_kind_line
-13	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	sun_import
+3	An import of a type of com.sun.net.httpserver itself is not judged; an import from a package inside it, com.sun.net.httpserver.spi, fails.	httpserver_type	httpserver_spi
+4	An import of a member of a type of com.sun.net.httpserver, a nested type or a static member, is not judged; a static import from the package inside it fails.	httpserver_member	httpserver_spi_static
+5	The package is com.sun.net.httpserver in full: com.sun.net., com.sun.net.httpserverx., com.sun.net.ssl. and sun.net.httpserver. are other packages, and fail.	httpserver_type	httpserver_look_alikes
+6	Any upper-case first letter after com.sun.net.httpserver. is a type and is not judged; the name com.sun.net.httpserver with nothing after it fails.	httpserver_type_names	httpserver_no_type
+7	The wildcard import com.sun.net.httpserver.* names no type, and fails (Jon's reading of 30 December 2026).	httpserver_type_names	wildcard_from_internal
+8	The import must be from inside the prefix: com.sun and jdk.internal with nothing after them are not judged.	prefix_itself	com_sun_import
+9	An import from jdk.internal. fails.	public_api_import	jdk_internal_import
+10	A static import from a public type passes; a static import from an internal package fails.	static_public_import	static_import_from_sun
+11	A wildcard import from an internal package fails.	public_api_import	wildcard_from_internal
+12	sun. is a whole first part: sunrise., and a later part named sun, are not internal.	sun_look_alikes	sun_import
+13	com.sun. is two whole first parts: com.sunny., and com.sun later in a name, are not internal.	com_sun_look_alikes	com_sun_import
+14	jdk.internal. is two whole first parts: jdk.internals. and jdk.jfr. are not internal.	jdk_internal_look_alikes	jdk_internal_import
+15	An internal name written in full in code, or in a string, is not an import.	not_an_import	sun_import
+16	Once per fault: two internal imports are two findings.	public_api_import	two_internal_imports
+17	The rule applies to a test file.	public_api_import	test_kind
+18	A file with no valid kind line is judged too.	public_api_import	no_kind_line
+19	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	sun_import

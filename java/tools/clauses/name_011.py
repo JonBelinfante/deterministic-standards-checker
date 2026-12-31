@@ -200,11 +200,42 @@ CLAUSES = [
         NAME_011,
         0,
         (
+            "`flatMap`, `andThen` and `orElse` are not judged, with any "
+            "parameters; `orElseGet` and `orElseThrow` are."
+        ),
+        "chaining_names",
+        "or_else_get",
+    ),
+    (
+        NAME_011,
+        0,
+        (
+            "The name is exactly one of the three, letter case included: "
+            "`flatMapToInt`, `flatmap`, `andThenRun` and `and` are "
+            "judged."
+        ),
+        "chaining_names",
+        "chaining_look_alikes",
+    ),
+    (
+        NAME_011,
+        0,
+        (
             "A method declared in an annotation type is not judged; a "
             "method of an interface is."
         ),
         "annotation_element",
         "interface_method",
+    ),
+    (
+        NAME_011,
+        0,
+        (
+            "A `void` method with no parameters is not judged in an "
+            "annotation type; in a class it is."
+        ),
+        "annotation_void_element",
+        VOID_NO_PARAMETERS,
     ),
     (
         NAME_011,
@@ -292,6 +323,16 @@ CLAUSES = [
         0,
         "A nested type named `Builder` ends in `Builder`.",
         "builder_nested_type",
+        BUILDER_PREFIX_TYPE,
+    ),
+    (
+        NAME_011,
+        0,
+        (
+            "A method of a `PizzaBuilder` that is named for no field, "
+            "`cheese(String)`, is not judged."
+        ),
+        "pizza_builder",
         BUILDER_PREFIX_TYPE,
     ),
     (

@@ -5,7 +5,9 @@ A method or constructor has at most 5 parameters. A finding is at the
 name token of the method or constructor, once for each one over the
 limit, however many parameters it has. The components of a record are
 not parameters: an explicit canonical constructor of a record is
-exempt, and a compact constructor has no list to count.
+exempt, a compact constructor has no list to count, and a constructor of
+a record whose whole body is one call `this(...)` is exempt. The same
+constructor of a class is judged.
 """
 
 __all__ = ["CLAUSES"]
@@ -13,6 +15,7 @@ __all__ = ["CLAUSES"]
 FUNC_003 = "FUNC-003"
 FIVE = "five_parameters"
 SIX = "six_parameters"
+RECORD_THIS_CALL = "record_this_call_only"
 
 CLAUSES = [
     (
@@ -64,8 +67,8 @@ CLAUSES = [
         (
             "An explicit canonical constructor of a record, with the "
             "types and names of the components in order, is exempt; "
-            "an explicit constructor with other types is judged, at "
-            "its name token."
+            "an explicit constructor with other types that does more "
+            "than call `this(...)` is judged, at its name token."
         ),
         "canonical_constructor_exempt",
         "noncanonical_types_six_parameters",
@@ -75,11 +78,73 @@ CLAUSES = [
         0,
         (
             "An explicit constructor of a record whose list is not "
-            "the components (here one parameter more) is judged, at "
-            "its name token."
+            "the components (here one parameter more), and that does "
+            "more than call `this(...)`, is judged, at its name token."
         ),
         "canonical_constructor_exempt",
         "noncanonical_extra_parameter",
+    ),
+    (
+        FUNC_003,
+        0,
+        (
+            "A constructor of a record whose whole body is one call "
+            "`this(...)` is exempt; with a statement after the call it "
+            "is judged."
+        ),
+        RECORD_THIS_CALL,
+        "noncanonical_extra_parameter",
+    ),
+    (
+        FUNC_003,
+        0,
+        (
+            "The same holds when the parameters have other types than "
+            "the components, and a comment in the body is not a "
+            "statement; a second statement is."
+        ),
+        "record_this_call_other_types",
+        "noncanonical_types_six_parameters",
+    ),
+    (
+        FUNC_003,
+        0,
+        (
+            "A constructor of a class whose whole body is one call "
+            "`this(...)` is judged: only a record's is exempt."
+        ),
+        RECORD_THIS_CALL,
+        "class_this_call_only",
+    ),
+    (
+        FUNC_003,
+        0,
+        (
+            "The constructor belongs to the nearest type: one of a class "
+            "nested in a record is judged."
+        ),
+        RECORD_THIS_CALL,
+        "class_nested_in_record",
+    ),
+    (
+        FUNC_003,
+        0,
+        (
+            "The one statement is a call: a constructor of a record whose "
+            "only statement is an `if` is judged."
+        ),
+        RECORD_THIS_CALL,
+        "record_if_only",
+    ),
+    (
+        FUNC_003,
+        0,
+        (
+            "The one call is `this(...)`: a constructor of a record whose "
+            "only statement is `init();` is judged."
+        ),
+        RECORD_THIS_CALL,
+        "record_other_call_only",
     ),
     (
         FUNC_003,

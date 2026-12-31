@@ -49,7 +49,7 @@ class TheShippedData(unittest.TestCase):
     def test_it_loads_and_names_the_standard(self):
         found = catalogue.Catalogue.load()
         self.assertEqual(found.standard_name, "Java standard")
-        self.assertEqual(found.standard_version, 1)
+        self.assertEqual(found.standard_version, 2)
         self.assertEqual(len(found.sha256), 64)
 
 

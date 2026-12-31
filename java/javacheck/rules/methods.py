@@ -127,6 +127,26 @@ def _is_canonical(
     return declared == components
 
 
+def _only_this_call(
+    constructor: tree_decls.ConstructorDecl,
+    enclosing: tuple[tree_decls.TypeDecl, ...],
+    source: Source,
+) -> bool:
+    # Say whether a record's constructor is one call of `this` alone.
+    if not enclosing or not isinstance(enclosing[-1], tree_decls.RecordDecl):
+        return False
+    statements = constructor.body.statements
+    if len(statements) != 1:
+        return False
+    call = statements[0]
+    if isinstance(call, tree_stmts.ExpressionStatement):
+        call = call.expression
+    return (
+        isinstance(call, tree_exprs.ConstructorCall)
+        and source.parsed.tokens[call.keyword].text == "this"
+    )
+
+
 class Func001(base.MemberRule):
     """JAV-FUNC-001: a method has a complexity of at most 8."""
 
@@ -182,8 +202,9 @@ class Func003(base.MemberRule):
             return base.Outcome()
         if complexity.parameters(member) <= MAX_PARAMETERS:
             return base.report(())
-        if isinstance(member, tree_decls.ConstructorDecl) and _is_canonical(
-            member, enclosing, source
+        if isinstance(member, tree_decls.ConstructorDecl) and (
+            _is_canonical(member, enclosing, source)
+            or _only_this_call(member, enclosing, source)
         ):
             return base.report(())
         return _finding(source, member, "this method has too many parameters")

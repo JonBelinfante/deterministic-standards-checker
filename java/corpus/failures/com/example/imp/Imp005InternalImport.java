@@ -3,30 +3,30 @@
 
 package com.example.imp;
 
-import com.sun.net.httpserver.HttpServer;
+import sun.misc.Unsafe;
 
 /**
- * Reads the address of a small web server.
+ * Reads the memory sizes of the machine.
  */
 public final class Imp005InternalImport {
 
   /**
-   * Gives the port that a server listens on.
+   * Gives the size of a page of memory.
    *
-   * @param server the server
-   * @return the port number
+   * @param unsafe the access to memory
+   * @return the size in bytes
    */
-  public static int getServerPort(HttpServer server) {
-    return server.getAddress().getPort();
+  public static int getPageSize(Unsafe unsafe) {
+    return unsafe.pageSize();
   }
 
   /**
-   * Gives the host name that a server listens on.
+   * Gives the size of a memory address.
    *
-   * @param server the server
-   * @return the host name
+   * @param unsafe the access to memory
+   * @return the size in bytes
    */
-  public static String getServerHost(HttpServer server) {
-    return server.getAddress().getHostName();
+  public static int getAddressSize(Unsafe unsafe) {
+    return unsafe.addressSize();
   }
 }

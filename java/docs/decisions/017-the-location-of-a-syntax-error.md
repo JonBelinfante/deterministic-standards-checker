@@ -1,6 +1,6 @@
 # Java decision 017. The location of a syntax error
 
-Status: **decided by Jon on 30 December 2026**, in the audit of the checker against its design and the constitution. It is a recorded exception to the constitution for version 0.1.0.
+Status: **decided by Jon on 30 December 2026**, in the audit of the checker against its design and the constitution. It is a recorded exception to the constitution for version 0.1.0. Amended in part on 30 December 2026 by Java decision 020: a `module-info.java` that reads as a module declaration no longer fails, so the second bullet of "Why" now describes a broken one only.
 
 ## Decision
 

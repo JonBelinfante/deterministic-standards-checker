@@ -29,4 +29,9 @@
 29	A `System` imported by name from another package is not the JDK type: `System.out.println(x)` is not judged.	imported_other_system	println_out
 30	A receiver that only looks like the stream is not judged: `java.lang.System` with no field, `System.in.println(x)`, `System.foo.println(x)` and `System.out().println(x)`.	stream_lookalike_receivers	println_out
 31	`System.out.println` with no call, `Object o = System.out.println;`, and `System.out` passed to a method of another name, `show(System.out);`, are not judged.	stream_not_called	println_out
-32	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	println_out
+32	A call anywhere inside a top-level type whose last word is `Logger`, `ConsoleLogger`, is not judged; in `LoggerFactory`, where it is the first word, it is.	logger_type	logger_first_word
+33	A type of any kind named just `Logger` is not judged; `Loggers`, `Blogger` and `Consolelogger` have another last word, and are.	logger_alone	logger_look_alikes
+34	A digit or an underscore after the word does not hide it: `ConsoleLogger2` and `File_Logger_` are not judged.	logger_digit	logger_look_alikes
+35	The top-level type decides: a nested `ConsoleLogger` in a type of another name is judged.	logger_type	nested_logger
+36	A call in no type at all, in the annotation of the package line of a `package-info.java`, is judged, at `System`.	no_printing	package_annotation
+37	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	println_out

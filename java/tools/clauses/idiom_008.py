@@ -13,9 +13,10 @@ Jon's answers to the readings (Q158): static members (a constant, a
 static method, a nested type) do not stop the finding; the parameters
 and the assignments must both be in the order of the fields; a
 constructor with a statement besides the assignments is not judged; and
-only an annotation on the class counts, not one on a member. The
-visibility of the constructor and the accessors is not judged, and no
-sample varies it. Every class in a sample has the two fields `name` and
+only an annotation on the class counts, not one on a member. A `public`
+class whose constructor is `private` is not judged; its clauses are in
+the second part, `idiom_008_b.py`. The visibility of the accessors is
+not judged. Every class in a sample has the two fields `name` and
 `count`, or the one or none that the clause names.
 """
 

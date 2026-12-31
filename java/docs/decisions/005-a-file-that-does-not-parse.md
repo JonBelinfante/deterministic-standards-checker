@@ -1,6 +1,6 @@
 # Java decision 005. A file that does not parse
 
-Status: **decided by Jon. The table was proposed with the design on 22 December 2026 and approved with it (Q69, Q70, Q71). Amended on 23 December 2026 on Q117, Q118, Q119 and Q121.**
+Status: **decided by Jon. The table was proposed with the design on 22 December 2026 and approved with it (Q69, Q70, Q71). Amended on 23 December 2026 on Q117, Q118, Q119 and Q121. Amended in part on 30 December 2026 by Java decision 020: a `module-info.java` that reads as a module declaration is a fifth state, judged by LAY-001 (and STRUCT-002 for a newer form), and the words "or the file is a `module-info.java`" in the row "Not parsed" no longer hold.**
 
 ## The tension
 

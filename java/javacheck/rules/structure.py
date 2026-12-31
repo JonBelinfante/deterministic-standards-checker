@@ -28,7 +28,7 @@ class Struct001(base.Rule):
     """JAV-STRUCT-001: the file parses as Java 21."""
 
     rule_id = "JAV-STRUCT-001"
-    states = (parse.PARSED, parse.NOT_PARSED)
+    states = (parse.PARSED, parse.NOT_PARSED, parse.MODULE)
 
     @override
     def check_source(self, source: Source) -> base.Outcome:

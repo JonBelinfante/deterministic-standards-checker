@@ -13,17 +13,19 @@ __all__ = ["Api007", "Api008", "RULES"]
 from collections.abc import Sequence
 from typing import cast, override
 
-from javacheck import jdk
+from javacheck import jdk, names
 from javacheck.jdk_use import JdkUse, JdkUseCacheMixin
 from javacheck.rules import base
 from javacheck.sources import Source
-from javacheck.syntax import tree_base, tree_exprs, tree_types
+from javacheck.syntax import tree_base, tree_decls, tree_exprs, tree_types
 
 _STREAMS = ("out", "err")
 _PRINTING = frozenset(
     {"print", "println", "printf", "format", "write", "append"}
 )
 _STACK_TRACE = "printStackTrace"
+_LOGGER = "Logger"
+_TOP_LEVEL = 2
 _BOXES = dict.fromkeys(
     (
         "Integer",
@@ -82,6 +84,18 @@ def _calls(chain: tree_exprs.MemberChain, use: JdkUse) -> int:
     return count
 
 
+def _in_logger(
+    parents: tuple[tree_base.Node, ...], source: Source
+) -> bool:
+    # Say whether a node is in a top-level type whose last word is
+    # `Logger`.
+    top = parents[1] if len(parents) >= _TOP_LEVEL else None
+    if not isinstance(top, tree_decls.TypeDecl):
+        return False
+    name = source.parsed.tokens[top.name].text
+    return names.last_word(name) == _LOGGER
+
+
 class Api007(JdkUseCacheMixin, base.NodeRule):
     """JAV-API-007: a library does not print to the console."""
 
@@ -96,6 +110,8 @@ class Api007(JdkUseCacheMixin, base.NodeRule):
         parents: tuple[tree_base.Node, ...],
         source: Source,
     ) -> base.Outcome:
+        if _in_logger(parents, source):
+            return base.report(())
         use = self._use(source.parsed)
         if isinstance(node, tree_exprs.UnqualifiedCall):
             named = use.texts[node.name] == _STACK_TRACE

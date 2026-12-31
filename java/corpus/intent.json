@@ -299,7 +299,7 @@
      "purpose": "A library that imports java.util.Map before java.util.List."},
     {"path": "failures/com/example/imp/Imp005InternalImport.java", "set": "failures",
      "rule": "JAV-IMP-005", "breaks": ["JAV-IMP-005"],
-     "purpose": "A library that imports com.sun.net.httpserver.HttpServer."},
+     "purpose": "A library that imports sun.misc.Unsafe."},
     {"path": "failures/com/example/type/Type001ConcreteCollection.java", "set": "failures",
      "rule": "JAV-TYPE-001", "breaks": ["JAV-TYPE-001"],
      "purpose": "A library with a private field declared as ArrayList<String>."},

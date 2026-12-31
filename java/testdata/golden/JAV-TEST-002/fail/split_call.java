@@ -5,6 +5,6 @@ package com.example;
 public class SplitCallTest {
     public void run() throws InterruptedException {
         Thread
-            .sleep(100);
+            .sleep(500);
     }
 }

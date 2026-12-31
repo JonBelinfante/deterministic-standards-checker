@@ -6,6 +6,11 @@ An import, static or not and wildcard or not, whose name starts with
 keyword, once for each such import. The prefixes are whole parts at the
 start of the name. A qualified name in code or in a string is not an
 import.
+
+An import of a type of the package `com.sun.net.httpserver` itself, or
+of a member of such a type, is not judged. The part of the name after
+`httpserver.` decides: an upper-case first letter is a type, a
+lower-case one is a package inside it, which is judged.
 """
 
 __all__ = ["CLAUSES"]
@@ -16,6 +21,7 @@ SUN_IMPORT = "sun_import"
 COM_SUN_IMPORT = "com_sun_import"
 JDK_INTERNAL_IMPORT = "jdk_internal_import"
 NOT_PARSED = "not_parsed"
+HTTPSERVER_TYPE_NAMES = "httpserver_type_names"
 
 CLAUSES = [
     (
@@ -33,6 +39,70 @@ CLAUSES = [
         0,
         "An import from com.sun. fails.",
         PUBLIC_API_IMPORT,
+        COM_SUN_IMPORT,
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "An import of a type of com.sun.net.httpserver itself is not "
+            "judged; an import from a package inside it, "
+            "com.sun.net.httpserver.spi, fails."
+        ),
+        "httpserver_type",
+        "httpserver_spi",
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "An import of a member of a type of com.sun.net.httpserver, a "
+            "nested type or a static member, is not judged; a static "
+            "import from the package inside it fails."
+        ),
+        "httpserver_member",
+        "httpserver_spi_static",
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "The package is com.sun.net.httpserver in full: com.sun.net., "
+            "com.sun.net.httpserverx., com.sun.net.ssl. and "
+            "sun.net.httpserver. are other packages, and fail."
+        ),
+        "httpserver_type",
+        "httpserver_look_alikes",
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "Any upper-case first letter after com.sun.net.httpserver. "
+            "is a type and is not judged; the name "
+            "com.sun.net.httpserver with nothing after it fails."
+        ),
+        HTTPSERVER_TYPE_NAMES,
+        "httpserver_no_type",
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "The wildcard import com.sun.net.httpserver.* names no type, "
+            "and fails (Jon's reading of 30 December 2026)."
+        ),
+        HTTPSERVER_TYPE_NAMES,
+        "wildcard_from_internal",
+    ),
+    (
+        IMP_005,
+        0,
+        (
+            "The import must be from inside the prefix: com.sun and "
+            "jdk.internal with nothing after them are not judged."
+        ),
+        "prefix_itself",
         COM_SUN_IMPORT,
     ),
     (

@@ -64,3 +64,7 @@ Jon approved the amendment as drafted and widened AC23 and AC24 to the Java chec
 
 ## 2026-12-22 — design approved
 Jon answered the architect's eleven readings (all as recommended) and approved the solution design, test strategy and delivery plan (81 tasks). Next: the corpus plan, as a separate stop.
+
+## 2026-12-31 — Java 0.2.0 verified
+Jon approved the twelve changes of the real-repository trial (30 December), six readings, the reasons, the freeze of the amended samples, and four rounds of extra samples for mutation survivors. Re-frozen four times with Jon's approval (0.2.0b to 0.2.0e, final SHA-256 158823295d4eff8705f5696daee396d5cc08d0a3a3a6e05c3d685589b7684b59). The verifier failed round 1 (frozen test_golden.py changed: one line, the file name passed to the parser), round 2 (two uncovered arcs; one dead branch removed, one tested), and passed round 6. The mutate tool loops on three ERR-002 mutants (errors.py lines 74 and 77): a tool defect, not a rule defect. On java_legendary_utilities: 11 findings, was 71, none new; all six module-info.java pass.
+Next: full evidence run, then Jon decides the push, pull request, merge and release.

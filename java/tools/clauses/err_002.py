@@ -22,6 +22,10 @@ main(String[])` of the top-level type is the exempt method, with the
 `main` and a catch in a lambda inside `main` are findings); a `throw` in
 an inner `catch` exempts the outer one (the body contains it), and the
 inner `catch` is judged on its own body.
+
+A `catch` of a `try` whose body is only one call of `close()` with no
+arguments is not judged; its clauses are in the second part,
+`err_002_b.py`.
 """
 
 __all__ = ["CLAUSES"]

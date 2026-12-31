@@ -13,6 +13,7 @@ __all__ = [
     "is_test_method_name",
     "is_upper_camel",
     "is_upper_snake",
+    "last_word",
 ]
 
 from javacheck.syntax import ascii as ascii_sets
@@ -20,6 +21,7 @@ from javacheck.syntax import ascii as ascii_sets
 UNDERSCORE = "_"
 _CAMEL = ascii_sets.LETTERS.union(ascii_sets.DIGITS)
 _CAMEL_BREAK = ascii_sets.UPPER.union(ascii_sets.DIGITS)
+_WORD_END = _CAMEL_BREAK | frozenset(UNDERSCORE)
 _SNAKE = ascii_sets.UPPER.union(ascii_sets.DIGITS)
 
 
@@ -102,6 +104,30 @@ def first_word(name: str) -> str:
         if char == UNDERSCORE or char in _CAMEL_BREAK:
             return name[:index]
     return name
+
+
+def last_word(name: str) -> str:
+    """Take the last word of a type name, as CLS-004 reads it.
+
+    The word starts at the last ASCII capital and ends at the next
+    capital, digit or underscore.
+
+    Args:
+        name: A type name.
+
+    Returns:
+        The last word, or an empty string when the name has no capital.
+    """
+    start = -1
+    for index, char in enumerate(name):
+        if char in ascii_sets.UPPER:
+            start = index
+    if start < 0:
+        return ""
+    end = start + 1
+    while end < len(name) and name[end] not in _WORD_END:
+        end += 1
+    return name[start:end]
 
 
 def is_single_letter(name: str) -> bool:

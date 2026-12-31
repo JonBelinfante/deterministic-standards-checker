@@ -25,6 +25,11 @@ variable that holds the stream (`out.println(x)`) has a receiver that is
 not `System.out`. A method that is not a print method (`flush`, `close`,
 `checkError`) is not judged.
 
+A call inside a top-level type whose last word is `Logger` is not
+judged, in a nested type of it too. A word ends at an upper-case letter,
+a digit or an underscore, as CLS-004 reads it (`ConsoleLogger2` ends in
+`Logger`). The name of a nested type does not count.
+
 Open points, not sampled: `import static java.lang.System.out;` followed
 by `out.println(x)`. The method reference `System.out::println` is not a
 call and is sampled as not judged.
@@ -333,6 +338,58 @@ CLAUSES = [
         ),
         "stream_not_called",
         PRINTLN_OUT,
+    ),
+    (
+        API_007,
+        0,
+        (
+            "A call anywhere inside a top-level type whose last word is "
+            "`Logger`, `ConsoleLogger`, is not judged; in "
+            "`LoggerFactory`, where it is the first word, it is."
+        ),
+        "logger_type",
+        "logger_first_word",
+    ),
+    (
+        API_007,
+        0,
+        (
+            "A type of any kind named just `Logger` is not judged; "
+            "`Loggers`, `Blogger` and `Consolelogger` have another last "
+            "word, and are."
+        ),
+        "logger_alone",
+        "logger_look_alikes",
+    ),
+    (
+        API_007,
+        0,
+        (
+            "A digit or an underscore after the word does not hide it: "
+            "`ConsoleLogger2` and `File_Logger_` are not judged."
+        ),
+        "logger_digit",
+        "logger_look_alikes",
+    ),
+    (
+        API_007,
+        0,
+        (
+            "The top-level type decides: a nested `ConsoleLogger` in a "
+            "type of another name is judged."
+        ),
+        "logger_type",
+        "nested_logger",
+    ),
+    (
+        API_007,
+        0,
+        (
+            "A call in no type at all, in the annotation of the package "
+            "line of a `package-info.java`, is judged, at `System`."
+        ),
+        NO_PRINTING,
+        "package_annotation",
     ),
     (
         API_007,

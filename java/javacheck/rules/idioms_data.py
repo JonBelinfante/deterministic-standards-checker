@@ -91,12 +91,25 @@ class Idiom008(base.NodeRule):
     ) -> base.Outcome:
         if not _is_plain(node, source) or not _is_data_class(node, source):
             return base.report(())
+        if _hides_constructor(node, source):
+            return base.report(())
         detail = (
             "the class only holds its fields, one constructor that assigns "
             "them and an accessor for each: declare a record"
         )
         token = source.parsed.tokens[node.name]
         return base.report((base.at_token(source, token, detail),))
+
+
+def _hides_constructor(node: tree_decls.ClassDecl, source: Source) -> bool:
+    # Say whether a public class keeps its constructor private.
+    if not _has_word(source, node.modifiers, "public"):
+        return False
+    return any(
+        isinstance(member, tree_decls.ConstructorDecl)
+        and _has_word(source, member.modifiers, "private")
+        for member in node.members
+    )
 
 
 def _is_plain(node: tree_decls.ClassDecl, source: Source) -> bool:

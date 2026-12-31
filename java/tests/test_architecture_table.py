@@ -26,6 +26,7 @@ FACTS = (
     "declared_types",
     "built_text",
     "jdk_use",
+    "api_support",
 )
 FOUNDATION = ("syntax", "standard", "standard_verbs", "exits", "version")
 INPUT = ("sources", "catalogue", "deadline", "config")
@@ -81,6 +82,7 @@ STDLIB = {
     "declared_types.py": ("collections.abc",),
     "built_text.py": ("collections.abc",),
     "jdk_use.py": ("collections.abc", "typing"),
+    "api_support.py": ("collections.abc", "typing"),
     "sources.py": (
         "collections.abc",
         "contextlib",
@@ -112,6 +114,7 @@ STDLIB = {
     "syntax/grammar_links.py": (),
     "syntax/grammar_locals.py": (),
     "syntax/grammar_members.py": (),
+    "syntax/grammar_modules.py": ("collections.abc",),
     "syntax/grammar_parameters.py": (),
     "syntax/grammar_patterns.py": (),
     "syntax/grammar_primary.py": ("collections.abc",),
@@ -134,6 +137,7 @@ STDLIB = {
     ),
     "syntax/tree_decls.py": (),
     "syntax/tree_exprs.py": (),
+    "syntax/tree_modules.py": (),
     "syntax/tree_stmts.py": (),
     "syntax/tree_types.py": (),
 }
