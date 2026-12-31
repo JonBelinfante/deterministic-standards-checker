@@ -33,4 +33,5 @@
 33	A type of any kind named just `Logger` is not judged; `Loggers`, `Blogger` and `Consolelogger` have another last word, and are.	logger_alone	logger_look_alikes
 34	A digit or an underscore after the word does not hide it: `ConsoleLogger2` and `File_Logger_` are not judged.	logger_digit	logger_look_alikes
 35	The top-level type decides: a nested `ConsoleLogger` in a type of another name is judged.	logger_type	nested_logger
-36	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	println_out
+36	A call in no type at all, in the annotation of the package line of a `package-info.java`, is judged, at `System`.	no_printing	package_annotation
+37	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	println_out

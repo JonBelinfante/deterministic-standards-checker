@@ -385,6 +385,16 @@ CLAUSES = [
         API_007,
         0,
         (
+            "A call in no type at all, in the annotation of the package "
+            "line of a `package-info.java`, is judged, at `System`."
+        ),
+        NO_PRINTING,
+        "package_annotation",
+    ),
+    (
+        API_007,
+        0,
+        (
             "A file that does not parse is judged by STRUCT-001 only, "
             "and gets no finding here."
         ),

@@ -38,4 +38,5 @@
 38	A `private` method of a functional interface is not judged for `throws Throwable`, like any private method; a `default` or `static` one is.	functional_private_method	functional_interface_other_methods
 39	The annotation exempts a method of an interface only: a `public` or `protected` method of a class that has it fails.	functional_interface	functional_interface_on_class
 40	A `public` or `protected` method of an anonymous class is judged for `throws Throwable`.	package_private_throwable	anonymous_public_throwable
-41	`FunctionalInterface` must be a JDK name: one imported from another package does not exempt.	functional_interface	other_functional_interface
+41	The abstract method of an interface with no modifier and no annotation is public, and is judged for `throws Throwable`.	functional_interface	package_interface_throwable
+42	`FunctionalInterface` must be a JDK name: one imported from another package does not exempt.	functional_interface	other_functional_interface

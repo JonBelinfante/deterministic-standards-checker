@@ -423,6 +423,16 @@ CLAUSES = [
         ERR_004,
         0,
         (
+            "The abstract method of an interface with no modifier and no "
+            "annotation is public, and is judged for `throws Throwable`."
+        ),
+        FUNCTIONAL,
+        "package_interface_throwable",
+    ),
+    (
+        ERR_004,
+        0,
+        (
             "`FunctionalInterface` must be a JDK name: one imported from "
             "another package does not exempt."
         ),

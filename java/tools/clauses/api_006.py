@@ -13,8 +13,10 @@ file with no valid kind line, are not judged.
 A call in a method or constructor that itself calls
 `getRecordComponents()` is not judged. A lambda in it belongs to it; a
 method of a local or an anonymous class is a method of its own; an
-initialiser is neither a method nor a constructor. Only a call with no
-arguments exempts (Jon's reading of 30 December 2026).
+initialiser is neither a method nor a constructor. A call in a field
+initialiser or an initialiser block of a local or an anonymous class is
+judged, even inside such a method. Only a call with no arguments exempts
+(Jon's reading of 30 December 2026).
 
 Open points, not sampled: none.
 """
@@ -220,6 +222,38 @@ CLAUSES = [
         ),
         RECORD_COMPONENTS,
         "record_components_local_class",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "A call in a field initialiser of a local class is judged, "
+            "inside a method that calls `getRecordComponents()` too."
+        ),
+        RECORD_COMPONENTS,
+        "local_class_field_call",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "A call in a field initialiser of an anonymous class is "
+            "judged, inside a method that calls `getRecordComponents()` "
+            "too."
+        ),
+        RECORD_COMPONENTS,
+        "anonymous_class_field_call",
+    ),
+    (
+        API_006,
+        0,
+        (
+            "A call in an initialiser block of a local or an anonymous "
+            "class is judged, inside a method that calls "
+            "`getRecordComponents()` too."
+        ),
+        RECORD_COMPONENTS,
+        "inner_initialiser_blocks",
     ),
     (
         API_006,
