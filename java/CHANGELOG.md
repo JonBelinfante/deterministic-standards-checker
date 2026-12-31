@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.2.0 (31 December 2026)
+
 - **Java standard version 2, checker 0.2.0** (Jon, 30 and 31 December 2026; Java decisions 020 to 025). Twelve rule texts are amended after the released checker ran on a real repository (502 files, 71 findings, 11 now). Every change removes findings and adds none, so a file that conforms to version 1 conforms to version 2. No rule is added or removed: 135 rules in 21 families. The golden results below changed (PRD AC18).
   - JAV-STRUCT-001 reads a file named exactly `module-info.java` as a module declaration and lets only JAV-LAY-001 judge it when it reads so (Java decision 020, which supersedes C11 for that file). A file of that name that does not read as a module fails as an unparseable file does. JAV-STRUCT-002 judges `import module` in it as in any other file. The parser reads the module grammar (`grammar_modules.py`, `tree_modules.py`) and takes the file name.
   - JAV-ERR-004 does not judge `throws Throwable` (never `Exception`) on a method that is not public or protected, nor on the one abstract method of an interface annotated `@FunctionalInterface`; constructors are still judged. JAV-ERR-002 does not judge a `catch` of a `try` that only calls `close()` (Java decision 021).
