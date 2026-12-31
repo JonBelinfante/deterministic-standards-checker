@@ -19,19 +19,20 @@
 19	`flatMap`, `andThen` and `orElse` are not judged, with any parameters; `orElseGet` and `orElseThrow` are.	chaining_names	or_else_get
 20	The name is exactly one of the three, letter case included: `flatMapToInt`, `flatmap`, `andThenRun` and `and` are judged.	chaining_names	chaining_look_alikes
 21	A method declared in an annotation type is not judged; a method of an interface is.	annotation_element	interface_method
-22	A method whose first word is `on` or `new` is not judged.	on_and_new	once_not_on
-23	A first word that only begins with `new` is another word, and is judged.	on_and_new	newline_not_new
-24	A method with no parameters that returns a value is not judged; a `void` method with no parameters is.	no_parameters_returns_value	void_no_parameters
-25	A method that returns a value and has a parameter is judged.	no_parameters_returns_value	value_with_parameter
-26	A method with no parameters named like a field of its own class is not judged.	void_named_for_field	void_no_parameters
-27	A method with no parameters named like a record component of its own record is not judged.	void_named_for_record_component	void_no_parameters
-28	A method with a parameter named like a field is judged.	void_named_for_field	field_name_with_parameter
-29	A field of another class, here the enclosing one, does not exempt the method.	void_named_for_field	field_of_other_class
-30	No method of a type whose name ends in `Builder` is judged; a type whose name starts with `Builder` gets no exemption.	widget_builder	builder_prefix_type
-31	A nested type named `Builder` ends in `Builder`.	builder_nested_type	builder_prefix_type
-32	A method of a `PizzaBuilder` that is named for no field, `cheese(String)`, is not judged.	pizza_builder	builder_prefix_type
-33	A static method is judged.	verb_first	static_method
-34	Once per fault: each badly named method is a finding.	verb_first	two_bad_methods
-35	A test is not judged.	test_not_judged	noun_with_parameter
-36	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	noun_with_parameter
-37	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	noun_with_parameter
+22	A `void` method with no parameters is not judged in an annotation type; in a class it is.	annotation_void_element	void_no_parameters
+23	A method whose first word is `on` or `new` is not judged.	on_and_new	once_not_on
+24	A first word that only begins with `new` is another word, and is judged.	on_and_new	newline_not_new
+25	A method with no parameters that returns a value is not judged; a `void` method with no parameters is.	no_parameters_returns_value	void_no_parameters
+26	A method that returns a value and has a parameter is judged.	no_parameters_returns_value	value_with_parameter
+27	A method with no parameters named like a field of its own class is not judged.	void_named_for_field	void_no_parameters
+28	A method with no parameters named like a record component of its own record is not judged.	void_named_for_record_component	void_no_parameters
+29	A method with a parameter named like a field is judged.	void_named_for_field	field_name_with_parameter
+30	A field of another class, here the enclosing one, does not exempt the method.	void_named_for_field	field_of_other_class
+31	No method of a type whose name ends in `Builder` is judged; a type whose name starts with `Builder` gets no exemption.	widget_builder	builder_prefix_type
+32	A nested type named `Builder` ends in `Builder`.	builder_nested_type	builder_prefix_type
+33	A method of a `PizzaBuilder` that is named for no field, `cheese(String)`, is not judged.	pizza_builder	builder_prefix_type
+34	A static method is judged.	verb_first	static_method
+35	Once per fault: each badly named method is a finding.	verb_first	two_bad_methods
+36	A test is not judged.	test_not_judged	noun_with_parameter
+37	A file with no valid kind line is judged only by the rules for every kind, so not by this one.	no_kind_line	noun_with_parameter
+38	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	noun_with_parameter

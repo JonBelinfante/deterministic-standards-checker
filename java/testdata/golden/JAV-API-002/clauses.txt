@@ -62,3 +62,4 @@
 62	A constructor reference in full, `java.util.Date::new`, is a use, at `java`, and does not convert.	converts_to_instant	qualified_constructor_reference
 63	A method reference, `Date::toInstant`, is a use and is not a call: the method is judged.	converts_to_instant	to_instant_reference
 64	A root that is a call, `java.util().Calendar.getInstance()`, is not a use, in a method that does not convert.	call_on_call_get_instance	qualified_get_instance
+65	A use in no type at all, in the annotation of the package line of a `package-info.java`, is judged, at `java`.	java_time_types	package_annotation

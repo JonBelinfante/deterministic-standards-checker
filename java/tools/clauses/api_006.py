@@ -248,6 +248,18 @@ CLAUSES = [
         API_006,
         0,
         (
+            "The default value of an annotation element belongs to that "
+            "method, and a `getRecordComponents()` in it exempts; a call "
+            "in the annotation of a package line is in no method, and is "
+            "judged."
+        ),
+        "annotation_default",
+        "package_annotation",
+    ),
+    (
+        API_006,
+        0,
+        (
             "A call in a field initialiser of an anonymous class is "
             "judged, inside a method that calls `getRecordComponents()` "
             "too."

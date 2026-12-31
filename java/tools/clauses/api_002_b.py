@@ -187,4 +187,14 @@ CLAUSES = [
         "call_on_call_get_instance",
         "qualified_get_instance",
     ),
+    (
+        API_002,
+        0,
+        (
+            "A use in no type at all, in the annotation of the package "
+            "line of a `package-info.java`, is judged, at `java`."
+        ),
+        "java_time_types",
+        "package_annotation",
+    ),
 ]

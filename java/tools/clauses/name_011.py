@@ -230,6 +230,16 @@ CLAUSES = [
     (
         NAME_011,
         0,
+        (
+            "A `void` method with no parameters is not judged in an "
+            "annotation type; in a class it is."
+        ),
+        "annotation_void_element",
+        VOID_NO_PARAMETERS,
+    ),
+    (
+        NAME_011,
+        0,
         "A method whose first word is `on` or `new` is not judged.",
         "on_and_new",
         "once_not_on",

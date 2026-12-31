@@ -21,9 +21,10 @@
 21	A `setAccessible` call in a method of a local class is not exempt by the `getRecordComponents()` of the method around it.	record_components	record_components_local_class
 22	A call in a field initialiser of a local class is judged, inside a method that calls `getRecordComponents()` too.	record_components	local_class_field_call
 23	A call in a nested block belongs to the method, and is exempt with it; a `getRecordComponents()` in a method of a local class does not exempt the method around it.	record_components_nested_block	local_class_reads_components
-24	A call in a field initialiser of an anonymous class is judged, inside a method that calls `getRecordComponents()` too.	record_components	anonymous_class_field_call
-25	A call in an initialiser block of a local or an anonymous class is judged, inside a method that calls `getRecordComponents()` too.	record_components	inner_initialiser_blocks
-26	An initialiser that calls `getRecordComponents()` is not a method or a constructor: a call in it is judged.	record_components	record_components_initialiser
-27	A lambda belongs to the method it is in, for either call; a method of a local or an anonymous class does not, so the `getRecordComponents()` of the method around it does not exempt it.	record_components_lambda	record_components_outer_calls
-28	A method of an anonymous class that calls `getRecordComponents()` is exempt itself, and does not exempt the method around it.	record_components_anonymous	record_components_inner_calls
-29	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	set_accessible
+24	The default value of an annotation element belongs to that method, and a `getRecordComponents()` in it exempts; a call in the annotation of a package line is in no method, and is judged.	annotation_default	package_annotation
+25	A call in a field initialiser of an anonymous class is judged, inside a method that calls `getRecordComponents()` too.	record_components	anonymous_class_field_call
+26	A call in an initialiser block of a local or an anonymous class is judged, inside a method that calls `getRecordComponents()` too.	record_components	inner_initialiser_blocks
+27	An initialiser that calls `getRecordComponents()` is not a method or a constructor: a call in it is judged.	record_components	record_components_initialiser
+28	A lambda belongs to the method it is in, for either call; a method of a local or an anonymous class does not, so the `getRecordComponents()` of the method around it does not exempt it.	record_components_lambda	record_components_outer_calls
+29	A method of an anonymous class that calls `getRecordComponents()` is exempt itself, and does not exempt the method around it.	record_components_anonymous	record_components_inner_calls
+30	A file that does not parse is judged by STRUCT-001 only, and gets no finding here.	not_parsed	set_accessible
