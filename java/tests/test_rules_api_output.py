@@ -99,6 +99,15 @@ class TheApi007Rule(unittest.TestCase):
 
 
 class TheApi007RuleSecond(unittest.TestCase):
+    def test_a_print_in_a_package_annotation_is_judged(self):
+        data = (
+            b"// java-kind: library\n\n"
+            b"@A(System.out.println(1))\npackage com.example;\n"
+        )
+        source = Source("package-info.java", data, parse.parse(data))
+        outcome = api_output.Api007().check(source)
+        self.assertEqual(len(outcome.findings), 1)
+
     def test_a_chain_that_is_not_a_link_of_fields_is_not_a_stream(self):
         body = method("e.printStackTrace(System.out.checkError());")
         self.assertEqual(found(api_output.Api007, body), [])

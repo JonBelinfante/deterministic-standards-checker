@@ -21,9 +21,6 @@ _NEWER = (
     "pattern, a string template, a compact source file, an `import module`, "
     "a statement before a constructor call, or a primitive type pattern"
 )
-_NOT_A_MODULE = (
-    "the file is named module-info.java but holds no module declaration"
-)
 _NO_KIND = "line 1 is not a java-kind declaration of a known kind"
 
 
@@ -37,17 +34,8 @@ class Struct001(base.Rule):
     def check_source(self, source: Source) -> base.Outcome:
         error = source.parsed.error
         if error is None:
-            return base.report(self._unread_module(source))
+            return base.report(())
         return base.report((base.Finding(1, 1, errors.describe(error)),))
-
-    @staticmethod
-    def _unread_module(source: Source) -> tuple[base.Finding, ...]:
-        # A file named exactly `module-info.java` that parses only as an
-        # ordinary unit did not read as a module declaration.
-        name = source.path.rpartition("/")[2]
-        if name == parse.MODULE_INFO and source.parsed.state == parse.PARSED:
-            return (base.Finding(1, 1, _NOT_A_MODULE),)
-        return ()
 
 
 class Struct002(base.Rule):
