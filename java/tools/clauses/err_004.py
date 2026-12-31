@@ -33,7 +33,7 @@ ERR_004 = "ERR-004"
 SPECIFIC = "specific_throws"
 THROWS_EXCEPTION = "throws_exception"
 NOT_PARSED = "not_parsed"
-PRIVATE_THROWABLE = "private_throwable"
+NON_PUBLIC_THROWABLE = "private_throwable"
 PACKAGE_THROWABLE = "package_private_throwable"
 INTERFACE_THROWABLE = "interface_throwable"
 FUNCTIONAL = "functional_interface"
@@ -271,7 +271,7 @@ CLAUSES = [
             "judged; a `private` or package-private method that declares "
             "`throws Exception` is."
         ),
-        PRIVATE_THROWABLE,
+        NON_PUBLIC_THROWABLE,
         "private_exception",
     ),
     (
@@ -282,7 +282,7 @@ CLAUSES = [
             "a `private` method with `throws Throwable, Exception` is one "
             "finding."
         ),
-        PRIVATE_THROWABLE,
+        NON_PUBLIC_THROWABLE,
         "private_both_names",
     ),
     (
@@ -324,7 +324,7 @@ CLAUSES = [
             "A constructor is never exempt: a `private` or "
             "package-private one that declares `throws Throwable` fails."
         ),
-        PRIVATE_THROWABLE,
+        NON_PUBLIC_THROWABLE,
         "private_constructor_throwable",
     ),
     (

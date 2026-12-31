@@ -11,7 +11,7 @@ the accessor in a class with one field.
 __all__ = ["CLAUSES"]
 
 IDIOM_008 = "IDIOM-008"
-PRIVATE_CONSTRUCTOR = "public_private_constructor"
+NON_PUBLIC_CTOR = "public_private_constructor"
 ONE_FIELD = "one_field"
 
 CLAUSES = [
@@ -22,14 +22,14 @@ CLAUSES = [
             "A `public` class whose constructor is `private` is not "
             "judged; one whose constructor has no access modifier fails."
         ),
-        PRIVATE_CONSTRUCTOR,
+        NON_PUBLIC_CTOR,
         "public_package_constructor",
     ),
     (
         IDIOM_008,
         0,
         "A `public` class whose constructor is `protected` fails.",
-        PRIVATE_CONSTRUCTOR,
+        NON_PUBLIC_CTOR,
         "public_protected_constructor",
     ),
     (
@@ -39,7 +39,7 @@ CLAUSES = [
             "The class must be `public`: a class with no access modifier "
             "and a `private` constructor fails."
         ),
-        PRIVATE_CONSTRUCTOR,
+        NON_PUBLIC_CTOR,
         "package_class_private_constructor",
     ),
     (
