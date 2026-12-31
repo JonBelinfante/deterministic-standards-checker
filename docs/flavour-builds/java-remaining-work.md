@@ -39,6 +39,8 @@ On 30 December 2026 the checker was audited against the design and the constitut
 - Re-run the full branch gate (`make py-branch`) if any code changes after the evidence re-run.
 - Delete the two worktrees left under `.claude/worktrees/` once Jon has looked at them: `agent-a29bfa61574726d2a` (the stopped first V-2 run, unmerged) and `agent-a3ef9a8f86dd5e4a7` (not an ancestor of `build/java`).
 - Retire the old freeze manifests.
+- Tooling: `mutate` has no time limit per sample and hangs on three ERR-002 mutants (`errors.py` lines 74 and 77). Add a limit, and consider running mutants, gates and tests in several processes (results sorted so the report stays byte-identical). Time each step first. Jon asked for a design on 31 December 2026, after the 0.2.0 release.
+- A `package-info.java` and an annotation element with a `void` type parse where Java 21 would refuse them; nothing judges that (the checker never compiles).
 
 ## Resuming
 
