@@ -1,6 +1,6 @@
 # Developer tasks for the Java checker. It needs Python 3.12 or later.
 PYTHON ?= python3.12
-COVTRACE = PYTHONPATH=../vendor/python_code_coverage_check $(PYTHON) -B -m covtrace --package javacheck
+COVTRACE = PYTHONPATH=../vendor/python_code_coverage_check $(PYTHON) -B -m covtrace --package javacheck --timings tools/class_seconds.json
 JOBS ?= 4
 REAL ?= ../.agent/real-files/proxy/java
 
@@ -25,9 +25,10 @@ py-run:
 py-corpus:
 	$(PYTHON) -B -m tools.make_corpus
 
-# Line and branch coverage must both be 100 per cent.
+# Line and branch coverage must both be 100 per cent. The timings balance the
+# workers; RECORD=--record refreshes tools/class_seconds.json.
 py-branch:
-	$(COVTRACE) --jobs $(JOBS)
+	$(COVTRACE) --jobs $(JOBS) $(RECORD)
 
 # Write the samples whose bytes text cannot hold, from each bytes.json.
 py-bytes:
