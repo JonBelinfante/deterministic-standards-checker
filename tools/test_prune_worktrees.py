@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -12,6 +13,24 @@ import unittest
 from unittest import mock
 
 from tools import prune_worktrees
+from tools.agent_tools import events
+
+
+def load_tests(
+    loader: unittest.TestLoader, tests: unittest.TestSuite, pattern: str
+) -> unittest.TestSuite:
+    """Turn the event log off, because the tools write to it.
+
+    Args:
+        loader: The loader that found this module.
+        tests: The tests of this module.
+        pattern: The pattern of the file names being loaded.
+
+    Returns:
+        The tests of this module.
+    """
+    os.environ[events.OFF] = "1"
+    return tests
 
 ENCODING = "utf-8"
 SECONDS = 60

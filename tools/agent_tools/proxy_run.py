@@ -33,7 +33,7 @@ from pathlib import Path
 import random
 import sys
 
-from tools.agent_tools import common
+from tools.agent_tools import common, events
 
 ROOT = Path(__file__).resolve().parents[2]
 CHILD = Path(__file__).resolve().parent / "proxy_child.py"
@@ -150,7 +150,8 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
     parser.add_argument("--sample", type=int, required=True)
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
-        report = _report(arguments, root.resolve())
+        with events.timed(root, "proxy_run", sample=arguments.sample):
+            report = _report(arguments, root.resolve())
     except common.UsageError as error:
         print(f"proxy_run: {error}", file=sys.stderr)
         return EXIT_USAGE

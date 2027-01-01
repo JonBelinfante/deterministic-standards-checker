@@ -43,9 +43,11 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 
 from tools import t as runner
-from tools.agent_tools import common, events, gate_scope as scope
+from tools.agent_tools import common, events
+from tools.agent_tools import gate_pace as pace, gate_scope as scope
 
 ROOT = Path(__file__).resolve().parents[2]
 SECONDS = 1800
@@ -197,6 +199,7 @@ def _branch(context: Context) -> dict[str, object]:
             int(count) for count in TESTS_IN_CLASS.findall(done.output)
         ),
         "missed_arcs": sorted(ARC.findall(done.output))[:MAX_ITEMS],
+        "slowest_classes": pace.slowest(done.output),
     }
 
 
@@ -350,14 +353,33 @@ def _check_available(context: Context, name: str) -> None:
         raise common.UsageError(message)
 
 
+def _paced(
+    result: dict[str, object], took: float, median: float
+) -> dict[str, object]:
+    # The result with its seconds, and a note when it was slow.
+    paced = {**result, "seconds": round(took, 1)}
+    slow = pace.note(took, median)
+    return {**paced, "slower_than_usual": slow} if slow else paced
+
+
+def _timed(context: Context, name: str) -> dict[str, object]:
+    # Run one gate with its events and its seconds.
+    folder = context.flavour.folder
+    median = pace.usual(ROOT, name, folder)
+    began = time.monotonic()
+    with events.timed(ROOT, GATE, gate=name, folder=folder,
+                      checkout=context.root.name):
+        result = GATES[name](context)
+    return _paced(result, time.monotonic() - began, median)
+
+
 def _one(context: Context, name: str) -> dict[str, object]:
     interpreter = context.flavour.interpreter
     try:
         if name != CHANGELOG and not shutil.which(interpreter):
             message = f"command not found: {interpreter}"
             raise common.CannotRunError(message)
-        with events.timed(ROOT, GATE, gate=name, checkout=context.root.name):
-            result = GATES[name](context)
+        result = _timed(context, name)
     except common.CannotRunError as error:
         return {GATE: name, PASSED: False, RAN_FIELD: False,
                 "problem": str(error)}

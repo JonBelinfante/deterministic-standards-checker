@@ -8,6 +8,7 @@ python3 -B -m unittest tools.test_tools
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -16,6 +17,24 @@ from unittest import mock
 
 from tools import edit_text, ship, ship_release
 from tools import t as test_runner
+from tools.agent_tools import events
+
+
+def load_tests(
+    loader: unittest.TestLoader, tests: unittest.TestSuite, pattern: str
+) -> unittest.TestSuite:
+    """Turn the event log off, because the tools write to it.
+
+    Args:
+        loader: The loader that found this module.
+        tests: The tests of this module.
+        pattern: The pattern of the file names being loaded.
+
+    Returns:
+        The tests of this module.
+    """
+    os.environ[events.OFF] = "1"
+    return tests
 
 ENCODING = "utf-8"
 NO_CHECKS = "no checks reported"

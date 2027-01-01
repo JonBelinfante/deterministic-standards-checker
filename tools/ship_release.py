@@ -43,6 +43,8 @@ import subprocess
 import sys
 import time
 
+from tools.agent_tools import events
+
 ROOT = Path(__file__).resolve().parent.parent
 EXIT_OK = 0
 EXIT_FAILED = 1
@@ -79,6 +81,11 @@ FLAVOURS = {
 
 class ShipReleaseError(Exception):
     """A step failed; nothing after it was done."""
+
+
+def _note(**facts: object) -> None:
+    # A record of an outward step, for the person who reads the log.
+    events.log(ROOT, "ship_release", events.STEP, **facts)
 
 
 def run(command: list[str], *, cwd: Path = ROOT,
@@ -203,10 +210,12 @@ def bump_and_merge(tag: str, version: str, where: Path, name: str, *,
         first: Whether this is the first release.
     """
     print(f"1. branch release/{tag} and the bump")
+    _note(step="bump", tag=tag)
     run([GIT, "checkout", "-q", "-b", f"release/{tag}"])
     make_bump = [MAKE, "bump", f"VERSION={version}"]
     run(make_bump + ([MAKE_FIRST] if first else []), cwd=where)
     print("2. pull request, checks, merge")
+    _note(step="pull request and merge", tag=tag)
     run([sys.executable, DASH_B, DASH_M, "tools.ship", DASH_M,
          f"{name} checker {version}: bump and CHANGELOG", BODY,
          "Release bump made by tools/ship_release.py.", "--all", "--merge"],
@@ -225,11 +234,14 @@ def release_and_install(tag: str, workflow: str, where: Path, *,
     """
     sha = run([GIT, REV_PARSE, HEAD])
     print(f"3. make release TAG={tag}")
+    _note(step="make release", tag=tag)
     run([MAKE, "release", f"TAG={tag}"], cwd=where, capture=False)
     print(f"4. waiting for {workflow}")
+    _note(step="wait for the release workflow", tag=tag)
     wait_for_run(workflow, sha)
     if install:
         print("5. make plugin-install")
+        _note(step="plugin install", tag=tag)
         run([MAKE, "plugin-install"], cwd=where, capture=False)
         print("done: run /reload-plugins in Claude Code")
     else:

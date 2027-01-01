@@ -4,7 +4,7 @@
 
 Usage:
     python3 -B -m tools.agent_tools.status
-        [--stall MINUTES] [--now TIME] [--summary]
+        [--stall MINUTES] [--now TIME] [--summary] [--recent N]
 
 It reads .agent/events.jsonl in this checkout and in every git
 worktree of it (see events.py), and prints one line for each checkout
@@ -13,6 +13,12 @@ its last event. The state is `running` while a step is open, `STALLED`
 when a step is open and nothing has been written for the stall time
 (10 minutes by default), and `idle` when no step is open. A long step
 that writes progress lines is not stalled while it does.
+
+The hook call_trace.py also writes each command, file change and agent
+call of Claude, so an open step may be a command an agent runs. When
+the last event is a `wait` (Claude asked for permission), the state is
+`WAITING` and the line gives the message. With --recent N it lists the
+last N events of every checkout, newest last.
 
 With --summary it adds the seconds spent in each tool and phase, from
 the end events. The time is given by --now, in the form of the log
@@ -46,9 +52,12 @@ WORKTREE = "worktree "
 RUNNING = "running"
 STALLED = "STALLED"
 IDLE = "idle"
+WAITING = "WAITING"
+MESSAGE = "message"
 TOOL = "tool"
 EVENT = "event"
-SKIP = ("time", EVENT, "seconds", "ok", TOOL)
+TIME = "time"
+SKIP = (TIME, EVENT, "seconds", "ok", TOOL)
 GIT_SECONDS = 30
 
 
@@ -138,11 +147,14 @@ def describe(
     Returns:
         One line: name, state, open step, time since the last event.
     """
-    last = _parse(str(records[-1]["time"]))
+    last = _parse(str(records[-1][TIME]))
     age = (now - last).total_seconds()
     opened = open_steps(records)
     state = _state(opened, age, stall_minutes * SECONDS_IN_MINUTE)
     step = opened[-1] if opened else str(records[-1].get(TOOL))
+    if records[-1].get(EVENT) == events.WAIT:
+        state = WAITING
+        step = str(records[-1].get(MESSAGE))
     minutes = int(age // SECONDS_IN_MINUTE)
     return f"{name}  {state}  {step}  last event {minutes} min ago"
 
@@ -167,6 +179,32 @@ def summary(records: list[dict[str, object]]) -> list[str]:
     return [
         f"{total[key]:9.1f} s  {count[key]:4} x  {key}" for key in ordered
     ]
+
+
+def recent(
+    root: Path, count: int
+) -> list[str]:
+    """List the last events of every checkout.
+
+    Args:
+        root: The repository.
+        count: How many events to list.
+
+    Returns:
+        One line for each event, oldest first: time, checkout, tool,
+        event and the facts.
+    """
+    found: list[tuple[str, str]] = []
+    for checkout in checkouts(root):
+        for record in events.read(checkout):
+            facts = {name: value for name, value in record.items()
+                     if name not in (*SKIP[:2], TOOL)}
+            line = (f"{record[TIME]}  {_name(root, checkout)}  "
+                    f"{record.get(TOOL)} {record.get(EVENT)}  "
+                    f"{json.dumps(facts, sort_keys=True)}")
+            found.append((str(record[TIME]), line))
+    found.sort(key=lambda pair: pair[0])
+    return [line for _, line in found[-count:]]
 
 
 def _name(root: Path, checkout: Path) -> str:
@@ -222,6 +260,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         metavar="MINUTES")
     parser.add_argument("--now", default="", metavar="TIME")
     parser.add_argument("--summary", action="store_true")
+    parser.add_argument("--recent", type=int, default=0, metavar="N")
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
         now = _given(arguments.now)
@@ -229,6 +268,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"status: {error}", file=sys.stderr)
         return EXIT_USAGE
     lines = report(ROOT, now, arguments.stall, totals=arguments.summary)
+    if arguments.recent:
+        lines = [*lines, "", *recent(ROOT, arguments.recent)]
     sys.stdout.write("\n".join(lines) + "\n")
     return EXIT_OK
 

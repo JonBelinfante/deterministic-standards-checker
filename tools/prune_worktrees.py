@@ -26,6 +26,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+from tools.agent_tools import events
+
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ".claude/worktrees/"
 SECONDS = 120
@@ -130,6 +132,8 @@ def remove(tree: Tree) -> bool:
     Returns:
         True when the worktree is gone.
     """
+    events.log(ROOT, "prune_worktrees", events.STEP,
+               step="remove", worktree=tree.path.name, branch=tree.branch)
     done = git(SUBCOMMAND, "remove", "--force", str(tree.path))
     if done.returncode == 0 and tree.branch:
         git("branch", "-D", tree.branch)

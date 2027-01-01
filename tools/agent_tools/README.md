@@ -259,6 +259,26 @@ Every tool below is specified under the same nine headings: purpose, why, used b
 - **Limits.** It never edits the document; the auditor and Jon do.
 - **Done when.** A clean run on the Compose definition of done, and tests with a document that cites a missing test.
 
+## What you can watch
+
+A person can see what the build is doing without waiting for an agent's final report. Two things write the event log (`.agent/events.jsonl` in each checkout, and `.agent/history.jsonl` in the main checkout, which outlives a worktree):
+
+- **The hook `.claude/hooks/call_trace.py`** (registered in `.claude/settings.json`) writes a `start` and an `end` for every `Bash`, `Write`, `Edit`, `Task` and `Agent` call of the main session and of every agent, with the seconds, whether it succeeded and the agent's name. A notification (a permission prompt, for example) becomes a `wait` event. A command that is refused before it runs leaves its `start` open, so it shows as running, then as `STALLED`.
+- **The tools themselves** write `start`, `end` and `progress` events for the steps that take long, and `step` events when an agent marks a progress step done.
+
+Read it with `python3 -B -m tools.agent_tools.status` (state of each checkout), `status --recent 20` (the last events), `status --summary` (seconds by tool) and `python3 -B -m tools.agent_tools.report` (time by role, from the transcripts and the history). A `gate` result carries its `seconds`, says when it took more than one and a half times its usual time (`slower_than_usual`), and the branch gate lists its ten slowest test classes (`slowest_classes`).
+
+| Tool | What it shows while it runs |
+| --- | --- |
+| `gate` | Start and end of each gate, with the seconds, the flavour and the checkout |
+| `mutate` | Start, end, and a progress line every 10 mutants |
+| `dod_evidence` | Start and end of each command it runs, and each gate inside it |
+| `takeback` | Start and end of the whole take-back, and each gate it runs again |
+| `proxy_run` | Start and end of the run |
+| `progress` | A `step` event each time an agent marks a step done |
+| `status`, `report` | Read the log. They write nothing |
+| `agent_defs`, `brief`, `clause_check`, `common`, `corpus_lint`, `events`, `flavours`, `gate_pace`, `gate_scope`, `golden`, `golden_freeze`, `golden_lint`, `golden_one`, `mutants`, `new_flavour`, `plan`, `plan_lint`, `plan_ops`, `proxy_child`, `reuse_map`, `report_check`, `roles`, `rule_skeleton`, `rules_lint`, `skeleton_text`, `source_register`, `touchpoints` | Quick (a few seconds at most) or a library: the hook records each command with its seconds, so no tool-side event is needed |
+
 ## Considered and not proposed
 
 | Idea | Why not here |
