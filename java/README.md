@@ -8,12 +8,12 @@
 
 <!-- tocstop -->
 
-Checks a Java file against the Java standard (`docs/java-standard.md`): version 1, 135 rules in 21 families. It judges Java 21
+Checks a Java file against the Java standard (`docs/java-standard.md`): version 2, 135 rules in 21 families. It judges Java 21
 source without preview features. It never runs the file, never compiles it, never loads it and never judges whether it works.
 Pass or fail only: there is no warning tier. No compiler and no Java tool is run, by the checker or by its tests, and the
 checker has its own lexer and parser (Java decisions 001 and 007).
 
-This flavour is released as `java-v0.1.0` (30 December 2026). The release has the checker, its checksum, the Claude plugin
+This flavour is released as `java-v0.2.0` (31 December 2026; the first release was `java-v0.1.0` on 30 December 2026). The release has the checker, its checksum, the Claude plugin
 archive and the release pack. The Claude plugin (`java-standard`) is built from `java/plugin/` and installed with
 `python3.12 -B -m tools.plugin_install`, run in `java/`.
 
@@ -58,7 +58,7 @@ A file that conforms:
 
 ```text
 com/example/comfort/Currency.java (library): conforms to the Java standard, version 1
-javacheck 0.1.0; constitution 1; 135 of 135 rules checked
+javacheck 0.2.0; constitution 1; 135 of 135 rules checked
 thresholds: max_class_fields 10, max_class_methods 15, max_file_lines 500
 ```
 
@@ -71,7 +71,7 @@ failures/com/example/lay/Lay004TrailingSpace.java:23:1  JAV-LAY-004  (P3, P4)
   Why: Trailing white space is invisible noise in a diff, and a missing final newline breaks some tools.
   Fix: Remove the white space and end the file with one newline.
 failures/com/example/lay/Lay004TrailingSpace.java (library): does not conform to the Java standard, version 1
-javacheck 0.1.0; constitution 1; 135 of 135 rules checked
+javacheck 0.2.0; constitution 1; 135 of 135 rules checked
 thresholds: max_class_fields 10, max_class_methods 15, max_file_lines 500
 ```
 
