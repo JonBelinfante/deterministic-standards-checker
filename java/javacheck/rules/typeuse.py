@@ -240,10 +240,10 @@ def _next_bracket(
 ) -> base.Finding | None:
     # The finding at the first `[` from one token up to another, if any.
     tokens = source.parsed.tokens
-    for index in range(start, min(stop, len(tokens) - 1) + 1):
-        if tokens[index].text == "[":
+    for token in tokens[start:stop + 1]:
+        if token.text == "[":
             detail = "the brackets of an array are after the name"
-            return base.at_token(source, tokens[index], detail)
+            return base.at_token(source, token, detail)
     return None
 
 
@@ -260,7 +260,7 @@ def _bracket_finding(
     # The finding for the brackets after the name of one declaration.
     if isinstance(node, tree_stmts.ForEachStatement):
         return _next_bracket(source, node.name + 1, node.name + 1)
-    if getattr(node, "dimensions", 0) == 0:
+    if getattr(node, "dimensions") == 0:
         return None
     if isinstance(node, tree_decls.MethodDecl):
         return _next_bracket(source, _after_parameters(node), node.last)

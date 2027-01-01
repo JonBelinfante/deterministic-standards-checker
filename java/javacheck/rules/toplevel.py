@@ -266,7 +266,7 @@ class Struct007(base.TreeRule):
             column 1 for a file with none that is not package-info.
         """
         if not unit.types:
-            if source.path.rsplit("/", 1)[-1] == PACKAGE_INFO:
+            if source.path.split("/")[-1] == PACKAGE_INFO:
                 return base.report([])
             return base.report(
                 [base.Finding(1, 1, "the file declares no top-level type")]
