@@ -4,7 +4,7 @@
 
 Usage:
     python3 -B -m tools.agent_tools.mutate FLAVOUR RULE-ID...
-        [--root DIR]
+        [--root DIR] [--jobs N]
 
 With --root, the rules of another checkout are examined, such as an
 agent's worktree, while the tools themselves still run from this one.
@@ -14,6 +14,10 @@ lines and branches of the rule that no sample reaches. Then the rule's
 logic is broken in the copy, one small change at a time, and the samples
 are run again: a break under which they all still pass has survived.
 The rule in the repository is never changed.
+
+With --jobs N, up to N rules are examined at once, each in a copy of its
+own. The report is the same, in the order of the rules on the command
+line, whatever N is.
 
 Exit codes:
     0  every line and branch was reached and every break was caught.
@@ -28,14 +32,16 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
 import shutil
 import sys
 import tempfile
+import time
 
-from tools.agent_tools import common, golden, golden_one
+from tools.agent_tools import common, events, golden, golden_one
 
 ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY = Path(__file__).resolve().parents[2]
@@ -51,6 +57,11 @@ TESTS = "golden_run"
 SUMMARY = "executable lines,"
 MAX_SHOWN = 500
 PASSED = "passed"
+TOOL = "mutate"
+EVERY = 10
+FACTOR = 10
+LEAST = 10
+TIMED_OUT = "timed out after"
 RULES = "rules"
 RULE = "rule"
 ROOT_OPTION = "--root"
@@ -164,12 +175,20 @@ def _unreached(
     return lines, branches
 
 
-def _passes(flavour: common.Flavour, rule: str, root: Path) -> bool:
+def _passes(
+    flavour: common.Flavour, rule: str, root: Path, seconds: int = SECONDS
+) -> tuple[bool, bool]:
+    # Whether the samples all pass, and whether a run took too long.
     try:
-        results = golden_one.results(root, flavour, rule)
-    except common.CannotRunError:
-        return False
-    return all(result[PASSED] for result in results)
+        results = golden_one.results(root, flavour, rule, seconds)
+    except common.CannotRunError as error:
+        return False, str(error).startswith(TIMED_OUT)
+    return all(result[PASSED] for result in results), False
+
+
+def _limit(seconds: float) -> int:
+    # Ten times the plain run of the samples, and at least ten seconds.
+    return max(LEAST, int(seconds * FACTOR) + 1)
 
 
 def _survivors(
@@ -177,20 +196,28 @@ def _survivors(
     rule: str,
     root: Path,
     mutants: list[dict[str, object]],
-) -> list[dict[str, object]]:
+    seconds: int,
+) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
     path = root / _module_of(root, flavour, rule)
     source = path.read_bytes()
     found = []
-    for item in mutants:
+    slow = []
+    for number, item in enumerate(mutants, 1):
+        if number % EVERY == 0:
+            events.log(REPOSITORY, TOOL, events.PROGRESS, rule=rule,
+                       mutant=number, of=len(mutants))
         after = item["after"].encode(ENCODING)
         path.write_bytes(
             source[:item["start"]] + after + source[item["end"]:]
         )
-        if _passes(flavour, rule, root):
-            found.append({key: item[key]
-                          for key in ("line", "before", "after")})
+        passed, timed_out = _passes(flavour, rule, root, seconds)
+        shown = {key: item[key] for key in ("line", "before", "after")}
+        if passed:
+            found.append(shown)
+        if timed_out:
+            slow.append(shown)
     path.write_bytes(source)
-    return found
+    return found, slow
 
 
 def _examine(
@@ -198,7 +225,10 @@ def _examine(
 ) -> dict[str, object]:
     module = _module_of(source, flavour, rule)
     _copy(source, flavour, rule, root)
-    if not _passes(flavour, rule, root):
+    began = time.monotonic()
+    passed, _ = _passes(flavour, rule, root)
+    plain = time.monotonic() - began
+    if not passed:
         message = (f"the samples of {rule} do not pass before anything "
                    "is broken: run golden_one first")
         raise common.CannotRunError(message)
@@ -206,7 +236,9 @@ def _examine(
     output = _trace(flavour, rule, root)
     shown = module.relative_to(flavour.folder).as_posix()
     lines, branches = _unreached(output, shown, breaks["definitions"])
-    survivors = _survivors(flavour, rule, root, breaks["mutants"])
+    survivors, timeouts = _survivors(
+        flavour, rule, root, breaks["mutants"], _limit(plain)
+    )
     return {
         RULE: rule,
         "module": module.as_posix(),
@@ -214,6 +246,7 @@ def _examine(
         "branches_not_reached": branches,
         "breaks": len(breaks["mutants"]),
         "survivors": survivors,
+        "timeouts": timeouts,
         PASSED: not (lines or branches or survivors),
     }
 
@@ -224,19 +257,26 @@ def _has_families(source: Path, flavour: common.Flavour) -> bool:
     return FAMILIES in text
 
 
+def _one(
+    source: Path, flavour: common.Flavour, rule: str
+) -> dict[str, object]:
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(folder).resolve()
+        with events.timed(REPOSITORY, TOOL, rule=rule):
+            return _examine(source, flavour, rule, copy)
+
+
 def _reports(
-    source: Path, flavour: common.Flavour, rules: list[str]
+    source: Path, flavour: common.Flavour, rules: list[str], jobs: int = 1
 ) -> list[dict[str, object]]:
     if not _has_families(source, flavour):
         message = ("mutate supports only a flavour whose registry lists "
                    "family modules, as Python's does")
         raise common.UsageError(message)
-    found = []
-    for rule in rules:
-        with tempfile.TemporaryDirectory() as folder:
-            copy = Path(folder).resolve()
-            found.append(_examine(source, flavour, rule, copy))
-    return found
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        futures = [pool.submit(_one, source, flavour, rule)
+                   for rule in rules]
+        return [future.result() for future in futures]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -256,11 +296,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("flavour", choices=sorted(flavours))
     parser.add_argument(RULES, nargs="+", metavar="RULE-ID")
     parser.add_argument(ROOT_OPTION, type=Path, default=ROOT, metavar="DIR")
+    parser.add_argument("--jobs", type=int, default=1, metavar="N")
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
         reports = _reports(
             arguments.root.resolve(), flavours[arguments.flavour],
-            arguments.rules,
+            arguments.rules, arguments.jobs,
         )
     except common.UsageError as error:
         print(f"mutate: {error}", file=sys.stderr)

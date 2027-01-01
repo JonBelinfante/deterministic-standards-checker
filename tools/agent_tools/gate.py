@@ -4,10 +4,12 @@
 
 Usage:
     python3 -B -m tools.agent_tools.gate FLAVOUR GATE...
-        [--root DIR]
+        [--root DIR] [--jobs N]
 
-With --root, the gates run in another checkout, such as an agent's
-worktree. The changelog gate, and the complexity gate of a flavour that
+With --jobs N, up to N gates run at once. The report is the same, with
+the gates in the order of their names, whatever N is. With --root, the
+gates run in another checkout, such as an agent's worktree. The
+changelog gate, and the complexity gate of a flavour that
 uses the shared tool, are refused there, because they would run that
 checkout's copy of tools/.
 
@@ -27,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import hashlib
 from pathlib import Path
@@ -36,7 +39,7 @@ import sys
 import tempfile
 
 from tools import t as runner
-from tools.agent_tools import common
+from tools.agent_tools import common, events
 
 ROOT = Path(__file__).resolve().parents[2]
 SECONDS = 1800
@@ -340,7 +343,8 @@ def _one(context: Context, name: str) -> dict[str, object]:
         if name != CHANGELOG and not shutil.which(interpreter):
             message = f"command not found: {interpreter}"
             raise common.CannotRunError(message)
-        result = GATES[name](context)
+        with events.timed(ROOT, GATE, gate=name, checkout=context.root.name):
+            result = GATES[name](context)
     except common.CannotRunError as error:
         return {GATE: name, PASSED: False, RAN_FIELD: False,
                 "problem": str(error)}
@@ -386,6 +390,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("flavour", choices=sorted(flavours))
     parser.add_argument("gates", nargs="+")
     parser.add_argument("--root", type=Path, default=ROOT, metavar="DIR")
+    parser.add_argument("--jobs", type=int, default=1, metavar="N")
     given = sys.argv[1:] if argv is None else argv
     arguments = parser.parse_intermixed_args(given)
     root = ROOT if arguments.root == ROOT else arguments.root.resolve()
@@ -395,7 +400,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if problem:
         print(f"gate: {problem}", file=sys.stderr)
         return EXIT_USAGE
-    results = [_one(context, name) for name in names]
+    with ThreadPoolExecutor(max_workers=max(1, arguments.jobs)) as pool:
+        results = list(pool.map(lambda name: _one(context, name), names))
     code = _exit_code(results)
     report = {"flavour": arguments.flavour, "gates": results,
               PASSED: code == EXIT_OK}

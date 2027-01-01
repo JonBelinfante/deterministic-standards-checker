@@ -205,6 +205,36 @@ class TheRefusals(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertIn("covtrace gave no report: boom", err)
 
+    def test_a_break_that_makes_the_checker_loop_is_caught_and_listed(self):
+        real = common.run
+        calls = []
+
+        def fake(command, cwd, seconds):
+            if "covtrace" not in command and "pythoncheck" in command:
+                calls.append(seconds)
+                if len(calls) > 1:
+                    message = f"timed out after {seconds} seconds: python"
+                    raise common.CannotRunError(message)
+            return real(command, cwd, seconds)
+
+        with mock.patch.object(common, "run", fake):
+            code, out, _ = self.repo.call("python", RULE)
+        report = out["rules"][0]
+        self.assertIn(code, (0, 1))
+        self.assertEqual(report["survivors"], [])
+        self.assertEqual(len(report["timeouts"]), report["breaks"])
+        self.assertEqual(set(calls[1:]), {mutate.LEAST})
+
+    def test_rules_examined_at_once_give_the_report_of_one_at_a_time(self):
+        first = self.repo.call("python", RULE, RULE)
+        second = self.repo.call("python", RULE, RULE, "--jobs", "2")
+        self.assertEqual(first, second)
+        self.assertEqual(len(first[1]["rules"]), 2)
+
+    def test_the_limit_is_ten_times_the_plain_run_and_at_least_ten_s(self):
+        self.assertEqual(mutate._limit(0.2), 10)
+        self.assertEqual(mutate._limit(3.0), 31)
+
 
 class AsAProgram(unittest.TestCase):
     def test_it_runs_as_a_script(self):

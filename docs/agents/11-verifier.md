@@ -49,7 +49,7 @@ None with the implementer directly: its report goes to the orchestrator, which r
 | Then | `golden_one FLAVOUR RULE-ID --root WORKTREE` for every rule. It runs the checker on the samples and no test code | Fail the family with the differences it prints |
 | Then | `gate FLAVOUR test golden architecture complexity docs branch --root WORKTREE` | Fail the family with the failures it prints |
 | Then | `golden_lint FLAVOUR RULE-ID... --root WORKTREE` and `rules_lint FLAVOUR --root WORKTREE` | Fail the family with the problems it prints |
-| Last, only when all of the above pass | `mutate FLAVOUR RULE-ID... --root WORKTREE` | Not a failure in itself. Sort each finding into a missing sample or a harmless break |
+| Last, only when all of the above pass | `mutate FLAVOUR RULE-ID... --root WORKTREE --jobs 4`, every rule of the family in one call, in the foreground | Not a failure in itself. Sort each finding into a missing sample or a harmless break |
 
 All are run from the main checkout, each with `--root WORKTREE`. `rules_lint` still reads the approved rule texts from the main checkout.
 
