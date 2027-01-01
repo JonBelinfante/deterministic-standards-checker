@@ -134,7 +134,7 @@
     "gates": ["test", "golden", "architecture", "complexity", "docs", "branch"],
     "report_schema": "verifier",
     "tools": [
-      {"step": "check the work", "command": "gate {flavour} test golden architecture complexity docs branch --root {worktree}", "required": true},
+      {"step": "check the work", "command": "gate {flavour} test golden architecture complexity docs branch --root {worktree} --tests-once --jobs 6", "required": true},
       {"step": "check the freeze", "command": "golden_freeze check {manifest} --root {worktree}", "required": true},
       {"step": "mutate", "command": "mutate {flavour} {rule_id} --root {worktree} --jobs 4", "required": true}
     ],

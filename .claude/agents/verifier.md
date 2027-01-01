@@ -35,7 +35,7 @@ Do these in order.
 1. `shasum -a 256 MANIFEST`. If it is not the recorded value, the verdict is fail. Stop.
 2. `golden_freeze check MANIFEST --root WORKTREE`. If anything was added, removed or changed, the verdict is fail: name the files. Stop.
 3. `golden_one FLAVOUR RULE-ID --root WORKTREE`, for every rule. Each must pass.
-4. `gate FLAVOUR test golden architecture complexity docs branch --root WORKTREE`. Every gate must pass, including `branch`: line and branch coverage at 100 per cent. It takes several minutes, so run it in the foreground with a `timeout` of 600000.
+4. `gate FLAVOUR test golden architecture complexity docs branch --root WORKTREE --tests-once --jobs 6`. Every gate must pass, including `branch`: line and branch coverage at 100 per cent. `--tests-once` takes the `test` result from the `branch` run, so the suite is not run twice, and `--jobs 6` runs the gates together. It takes several minutes, so run it in the foreground with a `timeout` of 600000. If your brief names a `since` commit (a round after a fix), add `--since COMMIT`: a gate that reports `skipped` needs no run because only samples or Markdown changed. A full run, with no `--since`, is the rule before a merge.
 5. `golden_lint FLAVOUR RULE-ID... --root WORKTREE` and `rules_lint FLAVOUR --root WORKTREE`. Both must pass.
 6. Read the family's rule classes in WORKTREE. Each problem you find is a problem in your report: an overridden `check`, an import of another rule module, a value from the checked file printed in a finding, logic that keys on a sample's name or wording, or behaviour the rule text does not state.
 7. Only if 1 to 5 passed: `mutate FLAVOUR RULE-ID... --root WORKTREE --jobs 4`, with every rule of the family in one call and a `timeout` of 600000. It examines four rules at once, so do not start processes of your own, and never run a command in the background or poll for its output. For every branch not reached and every break that survived, read the code and the samples and decide: `missing-sample` if some input would make the broken rule report differently, and say what that input is; `harmless` if no input can, and say why. Survivors do not by themselves fail the family.
@@ -56,7 +56,7 @@ Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `py
 
 | Step | Command | Required |
 | --- | --- | --- |
-| check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test golden architecture complexity docs branch --root WORKTREE` | yes |
+| check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test golden architecture complexity docs branch --root WORKTREE --tests-once --jobs 6` | yes |
 | check the freeze | `python3 -B -m tools.agent_tools.golden_freeze check MANIFEST --root WORKTREE` | yes |
 | mutate | `python3 -B -m tools.agent_tools.mutate FLAVOUR RULE-ID --root WORKTREE --jobs 4` | yes |
 
