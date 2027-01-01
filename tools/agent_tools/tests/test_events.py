@@ -9,6 +9,7 @@ import io
 import json
 import os
 from pathlib import Path
+import runpy
 import tempfile
 import unittest
 from unittest import mock
@@ -249,3 +250,16 @@ class Command(_Case):
         code, _, err = self._run_main("--now", "soon")
         self.assertEqual(code, 2)
         self.assertIn("not a time", err)
+
+
+class AsAScript(unittest.TestCase):
+    """The status command runs as a script."""
+
+    def test_it_runs_as_a_script(self):
+        with (
+            mock.patch("sys.argv", ["status", "--now", "soon"]),
+            contextlib.redirect_stderr(io.StringIO()),
+            self.assertRaises(SystemExit) as caught,
+        ):
+            runpy.run_path(status.__file__, run_name="__main__")
+        self.assertEqual(caught.exception.code, 2)

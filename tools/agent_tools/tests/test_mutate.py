@@ -231,6 +231,15 @@ class TheRefusals(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(len(first[1]["rules"]), 2)
 
+    def test_a_progress_event_is_written_every_few_mutants(self):
+        with (
+            mock.patch.object(mutate, "EVERY", 1),
+            mock.patch.object(mutate.events, "log") as log,
+        ):
+            self.repo.call("python", RULE)
+        written = [call.args[2] for call in log.call_args_list]
+        self.assertIn(mutate.events.PROGRESS, written)
+
     def test_the_limit_is_ten_times_the_plain_run_and_at_least_ten_s(self):
         self.assertEqual(mutate._limit(0.2), 10)
         self.assertEqual(mutate._limit(3.0), 31)

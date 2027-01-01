@@ -9,13 +9,15 @@ __all__ = [
     "Flavour",
     "UsageError",
     "inside",
+    "in_parallel",
     "load_flavours",
     "render",
     "run",
     "tables",
 ]
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -249,3 +251,27 @@ def tables(markdown: str) -> list[list[dict[str, str]]]:
         for block in _blocks(markdown)
         if len(block) > 1 and _is_ruler(block[1])
     ]
+
+
+def in_parallel(
+    function: Callable[[object], object],
+    items: Sequence[object],
+    jobs: int,
+) -> list[object]:
+    """Apply a function to each item, up to `jobs` at a time.
+
+    With one job the items are done one after another in this thread,
+    so the coverage tool, which follows one thread, sees the code run.
+
+    Args:
+        function: What to do with an item.
+        items: The items.
+        jobs: How many to do at once.
+
+    Returns:
+        The results, in the order of the items, whatever the jobs.
+    """
+    if jobs <= 1:
+        return [function(item) for item in items]
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        return list(pool.map(function, items))

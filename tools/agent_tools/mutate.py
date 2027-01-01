@@ -32,7 +32,6 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
@@ -273,10 +272,9 @@ def _reports(
         message = ("mutate supports only a flavour whose registry lists "
                    "family modules, as Python's does")
         raise common.UsageError(message)
-    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
-        futures = [pool.submit(_one, source, flavour, rule)
-                   for rule in rules]
-        return [future.result() for future in futures]
+    return common.in_parallel(
+        lambda rule: _one(source, flavour, rule), rules, jobs
+    )
 
 
 def main(argv: Sequence[str] | None = None) -> int:

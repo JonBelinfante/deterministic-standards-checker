@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Callable, Sequence
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import hashlib
 from pathlib import Path
@@ -400,8 +399,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if problem:
         print(f"gate: {problem}", file=sys.stderr)
         return EXIT_USAGE
-    with ThreadPoolExecutor(max_workers=max(1, arguments.jobs)) as pool:
-        results = list(pool.map(lambda name: _one(context, name), names))
+    results = common.in_parallel(
+        lambda name: _one(context, name), names, arguments.jobs
+    )
     code = _exit_code(results)
     report = {"flavour": arguments.flavour, "gates": results,
               PASSED: code == EXIT_OK}

@@ -9,6 +9,7 @@ import io
 import json
 import os
 from pathlib import Path
+import runpy
 import tempfile
 import unittest
 from unittest import mock
@@ -113,6 +114,40 @@ class TheSplit(unittest.TestCase):
         records = [{"type": "user"}, json.loads(_line("assistant", 1))]
         run = report.split(records, IDLE)
         self.assertEqual(run.active + run.idle, 0)
+
+
+class TheOddRecords(unittest.TestCase):
+    """Records that lack a time, a list of blocks or a tool call."""
+
+    def test_a_time_that_is_not_a_time_is_no_time(self):
+        self.assertIsNone(report._time({"timestamp": "yesterday"}))
+        self.assertIsNone(report._time({}))
+
+    def test_a_message_of_plain_text_has_no_blocks(self):
+        self.assertEqual(report._blocks({"message": {"content": "hi"}}), [])
+        self.assertEqual(report._blocks({}), [])
+
+    def test_a_reply_that_calls_no_tool_has_no_kind(self):
+        record = json.loads(_line("assistant", 0))
+        self.assertEqual(report._call_kind(record), "")
+        block = {"type": "assistant",
+                 "message": {"content": [{"type": "text"}]}}
+        self.assertEqual(report._call_kind(block), "")
+
+    def test_a_meta_file_that_is_not_an_object_gives_an_unknown_role(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "agent-a.jsonl"
+            path.with_suffix(".meta.json").write_text("[]", encoding=ENCODING)
+            self.assertEqual(report._role(path), "unknown")
+
+    def test_it_runs_as_a_script(self):
+        with (
+            mock.patch("sys.argv", ["report", "--transcripts", "/no/such"]),
+            contextlib.redirect_stderr(io.StringIO()),
+            self.assertRaises(SystemExit) as caught,
+        ):
+            runpy.run_path(report.__file__, run_name="__main__")
+        self.assertEqual(caught.exception.code, 2)
 
 
 class TheReport(_Case):
