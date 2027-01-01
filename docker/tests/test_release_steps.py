@@ -124,7 +124,7 @@ class TheReleaseSteps(unittest.TestCase):
             release, "archive_plugin", return_value="dist/a.tar.gz"
         ), mock.patch.object(
             release.release_pack, "build", return_value=["p"]
-        ):
+        ), mock.patch.object(release.release_ci, "check_against_ci"):
             release.release("dockerfile-v0.1.0", dry_run=True)
         self.assertEqual(calls, [["make", "py-release"]])
 
@@ -154,6 +154,8 @@ class TheReleaseSteps(unittest.TestCase):
                 return_value="dist/dockerfile-standard-plugin-0.1.0.tar.gz",
             ), mock.patch.object(
                 release.release_pack, "build", return_value=[]
+            ), mock.patch.object(
+                release.release_ci, "check_against_ci"
             ), mock.patch.object(release, "ROOT", root):
                 release.release("dockerfile-v0.1.0", dry_run=False)
         self.assertEqual(

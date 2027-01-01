@@ -26,8 +26,9 @@ import re
 import subprocess
 import sys
 import tarfile
+import tempfile
 
-from tools import bump_version, release_pack
+from tools import bump_version, release_ci, release_pack
 from tools.release_common import ENCODING, ROOT, ReleaseError
 
 EXIT_OK = 0
@@ -226,6 +227,11 @@ def release(tag: str, *, dry_run: bool) -> None:
     print("building the release pack")
     for path in release_pack.build(ROOT, version, ROOT / DIST):
         print(path)
+    print("comparing the checksum with the CI build of this commit")
+    with tempfile.TemporaryDirectory() as folder:
+        release_ci.check_against_ci(
+            ROOT / DIST / release_pack.CHECKSUM, Path(folder), run
+        )
     if dry_run:
         print(f"dry run: {tag} not tagged, pushed or published")
         return

@@ -84,6 +84,7 @@ def _fake_steps(calls):
         check_git_state=mock.DEFAULT,
         run=lambda command, **kw: calls.append(command) or "",
         archive_plugin=mock.Mock(return_value="dist/a.tar.gz"),
+        release_ci=mock.Mock(),
     )
 
 
