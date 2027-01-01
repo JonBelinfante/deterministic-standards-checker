@@ -18,8 +18,8 @@ On 30 December 2026 the checker was audited against the design and the constitut
 
 ## Open and accepted (not for now)
 
-1. **The plugin** has not been run live in Claude Code. AC16 can be shown only after a release, and `java-release.yml` has never run.
-2. **Untested claim.** That the built file runs on a runner with no Java is the design of the `clean` job. It was not shown on a machine without Java. The word "proved" is not used for it.
+1. **The plugin** was tried live in Claude Code (Jon, 1 January 2027). Closed.
+2. **The built file runs with no Java.** Tested (Jon, 1 January 2027). Closed.
 3. **Mutation.** Seven mutants survive (six in TYPE-004, one in STRUCT-007). They were judged equivalent by reading, not proven.
 4. **Fix examples.** Of 159 pieces of code in backticks in the fix texts, 100 were checked by the checker. 55 bare words or fragments were not tested, and 4 are "not this" examples.
 5. **Open from the reasons proposal** (`java/docs/design/java-why-rewrite.md`): text or fix changes for NAME-011, SEC-002, SEC-003 and DOC-007; build notes in API-001, API-002, STRUCT-007, ANN-001 and FUNC-001; reasons for CLS-007, ANN-003 and ANN-004; gaps in the harm stated by SEC-001, SEC-002 and SEC-003. Each needs Jon's approval.
