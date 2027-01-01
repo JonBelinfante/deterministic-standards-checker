@@ -8,7 +8,10 @@ Usage:
 The clause lists in tools/clauses/ are Python files that `make
 py-clauses` executes, and an agent writes them. Run this before that
 target. Each file is parsed and never run, and may hold only a
-docstring and assignments of constants, names, lists and tuples.
+docstring and assignments of constants, names, lists and tuples. A
+constant may not be named with a word that the Python standard reads as
+a secret (PASSWORD, SECRET, TOKEN, KEY, PRIVATE and so on, SEC-006): a
+name like that costs a re-freeze after the samples are frozen.
 
 Exit codes:
     0  every clause list is data.
@@ -32,6 +35,15 @@ EXIT_FAILED = 1
 EXIT_USAGE = 2
 VALUES = (ast.Constant, ast.Name, ast.List, ast.Tuple, ast.Load)
 ALL = "__all__"
+# The words of SEC-006 in python/pythoncheck/standard.py, copied because
+# a tool never imports a flavour.
+SENSITIVE = frozenset({
+    "PASSWORD", "PASSWD", "SECRET", "TOKEN", "KEY", "CREDENTIAL",
+    "CREDENTIALS", "PRIVATE",
+})
+CHECKSUM_ENDINGS = frozenset({
+    "FILE", "PATH", "DIR", "SHA256", "SHA512", "CHECKSUM", "DIGEST",
+})
 
 
 def _is_docstring(node: ast.stmt) -> bool:
@@ -47,16 +59,35 @@ def _target_is_plain(node: ast.Assign) -> bool:
     return plain and not dunder
 
 
-def _statement_problem(node: ast.stmt) -> str:
-    if _is_docstring(node):
-        return ""
-    if not isinstance(node, ast.Assign) or not _target_is_plain(node):
-        return f"line {node.lineno}: only assignments to plain names"
+def _sensitive(name: str) -> bool:
+    parts = name.upper().split("_")
+    return bool(SENSITIVE.intersection(parts)) and (
+        parts[-1] not in CHECKSUM_ENDINGS
+    )
+
+
+def _name_problem(node: ast.Assign) -> str:
+    for target in node.targets:
+        if isinstance(target, ast.Name) and _sensitive(target.id):
+            return (f"line {node.lineno}: {target.id} reads as a secret "
+                    "(SEC-006): rename it")
+    return ""
+
+
+def _value_problem(node: ast.Assign) -> str:
     for inner in ast.walk(node.value):
         if not isinstance(inner, VALUES):
             return (f"line {node.lineno}: {type(inner).__name__} is not "
                     "allowed, only constants, names, lists and tuples")
     return ""
+
+
+def _statement_problem(node: ast.stmt) -> str:
+    if _is_docstring(node):
+        return ""
+    if not isinstance(node, ast.Assign) or not _target_is_plain(node):
+        return f"line {node.lineno}: only assignments to plain names"
+    return _name_problem(node) or _value_problem(node)
 
 
 def _file_problems(path: Path) -> list[str]:

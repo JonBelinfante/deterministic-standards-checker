@@ -39,7 +39,7 @@ The flavour's folder, the rule IDs of one family, and the task name for your rep
 
    Give every sample its `.expected` file beside it: empty for a pass; for a fail, one `line:column` for each finding of this rule, both counted from 1, the column in characters. Count them from the text you wrote, and check them.
 6. Add boundary samples (at a limit, and one beyond it) and look-alikes (code that resembles a fault and is not one). Every sample must be named by a clause.
-7. Write the clause list in `tools/clauses/`. It may contain only a docstring and assignments of strings, numbers, names, lists and tuples: no imports, calls or f-strings. A checker refuses anything else.
+7. Write the clause list in `tools/clauses/`. It may contain only a docstring and assignments of strings, numbers, names, lists and tuples: no imports, calls or f-strings. A checker refuses anything else. Never name a constant with a word that reads as a secret (`PRIVATE`, `SECRET`, `TOKEN`, `KEY`, `PASSWORD`, `CREDENTIAL`): the checker refuses it, and a rename after the freeze costs a re-freeze.
 8. Do not write `clauses.txt`. It is generated after you finish.
 
 ## When the rule text is unclear

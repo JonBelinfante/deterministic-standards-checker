@@ -73,11 +73,11 @@ Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `py
 
 | Step | Command | Required |
 | --- | --- | --- |
-| write and check the report | `python3 -B -m tools.agent_tools.report_check ROLE --write TASK` | yes |
 | check the imported rows | `python3 -B -m tools.agent_tools.rules_lint FLAVOUR` | yes |
 | check a rule | `python3 -B -m tools.agent_tools.golden_one FLAVOUR RULE-ID` | yes |
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture complexity docs` | yes |
 | find the survivors | `python3 -B -m tools.agent_tools.mutate FLAVOUR RULE-ID --jobs 4` | yes |
+| write and check the report | `python3 -B -m tools.agent_tools.report_check ROLE --write TASK` | yes |
 
 Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK rule-implementer`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
 

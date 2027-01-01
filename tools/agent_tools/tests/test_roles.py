@@ -93,6 +93,30 @@ class Refusals(unittest.TestCase):
         self.assertIn("missing schema", str(caught.exception))
 
 
+class TheStepGraph(unittest.TestCase):
+    def test_the_verifier_runs_the_gates_and_the_freeze_check_together(self):
+        self.assertEqual(roles.get("verifier").waves(), [
+            ["check the work", "check the freeze"], ["mutate"],
+        ])
+
+    def test_a_role_with_no_after_has_one_wave(self):
+        self.assertEqual(len(roles.get("facts-builder").waves()), 1)
+
+    def test_a_role_with_no_tools_has_no_wave(self):
+        self.assertEqual(roles.get("clause-author").waves(), [])
+
+    def test_an_after_that_names_a_later_step_is_refused(self):
+        record = json.loads(roles.ROLES_FILE.read_text(encoding=ENCODING))
+        record["verifier"]["tools"][0]["after"] = ["mutate"]
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = Path(folder.name) / "roles.json"
+        path.write_text(json.dumps(record), encoding=ENCODING)
+        with self.assertRaises(common.UsageError) as caught:
+            roles.load(path)
+        self.assertIn("not listed before it", str(caught.exception))
+
+
 class TheCommand(unittest.TestCase):
     def _main(self, *argv):
         out, err = io.StringIO(), io.StringIO()
@@ -109,6 +133,11 @@ class TheCommand(unittest.TestCase):
         code, out, _ = self._main("verifier")
         self.assertEqual(code, 0)
         self.assertIn("golden", json.loads(out)["verifier"]["gates"])
+
+    def test_the_waves_of_a_role(self):
+        code, out, _ = self._main("verifier", "--waves")
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)[1], ["mutate"])
 
     def test_an_unknown_role(self):
         code, _, err = self._main("cook")
