@@ -117,9 +117,11 @@ def _run(
     folder: Path,
     group: list[golden.Sample],
     rule: str,
+    *,
+    seconds: int,
 ) -> dict[str, list[str]]:
     command = _command(flavour, folder, group)
-    done = common.run(command, root / flavour.folder, SECONDS)
+    done = common.run(command, root / flavour.folder, seconds)
     if done.code not in ANSWERED:
         text = done.output.replace(f"{root}/", "").strip()[:MAX_SHOWN]
         message = f"the checker gave no verdict (exit {done.code}): {text}"
@@ -145,18 +147,20 @@ def _positions(
     flavour: common.Flavour,
     group: list[golden.Sample],
     rule: str,
+    *,
+    seconds: int,
 ) -> dict[str, list[str]]:
     folder = golden.folder_of(root, flavour, rule)
     judged = judged_path(folder, group[0]) if len(group) == 1 else None
     if judged is None:
-        return _run(root, flavour, folder, group, rule)
+        return _run(root, flavour, folder, group, rule, seconds=seconds)
     with tempfile.TemporaryDirectory() as temporary:
         base = Path(temporary).resolve()
         target = base / judged
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(group[0].path, target)
         staged = golden.Sample(group[0].kind, target)
-        found = _run(root, flavour, base, [staged], rule)
+        found = _run(root, flavour, base, [staged], rule, seconds=seconds)
     return {group[0].name: found.get(judged, [])}
 
 
@@ -179,7 +183,8 @@ def _compare(
 
 
 def results(
-    root: Path, flavour: common.Flavour, rule: str
+    root: Path, flavour: common.Flavour, rule: str,
+    seconds: int = SECONDS,
 ) -> list[dict[str, object]]:
     """Run one rule's golden samples in a checkout of the repository.
 
@@ -187,6 +192,7 @@ def results(
         root: The root of the checkout.
         flavour: The flavour of the rule.
         rule: The full rule identifier.
+        seconds: How long one run of the checker may take.
 
     Returns:
         For each sample, whether it gave its recorded result and how it
@@ -207,7 +213,7 @@ def results(
         raise common.CannotRunError(message)
     got: dict[str, list[str]] = {}
     for group in _groups(folder, found):
-        got.update(_positions(root, flavour, group, rule))
+        got.update(_positions(root, flavour, group, rule, seconds=seconds))
     return [
         _compare(item, got.get(item.name, []), positions=flavour.positions)
         for item in found

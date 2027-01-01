@@ -38,7 +38,7 @@ Do these in order.
 4. `gate FLAVOUR test golden architecture complexity docs branch --root WORKTREE`. Every gate must pass, including `branch`: line and branch coverage at 100 per cent. It takes several minutes, so run it in the foreground with a `timeout` of 600000.
 5. `golden_lint FLAVOUR RULE-ID... --root WORKTREE` and `rules_lint FLAVOUR --root WORKTREE`. Both must pass.
 6. Read the family's rule classes in WORKTREE. Each problem you find is a problem in your report: an overridden `check`, an import of another rule module, a value from the checked file printed in a finding, logic that keys on a sample's name or wording, or behaviour the rule text does not state.
-7. Only if 1 to 5 passed: `mutate FLAVOUR RULE-ID... --root WORKTREE`. For every branch not reached and every break that survived, read the code and the samples and decide: `missing-sample` if some input would make the broken rule report differently, and say what that input is; `harmless` if no input can, and say why. Survivors do not by themselves fail the family.
+7. Only if 1 to 5 passed: `mutate FLAVOUR RULE-ID... --root WORKTREE --jobs 4`, with every rule of the family in one call and a `timeout` of 600000. It examines four rules at once, so do not start processes of your own, and never run a command in the background or poll for its output. For every branch not reached and every break that survived, read the code and the samples and decide: `missing-sample` if some input would make the broken rule report differently, and say what that input is; `harmless` if no input can, and say why. Survivors do not by themselves fail the family.
 
 ## The verdict
 
@@ -58,7 +58,7 @@ Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `py
 | --- | --- | --- |
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test golden architecture complexity docs branch --root WORKTREE` | yes |
 | check the freeze | `python3 -B -m tools.agent_tools.golden_freeze check MANIFEST --root WORKTREE` | yes |
-| mutate | `python3 -B -m tools.agent_tools.mutate FLAVOUR RULE-ID --root WORKTREE` | yes |
+| mutate | `python3 -B -m tools.agent_tools.mutate FLAVOUR RULE-ID --root WORKTREE --jobs 4` | yes |
 
 Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK verifier`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
 

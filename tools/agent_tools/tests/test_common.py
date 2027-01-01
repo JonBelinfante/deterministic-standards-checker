@@ -73,3 +73,15 @@ class TheTables(unittest.TestCase):
     def test_a_row_of_the_wrong_width_is_refused(self):
         with self.assertRaisesRegex(common.UsageError, "cells"):
             common.tables("| A | B |\n|---|---|\n| only |\n")
+
+
+class TheParallelMap(unittest.TestCase):
+    """Work done one at a time or at once gives the same results."""
+
+    def test_the_results_keep_the_order_of_the_items(self):
+        for jobs in (0, 1, 3):
+            with self.subTest(jobs=jobs):
+                found = common.in_parallel(
+                    lambda item: item * 2, [3, 1, 2], jobs
+                )
+                self.assertEqual(found, [6, 2, 4])

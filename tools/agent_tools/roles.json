@@ -136,7 +136,7 @@
     "tools": [
       {"step": "check the work", "command": "gate {flavour} test golden architecture complexity docs branch --root {worktree}", "required": true},
       {"step": "check the freeze", "command": "golden_freeze check {manifest} --root {worktree}", "required": true},
-      {"step": "mutate", "command": "mutate {flavour} {rule_id} --root {worktree}", "required": true}
+      {"step": "mutate", "command": "mutate {flavour} {rule_id} --root {worktree} --jobs 4", "required": true}
     ],
     "progress_steps": ["read the progress file", "gates", "freeze check", "golden_lint", "mutation", "verdict", "report"],
     "size": 80000

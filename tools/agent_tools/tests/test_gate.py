@@ -414,3 +414,22 @@ class TheEntryPoint(unittest.TestCase):
         ):
             runpy.run_path(gate.__file__, run_name="__main__")
         self.assertEqual(caught.exception.code, 0)
+
+
+class TheJobsOption(Fixture):
+    """Gates run at once give the report of gates run one at a time."""
+
+    def _report(self, *arguments):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = gate.main([COMPOSE, "architecture", "docs", "golden",
+                              *arguments])
+        return code, out.getvalue()
+
+    def test_the_report_does_not_depend_on_the_number_of_jobs(self):
+        self._patch(
+            common, "run",
+            lambda command, cwd, seconds: common.Done(0, PASSING),
+        )
+        self.assertEqual(self._report(), self._report("--jobs", "3"))
+        self.assertEqual(self._report()[0], 0)

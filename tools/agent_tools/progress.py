@@ -30,12 +30,13 @@ from pathlib import Path
 import re
 import sys
 
-from tools.agent_tools import common, roles
+from tools.agent_tools import common, events, roles
 
 ENCODING = "utf-8"
 EXIT_OK = 0
 EXIT_USAGE = 2
 FOLDER = Path(".agent") / "progress"
+TOOL = "progress"
 STEP = re.compile(r"^- \[([ x])\] (.+)$", re.MULTILINE)
 ROLE_LINE = re.compile(r"^Role: (\S+)$", re.MULTILINE)
 FILE_LINE = re.compile(r"^- `([^`]+)`$", re.MULTILINE)
@@ -231,6 +232,7 @@ def done(
     names = tuple(dict.fromkeys([*state.files, *files]))
     new = State(task, state.role, steps, names, gate or state.gate)
     _save(root, new)
+    events.log(root, TOOL, events.STEP, task=task, step=step)
     return new
 
 
@@ -249,7 +251,7 @@ def describe(state: State) -> str:
 
 
 def _parse(argv: Sequence[str]) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(prog="progress", description=__doc__)
+    parser = argparse.ArgumentParser(prog=TOOL, description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     start = commands.add_parser("init")
     start.add_argument(TASK)

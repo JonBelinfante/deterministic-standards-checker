@@ -219,6 +219,11 @@ SOURCES = tuple(FIXTURES.values()) + tuple(
 
 
 class Random(unittest.TestCase):
+    """The quick random tests; the slow ones have classes of their own.
+
+    The coverage tool shares work by test class.
+    """
+
     def test_the_comfort_files_are_found(self):
         self.assertGreaterEqual(len(COMFORT), 6)
         for path in COMFORT:
@@ -226,54 +231,10 @@ class Random(unittest.TestCase):
                 parse(path.read_bytes()).state, "parsed", path.name
             )
 
-    def test_random_bytes(self):
-        generator = random.Random(20261223)
-        for _ in range(CASES):
-            data = bytes(
-                generator.randrange(256)
-                for _ in range(generator.randint(0, 80))
-            )
-            _hold_together(self, data, parse(data))
 
-    def test_random_bytes_from_the_alphabet_of_java(self):
-        generator = random.Random(31)
-        alphabet = b"abcxyz019 \t\r\n{}()[]<>;,.=+-*/&|!?:@\"'\\_$#%^~"
-        for _ in range(CASES):
-            data = bytes(
-                generator.choice(alphabet)
-                for _ in range(generator.randint(0, 80))
-            )
-            _hold_together(self, data, parse(data))
 
-    def test_random_sequences_of_tokens(self):
-        generator = random.Random(7)
-        for _ in range(CASES):
-            count = generator.randint(0, 40)
-            text = "".join(
-                generator.choice(PIECES) + generator.choice((" ", "", "\n"))
-                for _ in range(count)
-            )
-            data = text.encode("utf-8")
-            _hold_together(self, data, parse(data))
 
-    def test_a_token_deleted_doubled_or_swapped(self):
-        generator = random.Random(11)
-        refused = 0
-        for _ in range(CASES):
-            text = mutate_up_to(generator.choice(SOURCES), generator, 3)
-            data = text.encode("utf-8")
-            result = parse(data)
-            _hold_together(self, data, result)
-            refused += result.state != "parsed"
-        self.assertGreater(refused, CASES // 10)
 
-    def test_bytes_changed_in_a_file(self):
-        generator = random.Random(13)
-        sources = [text.encode("utf-8") for text in SOURCES if text]
-        for _ in range(CASES):
-            data = bytearray(generator.choice(sources))
-            change_up_to(data, generator, 4)
-            _hold_together(self, bytes(data), parse(bytes(data)))
 
     def test_the_same_bytes_give_the_same_result(self):
         generator = random.Random(17)
@@ -296,3 +257,72 @@ class Random(unittest.TestCase):
                 data = text[: token.end].encode("utf-8")
                 with self.subTest(name=name, cut=token.end):
                     _hold_together(self, data, parse(data))
+
+
+class RandomBytes(unittest.TestCase):
+    """Random bytes, in a class of their own to share the work."""
+
+    def test_random_bytes(self):
+        generator = random.Random(20261223)
+        for _ in range(CASES):
+            data = bytes(
+                generator.randrange(256)
+                for _ in range(generator.randint(0, 80))
+            )
+            _hold_together(self, data, parse(data))
+
+
+class RandomBytesOfJava(unittest.TestCase):
+    """Random bytes of Java's alphabet, in a class of their own."""
+
+    def test_random_bytes_from_the_alphabet_of_java(self):
+        generator = random.Random(31)
+        alphabet = b"abcxyz019 \t\r\n{}()[]<>;,.=+-*/&|!?:@\"'\\_$#%^~"
+        for _ in range(CASES):
+            data = bytes(
+                generator.choice(alphabet)
+                for _ in range(generator.randint(0, 80))
+            )
+            _hold_together(self, data, parse(data))
+
+
+class RandomTokens(unittest.TestCase):
+    """Random tokens, in a class of their own."""
+
+    def test_random_sequences_of_tokens(self):
+        generator = random.Random(7)
+        for _ in range(CASES):
+            count = generator.randint(0, 40)
+            text = "".join(
+                generator.choice(PIECES) + generator.choice((" ", "", "\n"))
+                for _ in range(count)
+            )
+            data = text.encode("utf-8")
+            _hold_together(self, data, parse(data))
+
+
+class ChangedTokens(unittest.TestCase):
+    """Changed tokens, in a class of their own."""
+
+    def test_a_token_deleted_doubled_or_swapped(self):
+        generator = random.Random(11)
+        refused = 0
+        for _ in range(CASES):
+            text = mutate_up_to(generator.choice(SOURCES), generator, 3)
+            data = text.encode("utf-8")
+            result = parse(data)
+            _hold_together(self, data, result)
+            refused += result.state != "parsed"
+        self.assertGreater(refused, CASES // 10)
+
+
+class ChangedBytes(unittest.TestCase):
+    """Changed bytes, in a class of their own."""
+
+    def test_bytes_changed_in_a_file(self):
+        generator = random.Random(13)
+        sources = [text.encode("utf-8") for text in SOURCES if text]
+        for _ in range(CASES):
+            data = bytearray(generator.choice(sources))
+            change_up_to(data, generator, 4)
+            _hold_together(self, bytes(data), parse(bytes(data)))
