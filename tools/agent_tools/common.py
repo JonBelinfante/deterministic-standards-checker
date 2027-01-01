@@ -23,6 +23,10 @@ import json
 from pathlib import Path
 import subprocess
 
+from tools.agent_tools import events
+
+ROOT = Path(__file__).resolve().parents[2]
+BEAT_SECONDS = 60
 FLAVOURS_FILE = Path(__file__).resolve().parent / "flavours.json"
 ENCODING = "utf-8"
 INDENT = 2
@@ -138,8 +142,31 @@ def load_flavours(path: Path = FLAVOURS_FILE) -> dict[str, Flavour]:
     return {**proposed, **flavours}
 
 
+def _wait(
+    child: subprocess.Popen[str], command: Sequence[str], seconds: int
+) -> tuple[str, str]:
+    # Wait for the child, and write a progress line each BEAT seconds.
+    waited = 0.0
+    while waited < seconds:
+        step = min(BEAT_SECONDS, seconds - waited)
+        try:
+            return child.communicate(timeout=step)
+        except subprocess.TimeoutExpired:
+            waited += step
+            events.log(ROOT, "run", events.PROGRESS,
+                       command=" ".join(command[:4]), waited=int(waited))
+    child.kill()
+    child.communicate()
+    message = f"timed out after {seconds} seconds: {command[0]}"
+    raise CannotRunError(message)
+
+
 def run(command: Sequence[str], cwd: Path, seconds: int) -> Done:
     """Run a child process and keep what it writes.
+
+    A command that takes more than a minute writes a progress line to
+    the event log each minute, with the seconds it has run, so that a
+    long gate is seen to be alive.
 
     Args:
         command: The command and its arguments.
@@ -153,17 +180,15 @@ def run(command: Sequence[str], cwd: Path, seconds: int) -> Done:
         CannotRunError: The command is missing or took too long.
     """
     try:
-        done = subprocess.run(
-            list(command), cwd=cwd, capture_output=True, text=True,
-            check=False, timeout=seconds,
+        child = subprocess.Popen(
+            list(command), cwd=cwd, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, text=True,
         )
     except FileNotFoundError as error:
         message = f"command not found: {command[0]}"
         raise CannotRunError(message) from error
-    except subprocess.TimeoutExpired as error:
-        message = f"timed out after {seconds} seconds: {command[0]}"
-        raise CannotRunError(message) from error
-    return Done(done.returncode, done.stdout + done.stderr)
+    out, err = _wait(child, command, seconds)
+    return Done(child.returncode, out + err)
 
 
 def render(value: object) -> str:

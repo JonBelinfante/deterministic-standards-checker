@@ -18,6 +18,7 @@ from javacheck.syntax.parse import Parsed, parse
 from tests.test_syntax_fixtures import FIXTURES
 
 CASES = 10_000
+SHARDS = 4
 COMFORT = sorted(
     (Path(__file__).parent.parent / "testdata" / "comfort").rglob("*.java")
 )
@@ -301,19 +302,45 @@ class RandomTokens(unittest.TestCase):
             _hold_together(self, data, parse(data))
 
 
+def _changed_tokens(test, seed):
+    # A quarter of the cases of the changed-token test, from one seed.
+    generator = random.Random(seed)
+    refused = 0
+    for _ in range(CASES // SHARDS):
+        text = mutate_up_to(generator.choice(SOURCES), generator, 3)
+        data = text.encode("utf-8")
+        result = parse(data)
+        _hold_together(test, data, result)
+        refused += result.state != "parsed"
+    test.assertGreater(refused, CASES // SHARDS // 10)
+
+
 class ChangedTokens(unittest.TestCase):
-    """Changed tokens, in a class of their own."""
+    """Changed tokens, a quarter of the cases, in a class of its own."""
 
     def test_a_token_deleted_doubled_or_swapped(self):
-        generator = random.Random(11)
-        refused = 0
-        for _ in range(CASES):
-            text = mutate_up_to(generator.choice(SOURCES), generator, 3)
-            data = text.encode("utf-8")
-            result = parse(data)
-            _hold_together(self, data, result)
-            refused += result.state != "parsed"
-        self.assertGreater(refused, CASES // 10)
+        _changed_tokens(self, 11)
+
+
+class ChangedTokensSecond(unittest.TestCase):
+    """Changed tokens, the second quarter of the cases."""
+
+    def test_a_token_deleted_doubled_or_swapped(self):
+        _changed_tokens(self, 1011)
+
+
+class ChangedTokensThird(unittest.TestCase):
+    """Changed tokens, the third quarter of the cases."""
+
+    def test_a_token_deleted_doubled_or_swapped(self):
+        _changed_tokens(self, 2011)
+
+
+class ChangedTokensFourth(unittest.TestCase):
+    """Changed tokens, the last quarter of the cases."""
+
+    def test_a_token_deleted_doubled_or_swapped(self):
+        _changed_tokens(self, 3011)
 
 
 class ChangedBytes(unittest.TestCase):

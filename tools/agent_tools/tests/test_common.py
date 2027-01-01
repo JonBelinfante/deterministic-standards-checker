@@ -6,6 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 
 from tools.agent_tools import common
 
@@ -27,6 +28,25 @@ class TheChildProcess(unittest.TestCase):
         script = "import time; time.sleep(30)"
         with self.assertRaisesRegex(common.CannotRunError, "timed out"):
             common.run([sys.executable, "-c", script], ROOT, 0)
+
+
+class TheHeartbeat(unittest.TestCase):
+    def test_a_long_command_writes_progress_lines(self):
+        script = "import time; time.sleep(1.5)"
+        with (
+            mock.patch.object(common, "BEAT_SECONDS", 0.5),
+            mock.patch.object(common.events, "log") as log,
+        ):
+            done = common.run([sys.executable, "-c", script], ROOT, SECONDS)
+        self.assertEqual(done.code, 0)
+        self.assertGreaterEqual(log.call_count, 2)
+        self.assertEqual(log.call_args.args[1:3], ("run", "progress"))
+        self.assertGreater(log.call_args.kwargs["waited"], 0)
+
+    def test_a_quick_command_writes_none(self):
+        with mock.patch.object(common.events, "log") as log:
+            common.run([sys.executable, "-c", "pass"], ROOT, SECONDS)
+        log.assert_not_called()
 
 
 class TheJson(unittest.TestCase):
