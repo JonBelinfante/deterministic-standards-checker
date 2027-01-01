@@ -22,11 +22,11 @@ On 30 December 2026 the checker was audited against the design and the constitut
 2. **The built file runs with no Java.** Tested (Jon, 1 January 2027). Closed.
 3. **Mutation.** Seven mutants survive (six in TYPE-004, one in STRUCT-007). They were judged equivalent by reading, not proven.
 4. **Fix examples.** Of 159 pieces of code in backticks in the fix texts, 100 were checked by the checker. 55 bare words or fragments were not tested, and 4 are "not this" examples.
-5. **Open from the reasons proposal** (`java/docs/design/java-why-rewrite.md`): text or fix changes for NAME-011, SEC-002, SEC-003 and DOC-007; build notes in API-001, API-002, STRUCT-007, ANN-001 and FUNC-001; reasons for CLS-007, ANN-003 and ANN-004; gaps in the harm stated by SEC-001, SEC-002 and SEC-003. Each needs Jon's approval.
-6. **Principle links.** SEC-002 and ten weak links (LAY-002, STRUCT-008, IMM-001, SEC-001, SEC-004, CLS-005, API-002, IDIOM-009, OPT-004, API-005) stand as judgement calls.
-7. **The 62 scripts under `java/docs/design/proxy/`** do not conform to the Python standard. They are outside scope.
-8. **`tools/test_tools.py`** has a Python-standard finding (more than 500 lines) that predates the Java build.
-9. **`SECURITY.md`** names stale Bash and Python versions (not Java's).
+5. **The reasons proposal** (`java/docs/design/java-why-rewrite.md`). Approved by Jon on 1 January 2027. Checked the same day: every change it proposed is already in `rules-approved.json` (standard version 2, decisions 020 to 025). No rule text, reason or fix names a build note any more, except FUNC-001, which keeps the Checkstyle version because it defines the count. The words "proxy" in CLS-001, CLS-002 and CLS-004 stay as they are, because a change to them would need a new standard version. Closed.
+6. **Principle links.** SEC-002 and ten weak links stand as judgement calls. Approved by Jon on 1 January 2027. Closed.
+7. **The 62 scripts under `java/docs/design/proxy/`** do not conform to the Python standard. Out of scope, confirmed by Jon on 1 January 2027. Closed.
+8. **`tools/test_tools.py`** was over 500 lines. Split on 1 January 2027: the ship tests moved to `tools/test_ship.py`. `tools/ship_release.py` line 9 was rewrapped. Closed.
+9. **`SECURITY.md`** named stale versions. Brought up to date on 1 January 2027 (Java `java-v0.2.0` added). Closed.
 
 ## Retrospective changes to do (not for now)
 
