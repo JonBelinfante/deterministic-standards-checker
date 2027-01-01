@@ -183,6 +183,7 @@ class TheRelease(unittest.TestCase):
             mock.patch.object(release.release_pack, "build",
                               return_value=[Path("p")]),
             mock.patch.object(release, "publish") as publish,
+            mock.patch.object(release.release_ci, "check_against_ci"),
             contextlib.redirect_stdout(io.StringIO()) as out,
         ):
             release.release(f"python-v{CURRENT}", dry_run=True)
@@ -199,6 +200,7 @@ class TheRelease(unittest.TestCase):
             mock.patch.object(release.release_pack, "build",
                               return_value=[]),
             mock.patch.object(release, "publish") as publish,
+            mock.patch.object(release.release_ci, "check_against_ci"),
             contextlib.redirect_stdout(io.StringIO()),
         ):
             release.release(f"python-v{CURRENT}", dry_run=False)
