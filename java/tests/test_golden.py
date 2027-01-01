@@ -126,6 +126,13 @@ class TheGoldenSamples(unittest.TestCase):
     def test_no_java_file_is_a_stray(self):
         self.assertEqual(stray_files(GOLDEN), [])
 
+    def test_every_family_has_its_own_class_of_slow_tests(self):
+        built = {
+            rule.rule_id.rsplit("-", 1)[0] for rule in registry.all_rules()
+        }
+        classes = {kind.family for kind in _OneFamily.__subclasses__()}
+        self.assertEqual(built, classes)
+
     def test_every_built_rule_has_both_kinds_of_sample(self):
         for rule in registry.all_rules():
             for kind in KINDS:
@@ -152,17 +159,161 @@ class TheGoldenSamples(unittest.TestCase):
                 with self.subTest(rule=rule.rule_id, sample=path.name):
                     self.assertEqual(bool(_expected(path)), fails)
 
+
+class _OneFamily(unittest.TestCase):
+    """The slow golden tests for the rules of one family.
+
+    The coverage tool shares work by test class, so the samples are
+    judged in a class for each family, not in one class for all of
+    them. One long class would set the time of the whole run.
+    """
+
+    family = ""
+
+    def _rules(self):
+        return [
+            rule
+            for rule in registry.all_rules()
+            if rule.rule_id.rsplit("-", 1)[0] == self.family
+        ]
+
     def test_every_built_rule_gives_the_recorded_findings(self):
-        for rule in registry.all_rules():
+        for rule in self._rules():
             for path in _samples(rule.rule_id):
                 with self.subTest(rule=rule.rule_id, sample=path.name):
                     self.assertEqual(_alone(rule, path), _expected(path))
 
     def test_a_whole_run_agrees_with_the_rule_alone(self):
-        for rule in registry.all_rules():
+        for rule in self._rules():
             for path in _samples(rule.rule_id):
                 with self.subTest(rule=rule.rule_id, sample=path.name):
                     self.assertEqual(_whole(rule, path), _alone(rule, path))
+
+
+class TheGoldenSamplesAnn(_OneFamily):
+    """The slow golden tests of the ANN rules."""
+
+    family = "JAV-ANN"
+
+
+class TheGoldenSamplesApi(_OneFamily):
+    """The slow golden tests of the API rules."""
+
+    family = "JAV-API"
+
+
+class TheGoldenSamplesCls(_OneFamily):
+    """The slow golden tests of the CLS rules."""
+
+    family = "JAV-CLS"
+
+
+class TheGoldenSamplesCmt(_OneFamily):
+    """The slow golden tests of the CMT rules."""
+
+    family = "JAV-CMT"
+
+
+class TheGoldenSamplesConc(_OneFamily):
+    """The slow golden tests of the CONC rules."""
+
+    family = "JAV-CONC"
+
+
+class TheGoldenSamplesDoc(_OneFamily):
+    """The slow golden tests of the DOC rules."""
+
+    family = "JAV-DOC"
+
+
+class TheGoldenSamplesErr(_OneFamily):
+    """The slow golden tests of the ERR rules."""
+
+    family = "JAV-ERR"
+
+
+class TheGoldenSamplesFlow(_OneFamily):
+    """The slow golden tests of the FLOW rules."""
+
+    family = "JAV-FLOW"
+
+
+class TheGoldenSamplesFunc(_OneFamily):
+    """The slow golden tests of the FUNC rules."""
+
+    family = "JAV-FUNC"
+
+
+class TheGoldenSamplesIdiom(_OneFamily):
+    """The slow golden tests of the IDIOM rules."""
+
+    family = "JAV-IDIOM"
+
+
+class TheGoldenSamplesImm(_OneFamily):
+    """The slow golden tests of the IMM rules."""
+
+    family = "JAV-IMM"
+
+
+class TheGoldenSamplesImp(_OneFamily):
+    """The slow golden tests of the IMP rules."""
+
+    family = "JAV-IMP"
+
+
+class TheGoldenSamplesLambda(_OneFamily):
+    """The slow golden tests of the LAMBDA rules."""
+
+    family = "JAV-LAMBDA"
+
+
+class TheGoldenSamplesLay(_OneFamily):
+    """The slow golden tests of the LAY rules."""
+
+    family = "JAV-LAY"
+
+
+class TheGoldenSamplesName(_OneFamily):
+    """The slow golden tests of the NAME rules."""
+
+    family = "JAV-NAME"
+
+
+class TheGoldenSamplesNum(_OneFamily):
+    """The slow golden tests of the NUM rules."""
+
+    family = "JAV-NUM"
+
+
+class TheGoldenSamplesOpt(_OneFamily):
+    """The slow golden tests of the OPT rules."""
+
+    family = "JAV-OPT"
+
+
+class TheGoldenSamplesSec(_OneFamily):
+    """The slow golden tests of the SEC rules."""
+
+    family = "JAV-SEC"
+
+
+class TheGoldenSamplesStruct(_OneFamily):
+    """The slow golden tests of the STRUCT rules."""
+
+    family = "JAV-STRUCT"
+
+
+class TheGoldenSamplesTest(_OneFamily):
+    """The slow golden tests of the TEST rules."""
+
+    family = "JAV-TEST"
+
+
+class TheGoldenSamplesType(_OneFamily):
+    """The slow golden tests of the TYPE rules."""
+
+    family = "JAV-TYPE"
 
 
 class _Folder(unittest.TestCase):
