@@ -105,9 +105,10 @@
       {"step": "write and check the report", "command": "report_check {role} --write {task}", "required": true},
       {"step": "check the imported rows", "command": "rules_lint {flavour}", "required": true},
       {"step": "check a rule", "command": "golden_one {flavour} {rule_id}", "required": true},
-      {"step": "check the work", "command": "gate {flavour} test architecture complexity docs", "required": true}
+      {"step": "check the work", "command": "gate {flavour} test architecture complexity docs", "required": true},
+      {"step": "find the survivors", "command": "mutate {flavour} {rule_id} --jobs 4", "required": true}
     ],
-    "progress_steps": ["read the progress file", "read the rule texts and samples", "import the rows", "implement each rule", "tests", "gate", "report"],
+    "progress_steps": ["read the progress file", "read the rule texts and samples", "import the rows", "implement each rule", "tests", "gate", "survivors", "report"],
     "size": 100000
   },
   "scaffolder": {
