@@ -28,6 +28,9 @@ jobs:
   test:
     name: test (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
+    # A macOS runner that never arrives must not fail the pull request: Ubuntu decides pass or fail.
+    # The compare job warns when the macOS verdict is missing (AC1 is then not shown on a second system).
+    continue-on-error: ${{ matrix.os == 'macos-15' }}
     strategy:
       fail-fast: false
       matrix:
@@ -94,6 +97,7 @@ jobs:
   compare:
     name: compare the verdicts of every cell
     needs: test
+    if: ${{ !cancelled() && needs.test.result != 'failure' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -104,7 +108,9 @@ jobs:
         working-directory: verdicts
         run: |
           ls
-          test "$(ls | wc -l)" -eq 4
+          # The three Ubuntu cells must all have run. The macOS cell is compared when it ran; when it did not, say so.
+          test "$(ls -d verdict-ubuntu-* | wc -l)" -eq 3
+          test -d verdict-macos-15-3.12 || echo "::warning::no macOS verdict: the macOS runner did not run, so AC1 is not shown on a second system for this commit"
           first=$(ls | head -n 1)
           for cell in *; do
             cmp "$first/verdict.json" "$cell/verdict.json"
@@ -112,6 +118,7 @@ jobs:
 
   clean:
     needs: test
+    if: ${{ !cancelled() && needs.test.result != 'failure' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

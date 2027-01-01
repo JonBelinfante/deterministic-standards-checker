@@ -73,7 +73,7 @@ Each family module also has unit tests, `tests/test_rules_<module>.py`, with edg
 
 `tests/test_determinism.py`: repeat runs, shuffled file order, a file named twice, another working folder (for the same root), another locale, environment (including `JAVA_HOME` set to a folder that does not exist, and a `PATH` with no `java`), `HOME` and `PYTHONHASHSEED`, and a separate process, all give the same bytes in text and JSON. The output encoding is UTF-8 whatever the locale, for names that are not ASCII too.
 
-Across interpreters and systems, the `compare` job of `java-test.yml` requires the corpus verdicts of four cells (Ubuntu on 3.12, 3.13 and 3.14, and macOS on 3.12 only) to be the same bytes. The macOS cells of 3.13 and 3.14 were dropped on 30 December 2026, because macOS runners queue for a long time. `tests/test_syntax_digest.py` compares a digest of the tokens and the tree of each authored fixture with a recorded one, on whichever Python runs the suite. `tests/test_architecture.py` bans the calls that read Unicode data and interpreter behaviour (design 4.5).
+Across interpreters and systems, the `compare` job of `java-test.yml` requires the corpus verdicts of the three Ubuntu cells (3.12, 3.13 and 3.14) to be the same bytes, and compares the macOS cell (3.12 only) when it ran. The macOS cell does not block: when its runner never arrives, the job warns that the second system was not shown (1 January 2027). The macOS cells of 3.13 and 3.14 were dropped on 30 December 2026, because macOS runners queue for a long time. `tests/test_syntax_digest.py` compares a digest of the tokens and the tree of each authored fixture with a recorded one, on whichever Python runs the suite. `tests/test_architecture.py` bans the calls that read Unicode data and interpreter behaviour (design 4.5).
 
 ## 4. Safety tests
 
@@ -182,7 +182,7 @@ The real files are in `.agent/real-files/`, which git ignores, so they are never
 `.github/workflows/java-test.yml` runs on pull requests and pushes that touch `java/`, `vendor/` or the workflow.
 
 1. Job `test`, on Ubuntu with Python 3.12, 3.13 and 3.14 and on macOS with 3.12 only: `make py-test`, and the corpus verdict uploaded. On Ubuntu with 3.12 only: `make py-complexity`, `make py-run`, `make py-docs` followed by `git diff --exit-code`, and `make py-build` twice with the checksum compared.
-2. Job `compare`: the four corpus verdicts are the same bytes.
+2. Job `compare`: the corpus verdicts of the three Ubuntu cells are the same bytes, and so is the macOS verdict when it ran.
 3. Job `clean`: a fresh runner with no Python setup step (no Java is installed on any runner; the file was not run on a machine known to have none) checks the checksum and runs the built file with `python3 -I` on the comfort files.
 
 Coverage is not run in CI. `java-release.yml` runs `make py-branch` on a `java-v*.*.*` tag, rebuilds and compares the checksum. The real files are not available in CI.
