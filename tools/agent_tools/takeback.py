@@ -45,8 +45,8 @@ import shutil
 import sys
 import tempfile
 
-from tools.agent_tools import common, gate, plan, progress, report_check
-from tools.agent_tools import roles
+from tools.agent_tools import common, events, gate, plan, progress
+from tools.agent_tools import report_check, roles
 
 ROOT = Path(__file__).resolve().parents[2]
 ENCODING = "utf-8"
@@ -426,7 +426,9 @@ def main(argv: Sequence[str] | None = None, root: Path = ROOT) -> int:
     arguments = _parse(sys.argv[1:] if argv is None else argv)
     try:
         run = salvage if arguments.salvage else take
-        return run(root, arguments)
+        with events.timed(root, "takeback", task=arguments.task,
+                          salvage=bool(arguments.salvage)):
+            return run(root, arguments)
     except common.UsageError as error:
         print(f"takeback: {error}", file=sys.stderr)
         return EXIT_USAGE

@@ -157,6 +157,13 @@ class Reading(_Case):
         records = [_record(11, "start", gate="branch")]
         self.assertIn("running", self._line(records, stall=20))
 
+    def test_a_permission_wait_is_named(self):
+        text = self._line([
+            _record(4, "start", gate="test"),
+            _record(1, "wait", message="needs permission to use Bash"),
+        ])
+        self.assertIn("WAITING  needs permission to use Bash", text)
+
     def test_a_step_that_ended_is_idle(self):
         text = self._line([
             _record(5, "start", gate="test"),
@@ -213,6 +220,17 @@ class Report(_Case):
         self.assertTrue(lines[1].startswith("tree  running"))
         self.assertEqual(lines[2], "")
 
+    def test_recent_lists_the_last_events_of_every_checkout(self):
+        tree = self.root / "tree"
+        self._write(self.root, [_record(3, "start", gate="a")])
+        self._write(tree, [_record(2, "end", gate="a", seconds=1.0)])
+        with mock.patch.object(
+            status, "checkouts", return_value=[self.root, tree]
+        ):
+            lines = status.recent(self.root, 1)
+        self.assertEqual(len(lines), 1)
+        self.assertIn("tree  gate end", lines[0])
+
     def test_checkouts_lists_the_worktrees_of_a_repository(self):
         found = status.checkouts(status.ROOT)
         self.assertEqual(found[0], status.ROOT)
@@ -240,6 +258,13 @@ class Command(_Case):
         with mock.patch.object(status, "checkouts", return_value=[self.root]):
             code, out, _ = self._run_main("--now", NOW, "--summary")
         self.assertEqual((code, out.splitlines()[0]), (0, "no events yet"))
+
+    def test_recent_adds_the_events(self):
+        self._write(self.root, [_record(1, "start", gate="a")])
+        with mock.patch.object(status, "checkouts", return_value=[self.root]):
+            code, out, _ = self._run_main("--now", NOW, "--recent", "5")
+        self.assertEqual(code, 0)
+        self.assertIn("gate start", out)
 
     def test_the_default_time_is_the_clock(self):
         with mock.patch.object(status, "checkouts", return_value=[self.root]):

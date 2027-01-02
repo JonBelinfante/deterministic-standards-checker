@@ -6,6 +6,13 @@ Usage:
     python3 -B -m tools.agent_tools.gate FLAVOUR GATE...
         [--root DIR] [--jobs N]
 
+With --since REF, the test and branch gates are not run, and are
+reported as skipped, when no file has changed since REF except sample
+files under testdata/ and Markdown (the golden gate still judges the
+samples). A full run stays the rule before a merge. With --tests-once,
+the test gate is taken from the branch gate, which runs the same
+tests under the trace, when both are named, so they run once.
+
 With --jobs N, up to N gates run at once. The report is the same, with
 the gates in the order of their names, whatever N is. With --root, the
 gates run in another checkout, such as an agent's worktree. The
@@ -36,9 +43,11 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 
 from tools import t as runner
 from tools.agent_tools import common, events
+from tools.agent_tools import gate_pace as pace, gate_scope as scope
 
 ROOT = Path(__file__).resolve().parents[2]
 SECONDS = 1800
@@ -60,6 +69,10 @@ OWN_COMPLEXITY = "py-complexity"
 GATE = "gate"
 TEST = "test"
 RAN_FIELD = "ran"
+BRANCH = "branch"
+SKIPPED = "skipped"
+TESTS = "tests"
+TESTS_IN_CLASS = re.compile(r": (\d+) tests?, [0-9.]+s", re.MULTILINE)
 
 RAN = re.compile(r"^Ran (\d+) tests? in", re.MULTILINE)
 CLOSING = re.compile(r"^FAILED \((.*)\)$", re.MULTILINE)
@@ -142,7 +155,7 @@ def _unittest_result(done: common.Done) -> dict[str, object]:
     result: dict[str, object] = {
         CODE: done.code,
         PASSED: done.code == 0 and ran > 0,
-        "tests": ran,
+        TESTS: ran,
         "failures": _count(FAILURES, closing),
         "errors": _count(ERRORS, closing),
         "first_failures": failures,
@@ -182,7 +195,11 @@ def _branch(context: Context) -> dict[str, object]:
         "arcs_missed": int(arcs.group(2)),
         "lines": int(lines.group(1)),
         "lines_missed": int(lines.group(2)),
+        TESTS: sum(
+            int(count) for count in TESTS_IN_CLASS.findall(done.output)
+        ),
         "missed_arcs": sorted(ARC.findall(done.output))[:MAX_ITEMS],
+        "slowest_classes": pace.slowest(done.output),
     }
 
 
@@ -279,7 +296,7 @@ GATES: dict[str, Callable[[Context], dict[str, object]]] = {
     "run": _comfort,
     TEST: _test,
 }
-TARGETS = {"branch": "py-branch", "run": "py-run", TEST: "py-test"}
+TARGETS = {BRANCH: "py-branch", "run": "py-run", TEST: "py-test"}
 FILES = {
     "architecture": ["tests/test_architecture.py"],
     "build": ["tools/build_zipapp.py"],
@@ -336,14 +353,33 @@ def _check_available(context: Context, name: str) -> None:
         raise common.UsageError(message)
 
 
+def _paced(
+    result: dict[str, object], took: float, median: float
+) -> dict[str, object]:
+    # The result with its seconds, and a note when it was slow.
+    paced = {**result, "seconds": round(took, 1)}
+    slow = pace.note(took, median)
+    return {**paced, "slower_than_usual": slow} if slow else paced
+
+
+def _timed(context: Context, name: str) -> dict[str, object]:
+    # Run one gate with its events and its seconds.
+    folder = context.flavour.folder
+    median = pace.usual(ROOT, name, folder)
+    began = time.monotonic()
+    with events.timed(ROOT, GATE, gate=name, folder=folder,
+                      checkout=context.root.name):
+        result = GATES[name](context)
+    return _paced(result, time.monotonic() - began, median)
+
+
 def _one(context: Context, name: str) -> dict[str, object]:
     interpreter = context.flavour.interpreter
     try:
         if name != CHANGELOG and not shutil.which(interpreter):
             message = f"command not found: {interpreter}"
             raise common.CannotRunError(message)
-        with events.timed(ROOT, GATE, gate=name, checkout=context.root.name):
-            result = GATES[name](context)
+        result = _timed(context, name)
     except common.CannotRunError as error:
         return {GATE: name, PASSED: False, RAN_FIELD: False,
                 "problem": str(error)}
@@ -372,6 +408,42 @@ def _exit_code(results: list[dict[str, object]]) -> int:
     return EXIT_OK
 
 
+def _plan(
+    context: Context, names: list[str], arguments: argparse.Namespace
+) -> tuple[list[str], list[str]]:
+    # The gates to run, and the gates that this run leaves out.
+    left_out = []
+    if arguments.since:
+        folder = context.flavour.folder
+        unchanged = scope.unchanged(context.root, folder, arguments.since)
+        left_out = [name for name in unchanged if name in names]
+    return [name for name in names if name not in left_out], left_out
+
+
+def _run_gates(
+    context: Context, names: list[str], arguments: argparse.Namespace
+) -> list[dict[str, object]]:
+    # Run the gates, less those skipped or taken from the branch gate.
+    todo, left_out = _plan(context, names, arguments)
+    once = arguments.tests_once and TEST in todo and BRANCH in todo
+    if once:
+        todo.remove(TEST)
+    results = common.in_parallel(
+        lambda name: _one(context, name), todo, arguments.jobs
+    )
+    if once:
+        results.append(scope.from_branch(_named(results, BRANCH)))
+    results.extend(
+        scope.skip_entry(name, arguments.since) for name in left_out
+    )
+    return sorted(results, key=lambda result: str(result[GATE]))
+
+
+def _named(results: list[dict[str, object]], name: str) -> dict[str, object]:
+    # The result of the gate with this name.
+    return next(result for result in results if result[GATE] == name)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the gates that the command line names.
 
@@ -390,6 +462,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("gates", nargs="+")
     parser.add_argument("--root", type=Path, default=ROOT, metavar="DIR")
     parser.add_argument("--jobs", type=int, default=1, metavar="N")
+    parser.add_argument("--since", metavar="REF")
+    parser.add_argument("--tests-once", action="store_true")
     given = sys.argv[1:] if argv is None else argv
     arguments = parser.parse_intermixed_args(given)
     root = ROOT if arguments.root == ROOT else arguments.root.resolve()
@@ -399,9 +473,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if problem:
         print(f"gate: {problem}", file=sys.stderr)
         return EXIT_USAGE
-    results = common.in_parallel(
-        lambda name: _one(context, name), names, arguments.jobs
-    )
+    results = _run_gates(context, names, arguments)
     code = _exit_code(results)
     report = {"flavour": arguments.flavour, "gates": results,
               PASSED: code == EXIT_OK}

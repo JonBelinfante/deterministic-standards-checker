@@ -22,14 +22,18 @@ from __future__ import annotations
 import argparse
 from collections.abc import Sequence
 import json
+from pathlib import Path
 import subprocess
 import sys
 import time
+
+from tools.agent_tools import events
 
 COMMIT_TRAILER = (
     "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 )
 PR_TRAILER = "🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+ROOT = Path(__file__).resolve().parent.parent
 EXIT_OK = 0
 EXIT_FAILED = 1
 STEP_SECONDS = 3600
@@ -43,6 +47,11 @@ MAIN = "main"
 QUIET = "-q"
 BODY = "--body"
 PASSING = {"pass", "skipping"}
+
+
+def _note(**facts: object) -> None:
+    # A record of an outward step, for the person who reads the log.
+    events.log(ROOT, "ship", events.STEP, **facts)
 
 
 class ShipError(Exception):
@@ -170,6 +179,7 @@ def commit_staged(title: str, branch: str, *, stage_all: bool) -> None:
     if run([GIT, "diff", "--cached", "--name-only"]):
         run([GIT, "commit", QUIET, "-m", f"{title}\n\n{COMMIT_TRAILER}"])
         print(f"committed on {branch}")
+        _note(step="commit", branch=branch)
     elif run([GIT, "status", "--porcelain"]):
         raise ShipError(
             "nothing is staged but there are changes: stage them or use "
@@ -208,6 +218,7 @@ def merge(address: str, title: str) -> None:
         address: The pull request.
         title: The title of the merge commit.
     """
+    _note(step="merge", pull_request=address)
     run([GH, PR, "merge", address, "--squash", "--delete-branch",
          "--subject", title, BODY, COMMIT_TRAILER])
     run([GIT, "checkout", QUIET, MAIN])
@@ -233,12 +244,15 @@ def ship(title: str, body: str, *, stage_all: bool,
     if branch in MAIN_BRANCHES:
         raise ShipError(f"on {branch}: make a branch first")
     commit_staged(title, branch, stage_all=stage_all)
+    _note(step="push", branch=branch)
     run([GIT, "push", QUIET, "-u", "origin", branch])
     address = pull_request(branch, title, body)
+    _note(step="pull request", pull_request=address)
     print(f"pull request: {address}")
     print("waiting for the checks")
     passed, text = settled_state(address)
     print(f"checks: {text}")
+    _note(step="checks", passed=passed, pull_request=address)
     if not passed:
         raise ShipError("a check failed or did not finish: not merging")
     if merge_it:

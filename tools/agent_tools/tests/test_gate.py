@@ -100,7 +100,9 @@ class Fixture(unittest.TestCase):
     def _one(self, name, *replies):
         self.replies = list(replies)
         code, report, _ = self._call(name)
-        return code, report["gates"][0]
+        result = report["gates"][0]
+        result.pop("seconds", None)
+        return code, result
 
 
 class TheUnittestGates(Fixture):

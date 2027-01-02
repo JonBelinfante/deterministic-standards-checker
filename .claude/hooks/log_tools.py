@@ -38,7 +38,15 @@ INSIDE = 3  # the .claude, worktrees and NAME parts of a path
 WORKTREES = (".claude", "worktrees")
 
 
-def _tree(cwd: Path) -> Path:
+def tree_of(cwd: Path) -> Path:
+    """Find the worktree that holds a folder.
+
+    Args:
+        cwd: The folder a call was made in.
+
+    Returns:
+        The worktree, or the folder itself.
+    """
     # The worktree that holds cwd, or cwd itself.
     parts = cwd.parts
     for index in range(len(parts) - INSIDE + 1):
@@ -65,7 +73,7 @@ def entry(call: dict[str, object]) -> tuple[Path, str] | None:
         return None
     ok = call.get("hook_event_name") != FAILED
     line = json.dumps({"ok": ok, "command": command}, sort_keys=True)
-    return _tree(Path(str(call.get("cwd", ".")))) / LOG, line
+    return tree_of(Path(str(call.get("cwd", ".")))) / LOG, line
 
 
 def main() -> int:

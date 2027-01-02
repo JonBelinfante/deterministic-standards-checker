@@ -29,7 +29,7 @@ from pathlib import Path
 import re
 import sys
 
-from tools.agent_tools import common, gate
+from tools.agent_tools import common, events, gate
 
 ROOT = Path(__file__).resolve().parents[2]
 ENCODING = "utf-8"
@@ -110,9 +110,11 @@ def _plain(flavour: common.Flavour, command: str) -> dict[str, object]:
 
 
 def _result(flavour: common.Flavour, command: str) -> dict[str, object]:
-    if command in GATES:
-        return _through_gate(flavour, GATES[command])
-    return _plain(flavour, command)
+    with events.timed(ROOT, "dod_evidence", flavour=flavour.name,
+                      command=command):
+        if command in GATES:
+            return _through_gate(flavour, GATES[command])
+        return _plain(flavour, command)
 
 
 def _rows(folder: Path) -> list[dict[str, object]]:

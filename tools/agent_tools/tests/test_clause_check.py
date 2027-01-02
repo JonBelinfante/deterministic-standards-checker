@@ -40,6 +40,20 @@ class Case(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertEqual(len(report["problems"]), 1)
 
+    def test_a_name_that_reads_as_a_secret_is_refused(self):
+        for name in ("PRIVATE_CASE", "API_KEY", "TOKEN"):
+            with self.subTest(name=name):
+                self.repo.write(FILE, DATA + f'{name} = "a"\n')
+                code, report, _ = self.repo.call("python")
+                self.assertEqual(code, 1)
+                self.assertIn("reads as a secret", report["problems"][0])
+
+    def test_a_name_with_a_checksum_ending_or_no_such_word_passes(self):
+        for name in ("KEY_FILE", "PRIVATE_SHA256", "KEYBOARD", "RULE_TWO"):
+            with self.subTest(name=name):
+                self.repo.write(FILE, DATA + f'{name} = "a"\n')
+                self.assertEqual(self.repo.call("python")[0], 0)
+
     def test_a_file_that_does_not_parse(self):
         self.repo.write(FILE, "A = (")
         self.assertEqual(self.repo.call("python")[1]["problems"],

@@ -54,6 +54,7 @@ The family's rule module and its test class, the registry, `data/rules.json` thr
 6. Implement the rule text, not the samples. Never branch on a file name, a sample's wording or anything else that only makes a sample pass.
 7. Add to the family's test class: edge cases, boundaries, look-alikes, and files where the rule does not apply.
 8. When every rule passes, run `gate FLAVOUR test architecture complexity docs` and fix what it names. Every function has a complexity of at most 8, and the code must pass the house Python standard.
+9. Then run `mutate FLAVOUR RULE-ID... --jobs 4` once, with every rule of the family, in the foreground. Each break that survives and each branch not reached is either a case your tests miss (add the test) or a case no sample covers. List the second kind in `raised`, with the rule, the line and what the missing sample would contain, so that the orchestrator can send it to the clause author before the verifier runs. Never edit a sample yourself.
 
 ## When a sample looks wrong
 
@@ -72,10 +73,11 @@ Generated from `tools/agent_tools/roles.json`: do not edit this section. Run `py
 
 | Step | Command | Required |
 | --- | --- | --- |
-| write and check the report | `python3 -B -m tools.agent_tools.report_check ROLE --write TASK` | yes |
 | check the imported rows | `python3 -B -m tools.agent_tools.rules_lint FLAVOUR` | yes |
 | check a rule | `python3 -B -m tools.agent_tools.golden_one FLAVOUR RULE-ID` | yes |
 | check the work | `python3 -B -m tools.agent_tools.gate FLAVOUR test architecture complexity docs` | yes |
+| find the survivors | `python3 -B -m tools.agent_tools.mutate FLAVOUR RULE-ID --jobs 4` | yes |
+| write and check the report | `python3 -B -m tools.agent_tools.report_check ROLE --write TASK` | yes |
 
 Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.progress init TASK rule-implementer`, which shows the next step: if an earlier agent did some, carry on there. After each step run `python3 -B -m tools.agent_tools.progress done TASK STEP --file PATH --gate "RESULT"`.
 
@@ -85,7 +87,8 @@ Progress. Your steps are below. Start with `python3 -B -m tools.agent_tools.prog
 4. implement each rule
 5. tests
 6. gate
-7. report
+7. survivors
+8. report
 
 ## Your report
 

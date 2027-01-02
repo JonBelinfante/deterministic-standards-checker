@@ -11,6 +11,9 @@ builds the plugin archive and the release pack and, unless `--dry-run`,
 tags, pushes the tag and creates the GitHub Release with `gh`. It needs
 git, gh (logged in), make and python3. `markdown-release.yml` then
 rebuilds the checker on a clean runner and compares the checksum.
+Before it tags, it compares the checksum with the one that the
+last green `markdown-test.yml` run made for the same commit, and refuses
+when they differ.
 
 Exit codes:
     0  the release was made, or the dry run passed.
@@ -24,8 +27,9 @@ import re
 import subprocess
 import sys
 import tarfile
+import tempfile
 
-from tools import bump_version, release_pack
+from tools import bump_version, release_ci, release_pack
 from tools.release_common import ENCODING, ROOT, ReleaseError
 
 EXIT_OK = 0
@@ -224,6 +228,11 @@ def release(tag: str, *, dry_run: bool) -> None:
     print("building the release pack")
     for path in release_pack.build(ROOT, version, ROOT / DIST):
         print(path)
+    print("comparing the checksum with the CI build of this commit")
+    with tempfile.TemporaryDirectory() as folder:
+        release_ci.check_against_ci(
+            ROOT / DIST / release_pack.CHECKSUM, Path(folder), run
+        )
     if dry_run:
         print(f"dry run: {tag} not tagged, pushed or published")
         return

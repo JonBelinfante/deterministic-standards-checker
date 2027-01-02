@@ -7,7 +7,7 @@ REAL ?= ../.agent/real-files/proxy/java
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY: py-real py-run py-corpus py-test py-branch py-bytes py-clauses py-complexity py-docs py-build release-check py-own py-release bump versions release plugin-build
+.PHONY: py-real py-run py-corpus py-test py-branch py-bytes py-clauses py-complexity py-docs py-build release-check py-own py-release bump versions release ship-release plugin-build plugin-install
 
 # The comfort files, relative to their root. tests/test_comfort.py fails if the folder holds any other.
 COMFORT := com/example/comfort
@@ -84,3 +84,11 @@ release:
 # The Claude plugin: dist/plugin/ is a marketplace holding java-standard, with the checker built in.
 plugin-build:
 	$(PYTHON) -B -m tools.build_plugin dist/plugin
+
+# Build the plugin, add the marketplace to Claude Code, install it and check it (needs `claude` on PATH).
+plugin-install:
+	$(PYTHON) -B -m tools.plugin_install
+
+# The whole release in one command: make ship-release VERSION=X.Y.Z [FLAGS="--first --dry-run --no-install"]
+ship-release:
+	$(PYTHON) ../tools/ship_release.py --flavour java --version $(VERSION) $(FLAGS)

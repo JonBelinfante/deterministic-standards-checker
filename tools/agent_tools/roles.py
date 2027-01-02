@@ -33,6 +33,8 @@ SCHEMAS = HERE / "schemas"
 ENCODING = "utf-8"
 EXIT_OK = 0
 EXIT_USAGE = 2
+AFTER = "after"
+TOOLS = "tools"
 FIELDS = ("gates", "report_schema", "tools", "progress_steps", "size")
 
 
@@ -62,6 +64,26 @@ class Role:
     shared_rules: bool = True
     worktree: bool = False
 
+    def waves(self) -> list[list[str]]:
+        """Group the tool steps by when they can start.
+
+        A step with no `after` can start at once. A step with `after`
+        starts when every step it names is done. Steps in one wave do
+        not depend on each other, so the orchestrator may run them
+        together.
+
+        Returns:
+            The waves in order, each a list of step names.
+        """
+        level: dict[str, int] = {}
+        for step in self.tools:
+            needs = [level[name] for name in step.get(AFTER, [])]
+            level[str(step["step"])] = 1 + max(needs, default=-1)
+        return [
+            [name for name, at in level.items() if at == wave]
+            for wave in range(1 + max(level.values(), default=-1))
+        ]
+
     def required_tools(self) -> list[str]:
         """The tool names the role must have run.
 
@@ -79,6 +101,18 @@ def _tool_name(command: str) -> str:
     return " ".join(words[:2]) if words[0] == "make" else words[0]
 
 
+def _check_after(name: str, tools: list[dict[str, object]]) -> None:
+    # Each `after` names an earlier step, so no step waits in a loop.
+    seen: set[str] = set()
+    for step in tools:
+        for earlier in step.get(AFTER, []):
+            if earlier not in seen:
+                message = (f"roles.json: {name}: {step['step']} comes "
+                           f"after {earlier}, which is not listed before it")
+                raise common.UsageError(message)
+        seen.add(str(step["step"]))
+
+
 def _role(name: str, record: dict[str, object]) -> Role:
     missing = [field for field in FIELDS if field not in record]
     if missing:
@@ -88,8 +122,9 @@ def _role(name: str, record: dict[str, object]) -> Role:
     if not (SCHEMAS / f"{schema}.json").is_file():
         message = f"roles.json: {name} names a missing schema: {schema}"
         raise common.UsageError(message)
+    _check_after(name, record[TOOLS])
     return Role(
-        name, tuple(record["gates"]), schema, tuple(record["tools"]),
+        name, tuple(record["gates"]), schema, tuple(record[TOOLS]),
         tuple(record["progress_steps"]), int(record["size"]),
         bool(record.get("shared_rules", True)),
         bool(record.get("worktree", False)),
@@ -148,6 +183,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(prog="roles", description=__doc__)
     parser.add_argument("role", nargs="?")
+    parser.add_argument("--waves", action="store_true",
+                        help="print the tool steps of the role by wave")
     arguments = parser.parse_args(sys.argv[1:] if argv is None else argv)
     try:
         roles = load()
@@ -156,6 +193,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except common.UsageError as error:
         print(f"roles: {error}", file=sys.stderr)
         return EXIT_USAGE
+    if arguments.waves and arguments.role:
+        sys.stdout.write(common.render(roles[arguments.role].waves()))
+        return EXIT_OK
     sys.stdout.write(common.render(
         {name: role.__dict__ for name, role in roles.items()}
         if arguments.role else sorted(roles)

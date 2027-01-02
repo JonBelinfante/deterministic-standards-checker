@@ -180,3 +180,17 @@ After Jon signed, the checker was audited against the design and the constitutio
 | Mutation | 7 surviving mutants judged equivalent by reading | Unchanged: not proven |
 | "No Java on the clean runner" | Stated as shown | Not shown on a machine known to have no Java. The `clean` job runs the file with only the interpreter |
 | Cell count | Four | Four, as in the solution design, the test strategy and Java decision 006 |
+
+## 8. Amendment of 1 January 2027
+
+The evidence was gathered again on 1 January 2027 on commit `ab0f5b49`, with `dod_evidence java`. Every command passed. The lines signed above and in section 7 are left as they were.
+
+| Point | Section 7 | Now |
+| --- | --- | --- |
+| The whole suite | 3,840 tests | 3,987 tests, 0 failures, 0 errors |
+| Line and branch coverage | 12,622 lines, 2,758 arcs | 13,100 of 13,100 lines and 2,863 of 2,863 arcs |
+| Reproducible build | SHA-256 `9bc8376b01a39e6dede79245c6e7783be2bd554fce99b61f49fa86580c60c4f7` | SHA-256 `a3a7b5fb3c4ec67c0f8780315f8fa02c0a8fcdd4294402376e64eb4c7ccb9459` |
+| Mutation | 7 surviving mutants, judged equivalent by reading | 4 survive, all in TYPE-004. The other three were removed by simpler code with the same behaviour. The four move a scan bound by one token, to a token that the grammar never makes a `[`, so they are equivalent by the grammar, not proved by a run |
+| Fix examples | 100 of 159 run through the checker | Unchanged. The 55 others are single words or fragments that cannot be made into a file |
+| The plugin on a live session | Not shown | Tried in Claude Code (Jon, 1 January 2027) |
+| "No Java on the clean runner" | Not shown on a machine known to have no Java | Tested (Jon, 1 January 2027) |

@@ -203,9 +203,6 @@ class TheShapeOfTheCorpus(unittest.TestCase):
             [],
         )
 
-    def test_the_tool_checks_clean(self):
-        self.assertEqual(make_corpus.main(["--check"]), 0)
-
     def test_a_finding_is_a_rule_and_a_position(self):
         path = "failures/com/example/lay/Lay003TabInIndent.java"
         self.assertEqual(self.record[path]["findings"], ["JAV-LAY-003 19:1"])
@@ -215,3 +212,10 @@ class TheShapeOfTheCorpus(unittest.TestCase):
         self.assertIn(
             b"py-corpus:\n\t$(PYTHON) -B -m tools.make_corpus\n", text
         )
+
+
+class TheCorpusToolCheck(unittest.TestCase):
+    """The tool's own check, in a class of its own."""
+
+    def test_the_tool_checks_clean(self):
+        self.assertEqual(make_corpus.main(["--check"]), 0)

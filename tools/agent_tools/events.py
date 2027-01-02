@@ -16,9 +16,9 @@ written is skipped.
 
 from __future__ import annotations
 
-__all__ = ["END", "OFF", "PROGRESS", "STAMP", "START", "STEP", "log",
-           "main_of", "now", "path_of", "read", "read_history",
-           "record_of", "timed"]
+__all__ = ["END", "OFF", "PROGRESS", "STAMP", "START", "STEP", "WAIT", "log",
+           "main_of", "now", "parse_time", "path_of", "read",
+           "read_history", "record_of", "timed"]
 
 from collections.abc import Iterator
 import contextlib
@@ -37,6 +37,7 @@ START = "start"
 END = "end"
 PROGRESS = "progress"
 STEP = "step"
+WAIT = "wait"
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 OFF = "AGENT_EVENTS_OFF"
 
@@ -48,6 +49,22 @@ def now() -> str:
         The time in UTC, to the second.
     """
     return datetime.datetime.now(datetime.timezone.utc).strftime(STAMP)
+
+
+def parse_time(text: str) -> datetime.datetime:
+    """Read a time written by `now`.
+
+    Args:
+        text: The time, in the form of the log.
+
+    Returns:
+        The time, in UTC.
+
+    Raises:
+        ValueError: The text is not in the form of the log.
+    """
+    parsed = datetime.datetime.strptime(text, STAMP)
+    return parsed.replace(tzinfo=datetime.timezone.utc)
 
 
 def path_of(root: Path) -> Path:
